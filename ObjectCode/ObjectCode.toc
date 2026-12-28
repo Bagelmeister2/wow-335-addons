@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: ObjectCode
+## Notes: Shows game object IDs in tooltips for chests, veins, doors and other world objects. /objectcode
+## Version: 1.0.0
+## OptionalDeps: pfQuest, pfQuest-wotlk
+## SavedVariables: ObjectCodeDB
+
+ObjectData.lua
+ObjectCode.lua

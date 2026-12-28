@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -150,6 +150,25 @@ DOCS = {
   limits=["Looking up by name works only for spells your character knows. Links and IDs work for any spell.",
     "Talent, glyph, pet bar, stance bar and totem tooltips may not show an ID. This was not confirmed for 3.3.5."],
   tests=pick(spell, *range(1, 19))),
+"ObjectCode": dict(
+  lead="Shows game object IDs in tooltips for chests, veins, doors and other world objects.",
+  shots=[("objectcode_exact", "One ID uses this name. The object is a made-up sample."),
+         ("objectcode_shared", "Several IDs share this name. The object is a made-up sample.")],
+  features=[
+    ("Object tooltips", "Adds an Object ID line when you hover over a known object."),
+    ("Exact ID by scan", "On AzerothCore with a GM account, a scan of nearby objects supplies real IDs."),
+    ("Database export", "Loads every object name and ID from your own server, including custom objects."),
+    ("pfQuest support", "Also uses object names from pfQuest if it is installed and enabled."),
+    ("Shared names", "Shows how many IDs share a name instead of guessing."),
+    ("Two-way lookup", "Find an ID from a name, or a name from an ID.")],
+  how="The client gives addons an object's name but not its ID, so this addon looks the name up. A scan's result is used for 60 seconds, then the full list applies again. IDs match gameobject_template.entry on AzerothCore.",
+  commands=[("/objectcode near YARDS", "Scan for objects, 1 to 100 yards (default 10). GM only"), ("/objectcode target", "Get the nearest object's ID. GM only"),
+    ("/objectcode NAME or ID", "Look up an object"), ("/objectcode stats", "Count known names"), ("/objectcode toggle", "Turn the tooltip line on or off")],
+  limits=["No object names are included. Export them from your server, use the scan, or install pfQuest.",
+    "Many objects share a name. Even a scan lists several IDs if different objects with that name are nearby.",
+    "Without GM rights, the near and target commands do nothing useful and may be said aloud in chat.",
+    "Names must match your client's language."],
+  tests=pick(obj, *range(1, 20))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

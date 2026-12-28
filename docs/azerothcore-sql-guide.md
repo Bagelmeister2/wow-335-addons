@@ -135,6 +135,27 @@ should say "Binds when equipped".
 
 Items unbound by the optional script stay unbound.
 
+## Object names for ObjectCode
+
+The ObjectCode addon needs your server's object names. This export only reads
+the database; it changes nothing, and the server can stay running.
+
+1. From the repository folder, run this on one line:
+
+   ```bash
+   mysql -N -r -u acore -p --default-character-set=utf8mb4 acore_world < server/azerothcore/export/export_object_names.sql > ObjectCode/ObjectData.lua
+   ```
+
+   On Windows use Command Prompt, not PowerShell, which does not support `<`
+   and can save the file in an encoding the game cannot read.
+2. Check that `ObjectCode/ObjectData.lua` starts with `ObjectCodeData = {` and
+   ends with `}`.
+3. Copy the `ObjectCode` folder into `Interface/AddOns/` and restart the game.
+4. Type `/objectcode stats`. With AzerothCore's base data it should report
+   about 7,900 names.
+
+Repeat this after adding custom objects.
+
 ## Troubleshooting
 
 | Problem | Cause and fix |
@@ -148,9 +169,10 @@ Items unbound by the optional script stay unbound.
 
 ## Testing
 
-The three scripts were run on MySQL 8.0.46 with AzerothCore's base
+The three binding scripts and the object name export were run on MySQL 8.0.46 with AzerothCore's base
 `item_template`. Applying twice gave the same result as once, and the undo
-restored every item's original binding. They were not tested on a running world
+restored every item's original binding. The exported file loaded in Lua with
+every named object present. They were not tested on a running world
 server.
 
 ## References

@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Eight independent addons for the 3.3.5a client (build 12340, interface 30300).
+Nine independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -12,10 +12,11 @@ Eight independent addons for the 3.3.5a client (build 12340, interface 30300).
 | ItemCode | Item ID in item tooltips | `/itemcode` |
 | IDLens | NPC and quest IDs | `/idlens` |
 | SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
+| ObjectCode | Game object IDs in tooltips | `/objectcode` |
 
 ## Install
 
-Copy the eight addon folders into
+Copy the nine addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -27,6 +28,9 @@ Type a command with no arguments to list its options.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
   error builds up; `/dpin reset` restarts the trail.
+
+- **ObjectCode** ships without object names. Export them from your own server
+  with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
 
 ## Tests
 
@@ -41,6 +45,7 @@ testing in the game.
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"
+    lua5.1 tests/objectcode.lua "$PWD"
 
 `tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
 

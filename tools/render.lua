@@ -183,6 +183,16 @@ function S.spellcode_buff()
   local tip = spellcode(); tip:AddLine("Swift Blessing"); tip:AddLine("Movement speed increased.", 1, 1, 1); tip:AddLine("12 minutes remaining")
   tip:SetUnitBuff("player", 1)
 end
+local function objectcode(name, second)
+  local tip = tooltip(445, -300, 280)
+  function tip:GetOwner() return UIParent end; function tip:GetUnit() end; function tip:GetItem() end; function tip:GetSpell() end
+  tip:AddLine(name); if second then tip:AddLine(second, 1, .3, .3) end
+  GameTooltipTextLeft1 = { GetText = function() return name end }
+  ObjectCodeData = { ["Old Sample Chest"] = {90210}, ["Plain Sample Chair"] = {90301, 90302, 90303, 90304, 90305} }
+  crop = {430, 275, 310, 110}; load_("ObjectCode")
+end
+function S.objectcode_exact() objectcode("Old Sample Chest", "Locked") end
+function S.objectcode_shared() objectcode("Plain Sample Chair") end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }

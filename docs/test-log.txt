@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-28 15:18:33
+Date (UTC):   2026-12-28 16:03:45
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -12,8 +12,9 @@ PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
 PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
 PASS  IDLens/IDLens.lua            sha256 9d7b341dbbb375cc
 PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
+PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 20 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 16 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -47,13 +48,13 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 14 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 12 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 14 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 6 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -67,13 +68,13 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 10 ms
+== PASS: LodeMap without pfQuest - 3 checks, 7 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 17 ms
+== PASS: DungeonPin - 16 checks, 14 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -93,7 +94,7 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 14 ms
+== PASS: ItemCode - 10 checks, 10 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -127,7 +128,7 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 11 ms
+== PASS: SpellCode - 18 checks, 14 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -149,4 +150,27 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
    ok 18 toggle
    ALL PASS
 
-RESULT: PASS (106 checks passed, 0 failed, 8 of 8 files parse)
+== PASS: ObjectCode - 19 checks, 12 ms
+   $ lua5.1 tests/objectcode.lua
+   ok 1 ships without object names
+   ok 2 exported name, labelled once
+   ok 3 pfQuest name
+   ok 4 shared name says so
+   ok 5 unknown object left alone
+   ok 6 units ignored
+   ok 7 items ignored
+   ok 8 interface tooltips ignored
+   ok 9 minimap tooltips
+   ok 10 scan command
+   ok 11 scan range capped
+   ok 12 target command
+   ok 13 scan gives the exact ID
+   ok 14 old scan expires
+   ok 15 target reply learned and saved
+   ok 16 other messages ignored
+   ok 17 lookup by name and ID
+   ok 18 unknown lookup
+   ok 19 toggle
+   ALL PASS
+
+RESULT: PASS (125 checks passed, 0 failed, 9 of 9 files parse)
