@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: IDLens
+## Notes: Shows NPC IDs in unit tooltips and quest IDs in the quest log and quest windows. /idlens
+## Version: 1.0.0
+## SavedVariables: IDLensDB
+
+IDLens.lua

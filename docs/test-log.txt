@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-28 14:54:51
+Date (UTC):   2026-12-28 14:57:23
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -10,8 +10,9 @@ PASS  ReadyWatch/ReadyWatch.lua    sha256 35fa8a8054dc7a2d
 PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
 PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
 PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
+PASS  IDLens/IDLens.lua            sha256 9d7b341dbbb375cc
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 14 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 15 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -45,13 +46,13 @@ PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 7 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 9 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 6 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 10 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -71,7 +72,7 @@ PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 8 ms
+== PASS: DungeonPin - 16 checks, 12 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -105,4 +106,24 @@ PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
    ok 10 toggle on
    ALL PASS
 
-RESULT: PASS (72 checks passed, 0 failed, 6 of 6 files parse)
+== PASS: IDLens - 16 checks, 9 ms
+   $ lua5.1 tests/idlens.lua
+   ok 1 creature ID
+   ok 2 vehicle ID
+   ok 3 labelled once
+   ok 4 players skipped
+   ok 5 pets skipped
+   ok 6 missing GUID is safe
+   ok 7 quest log title
+   ok 8 suffix not repeated
+   ok 9 turn-in matched by title
+   ok 10 unknown offer left alone
+   ok 11 GetQuestID used when present
+   ok 12 progress window
+   ok 13 quest log hover
+   ok 14 chat quest link
+   ok 15 chat commands
+   ok 16 toggles
+   ALL PASS
+
+RESULT: PASS (88 checks passed, 0 failed, 7 of 7 files parse)

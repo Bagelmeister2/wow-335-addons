@@ -114,23 +114,57 @@ function S.dungeonpin_estimated()
   walk(N,24); walk(E_,28); for _=1,2 do walk(N,12); walk(E_,4); walk(So,12); walk(E_,4) end
   walk(W_,40); walk(N,16); walk(W_,30); walk(N,10); walk(E_,18); tick(.2); crop = {715,140,450,325}
 end
-function S.itemcode()
-  -- Stand-in for the client's tooltip: a frame that stacks lines of text.
+-- Stand-in for the client's tooltip: a frame that stacks lines of text.
+local function tooltip(x, y, w)
   local tip = CreateFrame("Frame", "GameTooltip", UIParent)
-  tip:SetPoint("TOPLEFT", 480, -300); tip:SetWidth(210)
+  tip:SetPoint("TOPLEFT", x, y); tip:SetWidth(w)
   local bg = tip:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(tip); bg:SetTexture(.03, .04, .1, .95)
   local n = 0
   local function add(text, side, r, g, b)
     local f = tip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    f:SetPoint("TOP" .. side, side == "LEFT" and 10 or -10, -8 - n * 15); f:SetText(tostring(text)); f:SetTextColor(r, g, b)
+    f:SetPoint("TOP" .. side, side == "LEFT" and 10 or -10, -8 - n * 15); f:SetText(tostring(text)); f:SetTextColor(r or 1, g or .82, b or 0)
   end
-  local function line(t, r, g, b) add(t, "LEFT", r, g, b); n = n + 1; tip:SetHeight(16 + n * 15) end
-  function tip:AddDoubleLine(a, b, r, g, bl, r2, g2, b2) add(b, "RIGHT", r2, g2, b2); line(a, r, g, bl) end
+  function tip:AddLine(t, r, g, b) add(t, "LEFT", r, g, b); n = n + 1; tip:SetHeight(16 + n * 15) end
+  function tip:AddDoubleLine(a, b, r, g, bl, r2, g2, b2) add(b, "RIGHT", r2, g2, b2); tip:AddLine(a, r, g, bl) end
+  function tip:SetText(t) self:AddLine(t) end
+  function tip:SetHyperlink() end
+  function tip:IsOwned() return false end
+  return tip
+end
+function S.itemcode()
+  local tip = tooltip(480, -300, 210)
   function tip:GetItem() return "Sample Blade", "|Hitem:12345:0:0:0:0:0:0:0:80|h[Sample Blade]|h" end
   for _, n in ipairs{"ItemRefTooltip","ShoppingTooltip1","ShoppingTooltip2","ShoppingTooltip3","ItemRefShoppingTooltip1","ItemRefShoppingTooltip2","ItemRefShoppingTooltip3"} do CreateFrame("Frame", n, UIParent) end
   load_("ItemCode")
-  line("Sample Blade", .64, .21, .93); line("Binds when equipped", 1, 1, 1); line("One-Hand", 1, 1, 1); line("Requires Level 80", 1, 1, 1)
+  tip:AddLine("Sample Blade", .64, .21, .93); for _, t in ipairs{"Binds when equipped", "One-Hand", "Requires Level 80"} do tip:AddLine(t, 1, 1, 1) end
   tip.scripts.OnTooltipSetItem(tip); crop = {430, 270, 310, 150}
+end
+local function idlens()
+  CreateFrame("Frame", "ItemRefTooltip", UIParent).SetHyperlink = function() end
+  CreateFrame("Frame", "QuestFrameProgressPanel", UIParent)
+  function QuestInfo_ShowTitle() end; function QuestInfo_Display() end; function QuestLog_UpdatePartyInfoTooltip() end
+  function GameTooltip_SetDefaultAnchor() end
+  function GetQuestLogTitle(i) return ({"A Sample Errand", "The Missing Ledger", "Wolves at the Gate"})[i], 80, nil, nil, nil, nil, nil, nil, 90000 + i end
+  function GetQuestLogSelection() return 2 end
+end
+function S.idlens_npc()
+  local tip = tooltip(480, -300, 210); idlens()
+  function tip:GetUnit() return "Sample Guard", "mouseover" end
+  function UnitGUID() return "0xF1300030390004D2" end
+  load_("IDLens"); tip:AddLine("Sample Guard", .1, 1, .1); tip:AddLine("Level 80 Humanoid", 1, 1, 1)
+  tip.scripts.OnTooltipSetUnit(tip); crop = {430, 270, 310, 150}
+end
+function S.idlens_quest()
+  local tip = tooltip(585, -318, 170); idlens()
+  local log = CreateFrame("Frame", nil, UIParent); log:SetPoint("TOPLEFT", 440, -280); log:SetWidth(330); log:SetHeight(175)
+  local bg = log:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(log); bg:SetTexture(.16, .13, .09, 1)
+  local function text(t, y, font, r, g, b) local f = log:CreateFontString(nil, "OVERLAY", font); f:SetPoint("TOPLEFT", 12, y); f:SetText(t); f:SetTextColor(r, g, b); return f end
+  for i = 1, 3 do text(GetQuestLogTitle(i), 8 - i * 17, "GameFontHighlightSmall", 1, .82, 0) end
+  QuestInfoTitleHeader = text("The Missing Ledger", -112, "GameFontNormalLarge", .95, .85, .6)
+  function QuestInfoTitleHeader:GetText() return self.text_ end
+  text("Find the ledger and return it to the clerk.", -140, "GameFontHighlightSmall", .9, .86, .78)
+  load_("IDLens"); QuestInfo_Display({ questLog = true, elements = { QuestInfo_ShowTitle } })
+  GameTooltip.shown = false; QuestLog_UpdatePartyInfoTooltip({ GetID = function() return 1 end }); crop = {420, 265, 370, 205}
 end
 S[scene]()
 -- output ---------------------------------------------------------

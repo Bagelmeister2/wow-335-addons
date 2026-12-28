@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -115,6 +115,24 @@ DOCS = {
   commands=[("/itemcode ITEM", "Print an ID. Shift-click an item to insert its link"), ("/itemcode toggle", "Turn the tooltip line on or off")],
   limits=["Looking up by typed name works only for items your client has already seen. Links always work.", "Shows item IDs only, not spell, NPC or quest IDs."],
   tests=pick(code, *range(1, 11))),
+"IDLens": dict(
+  lead="Shows NPC IDs in unit tooltips and quest IDs in the quest log and quest windows.",
+  shots=[("idlens_npc", "NPC ID in a unit tooltip. The NPC is a made-up sample."),
+         ("idlens_quest", "Quest ID on hover and after the quest title. The quests are made-up samples.")],
+  features=[
+    ("NPC tooltips", "Adds an NPC ID line when you hover over a creature or vehicle."),
+    ("Quest log", "Shows the ID when you hover over a quest, and after the title in its details."),
+    ("Quest windows", "Shows the ID after the title when you accept or turn in a quest."),
+    ("Chat links", "Adds the ID to quest links you click in chat."),
+    ("Chat commands", "Print your target's NPC ID or every quest ID in your log."),
+    ("Toggles", "NPC and quest IDs can be turned off separately.")],
+  how="A 3.3.5 creature GUID is 0xTTTTEEEEEECCCCCC in hexadecimal: type, NPC ID and spawn counter. For example, 0xF1300030390004D2 has NPC ID 0x003039 = 12345. On AzerothCore these IDs match creature_template.entry and quest_template.ID.",
+  commands=[("/idlens target", "Print your target's NPC ID"), ("/idlens quests", "Print the ID of every quest listed in your log"),
+    ("/idlens npc, quest", "Toggle NPC IDs or quest IDs")],
+  limits=["Pets have no NPC ID in their GUID, so none is shown.",
+    "When a quest is first offered, its ID appears only if the client provides GetQuestID, which was not confirmed for 3.3.5. After you accept it, the ID comes from your quest log.",
+    "Quests under collapsed headers are not listed by /idlens quests."],
+  tests=pick(ids, *range(1, 17))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

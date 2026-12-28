@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Six independent addons for the 3.3.5a client (build 12340, interface 30300).
+Seven independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -10,10 +10,11 @@ Six independent addons for the 3.3.5a client (build 12340, interface 30300).
 | LodeMap | Ore locations on the world map | `/lode` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
+| IDLens | NPC and quest IDs | `/idlens` |
 
 ## Install
 
-Copy the six addon folders into
+Copy the seven addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -37,6 +38,7 @@ testing in the game.
     PF=0 lua5.1 tests/lodemap.lua "$PWD"
     lua5.1 tests/dungeonpin.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
+    lua5.1 tests/idlens.lua "$PWD"
 
 `tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
 

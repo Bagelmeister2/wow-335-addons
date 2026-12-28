@@ -49,7 +49,7 @@ function SetMapToCurrentZone() shownZone=zone end; function GetCurrentMapZone() 
 function GetPlayerMapPosition() return pos[1],pos[2] end; function GetCursorPosition() return 350,450 end
 function GetRealZoneText() return "Dalaran" end; function ChatFrame_OpenChat(t) opened=t end
 function M:SetRotation(r) self.rot=r end; function M:GetStringWidth() return 80 end
-function hooksecurefunc(n,f) local o=_G[n]; assert(type(o)=="function",n); _G[n]=function(...) o(...); f(...) end end
+function hooksecurefunc(n,f,g) if g then local t,k,o=n,f,n[f]; assert(o,k); t[k]=function(...) o(...); g(...) end return end; local o=_G[n]; assert(type(o)=="function",n); _G[n]=function(...) o(...); f(...) end end
 for _,n in ipairs{"MoveForward","MoveBackward","StrafeLeft","StrafeRight","TurnLeft","TurnRight","MoveAndSteer","CameraOrSelectOrMove","TurnOrAction"} do _G[n.."Start"]=function() end; _G[n.."Stop"]=function() end end
 function ToggleAutoRun() end
 setmetatable(_G,{__index=function(_,k) if k:match("DB$") then return nil end error("unknown global "..k,2) end})
