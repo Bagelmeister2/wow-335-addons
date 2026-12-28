@@ -1,0 +1,546 @@
+RealmID|Which realm this server runs. Must match the ID in the login database's realm list|Realm number
+WorldServerPort|Port players use to reach the game world|Port
+BindIP|Network address the server listens on. 0.0.0.0 means all of them|IP address
+LoginDatabaseInfo|How to reach the login database. Change the default password|Host;port;user;password;database
+WorldDatabaseInfo|How to reach the world database. Change the default password|Host;port;user;password;database
+CharacterDatabaseInfo|How to reach the character database. Change the default password|Host;port;user;password;database
+LoginDatabase.WorkerThreads|Background workers for login database requests that can wait|Threads
+WorldDatabase.WorkerThreads|Background workers for world database requests that can wait|Threads
+CharacterDatabase.WorkerThreads|Background workers for character database requests that can wait|Threads
+LoginDatabase.SynchThreads|Connections for login database requests that need an answer at once|Connections
+WorldDatabase.SynchThreads|Connections for world database requests that need an answer at once|Connections
+CharacterDatabase.SynchThreads|Connections for character database requests that need an answer at once|Connections
+MaxPingTime|How often to contact the database so idle connections stay open|Minutes
+Database.Reconnect.Seconds|Wait between tries when the database cannot be reached|Seconds
+Database.Reconnect.Attempts|How many times to try reaching the database before giving up|Tries
+DataDir|Folder with the extracted game data (dbc, maps, vmaps, mmaps)|Folder
+LogsDir|Folder for log files. It must already exist|Folder. Empty = current folder
+TempDir|Folder for temporary files. It must already exist|Folder. Empty = current folder
+CMakeCommand|Where the CMake program is. Used to rebuild scripts automatically|File. Empty = found when built
+BuildDirectory|Where AzerothCore was built|Folder. Empty = found when built
+SourceDirectory|Where the AzerothCore source code is. Needed to find database updates|Folder. Empty = found when built
+MySQLExecutable|Where the mysql program is. Used to apply database updates|File. Empty = found when built
+PidFile|File that records the server's process number, for service managers|File. Empty = off
+Console.Enable|Lets you type commands in the server window|0 off, 1 on
+BeepAtStart|Beeps when startup finishes (Linux and Unix)|0 off, 1 on
+FlashAtStart|Flashes the taskbar when startup finishes (Windows)|0 off, 1 on
+Updates.EnableDatabases|Which databases are updated automatically at startup|Add up: 1 login, 2 characters, 4 world. The login server uses 1. 0 none
+Updates.AutoSetup|Fills empty databases automatically on first start|0 off, 1 on
+Updates.Redundancy|Notices when an update file has changed and applies it again|0 off, 1 on
+Updates.ArchivedRedundancy|Also checks old, archived updates. Slows startup|0 off, 1 on
+Updates.AllowRehash|Lets you mark an update as applied by leaving its checksum blank|0 off, 1 on
+Updates.CleanDeadRefMaxCount|Forgets missing update files, but only if there are no more than this many|Files
+Updates.ExceptionShutdownDelay|Pause before closing after a fatal startup error, so you can read it|Milliseconds
+Network.Threads|Threads that handle player connections|Threads
+Network.OutKBuff|Size of the operating system's send buffer per connection|Bytes. -1 = system default
+Network.OutUBuff|Memory set aside per connection for outgoing data|Bytes
+Network.MaxRecvQueuePackets|Most messages from one player that may wait. Going over disconnects them|Packets
+Network.MaxRecvQueueBytes|Most data from one player that may wait. Going over disconnects them|Bytes
+Network.MaxSendQueueBytes|Most data waiting to be sent to one player. Going over disconnects them|Bytes
+Network.PreAuthTimeout|How long a connection may stay open without logging in|Seconds. 0 off
+Network.TcpNodelay|Sends data at once for lower delay, instead of grouping it to save bandwidth|0 group, 1 send at once
+Network.EnableProxyProtocol|Needed to see players' real addresses when the server is behind a proxy that supports this|0 off, 1 on
+Network.UseSocketActivation|Lets Linux systemd open the port and start the server when needed|0 off, 1 on
+Ra.Enable|Allows remote control by telnet. Traffic is not encrypted, so keep it off the open internet|0 off, 1 on
+Ra.IP|Network address for remote control|IP address
+Ra.Port|Port for remote control|Port
+Ra.MinLevel|Lowest account level allowed to use remote control|0-3
+Ra.AllowedIPs|Only these addresses may use remote control|IP list. Empty = any
+SOAP.Enabled|Lets websites and tools send commands to the server|0 off, 1 on
+SOAP.IP|Network address for SOAP|IP address
+SOAP.Port|Port for SOAP|Port
+SOAP.AllowedIPs|Only these addresses may use SOAP|IP list. Empty = any
+TOTPMasterSecret|Secret key that protects two-step login codes. Must match the login server's. Keep it private|32 hexadecimal characters
+ThreadPool|Threads for general background work|Threads
+UseProcessors|Which processor cores the server may use|0 = system decides, or a core mask
+ProcessPriority|Runs the server ahead of other programs|0 normal, 1 high
+Compression|How hard to compress data sent to players. Higher uses more processor|1-9
+PacketLogFile|Records network traffic to a .pkt file, for developers|File. Empty = off
+LogDB.Opt.ClearInterval|How often old log entries are cleared from the database|Minutes
+LogDB.Opt.ClearTime|How long log entries stay in the database|Seconds. 1209600 = 14 days
+RecordUpdateTimeDiffInterval|How often server speed is written to the log|Milliseconds
+MinRecordUpdateTimeDiff|Only logs server speed when it is slower than this|Milliseconds
+IPLocationFile|IP2Location file used to find a player's country. Needed for country locks|File. Empty = off
+AllowLoggingIPAddressesInDatabase|Stores players' IP addresses. Turning it off helps privacy but limits IP bans|0 off, 1 on
+Allow.IP.Based.Action.Logging|Records account actions such as logins, with the IP address|0 off, 1 on
+LogSpamReports|Saves players' spam reports|0 off, 1 on
+ChatLog.Enable|Records chat to the logs|0 off, 1 on
+Appender.Console|Sends log messages to the server window|Type,level,flags,options
+Appender.Server|Sends log messages to Server.log|Type,level,flags,options
+Appender.Errors|Sends log messages to Errors.log|Type,level,flags,options
+Appender.Auth|Sends log messages to Auth.log|Type,level,flags,options
+Log.Async.Enable|Writes logs in the background, so logging slows the game less|0 off, 1 on
+Metric.Enable|Sends performance figures to an InfluxDB database, for live graphs|0 off, 1 on
+Metric.InfluxDB.Connection|How to reach InfluxDB|Host;port;database
+Metric.InfluxDB.v2|Set to 1 when using InfluxDB version 2|0 v1, 1 v2
+Metric.InfluxDB.Org|InfluxDB 2 organization|Text
+Metric.InfluxDB.Bucket|InfluxDB 2 bucket|Text
+Metric.InfluxDB.Token|InfluxDB 2 access token. Keep it private|Text
+Metric.Interval|How often performance figures are sent|Seconds
+Metric.OverallStatusInterval|How often overall server status is measured|Seconds
+BirthdayTime|The project's birthday, used by a birthday event|Unix time
+PlayerLimit|Most players online at once. Staff are not counted|Players. 0 = no limit
+World.RealmAvailability|Lets players enter the world. When off, they can still make characters|0 off, 1 on
+GameType|Realm rules shown in the realm list|0 normal, 1 PvP, 6 RP, 8 RP-PvP, 16 free-for-all PvP
+RealmZone|Realm region. Also affects which letters names may use|Number. 1 = any language, 2 = United States, 8 = English
+DBC.Locale|Language of the server's game data files|255 = detect, 0 English, 1 Korean, 2 French, 3 German, 4-5 Chinese, 6-7 Spanish, 8 Russian
+Expansion|Newest expansion the server allows|0 Classic, 1 Burning Crusade, 2 Wrath
+ClientCacheVersion|Changing this makes players' games throw away cached item and NPC data|Any new number. 0 = use the database
+SocketTimeOutTime|Disconnects players who sit idle on the character screen|Milliseconds. 900000 = 15 minutes
+SocketTimeOutTimeActive|Disconnects players in the world whose game stops responding|Milliseconds
+FarTeleportTimeout|How long a player may take to load a new map|Seconds
+MaxOverspeedPings|Suspiciously fast pings allowed before a disconnect|0 off, or 2 and up
+DisconnectToleranceInterval|How long a dropped player can return without queueing|Seconds
+EnableLoginAfterDC|Lets a dropped player log back in to a character still in the world|0 off, 1 on
+MinWorldUpdateTime|Shortest time between server updates. Raising it saves processor on quiet servers|Milliseconds
+UpdateUptimeInterval|How often uptime is saved|Minutes
+MaxCoreStuckTime|Forces a crash if the server freezes this long, so it can be restarted|Seconds. 0 off, 30 or more advised
+SaveRespawnTimeImmediately|Saves respawn timers at once, so they survive a crash|0 off, 1 on
+Server.LoginInfo|Shows the server version when a player logs in|0 off, 1 on
+ShowKickInWorld|Tells everyone when a player is kicked|0 off, 1 on
+ShowMuteInWorld|Tells everyone when a player is muted|0 off, 1 on
+ShowBanInWorld|Tells everyone when a player is banned|0 off, 1 on
+MaxWhoListReturns|Most players listed by /who. The game shows 50 at most|Players
+PreventAFKLogout|Stops the server logging out players who are away|0 off, 1 in sanctuaries, 2 everywhere
+PacketSpoof.BanMode|What to ban when faked network messages are punished with a ban|0 account, 1 IP address
+PacketSpoof.BanDuration|Length of that ban|Seconds. 0 = permanent
+Warden.Enabled|Turns on Warden, which checks players' games for cheats|0 off, 1 on
+Warden.NumMemChecks|Memory checks sent to each player per round|Checks
+Warden.NumLuaChecks|Interface script checks sent to each player per round|Checks
+Warden.NumOtherChecks|Other checks sent to each player per round|Checks
+Warden.ClientResponseDelay|Disconnects a player whose game does not answer a check in time|Seconds
+Warden.ClientCheckHoldOff|Pause between rounds of checks. Lower means more traffic|Seconds
+Warden.ClientCheckFailAction|What happens when a check fails|0 log only, 1 kick, 2 ban
+Warden.BanDuration|Length of a Warden ban|Seconds. 86400 = 1 day
+AutoBroadcast.On|Shows your automatic messages at regular times|0 off, 1 on
+AutoBroadcast.Center|Where automatic messages appear|0 chat, 1 middle of screen, 2 both
+AutoBroadcast.Timer|Time between automatic messages|Milliseconds. 60000 = 1 minute
+AutoBroadcast.MinDisableLevel|Character level at which players may turn these messages off|Level. 0 = never
+Visibility.GroupMode|Whose stealthed or invisible friends a player can see|0 party, 1 raid, 2 whole faction
+Visibility.Distance.Continents|How far players can see others in the open world|Yards
+Visibility.Distance.Instances|How far players can see others in dungeons and raids|Yards
+Visibility.Distance.BGArenas|How far players can see others in battlegrounds and arenas|Yards
+Visibility.ObjectSparkles|Makes objects needed for a quest sparkle|0 off, 1 on
+Visibility.ObjectQuestMarkers|Shows quest marks above objects that give quests|0 off, 1 on
+MapUpdateInterval|Time between updates of each map|Milliseconds
+MapUpdate.Threads|Threads that update maps. More can help busy servers|Threads
+MoveMaps.Enable|Lets NPCs find paths around obstacles. Needs the mmaps data|0 off, 1 on
+vmap.enableLOS|Stops spells and sight passing through walls. Needs the vmaps data|0 off, 1 on
+vmap.enableHeight|Uses the vmaps data to find the ground, such as floors inside buildings|0 off, 1 on
+vmap.petLOS|Stops pets attacking through walls|0 off, 1 on
+vmap.BlizzlikePvPLOS|Lets battleground scenery such as tree stumps block sight, as on the original servers|0 off, 1 on
+vmap.BlizzlikeLOSInOpenWorld|Uses the original sight rules for scenery in the open world|0 off, 1 on
+vmap.enableIndoorCheck|Removes mounts and other outdoor effects when players go indoors|0 off, 1 on
+DetectPosCollision|Stops charges, summons and similar moves ending inside a wall|0 off, 1 on
+CheckGameObjectLoS|Lets doors and chests block sight. Uses a little more processor|0 off, 1 on
+PreloadAllNonInstancedMapGrids|Loads the whole world at startup. Uses about 9 GB more memory and starts slowly|0 off, 1 on
+DontCacheRandomMovementPaths|Stops remembering paths of wandering NPCs. Saves memory but uses more processor|0 remember, 1 do not
+ActivateWeather|Turns on rain, snow and storms|0 off, 1 on
+ChangeWeatherInterval|How often the weather can change|Milliseconds. 600000 = 10 minutes
+AllowTickets|Lets players send support tickets|0 off, 1 on
+LevelReq.Ticket|Character level needed to send a ticket|Level
+DeletedCharacterTicketTrace|Keeps tickets from deleted characters|0 off, 1 on
+AllowPlayerCommands|Lets normal players use the commands open to them|0 off, 1 on
+Command.LookupMaxResults|Most results shown by a .lookup command|Results. 0 = no limit
+Die.Command.Mode|Stops enemies killed with .die from giving loot|0 off, 1 on
+GM.LoginState|Whether GM mode is on when a GM logs in|0 off, 1 on, 2 as last time
+GM.Visible|Whether players can see a GM who logs in|0 hidden, 1 visible, 2 as last time
+GM.Chat|Whether the GM chat tag is on when a GM logs in|0 off, 1 on, 2 as last time
+GM.WhisperingTo|Whether a GM accepts whispers when logging in|0 no, 1 yes, 2 as last time
+GM.InGMList.Level|Highest staff level shown in the list of online GMs|0-3
+GM.InWhoList.Level|Highest staff level shown by /who|0-3
+GM.StartLevel|Level of new characters on GM accounts|Level
+GM.AllowInvite|Lets players invite GMs to groups|0 off, 1 on
+GM.AllowFriend|Lets players add GMs as friends|0 off, 1 on
+GM.LowerSecurity|Lets lower staff use commands on higher staff|0 off, 1 on
+GM.TicketSystem.ChanceOfGMSurvey|Chance that a player is asked for feedback after a ticket|Percent
+DisableWaterBreath|Lowest account level that can breathe underwater|0 everyone, 1-3 staff level, 4 nobody
+AllFlightPaths|New characters know every flight path, for both factions|0 off, 1 on
+TaxiFlightSpeed|Speed of flight path rides|Yards per second, up to 50
+InstantFlightPaths|Skips the ride and takes players straight there|0 off, 1 on, 2 players choose at the flight master
+AlwaysMaxSkillForLevel|Raises all skills to the maximum for the player's level|0 off, 1 on
+AlwaysMaxWeaponSkill|Raises weapon and defense skills to the maximum for the level|0 off, 1 on
+PlayerStart.AllReputation|New characters start with high reputation with many factions|0 off, 1 on
+PlayerStart.CustomSpells|Gives new characters the extra spells you list in the database|0 off, 1 on
+PlayerStart.MapsExplored|New characters start with every map revealed|0 off, 1 on
+Trial.LevelCap|Highest level for trial accounts|Level. 0 = no cap
+Trial.MoneyCap|Most money a trial account can hold|Copper. 100000 = 10 gold
+Trial.TradeSkillCap|Highest profession skill for trial accounts|Skill level
+Trial.Restriction.Chat|Limits whispers, channels and guild chat for trial accounts|0 off, 1 on
+Trial.Restriction.Mail|Stops trial accounts sending mail|0 off, 1 on
+Trial.Restriction.Trade|Stops trial accounts trading|0 off, 1 on
+Trial.Restriction.Auction|Stops trial accounts using the auction house|0 off, 1 on
+Trial.Restriction.Party|Limits which groups trial accounts can start or join|0 off, 1 on
+Trial.Restriction.Guild|Stops trial accounts joining or creating guilds|0 off, 1 on
+Trial.Restriction.Queue|Always makes trial accounts wait in the login queue|0 off, 1 on
+PlayerSaveInterval|How often each character is saved|Milliseconds. 900000 = 15 minutes
+PlayerSave.Stats.MinLevel|Saves character stats for websites, from this level up|Level. 0 = off
+PlayerSave.Stats.SaveOnlyOnLogout|Saves those stats only at logout|0 every save, 1 logout only
+PlayerSave.AdditionalSaves|Saves some data soon after important changes, not just at the next save|Add up: 1 good loot and money, 2 quests, 4 achievements. 0 off
+CleanCharacterDB|Removes invalid skills, spells, talents and achievements at startup|0 off, 1 on
+PersistentCharacterCleanFlags|Which of those cleanups stay on for later startups|Mask. 0 none
+ValidateSkillLearnedBySpells|Removes spells a character's race or class should not have|0 off, 1 on
+CharDelete.Method|What deleting a character does|0 erase, 1 hide so it can be restored
+CharDelete.MinLevel|Lowest level at which characters are hidden instead of erased|Level. 0 = all
+CharDelete.KeepDays|How long hidden characters are kept before they are erased|Days
+MinPlayerName|Shortest character name|1-12 letters
+MinPetName|Shortest pet name|1-12 letters
+DeclinedNames|Allows Russian grammatical name forms|0 off, 1 on
+StrictNames.Reserved|Blocks names on the game's reserved list|0 off, 1 on
+StrictNames.Profanity|Blocks names on the game's bad word list|0 off, 1 on
+StrictPlayerNames|Which letters character names may use|0 basic check, 1 Latin only, 2 realm region, 3 Latin plus server language
+StrictPetNames|Which letters pet names may use|0 basic check, 1 Latin only, 2 realm region, 3 Latin plus server language
+CharacterCreating.Disabled|Stops new characters for a faction|0 none, 1 Alliance, 2 Horde, 3 both
+CharacterCreating.Disabled.RaceMask|Stops new characters of chosen races|Race mask. 0 none
+CharacterCreating.Disabled.ClassMask|Stops new characters of chosen classes|Class mask. 0 none
+CharactersPerAccount|Most characters per account on all realms together|Characters
+CharactersPerRealm|Most characters per account on this realm|Characters
+HeroicCharactersPerRealm|Most death knights per account on this realm|Characters
+CharacterCreating.MinLevelForHeroicCharacter|Level needed on another character before making a death knight|Level. 0 = none
+StartPlayerLevel|Level of new characters|Level
+StartHeroicPlayerLevel|Level of new death knights|Level
+SkipCinematics|Skips the intro movie for new characters|0 show, 1 show once per race, 2 skip
+StartPlayerMoney|Money new characters start with|Copper. 10000 = 1 gold
+StartHeroicPlayerMoney|Money new death knights start with|Copper. 10000 = 1 gold
+PlayerStart.String|Welcome message for brand new characters|Text. Empty = none
+EnablePlayerSettings|Lets players save personal options, such as muting announcements|0 off, 1 on
+MaxPlayerLevel|Highest level players can reach. Above 80 needs extra data, and above 100 is not advised|1-255
+MinDualSpecLevel|Level needed for dual talent specialization|Level
+WaterBreath.Timer|How long players can hold their breath|Milliseconds. 180000 = 3 minutes
+EnableLowLevelRegenBoost|Players under level 15 recover health and mana much faster|0 off, 1 on
+Rate.MoveSpeed.Player|Player movement speed|Multiplier
+Rate.MoveSpeed.NPC|NPC movement speed|Multiplier
+Rate.Damage.Fall|Damage from falling|Multiplier
+Rate.Talent|Talent points earned|Multiplier
+Rate.Talent.Pet|Pet talent points earned|Multiplier
+Rate.Health|Health recovery|Multiplier
+Rate.Mana|Mana recovery|Multiplier
+Rate.Rage.Income|Rage gained|Multiplier
+Rate.Rage.Loss|How fast rage fades|Multiplier
+Rate.RunicPower.Income|Runic power gained|Multiplier
+Rate.RunicPower.Loss|How fast runic power fades|Multiplier
+Rate.Focus|Pet focus recovery|Multiplier
+Rate.Energy|Energy recovery|Multiplier
+Rate.Rest.InGame|Rested bonus gained while online in an inn or city|Multiplier
+Rate.Rest.Offline.InTavernOrCity|Rested bonus gained while logged out in an inn or city|Multiplier
+Rate.Rest.Offline.InWilderness|Rested bonus gained while logged out elsewhere|Multiplier
+Rate.Rest.MaxBonus|Most rested bonus a player can store|Levels of experience
+Rate.MissChanceMultiplier.TargetCreature|Extra miss chance for each level against creatures 3 or more levels higher|Percent per level
+Rate.MissChanceMultiplier.TargetPlayer|Extra miss chance for each level against players 3 or more levels higher|Percent per level
+Rate.MissChanceMultiplier.OnlyAffectsPlayer|Applies those two settings to players only, not to NPCs|0 everyone, 1 players only
+LevelReq.Trade|Level needed to trade|Level
+NoResetTalentsCost|Makes talent resets free|0 off, 1 free
+ToggleXP.Cost|Price to turn experience gain on or off|Copper. 100000 = 10 gold
+SpellQueue.Enabled|Remembers a spell pressed slightly early and casts it as soon as possible|0 off, 1 on
+SpellQueue.Window|How early a spell can be pressed|Milliseconds
+Achievement.RealmFirstKillWindow|How long other groups can still share a realm-first kill|Seconds
+Achievement.RealmFirstRaceLimitOnePerCharacter|One realm-first race achievement per character, even after race changes|0 off, 1 on
+MaxPrimaryTradeSkill|Main professions a character can learn|0-11
+SkillChance.Prospecting|Lets prospecting raise jewelcrafting skill|0 off, 1 on
+SkillChance.Milling|Lets milling raise inscription skill|0 off, 1 on
+Rate.Skill.Discovery|Chance to discover new recipes|Multiplier
+SkillGain.Crafting|Skill points per crafting skill-up|Points
+SkillGain.Defense|Skill points per defense skill-up|Points
+SkillGain.Gathering|Skill points per gathering skill-up|Points
+SkillGain.Weapon|Skill points per weapon skill-up|Points
+SkillChance.Orange|Skill-up chance on orange recipes|Percent
+SkillChance.Yellow|Skill-up chance on yellow recipes|Percent
+SkillChance.Green|Skill-up chance on green recipes|Percent
+SkillChance.Grey|Skill-up chance on gray recipes|Percent
+SkillChance.MiningSteps|Makes mining skill-ups rarer as skill rises, in steps|Skill points per step, such as 75. 0 off
+SkillChance.SkinningSteps|Makes skinning skill-ups rarer as skill rises, in steps|Skill points per step, such as 75. 0 off
+Stats.Limits.Enable|Turns on the four limits below it|0 off, 1 on
+Stats.Limits.Dodge|Highest dodge chance|Percent
+Stats.Limits.Parry|Highest parry chance|Percent
+Stats.Limits.Block|Highest block chance|Percent
+Stats.Limits.Crit|Highest critical strike chance|Percent
+Rate.Reputation.Gain|All reputation gains|Multiplier
+Rate.Reputation.LowLevel.Kill|Reputation from low-level (gray) enemies|Multiplier
+Rate.Reputation.LowLevel.Quest|Reputation from low-level quests|Multiplier
+Rate.Reputation.RecruitAFriendBonus|Extra reputation for Recruit-A-Friend pairs. 0.1 is 10% more|Fraction
+Rate.Reputation.Gain.WSG|Reputation from Warsong Gulch, on top of the general rate|Multiplier
+Rate.Reputation.Gain.AB|Reputation from Arathi Basin, on top of the general rate|Multiplier
+Rate.Reputation.Gain.AV|Reputation from Alterac Valley, on top of the general rate|Multiplier
+MaxGroupXPDistance|How close group members must be to share experience|Yards
+Rate.XP.Kill|Experience from kills|Multiplier
+Rate.XP.Quest|Experience from quests|Multiplier
+Rate.XP.Quest.DF|Experience from dungeon finder reward quests|Multiplier
+Rate.XP.Explore|Experience from exploring|Multiplier
+Rate.XP.Pet|Experience for hunter pets|Multiplier
+Rate.XP.BattlegroundBonus|Experience from battleground goals, such as flags and bases|Multiplier
+Rate.Pet.LevelXP|Experience a pet needs per level, as a share of what a player needs|Fraction. Lower = faster
+MaxHonorPoints|Most honor a character can hold|Points
+MaxHonorPointsMoneyPerPoint|Pays players for honor above the limit|Copper per point. 0 off
+StartHonorPoints|Honor new characters start with|Points
+HonorPointsAfterDuel|Honor for winning a duel|Points
+Rate.Honor|Honor gained|Multiplier
+MaxArenaPoints|Most arena points a character can hold|Points
+StartArenaPoints|Arena points new characters start with|Points
+Arena.LegacyArenaPoints|Uses the older points formula for low ratings in seasons 1 to 5|0 off, 1 on
+Rate.ArenaPoints|All arena points gained|Multiplier
+Rate.ArenaPoints2v2|Share of arena points for 2v2 teams|Multiplier
+Rate.ArenaPoints3v3|Share of arena points for 3v3 teams|Multiplier
+PvPToken.Enable|Gives an item for each honorable player kill|0 off, 1 on
+PvPToken.MapAllowType|Where that item can be earned|1 battlegrounds and free-for-all areas, 2 free-for-all, 3 battlegrounds, 4 everywhere
+PvPToken.ItemID|Which item is given. 29434 is Badge of Justice|Item ID
+PvPToken.ItemCount|How many are given|Items
+DurabilityLoss.InPvP|Gear takes damage when a player kills you|0 off, 1 on
+DurabilityLoss.OnDeath|Durability lost when you die. The game always says 10%|Percent
+DurabilityLoss.OnSpiritResurrect|Durability lost when a spirit healer revives you|Percent
+DurabilityLossChance.Damage|Chance for a hit to wear down one item|Percent. 0.5 = about 1 in 200
+Death.SicknessLevel|Level at which spirit healers start to cause resurrection sickness|Level. Above the level cap = off
+Death.CorpseReclaimDelay.PvP|Longer wait to return to your body after repeated PvP deaths|0 off, 1 on
+Death.CorpseReclaimDelay.PvE|Longer wait to return to your body after repeated PvE deaths|0 off, 1 on
+Death.Bones.World|Leaves bones behind after reviving in the world or an instance|0 off, 1 on
+Death.Bones.BattlegroundOrArena|Leaves bones behind after reviving in battlegrounds and arenas|0 off, 1 on
+Pet.RankMod.Health|Applies the creature health rates to pets as well|0 off, 1 on
+ItemDelete.Method|Keeps a copy of deleted items so GMs can restore them|0 off, 1 on
+ItemDelete.Vendor|Also keeps items sold to vendors|0 off, 1 on
+ItemDelete.Disenchant|Also keeps items that were disenchanted|0 off, 1 on
+ItemDelete.Quality|Lowest quality to keep|0 gray, 1 white, 2 green, 3 blue, 4 purple, 5 orange
+ItemDelete.ItemLevel|Lowest item level to keep|Item level
+ItemDelete.KeepDays|How long kept items stay in the database|Days. 0 = forever
+DBC.EnforceItemAttributes|Uses the game's own data for basic item facts, even if the database differs. Turn off for custom changes|0 off, 1 on
+Rate.Drop.Item.Referenced|Chance for shared loot lists to drop|Multiplier
+Rate.Drop.Money|Money dropped|Multiplier
+Rate.Drop.Item.ReferencedAmount|Number of items from shared loot lists. Many raid bosses drop more|Multiplier
+Rate.Drop.Item.GroupAmount|Number of items from grouped loot. Many dungeon bosses drop more|Multiplier
+Rate.Mining.DropAmount|Items per mined node|Multiplier
+Rate.Herbalism.DropAmount|Items per gathered herb|Multiplier
+Rate.Skinning.DropAmount|Items per skinned creature|Multiplier
+Rate.Fishing.DropAmount|Items per catch|Multiplier
+Rate.Milling.DropAmount|Items per milling|Multiplier
+Rate.Prospecting.DropAmount|Items per prospecting|Multiplier
+Rate.Disenchanting.DropAmount|Items per disenchant|Multiplier
+Rate.Pickpocketing.DropAmount|Items per pickpocket|Multiplier
+LootNeedBeforeGreedILvlRestriction|Item level at which players may not roll Need on armor below their armor type|Item level. 0 off
+Item.SetItemTradeable|Lets raid members trade soulbound loot to each other for 2 hours|0 off, 1 on
+Quests.EnableQuestTracker|Records finished and abandoned quests, to help find broken ones|0 off, 1 on
+QuestPOI.Enabled|Shows quest areas on the map|0 off, 1 on
+Quests.LowLevelHideDiff|Hides the mark on quests this many levels below the player|Levels. -1 = always show
+Quests.HighLevelHideDiff|Hides the mark on quests this many levels above the player|Levels. -1 = always show
+Quests.IgnoreRaid|Lets players finish normal quests in a raid group|0 off, 1 on
+Quests.IgnoreAutoAccept|Players must accept every quest themselves|0 off, 1 on
+Quests.IgnoreAutoComplete|Players must hand in every quest themselves|0 off, 1 on
+Rate.RewardQuestMoney|Money from quests|Multiplier
+Rate.RewardBonusMoney|Extra quest money paid at the highest level|Multiplier
+MonsterSight|Farthest any enemy can notice a player|Yards
+Rate.Creature.Aggro|How close players can get before enemies attack|Multiplier. 0 = never attack first
+CreatureFamilyFleeAssistanceRadius|How far a fleeing enemy looks for help|Yards. 0 off
+CreatureLeashRadius|How far an enemy chases before giving up|Yards. 0 off
+CreatureFamilyAssistanceRadius|How close allies must be to join a fight|Yards. 0 off
+CreatureFamilyAssistanceDelay|Wait before an enemy calls for help|Milliseconds
+CreatureFamilyAssistancePeriod|Wait between calls for help|Milliseconds. 0 off
+CreatureFamilyFleeDelay|How long an enemy flees if it finds no help|Milliseconds
+WorldBossLevelDiff|How many levels above the player a boss counts as|Levels
+Rate.Corpse.Decay.Looted|Share of the remaining time a body stays after looting|Multiplier
+ListenRange.Say|How far NPC speech can be heard|Yards
+ListenRange.TextEmote|How far NPC emotes can be seen|Yards
+ListenRange.Yell|How far NPC yells can be heard|Yards
+Creature.RepositionAgainstNpcs|Lets NPCs move around each other in NPC fights|0 off, 1 on
+Creature.MovingStopTimeForPlayer|How long an NPC stands still after a player talks to it|Milliseconds. 180000 = 3 minutes
+NpcRegenHPIfTargetIsUnreachable|Raid enemies heal if they cannot reach their target. Turn off if paths are faulty|0 off, 1 on
+Creature.Instance.TeleportToUnreachableTarget|Normal dungeon enemies teleport to a target they cannot reach|0 off, 1 on
+Creatures.CustomIDs|NPCs whose menus come from custom code, so missing menus are not reported as errors|NPC IDs separated by commas
+Rate.RepairCost|Price of repairs|Multiplier
+LeaveGroupOnLogout.Enabled|Removes players from a party when they log out|0 off, 1 on
+Group.LeaderOfflineTimer.Party|How long a party leader can be offline before someone else leads|Seconds. 0 off
+Group.LeaderOfflineTimer.Raid|How long a raid leader can be offline before someone else leads|Seconds. 0 off
+Group.Raid.LevelRestriction|Level needed to be in a raid group|Level, 10 or more
+Group.RandomRollMaximum|Highest number /roll accepts|Up to 1000000
+Instance.IgnoreLevel|Lets players enter instances below the required level|0 off, 1 on
+Instance.IgnoreRaid|Lets players enter raids without a raid group|0 off, 1 on
+Instance.ResetTimeHour|Hour when raids and heroics reset|0-23
+Instance.ResetTimeRelativeTimestamp|Base date for raid resets on the in-game calendar. Rarely needs changing|Unix time
+Rate.InstanceResetTime|Time between raid and heroic resets|Multiplier. Higher = longer
+Instance.UnloadDelay|How long an empty instance stays in memory|Milliseconds. 1800000 = 30 minutes
+AccountInstancesPerHour|New instances an account can enter each hour|Instances
+Instance.SharedNormalHeroicId|Normal and Heroic share a lockout in Icecrown Citadel and Ruby Sanctum|0 off, 1 on
+DungeonAccessRequirements.PrintMode|How much players are told when they cannot enter|0 little, 1 one reason at a time, 2 everything
+DungeonAccessRequirements.PortalAvgIlevelCheck|Also checks average item level at the entrance|0 off, 1 on
+DungeonAccessRequirements.OptionalStringID|Adds your own message when entry is refused|Text ID. 0 none
+CAIS.Enable|Limits rewards after long play sessions, as Chinese realms did|0 off, 1 on
+JoinBGAndLFG.Enable|Lets players queue for battlegrounds and dungeons together|0 off, 1 on
+LFG.MailItemOnFullInventory|Mails won loot when the winner's bags are full|Add up: 1 dungeon finder, 2 any group, 4 raids. 0 off
+DungeonFinder.OptionsMask|Which group finder features are on|Add up: 1 dungeon finder, 2 raid browser, 4 holiday bosses. 0 off
+LFG.Location.All|Makes the LookingForGroup chat channel available everywhere, not just in cities|0 off, 1 on
+LFG.MaxKickCount|Most players a dungeon finder group can vote out|0-3
+LFG.KickPreventionTimer|How long new members are safe from being voted out|Seconds. 900 = 15 minutes
+DungeonAccessRequirements.LFGLevelDBCOverride|Uses your database's level limits in the dungeon finder list|0 off, 1 on
+DungeonFinder.CastDeserter|Penalizes players who leave a dungeon early|0 off, 1 on
+DungeonFinder.AllowCompleted|Lets players queue for heroics they have already done that day|0 off, 1 on
+DungeonFinder.DungeonSelectionCooldown|Avoids giving the same random dungeon again for this long|Minutes. 0 off
+MinCharterName|Shortest guild or arena team name|1-24 letters
+StrictCharterNames|Which letters guild and arena team names may use|0 basic check, 1 Latin only, 2 realm region, 3 Latin plus server language
+Guild.EventLogRecordsCount|Events kept in each guild's log|Entries
+Guild.ResetHour|Hour when guild bank withdrawal limits reset|0-23
+Guild.BankEventLogRecordsCount|Entries kept in each guild bank log|Entries
+MinPetitionSigns|Signatures needed to create a guild|0-9
+Guild.CharterCost|Price of a guild charter|Copper. 1000 = 10 silver
+Guild.AllowMultipleGuildMaster|Allows more than one guild master, set with .guild rank|0 off, 1 on
+Guild.BankInitialTabs|Free guild bank tabs for new guilds|0-6
+Guild.MemberLimit|Most members in a guild|Members. 0 = no limit
+FFAPvPTimer|How long free-for-all PvP lasts after leaving the area|Seconds
+OutdoorPvPCaptureRate|How fast outdoor PvP towers are captured|Multiplier
+Wintergrasp.Enable|Turns on Wintergrasp battles|0 off, 1 on
+Wintergrasp.PlayerMax|Most players per side|Players
+Wintergrasp.PlayerMin|Players needed per side|Players
+Wintergrasp.PlayerMinLvl|Level needed to take part|Level
+Wintergrasp.BattleTimer|Length of a battle|Minutes
+Wintergrasp.NoBattleTimer|Time between battles|Minutes
+Wintergrasp.CrashRestartTimer|Wait before restarting a battle the server crashed in|Minutes
+Wintergrasp.SkipBattleSessionCount|Skips a battle when more players than this are online|Players. 0 off
+Wintergrasp.KickVoAPlayers|Clears Vault of Archavon before a battle|0 off, 1 on
+Wintergrasp.EssenceBothFactions|Gives both factions the reward buff between battles|0 winner only, 1 both
+Wintergrasp.DeferShutdownTimer|Delays a planned restart until a running battle ends, plus this much extra time|Minutes. 0 off
+Battleground.PrepTime|Waiting time before a battleground starts|Seconds
+Battleground.CastDeserter|Penalizes players who leave early|0 off, 1 on
+Battleground.QueueAnnouncer.Enable|Announces battleground queues in chat|0 off, 1 on
+Battleground.QueueAnnouncer.Limit.MinLevel|From this level, announces only when enough players are queued|Level. 0 off
+Battleground.QueueAnnouncer.Limit.MinPlayers|How many queued players that needs|Players
+Battleground.QueueAnnouncer.SpamProtection.Delay|Wait before announcing the same player again|Seconds
+Battleground.QueueAnnouncer.PlayerOnly|Who sees queue announcements|0 everyone, 1 queued players only
+Battleground.QueueAnnouncer.Timed|Announces at regular times instead of each time someone joins|0 off, 1 on
+Battleground.QueueAnnouncer.Timer|Time between those announcements|Milliseconds
+Battleground.PrematureFinishTimer|Ends a match this long after one team has too few players|Milliseconds. 0 off
+Battleground.PremadeGroupWaitForMatch|How long a premade group waits for another premade|Milliseconds. 0 off
+Battleground.GiveXPForKills|Gives experience for player kills in battlegrounds|0 off, 1 on
+Battleground.Random.ResetHour|Hour when the first-win bonus resets|0-23
+Battleground.StoreStatistics.Enable|Saves battleground scores|0 off, 1 on
+Battleground.TrackDeserters.Enable|Records players who leave battlegrounds|0 off, 1 on
+Battleground.InvitationType|How teams are balanced|0 fill quickly, 1 limit the difference, 2 even teams
+Battleground.WaitForPendingInvites|Fills a waiting match before opening another|0 off, 1 on
+Battleground.ReportAFK.Timer|Minutes into a match before players can report someone as away|Minutes
+Battleground.ReportAFK|Reports needed to remove an away player|1-9
+Battleground.DisableQuestShareInBG|Blocks quest sharing in battlegrounds|0 off, 1 on
+Battleground.DisableReadyCheckInBG|Blocks ready checks in battlegrounds|0 off, 1 on
+Battleground.RewardWinnerHonorFirst|Honor for the first random battleground win of the day|Honorable kills' worth
+Battleground.RewardWinnerArenaFirst|Arena points for the first random battleground win of the day|Points
+Battleground.RewardWinnerHonorLast|Honor for later wins that day|Honorable kills' worth
+Battleground.RewardWinnerArenaLast|Arena points for later wins that day|Points
+Battleground.RewardLoserHonorFirst|Honor for losing, before the first win of the day|Honorable kills' worth
+Battleground.RewardLoserHonorLast|Honor for losing, after the first win of the day|Honorable kills' worth
+Battleground.PlayerRespawn|Time between spirit healer revivals|Seconds
+Battleground.RestorationBuffRespawn|Return time of the healing power-up|Seconds
+Battleground.BerserkingBuffRespawn|Return time of the damage power-up|Seconds
+Battleground.SpeedBuffRespawn|Return time of the speed power-up|Seconds
+Battleground.Override.LowLevels.MinPlayers|Players needed per team below the highest level, in every battleground|Players. 0 = use the database
+Battleground.Random.CheckMapMinPlayers|Random battlegrounds skip maps that need more players than are available|0 off, 1 on
+Battleground.Warsong.Flags|Flags needed to win Warsong Gulch|Flags
+Battleground.Arathi.CapturePoints|Points needed to win Arathi Basin|Points
+Battleground.Alterac.Reinforcements|Reinforcements per team in Alterac Valley|Reinforcements
+Battleground.Alterac.ReputationOnBossDeath|Reputation for killing the enemy general in Alterac Valley|Reputation
+Battleground.EyeOfTheStorm.CapturePoints|Points needed to win Eye of the Storm|Points
+Arena.PrepTime|Waiting time before an arena match starts|Seconds
+Arena.MaxRatingDifference|Largest rating gap between matched teams|Rating
+Arena.RatingDiscardTimer|After waiting this long, a team can face any rating|Milliseconds
+Arena.PreviousOpponentsDiscardTimer|How long a team avoids facing the same opponents again|Milliseconds. 0 off
+Arena.AutoDistributePoints|Pays out arena points automatically|0 off, 1 on
+Arena.AutoDistributeInterval|Days between automatic payouts|Days
+Arena.GamesRequired|Matches a team must play to earn points|Matches
+Arena.QueueAnnouncer.Enable|Announces arena queues in chat|0 off, 1 on
+Arena.QueueAnnouncer.PlayerOnly|Who sees arena announcements|0 everyone, 1 queued players only
+Arena.QueueAnnouncer.Detail|What announcements say about teams|0 nothing, 1 rating, 2 name, 3 both
+Arena.Commentator.Enable|Allows the game's built-in arena viewing mode|0 off, 1 on
+Arena.ArenaStartRating|Rating of new teams from season 6|Rating
+Arena.LegacyArenaStartRating|Rating of new teams in seasons 1 to 5|Rating
+Arena.ArenaStartPersonalRating|Personal rating when joining a team|Rating
+Arena.ArenaStartMatchmakerRating|Hidden matchmaking rating of new players|Rating
+Arena.ArenaWinRatingModifier1|Rating gained for a win below 1300. Higher gives more|Points
+Arena.ArenaWinRatingModifier2|Rating gained for a win at 1300 or above. Higher gives more|Points
+Arena.ArenaLoseRatingModifier|Rating lost for a defeat. Higher takes more|Points
+Arena.ArenaMatchmakerRatingModifier|How fast the hidden rating changes|Points
+ArenaTeam.CharterCost.2v2|Price of a 2v2 charter|Copper. 800000 = 80 gold
+ArenaTeam.CharterCost.3v3|Price of a 3v3 charter|Copper. 1200000 = 120 gold
+ArenaTeam.CharterCost.5v5|Price of a 5v5 charter|Copper. 2000000 = 200 gold
+MaxAllowedMMRDrop|Limits how far players can lower their hidden rating by losing on purpose|Rating
+MailDeliveryDelay|Delivery time for mail with items|Seconds. 3600 = 1 hour
+Mail.PushInboxOnDelivery|Updates an open mailbox as soon as mail arrives|0 off, 1 on
+Mail.AutoRefillInbox|Shows more waiting mail after a letter is removed|Milliseconds. 0 off, 500 advised
+LevelReq.Mail|Level needed to use mail|Level
+IsContinentTransport.Enabled|Runs ships and zeppelins|0 off, 1 on
+IsPreloadedContinentTransport.Enabled|Loads ship and zeppelin routes in advance. Uses much more memory|0 off, 1 on
+StrictChannelNames|Which letters channel names may use|0 basic check, 1 Latin only, 2 realm region, 3 Latin plus server language
+AddonChannel|Lets addons talk to each other. DungeonPin's server mode needs it on|0 off, 1 on
+ChatFakeMessagePreventing|Removes extra spaces that can be used to fake messages|0 off, 1 on
+ChatStrictLinkChecking.Severity|How carefully item and spell links in chat are checked|0 basic, 1 strict, -1 loose
+ChatStrictLinkChecking.Kick|What to do about faulty links|0 ignore the message, 1 also kick
+ChatFlood.MessageCount|Messages allowed before a short mute|Messages. 0 off
+ChatFlood.MessageDelay|Messages closer together than this count toward that limit|Seconds
+ChatFlood.AddonMessageCount|Addon messages allowed before a short mute|Messages. 0 off
+ChatFlood.AddonMessageDelay|Addon messages closer together than this count toward that limit|Seconds
+ChatFlood.MuteTime|Length of that mute|Seconds
+Chat.MuteFirstLogin|New characters must play for a while before chatting publicly|0 off, 1 on
+Chat.MuteTimeFirstLogin|How long they must play|Minutes
+Channel.RestrictedLfg|Only players using the group tool can use the LookingForGroup channel|0 off, 1 on
+Channel.SilentlyGMJoin|GMs join channels without an announcement|0 off, 1 on
+ChatLevelReq.Channel|Level needed to talk in channels|Level
+ChatLevelReq.Whisper|Level needed to whisper|Level
+ChatLevelReq.Say|Level needed to say, yell or emote|Level
+PartyLevelReq|Level needed to invite players who are not friends|Level
+PreserveCustomChannels|Remembers players' own channels after everyone leaves|0 off, 1 on
+PreserveCustomChannelDuration|Deletes channels unused for this long|Days. 0 = never
+ChatFilter.Whisper|Applies your word filter to whispers|0 off, 1 on
+ChatFilter.Say|Applies your word filter to say|0 off, 1 on
+ChatFilter.Yell|Applies your word filter to yells|0 off, 1 on
+ChatFilter.Emote|Applies your word filter to emotes|0 off, 1 on
+AllowTwoSide.Accounts|Allows Alliance and Horde characters on one account on PvP realms|0 off, 1 on
+AllowTwoSide.Interaction.Calendar|Lets factions invite each other to calendar events|0 off, 1 on
+AllowTwoSide.Interaction.Chat|Lets factions understand each other's speech|0 off, 1 on
+AllowTwoSide.Interaction.RacialLanguages|Still lets players speak racial languages when factions can chat|0 off, 1 on
+AllowTwoSide.Interaction.RacialLanguages.Warning|Tells players when their racial language was changed to a shared one|0 off, 1 on
+AllowTwoSide.Interaction.Channel|Lets factions share chat channels|0 off, 1 on
+AllowTwoSide.Interaction.Group|Lets factions group together|0 off, 1 on
+AllowTwoSide.Interaction.Guild|Lets factions join the same guild|0 off, 1 on
+AllowTwoSide.Interaction.Arena|Lets factions join the same arena team|0 off, 1 on
+AllowTwoSide.Interaction.Auction|Makes one auction house for both factions, with neutral fees|0 off, 1 on
+TalentsInspecting|Lets players inspect enemy faction talents|0 off, 1 on
+ChangeFaction.MaxMoney|Most money a character may hold when changing faction|Copper. 0 = no limit
+RecruitAFriend.MaxLevel|Level at which the Recruit-A-Friend bonus ends|Level
+RecruitAFriend.MaxDifference|Largest level gap for the bonus|Levels
+MaxRecruitAFriendBonusDistance|How close the pair must be|Yards
+Calendar.DeleteOldEventsHour|Hour when old calendar events are deleted|0-23
+Event.Announce|Announces when world events start|0 off, 1 on
+Sunsreach.CounterMax|Progress needed for each stage of the Sun's Reach event|Count
+ScourgeInvasion.CounterFirst|Battles won to reach the invasion's first stage|Count
+ScourgeInvasion.CounterSecond|Battles won to reach the invasion's second stage|Count
+ScourgeInvasion.CounterThird|Battles won to reach the invasion's third stage|Count
+AuctionHouse.WorkerThreads|Threads that handle auction searches|Threads
+LevelReq.Auction|Level needed to use the auction house|Level
+Rate.Auction.Time|How long auctions last|Multiplier
+Rate.Auction.Deposit|Deposit for listing an item|Multiplier
+Rate.Auction.Cut|Fee taken from a sale|Multiplier
+PlayerDump.Dir|Folder for character files made with .pdump|Folder. Empty = server folder
+PlayerDump.DisallowPaths|Stops .pdump using other folders. Safer on|0 off, 1 on
+PlayerDump.DisallowOverwrite|Stops .pdump replacing files|0 off, 1 on
+ICC.Buff.Alliance|Strength of the Alliance's Icecrown Citadel buff|Spell ID. 0 none
+ICC.Buff.Horde|Strength of the Horde's Icecrown Citadel buff|Spell ID. 0 none
+WipeGunshipBlizzlike.Enable|Fails the Gunship fight if nobody is left on deck|0 off, 1 on
+Minigob.Manabonk.Enable|Lets Minigob Manabonk visit Dalaran and turn mages into sheep|0 off, 1 on
+Calculate.Creature.Zone.Area.Data|Works out and saves every NPC's zone at startup. Very slow, for developers|0 off, 1 on
+Calculate.Gameoject.Zone.Area.Data|Works out and saves every object's zone at startup. Very slow, for developers|0 off, 1 on
+DailyRBGArenaPoints.MinLevel|Level needed for arena points from the first random battleground win|Level
+MunchingBlizzlike.Enabled|Copies an original quirk where overlapping effects such as Ignite lose some damage|0 off, 1 on
+Daze.Enabled|Enemies hitting from behind can slow you|0 off, 1 on
+InfiniteAmmo.Enabled|Arrows, bullets and thrown weapons never run out|0 off, 1 on
+Debug.Battleground|Testing: battlegrounds start with one player|0 off, 1 on
+Debug.Arena|Testing: arenas start one against one|0 off, 1 on
+Debug.LFG|Testing: the dungeon finder works with one player|0 off, 1 on
+Respawn.DynamicRateCreature|Player count in a zone above which creatures return faster|Players. 1 or less off
+Respawn.DynamicMinimumCreature|Fastest creature return time under that rule|Seconds
+Respawn.DynamicRateGameObject|Player count in a zone above which objects return faster|Players. 1 or less off
+Respawn.DynamicMinimumGameObject|Fastest object return time under that rule|Seconds
+Respawn.DynamicEscortNPC|Uses special return rules for escort quest NPCs|0 off, 1 on
+Respawn.ForceCompatibilityMode|Uses the older respawn system for everything|0 off, 1 on
+Cluster.Enabled|Splits the world over several servers with ToCloud9. For experts, and needs a protected network|0 off, 1 on
+Cluster.AvailableMaps|Maps this server runs in a cluster|Map IDs. Empty = all
+Cluster.IsCrossrealm|Allows play between realms in a cluster|0 off, 1 on
+RealmServerPort|Port players use to log in|Port
+EnableProxyProtocol|Needed to see players' real addresses when the login server is behind a proxy that supports this|0 off, 1 on
+RealmsStateUpdateDelay|How often the realm list is refreshed|Seconds. 0 off
+WrongPass.MaxCount|Wrong passwords allowed before a short ban|Tries. 0 off
+WrongPass.BanTime|Length of that ban|Seconds. 600 = 10 minutes
+WrongPass.BanType|What is banned|0 IP address, 1 account
+WrongPass.Logging|Records wrong password attempts|0 off, 1 on
+BanExpiryCheckInterval|How often finished bans are lifted|Seconds
+StrictVersionCheck|Refuses changed game clients. This also blocks many custom patches|0 off, 1 on

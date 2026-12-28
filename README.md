@@ -86,6 +86,12 @@ with its ID, type, location and quests.
 teleport place, doorway and graveyard with the GM command to go there. The data
 for all five comes from AzerothCore's world database (GPL-2.0).
 
+### Server settings
+
+[docs/AzerothCore-Server-Settings.xlsx](docs/AzerothCore-Server-Settings.xlsx)
+explains all 645 worldserver and authserver settings, with a column for your own
+values. Rebuild it with `tools/settings/make_settings.py`.
+
 ### Spell list
 
 The full spell list is in the game client, not in AzerothCore's database, so it is
