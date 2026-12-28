@@ -52,6 +52,8 @@ function M:SetRotation(r) self.rot=r end; function M:GetStringWidth() return 80 
 function hooksecurefunc(n,f,g) if g then local t,k,o=n,f,n[f]; assert(o,k); t[k]=function(...) o(...); g(...) end return end; local o=_G[n]; assert(type(o)=="function",n); _G[n]=function(...) o(...); f(...) end end
 for _,n in ipairs{"MoveForward","MoveBackward","StrafeLeft","StrafeRight","TurnLeft","TurnRight","MoveAndSteer","CameraOrSelectOrMove","TurnOrAction"} do _G[n.."Start"]=function() end; _G[n.."Stop"]=function() end end
 function ToggleAutoRun() end
+asked={}; function SendAddonMessage(p,m,c,t) asked[#asked+1]=p..":"..m..":"..c..":"..t end
+function UnitName(u) return u=="player" and "Me" or u end
 setmetatable(_G,{__index=function(_,k) if k:match("DB$") then return nil end error("unknown global "..k,2) end})
 function fire(e,...) for i=1,#frames do local f=frames[i]; if f.events[e] and f.scripts.OnEvent then f.scripts.OnEvent(f,e,...) end end end
 function vis(f) while f do if not f.shown then return false end f=f.parent end return true end

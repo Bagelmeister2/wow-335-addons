@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -86,18 +86,21 @@ DOCS = {
   lead="A movable dungeon map that pins your position.",
   shots=[("dungeonpin_exact", "Exact mode: map, your arrow and party members. Map art is a placeholder."),
          ("dungeonpin_estimated", "Estimated mode: the path walked, your arrow, and the entrance in green."),
-         ("dungeonpin_atlas", "Atlas mode: your pin on a map from the Atlas addon. The art shown is a placeholder, not an Atlas map.")],
+         ("dungeonpin_atlas", "Atlas mode: your pin on a map from the Atlas addon. The art shown is a placeholder, not an Atlas map."),
+         ("dungeonpin_server", "Server mode: exact position, saved trail and group members, using the AzerothCore module.")],
   features=[
     ("Exact mode", "Uses the client's own instance map and your reported position, where the client has them."),
     ("Estimated mode", "Elsewhere, draws the path you walk and your distance from the entrance."),
+    ("Server positions", "With the mod-dungeon-pin module on an AzerothCore server, positions are exact in every instance."),
+    ("Saved trails", "With the module, walked areas are kept and fill in over time, with overlapping floors kept apart."),
     ("Atlas maps", "If the Atlas addon is installed, estimated mode uses its detailed map as the background."),
     ("Line up and correct", "Right-click your spot twice to line up the pin on an Atlas map, and once any time to correct drift."),
     ("Direction arrow", "Turns with your character."),
-    ("Party and raid", "Class-colored dots in exact mode."),
+    ("Party and raid", "Class-colored dots in exact mode, and in every mode with the module."),
     ("Floors", "Switches map when you change floor."),
     ("Automatic", "Opens when you enter an instance and closes when you leave."),
     ("Movable window", "Adjustable width, transparency and trail range.")],
-  how="Estimated mode adds up movement each frame: &Delta;x = &minus;sin(&theta;)&middot;v&middot;&Delta;t and &Delta;y = cos(&theta;)&middot;v&middot;&Delta;t, where v is speed in yards per second and &theta; is the direction of travel, counter-clockwise from north. Strafing and backpedaling are included. Error accumulates with distance.",
+  how="Estimated mode adds up movement each frame: &Delta;x = &minus;sin(&theta;)&middot;v&middot;&Delta;t and &Delta;y = cos(&theta;)&middot;v&middot;&Delta;t, where v is speed in yards per second and &theta; is the direction of travel, counter-clockwise from north. Strafing and backpedaling are included. Error accumulates with distance. With the server module this estimate is replaced by the server's own coordinates.",
   commands=[("/dpin", "Show or hide the map (inside instances)"), ("/dpin auto", "Toggle opening automatically"),
     ("/dpin map next", "Show the next Atlas map that fits, such as an upper floor"), ("/dpin map NAME", "Choose an Atlas map by part of its name"),
     ("/dpin map clear, on, off", "Forget the pin placement, or turn Atlas maps on or off"),
@@ -106,9 +109,9 @@ DOCS = {
   limits=["Atlas is a separate addon and is not included. Its map names were not tested with this addon; use /dpin map NAME if the wrong map opens.",
     "On Atlas maps drawn in separate pieces, right-click your spot again when you enter a new piece.",
     "Estimated mode shows where you have walked, not walls or unexplored rooms.",
-    "Knockbacks, falls, teleports and running into walls add error in estimated mode. Overlapping floors are drawn on top of each other.",
-    "/reload clears the trail and restarts it from your current spot.", "Works in dungeons and raids only."],
-  tests=pick(pin, *range(1, 17)) + pick(atlas, *range(1, 28)) + pick(no_atlas, 1, 2)),
+    "Without the server module, knockbacks, falls, teleports and running into walls add error, and overlapping floors are drawn on top of each other.",
+    "Without the server module, /reload clears the trail and restarts it from your current spot.", "Works in dungeons and raids only."],
+  tests=pick(pin, *range(1, 17)) + pick(atlas, *range(1, 28)) + pick(no_atlas, 1, 2) + pick(server, *range(1, 26))),
 "ItemCode": dict(
   lead="Shows the item ID when you hover over an item.",
   shots=[("itemcode", "The added line at the bottom of an item tooltip. The item is a made-up sample.")],
@@ -182,7 +185,7 @@ CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;
 .lead{font-size:12.5pt;color:#454e57;margin:4pt 0 10pt}h2{font-size:13pt;margin:15pt 0 5pt;border-bottom:1.5pt solid #26547c;padding-bottom:2pt;break-after:avoid}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:4pt 7pt;border-bottom:.6pt solid #cfd6dc}th{background:#eef2f5}td:first-child{width:31%;font-weight:bold}
 .cmd td:first-child{font:9.5pt 'Liberation Mono',monospace;width:40%}tr,figure,li{break-inside:avoid}figure{margin:0 0 8pt}img{display:block;max-width:100%;max-height:3.5in;margin:auto}
-figcaption{font-size:9pt;color:#555e66;margin-top:3pt}.two{display:flex;gap:12pt}.two figure{flex:1}.note{background:#fdf3e1;border-left:3pt solid #d08a1d;padding:5pt 8pt;margin:8pt 0}
+figcaption{font-size:9pt;color:#555e66;margin-top:3pt}.two{display:flex;flex-wrap:wrap;gap:4pt 12pt}.two figure{flex:1 1 45%}.two img{max-height:2.6in}.note{background:#fdf3e1;border-left:3pt solid #d08a1d;padding:5pt 8pt;margin:8pt 0}
 ul{margin:4pt 0;padding-left:16pt}.tests{columns:2;font-size:9.5pt}p{margin:4pt 0}"""
 
 esc = html.escape

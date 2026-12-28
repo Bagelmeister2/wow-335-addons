@@ -1,0 +1,34 @@
+[worldserver]
+
+########################################
+# DungeonPin: exact dungeon positions for the DungeonPin addon
+########################################
+#
+#    DungeonPin.Enable
+#        Description: Send positions to players whose addon asks for them.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+DungeonPin.Enable = 1
+
+#
+#    DungeonPin.UpdateInterval
+#        Description: Shortest time between a player's own position updates, in milliseconds.
+#        Default:     200 (minimum 100)
+
+DungeonPin.UpdateInterval = 200
+
+#
+#    DungeonPin.ShowGroup
+#        Description: Also send the positions of group members in the same instance.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+DungeonPin.ShowGroup = 1
+
+#
+#    DungeonPin.GroupInterval
+#        Description: Time between group position updates, in milliseconds.
+#        Default:     1000 (minimum 500)
+
+DungeonPin.GroupInterval = 1000

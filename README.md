@@ -27,7 +27,8 @@ Type a command with no arguments to list its options.
   is installed and enabled.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
-  error builds up; `/dpin reset` restarts the trail.
+  error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
+  and module below). `/dpin reset` restarts the trail.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
@@ -48,6 +49,7 @@ testing in the game.
     lua5.1 tests/dungeonpin.lua "$PWD"
     lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua "$PWD"
+    lua5.1 tests/dungeonpin_server.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"
@@ -55,10 +57,13 @@ testing in the game.
 
 `tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
 
-## Server SQL
+## Server SQL and module
 
 `server/azerothcore/` has SQL for an AzerothCore server that turns bind on
 pickup into bind on equip. See [the guide](docs/azerothcore-sql-guide.md).
+
+`server/azerothcore/modules/mod-dungeon-pin/` is a server module that gives
+DungeonPin exact positions. See [its guide](server/azerothcore/modules/mod-dungeon-pin/README.md).
 
 ## Documentation
 

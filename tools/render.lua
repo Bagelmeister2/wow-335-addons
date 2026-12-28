@@ -203,6 +203,18 @@ function S.dungeonpin_atlas()
   kind, iname = "party", "Sample Cavern"; fire("PLAYER_ENTERING_WORLD"); tick(.2)
   MoveForwardStart(); facing = -math.pi/2; speed = 7; tick(8); speed = 0; tick(.2); crop = {715, 70, 450, 465}
 end
+function S.dungeonpin_server()
+  load_("DungeonPin"); function GetPlayerMapPosition() return 0, 0 end
+  kind, iname = "party", "Unmapped Dungeon"; fire("PLAYER_ENTERING_WORLD"); facing = -math.pi/2
+  local function at(x, y) fire("CHAT_MSG_ADDON", "DPIN", string.format("P;36;%.1f;%.1f;0.0", x, y), "WHISPER", "Me") end
+  -- A walked floor plan: a corridor, a hall and a side room.
+  for y = 0, 40, 4 do at(0, -y) end
+  for x = -12, 16, 4 do for y = 44, 72, 4 do at(x, -y) end end
+  for x = 20, 32, 4 do at(x, -58) end
+  for x = 36, 48, 4 do for y = 48, 68, 4 do at(x, -y) end end
+  at(4, -60); fire("CHAT_MSG_ADDON", "DPIN", "G;Ana,8.0,-50.0,0.0;Bo,-6.0,-64.0,0.0;Cy,40.0,-56.0,0.0", "WHISPER", "Me")
+  tick(.2); crop = {715, 140, 450, 325}
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }

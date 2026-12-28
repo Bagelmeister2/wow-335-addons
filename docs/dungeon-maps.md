@@ -41,6 +41,10 @@ Atlas maps carry no coordinates, so show DungeonPin where you are:
 The placement is saved for the next visit. The position is still estimated, so
 right-click your spot whenever the pin drifts.
 
+With the [mod-dungeon-pin](../server/azerothcore/modules/mod-dungeon-pin/README.md)
+server module there is no drift: line each map up once and the pin stays exact.
+Placements made without the module are not reused, so line the map up again.
+
 ## Commands
 
 | Command | What it does |

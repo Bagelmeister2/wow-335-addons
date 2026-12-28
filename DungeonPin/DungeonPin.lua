@@ -6,6 +6,9 @@
 -- Atlas mode:     estimated mode drawn on a map from the Atlas addon, if that is
 --                 installed. Atlas maps have no coordinates, so the player lines
 --                 the pin up by right-clicking their position at two spots.
+--
+-- With the mod-dungeon-pin module on an AzerothCore server, estimated and Atlas
+-- modes use exact coordinates from the server instead.
 
 local ADDON = "DungeonPin"
 local MAP_W, MAP_H = 1002, 668        -- visible part of the 1024x768 map art
@@ -23,7 +26,7 @@ local instanceName
 local mapped = false                  -- the client has a map for this instance
 local home                            -- identifies the player's own map and floor
 local drawnMap
-local pos = { x = 0, y = 0 }          -- yards from the entrance: x east, y north
+local pos = { x = 0, y = 0, z = 0 }   -- yards: x east, y north, z up
 local cells, cellList = {}, {}
 local held = {}                       -- movement keys currently down
 local MIN_CALIBRATION = 20            -- yards to walk between the two clicks
@@ -32,6 +35,17 @@ local atlasKey                        -- Atlas map on display, nil when not in u
 local atlasChoices = {}
 local fit                             -- pin placement: { ax, ay, bx, by }
 local firstClick
+local PREFIX = "DPIN"
+local SERVER_TIMEOUT = 3              -- seconds without data before estimating again
+local HELLO_INTERVAL = 30             -- how often to ask a silent server
+local FLOOR_HEIGHT = 6                -- yards; separates overlapping floors
+local MAX_SAVED = 20000               -- trail cells kept per instance
+local world = false                   -- pos holds real world coordinates
+local serverTime                      -- when the server last sent a position
+local start = { x = 0, y = 0 }        -- where the player came in
+local walked                          -- saved trail of this instance, if known
+local walkedCount = 0
+local friends = {}                    -- group members reported by the server
 local core = CreateFrame("Frame")
 
 local function Print(msg)
@@ -74,17 +88,25 @@ end
 
 local function VisitCell()
     local cx, cy = math.floor(pos.x / CELL + 0.5), math.floor(pos.y / CELL + 0.5)
-    local key = cx .. ":" .. cy
+    local cz = math.floor(pos.z / FLOOR_HEIGHT + 0.5)
+    local key = cx .. ":" .. cy .. ":" .. cz
     if not cells[key] then
         cells[key] = true
-        cellList[#cellList + 1] = { cx * CELL, cy * CELL }
+        cellList[#cellList + 1] = { cx * CELL, cy * CELL, cz * FLOOR_HEIGHT }
+        if walked and walkedCount < MAX_SAVED then
+            walked[key] = true
+            walkedCount = walkedCount + 1
+        end
     end
 end
 
 local function ResetTrail()
     wipe(cells)
     wipe(cellList)
-    pos.x, pos.y = 0, 0
+    walked, walkedCount = nil, 0
+    world, serverTime = false, nil
+    pos.x, pos.y, pos.z = 0, 0, 0
+    start.x, start.y = 0, 0
     VisitCell()
 end
 
@@ -97,6 +119,36 @@ local function Integrate(elapsed)
     pos.x = pos.x - math.sin(heading) * distance
     pos.y = pos.y + math.cos(heading) * distance
     VisitCell()
+end
+
+---------------------------------------------------------------------------
+-- Server position (mod-dungeon-pin)
+---------------------------------------------------------------------------
+
+local function ServerLive()
+    return serverTime ~= nil and GetTime() - serverTime < SERVER_TIMEOUT
+end
+
+-- The message goes to the player's own name; the module intercepts it. Without
+-- the module it simply comes back and is ignored.
+local function Ask(command)
+    SendAddonMessage(PREFIX, command, "WHISPER", UnitName("player"))
+end
+
+-- Switches from "yards from the entrance" to world coordinates.
+local function EnterWorldFrame(mapID)
+    ResetTrail()
+    world = true
+    db.walked[mapID] = db.walked[mapID] or {}
+    walked = db.walked[mapID]
+    for key in pairs(walked) do
+        local cx, cy, cz = string.match(key, "^(%-?%d+):(%-?%d+):(%-?%d+)$")
+        if cx then
+            cells[key] = true
+            cellList[#cellList + 1] = { cx * CELL, cy * CELL, cz * FLOOR_HEIGHT }
+            walkedCount = walkedCount + 1
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -167,6 +219,17 @@ local function HideFrom(list, first)
     for i = first, #list do list[i]:Hide() end
 end
 
+local function GetMate(i)
+    local dot = mates[i]
+    if not dot then
+        dot = canvas:CreateTexture(nil, "ARTWORK")
+        dot:SetWidth(7)
+        dot:SetHeight(7)
+        mates[i] = dot
+    end
+    return dot
+end
+
 local function DrawMates(width, height)
     local used = 0
     local prefix, count = "party", GetNumPartyMembers()
@@ -176,17 +239,32 @@ local function DrawMates(width, height)
         local x, y = GetPlayerMapPosition(unit)
         if x and (x ~= 0 or y ~= 0) and not UnitIsUnit(unit, "player") then
             used = used + 1
-            local dot = mates[used]
-            if not dot then
-                dot = canvas:CreateTexture(nil, "ARTWORK")
-                dot:SetWidth(7)
-                dot:SetHeight(7)
-                mates[used] = dot
-            end
+            local dot = GetMate(used)
             local _, class = UnitClass(unit)
             local color = class and RAID_CLASS_COLORS[class]
             if color then dot:SetTexture(color.r, color.g, color.b, 1) else dot:SetTexture(1, 1, 1, 1) end
             Place(dot, x * width, y * height)
+        end
+    end
+    HideFrom(mates, used + 1)
+end
+
+-- Draws group members sent by the server. Project turns yards into canvas pixels.
+local function DrawFriends(Project)
+    local used, now = 0, GetTime()
+    for name, friend in pairs(friends) do
+        if now - friend.time > SERVER_TIMEOUT then
+            friends[name] = nil
+        else
+            local x, y = Project(friend.x, friend.y)
+            if x then
+                used = used + 1
+                local _, class = UnitClass(name)
+                local color = class and RAID_CLASS_COLORS[class]
+                local dot = GetMate(used)
+                if color then dot:SetTexture(color.r, color.g, color.b, 1) else dot:SetTexture(1, 1, 1, 1) end
+                Place(dot, x, y)
+            end
         end
     end
     HideFrom(mates, used + 1)
@@ -215,7 +293,6 @@ end
 
 local function DrawEstimated(width, height)
     HideFrom(tiles, 1)
-    HideFrom(mates, 1)
     drawnMap = nil
     local scale = width / (2 * db.range)      -- pixels per yard, player centred
     local halfW, halfH = width / 2, height / 2
@@ -224,7 +301,8 @@ local function DrawEstimated(width, height)
     local used = 0
     for _, cell in ipairs(cellList) do
         local dx, dy = (cell[1] - pos.x) * scale, (cell[2] - pos.y) * scale
-        if math.abs(dx) < limitX and math.abs(dy) < limitY then
+        if math.abs(dx) < limitX and math.abs(dy) < limitY
+            and math.abs(cell[3] - pos.z) <= FLOOR_HEIGHT then
             used = used + 1
             local crumb = crumbs[used]
             if not crumb then
@@ -239,7 +317,7 @@ local function DrawEstimated(width, height)
     end
     HideFrom(crumbs, used + 1)
 
-    local ex, ey = -pos.x * scale, -pos.y * scale
+    local ex, ey = (start.x - pos.x) * scale, (start.y - pos.y) * scale
     if math.abs(ex) < halfW - 5 and math.abs(ey) < halfH - 5 then
         Place(entrance, halfW + ex, halfH - ey)
     else
@@ -247,36 +325,45 @@ local function DrawEstimated(width, height)
     end
     pin:SetAlpha(1)
     Place(pin, halfW, halfH)
-    status:SetText(string.format("Estimated: %d yd from entrance",
-        math.sqrt(pos.x * pos.x + pos.y * pos.y)))
+    status:SetText(string.format("%s: %d yd from entrance", ServerLive() and "Exact" or "Estimated",
+        math.sqrt((pos.x - start.x) ^ 2 + (pos.y - start.y) ^ 2)))
+    DrawFriends(function(x, y)
+        local dx, dy = (x - pos.x) * scale, (y - pos.y) * scale
+        if math.abs(dx) < halfW - 4 and math.abs(dy) < halfH - 4 then return halfW + dx, halfH - dy end
+    end)
 end
 
 -- The fit maps yards to the image as z = a * w + b in complex numbers, which
 -- covers scale, rotation and offset. Image positions are (u, -v): y points up.
 local function DrawAtlas(width, height)
     HideFrom(tiles, 1)
-    HideFrom(mates, 1)
     HideFrom(crumbs, 1)
     entrance:Hide()
     drawnMap = nil
     atlasImage:Show()
     if not fit then
+        HideFrom(mates, 1)
         pin:Hide()
         status:SetText(firstClick and "Walk 20+ yd, then right-click your spot again"
             or "Right-click your spot on the map")
         return
     end
-    local u = fit.ax * pos.x - fit.ay * pos.y + fit.bx
-    local v = -(fit.ax * pos.y + fit.ay * pos.x + fit.by)
-    if u < 0 or u > 1 or v < 0 or v > 1 then
+    local function Project(wx, wy)
+        local u = fit.ax * wx - fit.ay * wy + fit.bx
+        local v = -(fit.ax * wy + fit.ay * wx + fit.by)
+        if u >= 0 and u <= 1 and v >= 0 and v <= 1 then return u * width, v * height end
+    end
+    DrawFriends(Project)
+    local px, py = Project(pos.x, pos.y)
+    if not px then
         pin:Hide()
         status:SetText("Off the map: right-click your spot")
         return
     end
     pin:SetRotation(GetPlayerFacing() + math.atan2(fit.ay, fit.ax))
     pin:SetAlpha(1)
-    Place(pin, u * width, v * height)
-    status:SetText("Estimated position")
+    Place(pin, px, py)
+    status:SetText(ServerLive() and "Exact position" or "Estimated position")
 end
 
 local function Draw()
@@ -310,9 +397,16 @@ end
 -- Atlas addon (optional). Its images are read from its own folder.
 ---------------------------------------------------------------------------
 
+-- World placements are kept apart: they never depend on where you came in.
+local function Fits() return world and db.worldFits or db.fits end
+
+local function SaveFit()
+    Fits()[atlasKey] = { ax = fit.ax, ay = fit.ay, bx = fit.bx, by = fit.by }
+end
+
 local function LoadSavedFit()
     firstClick = nil
-    local saved = atlasKey and db.fits[atlasKey]
+    local saved = atlasKey and Fits()[atlasKey]
     fit = saved and { ax = saved.ax, ay = saved.ay, bx = saved.bx, by = saved.by } or nil
 end
 
@@ -387,6 +481,7 @@ local function OnMapClick()
     if fit then
         fit.bx = x - (fit.ax * pos.x - fit.ay * pos.y)
         fit.by = y - (fit.ax * pos.y + fit.ay * pos.x)
+        if world then SaveFit() end
         return
     end
     if not firstClick then
@@ -405,7 +500,7 @@ local function OnMapClick()
     fit.bx = x - (fit.ax * pos.x - fit.ay * pos.y)
     fit.by = y - (fit.ax * pos.y + fit.ay * pos.x)
     firstClick = nil
-    db.fits[atlasKey] = { ax = fit.ax, ay = fit.ay, bx = fit.bx, by = fit.by }
+    SaveFit()
     Print("map lined up and saved. Right-click your spot any time to correct the pin.")
 end
 
@@ -460,30 +555,56 @@ end
 -- Events and commands
 ---------------------------------------------------------------------------
 
+local function OnServerMessage(message)
+    if not inside then return end
+    local mapID, wx, wy, wz = string.match(message, "^P;(%d+);(%-?[%d%.]+);(%-?[%d%.]+);(%-?[%d%.]+)$")
+    if mapID then
+        -- The server's x axis points north and its y axis points west.
+        local x, y, z = -tonumber(wy), tonumber(wx), tonumber(wz)
+        local first = not world
+        if first then
+            EnterWorldFrame(tonumber(mapID))
+            start.x, start.y = x, y
+        end
+        serverTime = GetTime()
+        pos.x, pos.y, pos.z = x, y, z
+        VisitCell()
+        if first then LoadSavedFit() end
+    elseif world and string.sub(message, 1, 2) == "G;" then
+        for name, fx, fy in string.gmatch(message, ";([^,;]+),(%-?[%d%.]+),(%-?[%d%.]+),%-?[%d%.]+") do
+            friends[name] = { x = -tonumber(fy), y = tonumber(fx), time = GetTime() }
+        end
+    end
+end
+
 local function CheckInstance()
     local _, kind = IsInInstance()
+    local wasInside = inside
     inside = kind == "party" or kind == "raid"
+    wipe(friends)
     if not inside then
+        if wasInside then Ask("BYE") end
         window:Hide()
         return
     end
     local name = GetInstanceInfo()
-    if name ~= instanceName then
+    if name ~= instanceName or world then
         instanceName = name
         ResetTrail()
     end
     -- Every arrival through a loading screen is at the entrance.
-    pos.x, pos.y = 0, 0
+    pos.x, pos.y, pos.z = 0, 0, 0
     mapped, drawnMap = false, nil
     title:SetText(name)
     SyncMap()
     PickAtlasMap()
+    Ask("HELLO")
     if db.auto then window:Show() end
 end
 
 core:RegisterEvent("ADDON_LOADED")
 core:RegisterEvent("PLAYER_LOGIN")
-core:SetScript("OnEvent", function(_, event, arg1)
+core:SetScript("OnEvent", function(_, event, arg1, arg2, _, sender)
     if event == "ADDON_LOADED" then
         if arg1 ~= ADDON then return end
         if type(DungeonPinDB) ~= "table" then DungeonPinDB = {} end
@@ -493,6 +614,8 @@ core:SetScript("OnEvent", function(_, event, arg1)
         end
         if type(db.fits) ~= "table" then db.fits = {} end      -- Atlas map -> pin placement
         if type(db.picked) ~= "table" then db.picked = {} end  -- instance -> Atlas map
+        if type(db.worldFits) ~= "table" then db.worldFits = {} end
+        if type(db.walked) ~= "table" then db.walked = {} end  -- map ID -> walked cells
     elseif event == "PLAYER_LOGIN" then
         CreateWindow()
         ApplySettings()
@@ -501,10 +624,20 @@ core:SetScript("OnEvent", function(_, event, arg1)
         core:RegisterEvent("PLAYER_ENTERING_WORLD")
         core:RegisterEvent("ZONE_CHANGED")
         core:RegisterEvent("ZONE_CHANGED_INDOORS")
-        local sinceSync, sinceDraw, wasSquare = 0, 0, false
+        core:RegisterEvent("CHAT_MSG_ADDON")
+        local sinceSync, sinceDraw, sinceAsk, wasSquare = 0, 0, 0, false
         core:SetScript("OnUpdate", function(_, elapsed)
             if not inside then return end
-            if not mapped then Integrate(elapsed) end
+            if ServerLive() then
+                sinceAsk = 0
+            else
+                if not mapped then Integrate(elapsed) end
+                sinceAsk = sinceAsk + elapsed
+                if sinceAsk >= HELLO_INTERVAL then
+                    sinceAsk = 0
+                    Ask("HELLO")
+                end
+            end
             sinceSync, sinceDraw = sinceSync + elapsed, sinceDraw + elapsed
             if sinceSync >= 1 then    -- follows floor changes, which may have no event
                 sinceSync = 0
@@ -521,6 +654,9 @@ core:SetScript("OnEvent", function(_, event, arg1)
         end)
     elseif event == "PLAYER_ENTERING_WORLD" then
         CheckInstance()
+    elseif event == "CHAT_MSG_ADDON" then
+        -- The module sends as the player, so nobody else can fake a position.
+        if arg1 == PREFIX and sender == UnitName("player") then OnServerMessage(arg2) end
     elseif inside then
         SyncMap()
     end
@@ -538,7 +674,7 @@ local function MapCommand(arg)
     elseif type(rawget(_G, "AtlasMaps")) ~= "table" then
         Print("the Atlas addon is not installed or not enabled.")
     elseif arg == "clear" then
-        if atlasKey then db.fits[atlasKey] = nil end
+        if atlasKey then Fits()[atlasKey] = nil end
         LoadSavedFit()
         Print("pin placement cleared. Right-click your spot to start again.")
     elseif arg == "next" then
@@ -592,6 +728,14 @@ SlashCmdList["DUNGEONPIN"] = function(msg)
         Print("open automatically " .. (db.auto and "on." or "off."))
     elseif cmd == "map" then
         MapCommand(arg)
+    elseif cmd == "reset" and world then
+        for key in pairs(walked) do walked[key] = nil end
+        wipe(cells)
+        wipe(cellList)
+        walkedCount = 0
+        start.x, start.y = pos.x, pos.y
+        VisitCell()
+        Print("saved trail for this instance cleared.")
     elseif cmd == "reset" then
         ResetTrail()
         if fit then  -- the saved placement assumes a start at the entrance
