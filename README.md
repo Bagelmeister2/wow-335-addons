@@ -95,6 +95,12 @@ for all five comes from AzerothCore's world database (GPL-2.0).
 explains all 645 worldserver and authserver settings, with a column for your own
 values. Rebuild it with `tools/settings/make_settings.py`.
 
+### Boss loot
+
+[docs/WoW-335-Boss-Loot.xlsx](docs/WoW-335-Boss-Loot.xlsx) lists what each boss
+drops, by difficulty and hard mode, with the drop chance and boss gold. The data
+comes from AzerothCore (GPL-2.0).
+
 ### Lists chosen in the review
 
 [docs/AzerothCore-Voted-Lists.xlsx](docs/AzerothCore-Voted-Lists.xlsx) has world
