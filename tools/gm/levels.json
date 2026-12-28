@@ -1,0 +1,2662 @@
+{
+"account 2fa setup": [
+0,
+"N"
+],
+"account 2fa remove": [
+0,
+"N"
+],
+"account addon": [
+0,
+"N"
+],
+"account create": [
+3,
+"Y"
+],
+"account delete": [
+3,
+"Y"
+],
+"account flag list": [
+2,
+"Y"
+],
+"account flag add": [
+3,
+"Y"
+],
+"account flag remove": [
+3,
+"Y"
+],
+"account info": [
+2,
+"Y"
+],
+"account onlinelist": [
+3,
+"Y"
+],
+"account lock country": [
+0,
+"N"
+],
+"account lock ip": [
+0,
+"N"
+],
+"account set addon": [
+3,
+"Y"
+],
+"account set gmlevel": [
+3,
+"Y"
+],
+"account set password": [
+3,
+"Y"
+],
+"account set 2fa": [
+3,
+"Y"
+],
+"account set email": [
+3,
+"Y"
+],
+"account password": [
+0,
+"N"
+],
+"account remove country": [
+0,
+"Y"
+],
+"account": [
+0,
+"N"
+],
+"achievement add": [
+2,
+"Y"
+],
+"achievement checkall": [
+2,
+"Y"
+],
+"arena create": [
+2,
+"Y"
+],
+"arena disband": [
+2,
+"Y"
+],
+"arena rename": [
+2,
+"Y"
+],
+"arena captain": [
+2,
+"N"
+],
+"arena info": [
+2,
+"Y"
+],
+"arena lookup": [
+2,
+"Y"
+],
+"arena season reward": [
+3,
+"Y"
+],
+"arena season deleteteams": [
+3,
+"Y"
+],
+"arena season start": [
+3,
+"Y"
+],
+"arena season set state": [
+3,
+"Y"
+],
+"autobroadcast list": [
+2,
+"Y"
+],
+"autobroadcast add": [
+3,
+"Y"
+],
+"autobroadcast locale": [
+3,
+"Y"
+],
+"autobroadcast remove": [
+3,
+"Y"
+],
+"bags clear": [
+2,
+"N"
+],
+"ban account": [
+1,
+"Y"
+],
+"ban character": [
+1,
+"Y"
+],
+"ban playeraccount": [
+1,
+"Y"
+],
+"ban ip": [
+1,
+"Y"
+],
+"baninfo account": [
+1,
+"Y"
+],
+"baninfo character": [
+1,
+"Y"
+],
+"baninfo ip": [
+1,
+"Y"
+],
+"banlist account": [
+1,
+"Y"
+],
+"banlist character": [
+1,
+"Y"
+],
+"banlist ip": [
+1,
+"Y"
+],
+"unban account": [
+1,
+"Y"
+],
+"unban character": [
+1,
+"Y"
+],
+"unban playeraccount": [
+1,
+"Y"
+],
+"unban ip": [
+1,
+"Y"
+],
+"bg template list": [
+2,
+"Y"
+],
+"bg template show": [
+2,
+"Y"
+],
+"bg template set minplayers": [
+3,
+"Y"
+],
+"bg template set maxplayers": [
+3,
+"Y"
+],
+"bg template set minlevel": [
+3,
+"Y"
+],
+"bg template set maxlevel": [
+3,
+"Y"
+],
+"bg template set weight": [
+3,
+"Y"
+],
+"bf start": [
+3,
+"Y"
+],
+"bf stop": [
+3,
+"Y"
+],
+"bf switch": [
+3,
+"Y"
+],
+"bf timer": [
+3,
+"Y"
+],
+"bf enable": [
+3,
+"Y"
+],
+"bf queue": [
+2,
+"Y"
+],
+"cache info": [
+2,
+"Y"
+],
+"cache delete": [
+2,
+"Y"
+],
+"cache refresh": [
+2,
+"Y"
+],
+"cast back": [
+2,
+"N"
+],
+"cast dist": [
+2,
+"N"
+],
+"cast self": [
+2,
+"N"
+],
+"cast target": [
+2,
+"N"
+],
+"cast dest": [
+2,
+"N"
+],
+"cast": [
+2,
+"N"
+],
+"character customize": [
+2,
+"Y"
+],
+"character changefaction": [
+2,
+"Y"
+],
+"character changerace": [
+2,
+"Y"
+],
+"character changeaccount": [
+3,
+"Y"
+],
+"character check bank": [
+2,
+"N"
+],
+"character check bag": [
+2,
+"Y"
+],
+"character check profession": [
+2,
+"Y"
+],
+"character erase": [
+3,
+"Y"
+],
+"character deleted delete": [
+3,
+"Y"
+],
+"character deleted list": [
+2,
+"Y"
+],
+"character deleted restore": [
+2,
+"Y"
+],
+"character deleted purge": [
+3,
+"Y"
+],
+"character level": [
+2,
+"Y"
+],
+"character rename": [
+2,
+"Y"
+],
+"character reputation": [
+2,
+"Y"
+],
+"character titles": [
+2,
+"Y"
+],
+"levelup": [
+2,
+"N"
+],
+"pdump copy": [
+3,
+"Y"
+],
+"pdump load": [
+3,
+"Y"
+],
+"pdump write": [
+3,
+"Y"
+],
+"chatfilter list": [
+2,
+"Y"
+],
+"chatfilter add": [
+2,
+"Y"
+],
+"chatfilter remove": [
+2,
+"Y"
+],
+"cheat god": [
+2,
+"N"
+],
+"cheat casttime": [
+2,
+"N"
+],
+"cheat cooldown": [
+2,
+"N"
+],
+"cheat power": [
+2,
+"N"
+],
+"cheat waterwalk": [
+2,
+"N"
+],
+"cheat status": [
+2,
+"N"
+],
+"cheat taxi": [
+2,
+"N"
+],
+"cheat explore": [
+2,
+"N"
+],
+"debug setbit": [
+2,
+"N"
+],
+"debug threat": [
+2,
+"N"
+],
+"debug threatinfo": [
+2,
+"N"
+],
+"debug combat": [
+2,
+"N"
+],
+"debug hostile": [
+2,
+"N"
+],
+"debug anim": [
+2,
+"N"
+],
+"debug arena": [
+2,
+"N"
+],
+"debug bg": [
+2,
+"Y"
+],
+"debug cooldown": [
+2,
+"N"
+],
+"debug getitemstate": [
+2,
+"N"
+],
+"debug lootrecipient": [
+2,
+"N"
+],
+"debug getvalue": [
+2,
+"N"
+],
+"debug getitemvalue": [
+2,
+"N"
+],
+"debug Mod32Value": [
+2,
+"N"
+],
+"debug play cinematic": [
+2,
+"N"
+],
+"debug play movie": [
+2,
+"N"
+],
+"debug play sound": [
+2,
+"N"
+],
+"debug play music": [
+2,
+"N"
+],
+"debug play visual": [
+2,
+"N"
+],
+"debug send buyerror": [
+2,
+"N"
+],
+"debug send channelnotify": [
+2,
+"N"
+],
+"debug send chatmessage": [
+2,
+"N"
+],
+"debug send equiperror": [
+2,
+"N"
+],
+"debug send largepacket": [
+2,
+"N"
+],
+"debug send opcode": [
+2,
+"N"
+],
+"debug send qpartymsg": [
+2,
+"N"
+],
+"debug send qinvalidmsg": [
+2,
+"N"
+],
+"debug send sellerror": [
+2,
+"N"
+],
+"debug send setphaseshift": [
+2,
+"N"
+],
+"debug send spellfail": [
+2,
+"N"
+],
+"debug setaurastate": [
+2,
+"N"
+],
+"debug setitemvalue": [
+2,
+"N"
+],
+"debug setvalue": [
+2,
+"N"
+],
+"debug spawnvehicle": [
+2,
+"N"
+],
+"debug setvid": [
+2,
+"N"
+],
+"debug entervehicle": [
+2,
+"N"
+],
+"debug uws": [
+2,
+"N"
+],
+"debug update": [
+2,
+"N"
+],
+"debug itemexpire": [
+2,
+"N"
+],
+"debug areatriggers": [
+2,
+"N"
+],
+"debug lfg": [
+2,
+"Y"
+],
+"debug loot": [
+2,
+"Y"
+],
+"debug los": [
+2,
+"N"
+],
+"debug moveflags": [
+2,
+"N"
+],
+"debug unitstate": [
+2,
+"N"
+],
+"debug objectcount": [
+2,
+"Y"
+],
+"debug dummy": [
+2,
+"N"
+],
+"debug mapdata": [
+2,
+"N"
+],
+"debug boundary": [
+2,
+"N"
+],
+"debug visibilitydata": [
+2,
+"N"
+],
+"debug factionchange": [
+2,
+"Y"
+],
+"debug zonestats": [
+2,
+"Y"
+],
+"wpgps": [
+2,
+"N"
+],
+"deserter instance add": [
+2,
+"Y"
+],
+"deserter instance remove all": [
+2,
+"Y"
+],
+"deserter instance remove": [
+2,
+"Y"
+],
+"deserter bg add": [
+2,
+"Y"
+],
+"deserter bg remove all": [
+2,
+"Y"
+],
+"deserter bg remove": [
+2,
+"Y"
+],
+"disable add spell": [
+3,
+"Y"
+],
+"disable add quest": [
+3,
+"Y"
+],
+"disable add map": [
+3,
+"Y"
+],
+"disable add battleground": [
+3,
+"Y"
+],
+"disable add outdoorpvp": [
+3,
+"Y"
+],
+"disable add vmap": [
+3,
+"Y"
+],
+"disable remove spell": [
+3,
+"Y"
+],
+"disable remove quest": [
+3,
+"Y"
+],
+"disable remove map": [
+3,
+"Y"
+],
+"disable remove battleground": [
+3,
+"Y"
+],
+"disable remove outdoorpvp": [
+3,
+"Y"
+],
+"disable remove vmap": [
+3,
+"Y"
+],
+"event activelist": [
+2,
+"Y"
+],
+"event start": [
+2,
+"Y"
+],
+"event stop": [
+2,
+"Y"
+],
+"event info": [
+2,
+"Y"
+],
+"gear repair": [
+2,
+"N"
+],
+"gear stats": [
+0,
+"N"
+],
+"gm chat": [
+2,
+"N"
+],
+"gm fly": [
+2,
+"N"
+],
+"gm ingame": [
+0,
+"Y"
+],
+"gm list": [
+0,
+"Y"
+],
+"gm visible": [
+2,
+"N"
+],
+"gm on": [
+2,
+"N"
+],
+"gm off": [
+2,
+"N"
+],
+"gm spectator": [
+2,
+"N"
+],
+"go creature": [
+2,
+"N"
+],
+"go creature id": [
+2,
+"N"
+],
+"go creature name": [
+2,
+"N"
+],
+"go gameobject": [
+2,
+"N"
+],
+"go gameobject id": [
+2,
+"N"
+],
+"go graveyard": [
+2,
+"N"
+],
+"go grid": [
+2,
+"N"
+],
+"go taxinode": [
+2,
+"N"
+],
+"go trigger": [
+2,
+"N"
+],
+"go zonexy": [
+2,
+"N"
+],
+"go xyz": [
+2,
+"N"
+],
+"go ticket": [
+2,
+"N"
+],
+"go quest": [
+2,
+"N"
+],
+"gobject activate": [
+2,
+"N"
+],
+"gobject delete": [
+2,
+"N"
+],
+"gobject info": [
+2,
+"N"
+],
+"gobject move": [
+2,
+"N"
+],
+"gobject near": [
+2,
+"N"
+],
+"gobject target": [
+2,
+"N"
+],
+"gobject turn": [
+2,
+"N"
+],
+"gobject add temp": [
+2,
+"N"
+],
+"gobject add": [
+2,
+"N"
+],
+"gobject load": [
+3,
+"Y"
+],
+"gobject set phase": [
+2,
+"N"
+],
+"gobject set state": [
+2,
+"N"
+],
+"gobject respawn": [
+2,
+"N"
+],
+"gobject spawngroup": [
+2,
+"N"
+],
+"gobject despawngroup": [
+2,
+"N"
+],
+"group list": [
+2,
+"Y"
+],
+"group join": [
+2,
+"N"
+],
+"group remove": [
+2,
+"N"
+],
+"group disband": [
+2,
+"N"
+],
+"group revive": [
+2,
+"N"
+],
+"group leader": [
+2,
+"N"
+],
+"group invites": [
+2,
+"N"
+],
+"group summon": [
+2,
+"N"
+],
+"guild create": [
+2,
+"Y"
+],
+"guild delete": [
+2,
+"Y"
+],
+"guild invite": [
+2,
+"Y"
+],
+"guild uninvite": [
+2,
+"Y"
+],
+"guild rank": [
+2,
+"Y"
+],
+"guild rename": [
+2,
+"Y"
+],
+"guild info": [
+2,
+"Y"
+],
+"honor add kill": [
+2,
+"N"
+],
+"honor add": [
+2,
+"N"
+],
+"honor update": [
+2,
+"N"
+],
+"instance listbinds": [
+2,
+"N"
+],
+"instance bind": [
+2,
+"Y"
+],
+"instance unbind": [
+2,
+"Y"
+],
+"instance stats": [
+2,
+"Y"
+],
+"instance savedata": [
+2,
+"N"
+],
+"instance setbossstate": [
+2,
+"Y"
+],
+"instance getbossstate": [
+2,
+"Y"
+],
+"inventory count": [
+2,
+"N"
+],
+"item restore list": [
+3,
+"Y"
+],
+"item restore": [
+3,
+"Y"
+],
+"item move": [
+2,
+"Y"
+],
+"item refund": [
+3,
+"Y"
+],
+"learn all my class": [
+2,
+"N"
+],
+"learn all my pettalents": [
+2,
+"N"
+],
+"learn all my trainer": [
+2,
+"N"
+],
+"learn all my talents": [
+2,
+"N"
+],
+"learn all my quest": [
+2,
+"N"
+],
+"learn all gm": [
+2,
+"N"
+],
+"learn all crafts": [
+2,
+"N"
+],
+"learn all default": [
+2,
+"N"
+],
+"learn all lang": [
+2,
+"N"
+],
+"learn all recipes": [
+2,
+"N"
+],
+"learn": [
+2,
+"N"
+],
+"unlearn": [
+2,
+"N"
+],
+"lfg player": [
+2,
+"N"
+],
+"lfg group": [
+2,
+"N"
+],
+"lfg queue": [
+2,
+"Y"
+],
+"lfg clean": [
+2,
+"Y"
+],
+"lfg options": [
+2,
+"Y"
+],
+"lfg cooldown": [
+2,
+"Y"
+],
+"list creature": [
+2,
+"Y"
+],
+"list item": [
+2,
+"Y"
+],
+"list object": [
+2,
+"Y"
+],
+"list auras": [
+2,
+"N"
+],
+"list auras id": [
+2,
+"N"
+],
+"list auras name": [
+2,
+"N"
+],
+"list respawns": [
+2,
+"Y"
+],
+"lookup area": [
+0,
+"Y"
+],
+"lookup creature": [
+0,
+"Y"
+],
+"lookup event": [
+2,
+"Y"
+],
+"lookup faction": [
+0,
+"Y"
+],
+"lookup item": [
+0,
+"Y"
+],
+"lookup item set": [
+2,
+"Y"
+],
+"lookup map": [
+2,
+"Y"
+],
+"lookup object": [
+2,
+"Y"
+],
+"lookup gobject": [
+2,
+"Y"
+],
+"lookup quest": [
+0,
+"Y"
+],
+"lookup skill": [
+0,
+"Y"
+],
+"lookup taxinode": [
+2,
+"Y"
+],
+"lookup teleport": [
+0,
+"Y"
+],
+"lookup title": [
+2,
+"Y"
+],
+"lookup spell": [
+0,
+"Y"
+],
+"lookup spell id": [
+2,
+"Y"
+],
+"lookup player ip": [
+2,
+"Y"
+],
+"lookup player account": [
+2,
+"Y"
+],
+"lookup player email": [
+2,
+"Y"
+],
+"mail list": [
+2,
+"Y"
+],
+"mail return": [
+2,
+"Y"
+],
+"nameannounce": [
+1,
+"Y"
+],
+"gmnameannounce": [
+1,
+"Y"
+],
+"announce": [
+1,
+"Y"
+],
+"gmannounce": [
+1,
+"Y"
+],
+"notify": [
+1,
+"Y"
+],
+"gmnotify": [
+1,
+"Y"
+],
+"whispers": [
+1,
+"N"
+],
+"commentator": [
+2,
+"N"
+],
+"dev": [
+2,
+"N"
+],
+"gps": [
+0,
+"N"
+],
+"aura stack": [
+2,
+"N"
+],
+"aura": [
+2,
+"N"
+],
+"unaura": [
+2,
+"N"
+],
+"appear": [
+2,
+"N"
+],
+"summon": [
+2,
+"N"
+],
+"commands": [
+0,
+"Y"
+],
+"die": [
+2,
+"N"
+],
+"revive": [
+2,
+"Y"
+],
+"dismount": [
+0,
+"N"
+],
+"guid": [
+2,
+"N"
+],
+"help": [
+0,
+"Y"
+],
+"cooldown": [
+2,
+"N"
+],
+"distance": [
+2,
+"N"
+],
+"recall": [
+2,
+"N"
+],
+"save": [
+0,
+"N"
+],
+"saveall": [
+3,
+"Y"
+],
+"kick": [
+1,
+"Y"
+],
+"unstuck": [
+0,
+"Y"
+],
+"linkgrave": [
+3,
+"N"
+],
+"neargrave": [
+2,
+"N"
+],
+"showarea": [
+2,
+"N"
+],
+"hidearea": [
+2,
+"N"
+],
+"additem": [
+2,
+"Y"
+],
+"additem set": [
+2,
+"N"
+],
+"wchange": [
+2,
+"N"
+],
+"maxskill": [
+2,
+"N"
+],
+"setskill": [
+2,
+"N"
+],
+"pinfo": [
+1,
+"Y"
+],
+"respawn": [
+2,
+"N"
+],
+"respawn all": [
+3,
+"N"
+],
+"respawn creature guid": [
+2,
+"Y"
+],
+"respawn gameobject guid": [
+2,
+"Y"
+],
+"respawn creature entry": [
+2,
+"Y"
+],
+"respawn gameobject entry": [
+2,
+"Y"
+],
+"mute": [
+1,
+"Y"
+],
+"mutehistory": [
+1,
+"Y"
+],
+"unmute": [
+1,
+"Y"
+],
+"movegens": [
+2,
+"N"
+],
+"cometome": [
+2,
+"N"
+],
+"damage": [
+2,
+"N"
+],
+"combatstop": [
+2,
+"Y"
+],
+"flusharenapoints": [
+3,
+"Y"
+],
+"freeze": [
+2,
+"N"
+],
+"unfreeze": [
+2,
+"N"
+],
+"possess": [
+2,
+"N"
+],
+"unpossess": [
+2,
+"N"
+],
+"bindsight": [
+2,
+"N"
+],
+"unbindsight": [
+2,
+"N"
+],
+"playall": [
+2,
+"N"
+],
+"skirmish": [
+2,
+"N"
+],
+"mailbox": [
+3,
+"N"
+],
+"string": [
+3,
+"N"
+],
+"opendoor": [
+2,
+"N"
+],
+"bm": [
+2,
+"N"
+],
+"packetlog": [
+3,
+"Y"
+],
+"mmap loadedtiles": [
+2,
+"N"
+],
+"mmap loc": [
+2,
+"N"
+],
+"mmap path": [
+2,
+"N"
+],
+"mmap stats": [
+2,
+"N"
+],
+"mmap testarea": [
+2,
+"N"
+],
+"morph reset": [
+2,
+"N"
+],
+"morph target": [
+2,
+"N"
+],
+"morph mount": [
+2,
+"N"
+],
+"modify hp": [
+2,
+"N"
+],
+"modify mana": [
+2,
+"N"
+],
+"modify rage": [
+2,
+"N"
+],
+"modify runicpower": [
+2,
+"N"
+],
+"modify energy": [
+2,
+"N"
+],
+"modify money": [
+2,
+"N"
+],
+"modify scale": [
+2,
+"N"
+],
+"modify bit": [
+2,
+"N"
+],
+"modify faction": [
+2,
+"N"
+],
+"modify spell": [
+2,
+"N"
+],
+"modify talentpoints": [
+2,
+"N"
+],
+"modify mount": [
+2,
+"N"
+],
+"modify honor": [
+2,
+"N"
+],
+"modify reputation": [
+2,
+"N"
+],
+"modify arenapoints": [
+2,
+"N"
+],
+"modify drunk": [
+2,
+"N"
+],
+"modify standstate": [
+2,
+"N"
+],
+"modify phase": [
+2,
+"N"
+],
+"modify gender": [
+2,
+"N"
+],
+"modify speed fly": [
+2,
+"N"
+],
+"modify speed all": [
+2,
+"N"
+],
+"modify speed walk": [
+2,
+"N"
+],
+"modify speed backwalk": [
+2,
+"N"
+],
+"modify speed swim": [
+2,
+"N"
+],
+"modify speed": [
+2,
+"N"
+],
+"npc info": [
+2,
+"N"
+],
+"npc guid": [
+2,
+"N"
+],
+"npc near": [
+2,
+"N"
+],
+"npc move": [
+2,
+"N"
+],
+"npc playemote": [
+2,
+"N"
+],
+"npc say": [
+2,
+"N"
+],
+"npc textemote": [
+2,
+"N"
+],
+"npc whisper": [
+2,
+"N"
+],
+"npc yell": [
+2,
+"N"
+],
+"npc tame": [
+2,
+"N"
+],
+"npc do": [
+2,
+"N"
+],
+"npc add formation": [
+2,
+"N"
+],
+"npc add item": [
+2,
+"N"
+],
+"npc add move": [
+2,
+"N"
+],
+"npc add temp": [
+2,
+"N"
+],
+"npc add": [
+2,
+"N"
+],
+"npc delete item": [
+2,
+"N"
+],
+"npc delete": [
+2,
+"N"
+],
+"npc follow stop": [
+2,
+"N"
+],
+"npc follow": [
+2,
+"N"
+],
+"npc load": [
+3,
+"Y"
+],
+"npc set allowmove": [
+2,
+"N"
+],
+"npc set entry": [
+2,
+"N"
+],
+"npc set faction permanent": [
+2,
+"N"
+],
+"npc set faction temp": [
+2,
+"N"
+],
+"npc set faction original": [
+2,
+"N"
+],
+"npc set flag": [
+2,
+"N"
+],
+"npc set level": [
+2,
+"N"
+],
+"npc set link": [
+2,
+"N"
+],
+"npc set model": [
+2,
+"N"
+],
+"npc set movetype": [
+2,
+"N"
+],
+"npc set phase": [
+2,
+"N"
+],
+"npc set wanderdistance": [
+2,
+"N"
+],
+"npc set spawntime": [
+2,
+"N"
+],
+"npc set data": [
+2,
+"N"
+],
+"npc showloot": [
+2,
+"N"
+],
+"npc spawngroup": [
+2,
+"N"
+],
+"npc despawngroup": [
+2,
+"N"
+],
+"pet create": [
+2,
+"N"
+],
+"pet delete": [
+3,
+"Y"
+],
+"pet learn": [
+2,
+"N"
+],
+"pet list": [
+1,
+"Y"
+],
+"pet rename": [
+3,
+"Y"
+],
+"pet unlearn": [
+2,
+"N"
+],
+"player learn": [
+2,
+"Y"
+],
+"player unlearn": [
+2,
+"Y"
+],
+"settings announcer": [
+2,
+"N"
+],
+"pool info": [
+2,
+"Y"
+],
+"pool lookup": [
+2,
+"N"
+],
+"pooltools start": [
+2,
+"N"
+],
+"pooltools def": [
+2,
+"N"
+],
+"pooltools add": [
+2,
+"N"
+],
+"pooltools remove": [
+2,
+"N"
+],
+"pooltools end": [
+2,
+"N"
+],
+"pooltools clear": [
+2,
+"N"
+],
+"quest add": [
+2,
+"Y"
+],
+"quest complete": [
+2,
+"Y"
+],
+"quest remove": [
+2,
+"Y"
+],
+"quest reward": [
+2,
+"Y"
+],
+"quest status": [
+2,
+"Y"
+],
+"rbac account list": [
+3,
+"Y"
+],
+"rbac account grant": [
+3,
+"Y"
+],
+"rbac account deny": [
+3,
+"Y"
+],
+"rbac account revoke": [
+3,
+"Y"
+],
+"rbac list": [
+3,
+"Y"
+],
+"reload antidos_opcode_policies": [
+3,
+"Y"
+],
+"reload auctions": [
+3,
+"Y"
+],
+"reload dungeon_access_template": [
+3,
+"Y"
+],
+"reload dungeon_access_requirements": [
+3,
+"Y"
+],
+"reload achievement_criteria_data": [
+3,
+"Y"
+],
+"reload achievement_reward": [
+3,
+"Y"
+],
+"reload all achievement": [
+3,
+"Y"
+],
+"reload all area": [
+3,
+"Y"
+],
+"reload all gossips": [
+3,
+"Y"
+],
+"reload all item": [
+3,
+"Y"
+],
+"reload all locales": [
+3,
+"Y"
+],
+"reload all loot": [
+3,
+"Y"
+],
+"reload all npc": [
+3,
+"Y"
+],
+"reload all quest": [
+3,
+"Y"
+],
+"reload all scripts": [
+3,
+"Y"
+],
+"reload all spell": [
+3,
+"Y"
+],
+"reload all": [
+3,
+"Y"
+],
+"reload areatrigger": [
+3,
+"Y"
+],
+"reload areatrigger_involvedrelation": [
+3,
+"Y"
+],
+"reload areatrigger_tavern": [
+3,
+"Y"
+],
+"reload areatrigger_teleport": [
+3,
+"Y"
+],
+"reload autobroadcast": [
+3,
+"Y"
+],
+"reload motd": [
+3,
+"Y"
+],
+"reload broadcast_text": [
+3,
+"Y"
+],
+"reload battleground_template": [
+3,
+"Y"
+],
+"reload command": [
+3,
+"Y"
+],
+"reload conditions": [
+3,
+"Y"
+],
+"reload config": [
+3,
+"Y"
+],
+"reload creature_text": [
+3,
+"Y"
+],
+"reload creature_questender": [
+3,
+"Y"
+],
+"reload creature_linked_respawn": [
+3,
+"Y"
+],
+"reload creature_loot_template": [
+3,
+"Y"
+],
+"reload creature_movement_override": [
+3,
+"Y"
+],
+"reload creature_onkill_reputation": [
+3,
+"Y"
+],
+"reload creature_queststarter": [
+3,
+"Y"
+],
+"reload creature_template": [
+3,
+"Y"
+],
+"reload disables": [
+3,
+"Y"
+],
+"reload disenchant_loot_template": [
+3,
+"Y"
+],
+"reload event_scripts": [
+3,
+"Y"
+],
+"reload fishing_loot_template": [
+3,
+"Y"
+],
+"reload game_graveyard": [
+3,
+"Y"
+],
+"reload graveyard_zone": [
+3,
+"Y"
+],
+"reload game_tele": [
+3,
+"Y"
+],
+"reload gameobject_questender": [
+3,
+"Y"
+],
+"reload gameobject_loot_template": [
+3,
+"Y"
+],
+"reload gameobject_queststarter": [
+3,
+"Y"
+],
+"reload gm_tickets": [
+3,
+"Y"
+],
+"reload gossip_menu": [
+3,
+"Y"
+],
+"reload gossip_menu_option": [
+3,
+"Y"
+],
+"reload item_enchantment_template": [
+3,
+"Y"
+],
+"reload item_loot_template": [
+3,
+"Y"
+],
+"reload item_set_names": [
+3,
+"Y"
+],
+"reload lfg_dungeon_rewards": [
+3,
+"Y"
+],
+"reload achievement_reward_locale": [
+3,
+"Y"
+],
+"reload creature_template_locale": [
+3,
+"Y"
+],
+"reload creature_text_locale": [
+3,
+"Y"
+],
+"reload gameobject_template_locale": [
+3,
+"Y"
+],
+"reload gossip_menu_option_locale": [
+3,
+"Y"
+],
+"reload item_template_locale": [
+3,
+"Y"
+],
+"reload item_set_name_locale": [
+3,
+"Y"
+],
+"reload npc_text_locale": [
+3,
+"Y"
+],
+"reload page_text_locale": [
+3,
+"Y"
+],
+"reload points_of_interest_locale": [
+3,
+"Y"
+],
+"reload quest_template_locale": [
+3,
+"Y"
+],
+"reload quest_offer_reward_locale": [
+3,
+"Y"
+],
+"reload quest_request_item_locale": [
+3,
+"Y"
+],
+"reload mail_level_reward": [
+3,
+"Y"
+],
+"reload mail_loot_template": [
+3,
+"Y"
+],
+"reload mail_server_template": [
+3,
+"Y"
+],
+"reload milling_loot_template": [
+3,
+"Y"
+],
+"reload npc_spellclick_spells": [
+3,
+"Y"
+],
+"reload trainer": [
+3,
+"Y"
+],
+"reload npc_vendor": [
+3,
+"Y"
+],
+"reload game_event_npc_vendor": [
+3,
+"Y"
+],
+"reload page_text": [
+3,
+"Y"
+],
+"reload pickpocketing_loot_template": [
+3,
+"Y"
+],
+"reload points_of_interest": [
+3,
+"Y"
+],
+"reload prospecting_loot_template": [
+3,
+"Y"
+],
+"reload quest_greeting": [
+3,
+"Y"
+],
+"reload quest_poi": [
+3,
+"Y"
+],
+"reload quest_template": [
+3,
+"Y"
+],
+"reload rbac": [
+3,
+"Y"
+],
+"reload reference_loot_template": [
+3,
+"Y"
+],
+"reload reserved_name": [
+3,
+"Y"
+],
+"reload profanity_name": [
+3,
+"Y"
+],
+"reload chat_filter": [
+3,
+"Y"
+],
+"reload reputation_reward_rate": [
+3,
+"Y"
+],
+"reload reputation_spillover_template": [
+3,
+"Y"
+],
+"reload skill_discovery_template": [
+3,
+"Y"
+],
+"reload skill_extra_item_template": [
+3,
+"Y"
+],
+"reload skill_fishing_base_level": [
+3,
+"Y"
+],
+"reload skinning_loot_template": [
+3,
+"Y"
+],
+"reload smart_scripts": [
+3,
+"Y"
+],
+"reload spawn_group": [
+3,
+"Y"
+],
+"reload spell_required": [
+3,
+"Y"
+],
+"reload spell_area": [
+3,
+"Y"
+],
+"reload spell_bonus_data": [
+3,
+"Y"
+],
+"reload spell_group": [
+3,
+"Y"
+],
+"reload spell_loot_template": [
+3,
+"Y"
+],
+"reload spell_linked_spell": [
+3,
+"Y"
+],
+"reload spell_pet_auras": [
+3,
+"Y"
+],
+"reload spell_proc": [
+3,
+"Y"
+],
+"reload spell_scripts": [
+3,
+"Y"
+],
+"reload spell_target_position": [
+3,
+"Y"
+],
+"reload spell_cone": [
+3,
+"Y"
+],
+"reload spell_threats": [
+3,
+"Y"
+],
+"reload spell_group_stack_rules": [
+3,
+"Y"
+],
+"reload player_loot_template": [
+3,
+"Y"
+],
+"reload module_string": [
+3,
+"Y"
+],
+"reload acore_string": [
+3,
+"Y"
+],
+"reload warden_action": [
+3,
+"Y"
+],
+"reload waypoint_scripts": [
+3,
+"Y"
+],
+"reload waypoint_data": [
+3,
+"Y"
+],
+"reload vehicle_accessory": [
+3,
+"Y"
+],
+"reload vehicle_template_accessory": [
+3,
+"Y"
+],
+"reset achievements": [
+3,
+"Y"
+],
+"reset honor": [
+3,
+"Y"
+],
+"reset level": [
+3,
+"Y"
+],
+"reset spells": [
+3,
+"Y"
+],
+"reset stats": [
+3,
+"Y"
+],
+"reset talents": [
+3,
+"Y"
+],
+"reset items equipped": [
+3,
+"Y"
+],
+"reset items bags": [
+3,
+"Y"
+],
+"reset items bank": [
+3,
+"Y"
+],
+"reset items keyring": [
+3,
+"Y"
+],
+"reset items currency": [
+3,
+"Y"
+],
+"reset items vendor_buyback": [
+3,
+"Y"
+],
+"reset items all": [
+3,
+"Y"
+],
+"reset items allbags": [
+3,
+"Y"
+],
+"reset all": [
+3,
+"Y"
+],
+"send items": [
+2,
+"Y"
+],
+"send mail": [
+2,
+"Y"
+],
+"send message": [
+2,
+"Y"
+],
+"send money": [
+2,
+"Y"
+],
+"server corpses": [
+3,
+"Y"
+],
+"server debug": [
+3,
+"Y"
+],
+"server exit": [
+3,
+"Y"
+],
+"server idlerestart cancel": [
+3,
+"Y"
+],
+"server idlerestart": [
+3,
+"Y"
+],
+"server idleshutdown cancel": [
+3,
+"Y"
+],
+"server idleshutdown": [
+3,
+"Y"
+],
+"server info": [
+0,
+"Y"
+],
+"server motd": [
+3,
+"Y"
+],
+"server restart cancel": [
+3,
+"Y"
+],
+"server restart": [
+3,
+"Y"
+],
+"server shutdown cancel": [
+3,
+"Y"
+],
+"server shutdown": [
+3,
+"Y"
+],
+"server set loglevel": [
+3,
+"Y"
+],
+"server set motd": [
+3,
+"Y"
+],
+"server set closed": [
+3,
+"Y"
+],
+"server set security": [
+3,
+"Y"
+],
+"spect version": [
+0,
+"N"
+],
+"spect reset": [
+0,
+"N"
+],
+"spect spectate": [
+0,
+"N"
+],
+"spect watch": [
+0,
+"N"
+],
+"spect leave": [
+0,
+"N"
+],
+"spect": [
+0,
+"N"
+],
+"spellinfo attributes": [
+2,
+"Y"
+],
+"spellinfo effects": [
+2,
+"Y"
+],
+"spellinfo targets": [
+2,
+"Y"
+],
+"spellinfo all": [
+2,
+"Y"
+],
+"teleport add": [
+2,
+"N"
+],
+"teleport del": [
+2,
+"Y"
+],
+"teleport name npc id": [
+2,
+"Y"
+],
+"teleport name npc guid": [
+2,
+"Y"
+],
+"teleport name npc name": [
+2,
+"Y"
+],
+"teleport name": [
+2,
+"Y"
+],
+"teleport group": [
+2,
+"N"
+],
+"teleport": [
+2,
+"N"
+],
+"ticket assign": [
+1,
+"Y"
+],
+"ticket close": [
+1,
+"Y"
+],
+"ticket closedlist": [
+1,
+"Y"
+],
+"ticket comment": [
+1,
+"Y"
+],
+"ticket complete": [
+1,
+"Y"
+],
+"ticket delete": [
+3,
+"Y"
+],
+"ticket escalate": [
+1,
+"Y"
+],
+"ticket escalatedlist": [
+1,
+"Y"
+],
+"ticket list": [
+1,
+"Y"
+],
+"ticket onlinelist": [
+1,
+"Y"
+],
+"ticket reset": [
+3,
+"Y"
+],
+"ticket response append": [
+1,
+"Y"
+],
+"ticket response appendln": [
+1,
+"Y"
+],
+"ticket response delete": [
+1,
+"Y"
+],
+"ticket response show": [
+1,
+"Y"
+],
+"ticket togglesystem": [
+3,
+"Y"
+],
+"ticket unassign": [
+1,
+"Y"
+],
+"ticket viewid": [
+1,
+"Y"
+],
+"ticket viewname": [
+1,
+"Y"
+],
+"titles add": [
+2,
+"N"
+],
+"titles current": [
+2,
+"N"
+],
+"titles remove": [
+2,
+"N"
+],
+"titles set mask": [
+2,
+"N"
+],
+"worldstate sunsreach status": [
+2,
+"Y"
+],
+"worldstate sunsreach phase": [
+2,
+"Y"
+],
+"worldstate sunsreach subphase": [
+2,
+"Y"
+],
+"worldstate sunsreach counter": [
+2,
+"Y"
+],
+"worldstate sunsreach gate": [
+2,
+"Y"
+],
+"worldstate sunsreach gatecounter": [
+2,
+"Y"
+],
+"worldstate scourgeinvasion show": [
+2,
+"Y"
+],
+"worldstate scourgeinvasion state": [
+2,
+"Y"
+],
+"worldstate scourgeinvasion battleswon": [
+2,
+"Y"
+],
+"worldstate scourgeinvasion startzone": [
+2,
+"Y"
+],
+"wp add": [
+2,
+"N"
+],
+"wp event": [
+2,
+"N"
+],
+"wp load": [
+2,
+"N"
+],
+"wp modify": [
+2,
+"N"
+],
+"wp unload": [
+2,
+"N"
+],
+"wp reload": [
+3,
+"N"
+],
+"wp show": [
+2,
+"N"
+]
+}

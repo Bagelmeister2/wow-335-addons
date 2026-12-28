@@ -1,0 +1,573 @@
+# Account and login
+account||Shows your own access level
+account addon|0-2|Sets your own expansion: 0 Classic, 1 Burning Crusade, 2 Wrath
+account password|OLD NEW NEW [EMAIL]|Changes your own password
+account lock ip|on/off|Allows your account to log in only from your current IP address
+account lock country|on/off|Allows your account to log in only from your current country
+account remove country|ACCOUNT|Clears an account's country lock
+account 2fa setup|[CODE]|Sets up two-step login. Run it once for a key, then again with a code
+account 2fa remove|CODE|Turns off two-step login
+account create|ACCOUNT PASSWORD [EMAIL]|Creates a player account
+account delete|ACCOUNT|Deletes an account and all its characters
+account info|[ACCOUNT]|Shows details about an account
+account onlinelist||Lists accounts that are online
+account set addon|[ACCOUNT] 0-2|Sets the expansion another account can use
+account set gmlevel|[ACCOUNT] LEVEL REALM|Sets GM level 0-3. Realm -1 means every realm
+account set password|ACCOUNT NEW NEW|Sets another account's password
+account set email|ACCOUNT EMAIL EMAIL|Sets an account's email address
+account set 2fa|ACCOUNT SECRET/off|Sets or removes another account's two-step login
+account flag list|[ACCOUNT]|Shows an account's special flags
+account flag add|ACCOUNT FLAG|Adds an account flag
+account flag remove|ACCOUNT FLAG|Removes an account flag
+rbac list|[ID]|Lists permissions, or shows one
+rbac account list|ACCOUNT|Shows an account's permissions
+rbac account grant|ACCOUNT ID [REALM]|Gives an account one permission
+rbac account deny|ACCOUNT ID [REALM]|Blocks one permission for an account
+rbac account revoke|ACCOUNT ID [REALM]|Removes an earlier grant or deny
+# GM mode and yourself
+gm on||Turns GM mode on
+gm off||Turns GM mode off
+gm fly|on/off|Lets you or the selected player fly anywhere
+gm visible|on/off|Shows you to players, or hides you
+gm chat|on/off|Shows a GM tag beside your messages
+gm ingame||Lists GMs who are online
+gm list||Lists all GM accounts and levels
+gm spectator|on/off|Lets you follow players of the other faction. Needs GM mode
+dev|on/off|Shows a developer tag on your character
+commentator|on/off|Shows a commentator tag on your character
+bm|on/off|Turns beastmaster mode on or off
+whispers|on/off|Accepts or refuses player whispers
+cheat god|on/off|Makes you immune to damage
+cheat casttime|on/off|Makes your spells instant
+cheat cooldown|on/off|Removes your spell cooldowns
+cheat power|on/off|Makes your spells cost nothing
+cheat waterwalk|on/off|Lets you walk on water
+cheat taxi|on/off|Opens every flight path while on
+cheat explore|1/0|Reveals or hides all maps for the selected player
+cheat status||Shows which cheats are on
+commands||Lists commands you can use
+help|[COMMAND]|Shows a command's built-in help
+save||Saves your character, or the selected player for GMs
+gear stats||Shows a summary of your equipped gear
+dismount||Dismounts you
+settings announcer|TYPE on/off|Mutes server announcements for you. Types: autobroadcast, arena, bg, pvpstart, pvpall
+# Teleport and movement
+teleport|PLACE|Teleports you to a saved place
+teleport name|[PLAYER] PLACE|Teleports a player, even offline. $home means their inn
+teleport group|PLACE|Teleports the selected player's whole group
+teleport name npc id|PLAYER NPC|Teleports a player to an NPC, by NPC ID
+teleport name npc guid|PLAYER SPAWN|Teleports a player to an NPC, by spawn ID
+teleport name npc name|PLAYER NAME|Teleports a player to an NPC, by name
+teleport add|NAME|Saves your current spot as a teleport place
+teleport del|NAME|Deletes a saved place
+appear|[PLAYER]|Teleports you to a player
+summon|[PLAYER]|Brings a player to you
+recall|[PLAYER]|Returns a player to where they were before the last teleport
+go xyz|X Y [Z [MAP [FACING]]]|Teleports you to exact coordinates
+go zonexy|X Y [ZONE]|Teleports you to map coordinates, 0-100
+go grid|X Y [MAP]|Teleports you to a map grid square
+go creature|SPAWN|Teleports you to an NPC, by spawn ID
+go creature id|NPC [NUMBER]|Teleports you to an NPC, by NPC ID
+go creature name|NAME|Teleports you to an NPC, by name
+go gameobject|SPAWN|Teleports you to an object, by spawn ID
+go gameobject id|OBJECT [NUMBER]|Teleports you to an object, by object ID
+go graveyard|ID|Teleports you to a graveyard
+go taxinode|ID|Teleports you to a flight point
+go trigger|ID|Teleports you to an area trigger
+go ticket|TICKET|Teleports you to where a ticket was written
+go quest|starter/ender QUEST|Teleports you to who gives or takes a quest
+gps|[PLAYER]|Shows position, zone and map details
+wpgps||Shows your position in a form suited to waypoint data
+distance||Shows the distance to your target
+unstuck|PLAYER [inn/graveyard/startzone]|Moves a stuck player to safety
+# Players and characters
+pinfo|[PLAYER]|Shows a player's account, level, money and more
+revive|[PLAYER]|Brings a player back to life
+die||Kills the selected player or creature
+kick|[PLAYER] [REASON]|Disconnects a player
+freeze|[PLAYER]|Stops a player from moving or acting
+unfreeze|[PLAYER]|Releases a frozen player
+combatstop|[PLAYER]|Ends a player's combat
+cooldown|[SPELL]|Clears one or all of the target's cooldowns
+levelup|[PLAYER] LEVELS|Adds levels. A negative number removes them
+character level|[PLAYER] LEVEL|Sets an exact level
+character rename|[PLAYER] [RESERVE] [NEW NAME]|Renames a player, or asks them to at next login
+character customize|[PLAYER]|Offers an appearance change at next login
+character changerace|PLAYER|Offers a race change at next login
+character changefaction|PLAYER|Offers a faction change at next login
+character changeaccount|NEW ACCOUNT PLAYER|Moves a character to another account
+character reputation|[PLAYER]|Lists a player's reputations
+character titles|[PLAYER]|Lists a player's titles
+character check bank||Opens your bank anywhere
+character check bag|[PLAYER] 1-4|Shows what is in one of a player's bags
+character check profession|[PLAYER]|Lists a player's professions
+character erase|PLAYER|Permanently deletes a character
+character deleted list|[NAME]|Lists deleted characters that can be restored
+character deleted restore|NAME [NEW NAME] [ACCOUNT]|Restores a deleted character
+character deleted delete|NAME|Permanently removes a deleted character
+character deleted purge|[DAYS]|Permanently removes characters deleted longer ago than this
+pdump write|FILE PLAYER|Saves a character to a file
+pdump load|FILE ACCOUNT [NAME] [GUID]|Loads a character from a file
+pdump copy|PLAYER ACCOUNT [NAME] [GUID]|Copies a character to an account
+inventory count|[PLAYER]|Counts a player's free bag slots
+cache info|PLAYER|Shows the server's stored summary of a player
+cache delete|PLAYER|Deletes that summary. For debugging
+cache refresh|PLAYER|Rebuilds that summary
+saveall||Saves every online character now
+# Change stats and appearance
+modify money|AMOUNT|Adds money. Accepts 10g50s or copper; negative removes
+modify honor|AMOUNT|Adds honor points
+modify arenapoints|AMOUNT|Adds arena points
+modify talentpoints|AMOUNT|Sets free talent points until the next login or level
+modify reputation|FACTION VALUE/RANK [EXTRA]|Sets reputation by number or rank, such as exalted
+modify hp|AMOUNT|Sets health
+modify mana|AMOUNT|Sets mana
+modify rage|AMOUNT|Sets rage
+modify energy|AMOUNT|Sets energy
+modify runicpower|AMOUNT|Sets runic power
+modify speed|RATE|Sets every movement speed, from 0.1 to 50. 1 is normal
+modify speed all|RATE|The same as .modify speed
+modify speed walk|RATE|Sets run speed, despite its name
+modify speed backwalk|RATE|Sets backward speed
+modify speed swim|RATE|Sets swimming speed
+modify speed fly|RATE|Sets flying speed
+modify scale|SIZE|Changes size. 1 is normal
+modify gender|male/female|Changes gender
+modify mount|DISPLAY [SPEED]|Puts the player on a mount
+modify drunk|0-100|Sets how drunk the player looks
+modify standstate|STATE|Changes the standing or sitting pose
+modify phase|MASK|Changes which phase the player sees
+modify faction|[FACTION] [FLAGS]|Changes a creature's faction for now
+modify spell|FLAG TYPE VALUE [MARK]|Sends a test spell modifier to the client
+modify bit|FIELD BIT|Flips one internal bit. For developers
+morph target|DISPLAY|Changes the target's appearance
+morph mount|DISPLAY|Changes the target's mount model
+morph reset||Restores the target's appearance
+maxskill||Raises all the player's known skills to their maximum
+setskill|SKILL LEVEL [MAX]|Sets one skill's level
+honor add|AMOUNT|Gives the target honor
+honor add kill||Counts your target as an honorable kill
+honor update||Moves today's honor to yesterday
+titles add|TITLE|Gives a title
+titles remove|TITLE|Removes a title
+titles current|TITLE|Gives a title and displays it
+titles set mask|MASK|Sets all titles from one number
+achievement add|ID|Gives an achievement
+achievement checkall||Rechecks the player's achievements
+# Items, bags and mail
+additem|[PLAYER] ITEM [COUNT]|Gives an item. A negative count removes it
+additem set|SET|Gives every piece of an item set
+send items|PLAYER "SUBJECT" "TEXT" ITEM[:COUNT] ...|Mails items to a player
+send money|PLAYER "SUBJECT" "TEXT" MONEY|Mails money to a player
+send mail|PLAYER "SUBJECT" "TEXT"|Mails a letter to a player
+send message|PLAYER TEXT|Shows a message on a player's screen
+mailbox||Opens your mailbox anywhere
+mail list|[PLAYER]|Lists a player's mail
+mail return|PLAYER MAIL|Returns a letter to its sender
+gear repair|[PLAYER]|Repairs a player's gear
+bags clear|QUALITY/all|Deletes items from your own bags, up to this quality. Example: poor
+item move|FROM TO|Moves an item between two of your slots
+item restore list|PLAYER|Lists items that can be recovered
+item restore|RECOVERY PLAYER|Recovers a sold or destroyed item
+item refund|PLAYER ITEM COST|Takes an item back and refunds its special cost
+# Spells and auras
+learn|SPELL [all]|Teaches a spell. "all" includes every rank
+unlearn|SPELL [all]|Removes a spell
+player learn|PLAYER SPELL [all]|Teaches a named player a spell
+player unlearn|PLAYER SPELL [all]|Removes a spell from a named player
+learn all my class||Teaches you your class's spells
+learn all my trainer||Teaches you your trainers' spells
+learn all my talents||Gives you your talent spells
+learn all my quest||Teaches you your class's quest spells
+learn all my pettalents||Gives your pet its talents
+learn all default|[PLAYER]|Restores a player's starting and quest spells
+learn all crafts||Teaches every profession and recipe
+learn all recipes|PROFESSION|Teaches all of one profession's recipes and maxes the skill
+learn all lang||Teaches every language
+learn all gm||Teaches the GM spells
+aura|SPELL|Puts a spell's effect on the target
+unaura|SPELL/all|Removes one or all effects
+aura stack|SPELL COUNT|Changes how many times an effect is stacked
+cast|SPELL [triggered]|You cast at your target. "triggered" makes it instant and free
+cast self|SPELL [triggered]|The target casts on itself
+cast target|SPELL [triggered]|The target casts at its own target
+cast back|SPELL [triggered]|The target casts at you
+cast dist|SPELL YARDS [triggered]|You cast at a point in front of you
+cast dest|SPELL X Y Z [triggered]|The target casts at coordinates
+spellinfo attributes|SPELL|Shows a spell's attributes
+spellinfo effects|SPELL|Shows a spell's effects
+spellinfo targets|SPELL|Shows how a spell picks targets
+spellinfo all|SPELL|Shows all of the above
+# Find IDs and lists
+lookup item|NAME|Finds item IDs
+lookup item set|NAME|Finds item set IDs
+lookup spell|NAME|Finds spell IDs
+lookup spell id|SPELL|Finds a spell's name from its ID
+lookup creature|NAME|Finds NPC IDs
+lookup gobject|NAME|Finds object IDs
+lookup object|NAME|Finds object IDs
+lookup quest|NAME|Finds quest IDs
+lookup teleport|NAME|Finds teleport places
+lookup area|NAME|Finds area IDs
+lookup map|NAME|Finds map IDs
+lookup taxinode|NAME|Finds flight point IDs
+lookup faction|NAME|Finds faction IDs
+lookup skill|NAME|Finds skill IDs
+lookup title|NAME|Finds title IDs
+lookup event|NAME|Finds game event IDs
+lookup player account|ACCOUNT [LIMIT]|Lists characters on an account
+lookup player ip|IP [LIMIT]|Lists characters that used an IP address
+lookup player email|EMAIL [LIMIT]|Lists characters by email address
+list creature|NPC [MAX]|Lists where an NPC is spawned
+list object|OBJECT [MAX]|Lists where an object is spawned
+list item|ITEM [MAX]|Lists who has an item
+list auras||Lists effects on the target
+list auras id|SPELL|Lists the target's effects that match a spell ID
+list auras name|NAME|Lists the target's effects that match a name
+list respawns|[ID]|Lists what is waiting to respawn on this map
+guid||Shows your target's GUID
+# Quests
+quest add|QUEST [PLAYER]|Adds a quest to the player's log
+quest complete|QUEST [PLAYER]|Completes a quest's goals
+quest reward|QUEST [PLAYER]|Gives a completed quest's reward
+quest remove|QUEST [PLAYER]|Removes a quest
+quest status|QUEST [PLAYER]|Shows a player's progress on a quest
+# NPCs and creatures
+npc info|[SPAWN]|Shows details about an NPC
+npc guid||Shows an NPC's IDs
+npc near|YARDS|Lists nearby NPCs
+npc add|NPC|Spawns an NPC here permanently
+npc add temp|NPC|Spawns an NPC here until it despawns
+npc delete|[SPAWN]|Permanently removes an NPC spawn
+npc move|[SPAWN]|Moves an NPC's spawn point to you
+npc load|SPAWN|Loads a spawn that was added to the database
+npc add item|ITEM [MAX] [RESTOCK] [COST]|Adds an item to a vendor
+npc delete item|ITEM|Removes an item from a vendor
+npc add move|SPAWN [WAIT]|Adds your spot to an NPC's path
+npc add formation|LEADER|Adds an NPC to a leader's formation
+npc set level|LEVEL|Changes an NPC's level
+npc set model|DISPLAY|Changes an NPC's model
+npc set entry|NPC|Turns an NPC into a different one for now
+npc set faction permanent|FACTION|Changes an NPC's faction for good
+npc set faction temp|FACTION|Changes an NPC's faction for now
+npc set faction original||Restores an NPC's faction
+npc set flag|FLAGS|Sets an NPC's role, such as vendor or trainer
+npc set movetype|[SPAWN] stay/random/way [NODEL]|Sets how an NPC moves
+npc set wanderdistance|YARDS|Sets how far an NPC wanders
+npc set spawntime|TIME|Sets an NPC's respawn time
+npc set phase|MASK|Sets the phase an NPC is in
+npc set link|SPAWN|Makes this NPC's respawn depend on another
+npc set data|FIELD VALUE|Sends test data to an NPC's script
+npc set allowmove||Turns creature movement on or off for the whole server
+npc say|TEXT|Makes an NPC speak
+npc yell|TEXT|Makes an NPC yell
+npc textemote|TEXT|Makes an NPC perform a text emote
+npc whisper|PLAYER TEXT|Makes an NPC whisper to a player
+npc playemote|EMOTE|Makes an NPC play an animation
+npc do|ACTION|Runs a scripted action for testing
+npc follow||Makes an NPC follow you
+npc follow stop||Stops an NPC following you
+npc tame||Tames the selected creature as your pet
+npc showloot||Shows what a dead NPC is carrying
+npc spawngroup|GROUP|Spawns a spawn group
+npc despawngroup|GROUP|Removes a spawn group for now
+cometome||Makes an NPC walk to you
+possess||Takes control of the target
+unpossess||Releases the target
+bindsight||Shows the target's view
+unbindsight||Returns to your own view
+movegens||Shows how the target is currently moving
+damage|AMOUNT [SCHOOL [SPELL]]|Damages the target
+respawn||Respawns the selected creature
+respawn all||Respawns everything nearby
+respawn creature guid|SPAWN|Respawns one creature spawn
+respawn creature entry|NPC [MAP [INSTANCE]]|Respawns all copies of an NPC
+respawn gameobject guid|SPAWN|Respawns one object spawn
+respawn gameobject entry|OBJECT [MAP [INSTANCE]]|Respawns all copies of an object
+# Pets
+pet create||Makes the selected creature your pet
+pet learn|SPELL|Teaches your pet a spell
+pet unlearn|SPELL|Removes a pet's spell
+pet list|PLAYER|Lists a player's pets and their numbers
+pet rename|PLAYER PET NAME|Renames a player's pet
+pet delete|PLAYER PET|Permanently deletes a player's pet
+# Objects
+gobject near|[YARDS]|Lists nearby objects and their IDs
+gobject target|[ID/NAME]|Finds the nearest matching object
+gobject info|[OBJECT]|Shows an object type's details
+gobject add|OBJECT [SECONDS]|Places an object here permanently
+gobject add temp|OBJECT [SECONDS]|Places an object here temporarily
+gobject delete|SPAWN|Permanently removes an object
+gobject move|SPAWN [X Y Z]|Moves an object to you or to coordinates
+gobject turn|SPAWN|Turns an object to face your direction
+gobject activate|SPAWN|Uses an object, such as opening a door
+gobject load|SPAWN|Loads a spawn that was added to the database
+gobject respawn|SPAWN|Respawns an object
+gobject set phase|SPAWN MASK|Sets the phase an object is in
+gobject set state|SPAWN TYPE [STATE]|Changes an object's state or animation
+gobject spawngroup|GROUP|Spawns a spawn group
+gobject despawngroup|GROUP|Removes a spawn group for now
+opendoor|[YARDS]|Opens the nearest door, within 5 yards by default
+# Groups, guilds and dungeon finder
+group list|[PLAYER]|Lists a player's group
+group join|GROUP MEMBER [PLAYER]|Adds a player to someone's group
+group leader|[PLAYER]|Makes a player the leader
+group remove|[PLAYER]|Removes a player from their group
+group disband|[PLAYER]|Disbands a player's group
+group summon|[PLAYER]|Brings a player's whole group to you
+group revive|[PLAYER]|Revives a player's whole group
+group invites|on/off|Accepts or blocks group invitations to you
+guild create|[LEADER] "GUILD"|Creates a guild
+guild delete|"GUILD"|Deletes a guild
+guild rename|"GUILD" "NEW NAME"|Renames a guild
+guild invite|[PLAYER] "GUILD"|Puts a player in a guild
+guild uninvite|[PLAYER]|Removes a player from their guild
+guild rank|[PLAYER] RANK|Sets a guild rank. 0 is guild master
+guild info|["GUILD"]|Shows guild details
+lfg player||Shows a player's dungeon finder status
+lfg group||Shows a group's dungeon finder status
+lfg queue||Shows the dungeon finder queue
+lfg options|[VALUE]|Shows or changes dungeon finder options
+lfg cooldown||Clears dungeon finder cooldowns for everyone
+lfg clean||Empties the queue. For debugging
+# Instances and raids
+instance listbinds||Lists the player's saved instances
+instance bind|[INSTANCE] [PLAYER]|Saves a player to an instance
+instance unbind|MAP/all [DIFFICULTY] [PLAYER]|Clears saved instances
+instance stats||Shows how many instances are running
+instance savedata||Saves the current instance's progress
+instance getbossstate|[PLAYER]|Shows the state of every boss
+instance setbossstate|BOSS STATE [PLAYER]|Changes a boss's state
+deserter instance add|PLAYER [TIME]|Gives the dungeon deserter penalty
+deserter instance remove|PLAYER|Removes the dungeon deserter penalty
+deserter instance remove all|[LONGEST]|Removes it from everyone, up to a set duration
+deserter bg add|PLAYER [TIME]|Gives the battleground deserter penalty
+deserter bg remove|PLAYER|Removes the battleground deserter penalty
+deserter bg remove all|[LONGEST]|Removes it from everyone, up to a set duration
+# Arenas, battlegrounds and Wintergrasp
+arena create|[CAPTAIN] "TEAM" 2/3/5|Creates an arena team
+arena disband|TEAM|Disbands a team
+arena rename|"OLD" "NEW"|Renames a team
+arena captain|TEAM PLAYER|Changes a team's captain
+arena info|TEAM|Shows team details
+arena lookup|NAME|Finds a team
+arena season reward|BRACKETS/all|Gives out season rewards
+arena season deleteteams||Deletes every arena team
+arena season start|SEASON|Starts a season
+arena season set state|0/1|Closes (0) or opens (1) the season
+flusharenapoints||Pays out weekly arena points now
+skirmish|ARENA/all 1v1/2v2/3v3/5v5 PLAYERS|Starts a practice match between named players
+bg template list||Lists battleground settings
+bg template show|BG|Shows one battleground's settings
+bg template set minplayers|BG VALUE|Sets the players needed per team to start
+bg template set maxplayers|BG VALUE|Sets the most players per team
+bg template set minlevel|BG VALUE|Sets the lowest level allowed
+bg template set maxlevel|BG VALUE|Sets the highest level allowed
+bg template set weight|BG VALUE|Sets how often it is picked at random
+bf start|[BATTLE]|Starts the battle. Default is Wintergrasp
+bf stop|[BATTLE]|Ends the battle
+bf switch|[BATTLE]|Gives the zone to the other faction
+bf timer|[BATTLE] TIME|Sets the time remaining
+bf enable|[BATTLE]|Turns the battle on or off
+bf queue|[BATTLE]|Shows who is queued
+spect||Shows the arena spectator commands
+spect spectate|PLAYER|Watches a player's arena match
+spect watch|PLAYER|Switches your view to a player
+spect leave||Stops watching
+spect reset||Resets the spectator addon's data
+spect version|VERSION|Used by the spectator addon to check its version
+# Announcements and chat
+announce|TEXT|Sends a message to everyone's chat
+nameannounce|TEXT|The same, showing your name
+notify|TEXT|Shows a message on everyone's screen
+gmannounce|TEXT|Sends a message to online GMs' chat
+gmnameannounce|TEXT|The same, showing your name
+gmnotify|TEXT|Shows a message on online GMs' screens
+autobroadcast list||Lists automatic messages
+autobroadcast add|WEIGHT TEXT|Adds an automatic message. Higher weights appear more often
+autobroadcast locale|ID LANGUAGE TEXT|Adds a translation
+autobroadcast remove|ID|Removes an automatic message
+chatfilter list||Lists filtered words
+chatfilter add|WORD|Adds a filtered word
+chatfilter remove|WORD|Removes a filtered word
+# Bans and mutes
+ban account|ACCOUNT TIME REASON|Bans an account
+ban playeraccount|PLAYER TIME REASON|Bans the account a character belongs to
+ban character|PLAYER TIME REASON|Bans one character
+ban ip|IP TIME REASON|Bans an IP address
+unban account|ACCOUNT|Lifts an account ban
+unban playeraccount|PLAYER|Lifts the ban on a character's account
+unban character|PLAYER|Lifts a character ban
+unban ip|IP|Lifts an IP ban
+baninfo account|ACCOUNT|Shows an account's ban history
+baninfo character|PLAYER|Shows a character's ban history
+baninfo ip|IP|Shows an IP address's ban
+banlist account|[NAME]|Lists banned accounts
+banlist character|NAME|Lists banned characters
+banlist ip|[IP]|Lists banned IP addresses
+mute|[PLAYER] TIME [REASON]|Stops a player from chatting
+unmute|[PLAYER]|Lets a player chat again
+mutehistory|ACCOUNT|Shows an account's past mutes
+# Support tickets
+ticket list||Lists open tickets
+ticket onlinelist||Lists open tickets from online players
+ticket closedlist||Lists closed tickets
+ticket escalatedlist||Lists escalated tickets
+ticket viewid|TICKET|Opens a ticket by number
+ticket viewname|PLAYER|Opens a player's ticket
+ticket assign|TICKET GM|Assigns a ticket to a GM
+ticket unassign|TICKET|Removes the assigned GM
+ticket comment|TICKET TEXT|Adds a staff note
+ticket response append|TICKET TEXT|Adds text to the reply
+ticket response appendln|TICKET TEXT|Adds text and a new line to the reply
+ticket response show|TICKET|Shows the reply so far
+ticket response delete|TICKET|Deletes the reply
+ticket complete|TICKET|Marks a ticket as solved
+ticket escalate|TICKET|Passes a ticket up to senior staff
+ticket close|TICKET|Closes a ticket
+ticket delete|TICKET|Permanently deletes a closed ticket
+ticket reset||Deletes all closed tickets and restarts numbering
+ticket togglesystem||Turns the ticket system on or off
+# Events, weather and world
+event activelist||Lists events running now
+event info|[EVENT]|Shows an event's details
+event start|EVENT|Starts an event
+event stop|EVENT|Stops an event
+wchange|TYPE STRENGTH|Changes the weather. 0 fine, 1 rain, 2 snow, 3 storm. Strength 0 to 1
+playall|SOUND|Plays a sound to everyone
+showarea|AREA|Reveals an area on the player's map
+hidearea|AREA|Hides an area on the player's map
+neargrave|[alliance/horde]|Shows the nearest graveyard
+linkgrave|GRAVEYARD [alliance/horde]|Links a graveyard to this zone
+worldstate sunsreach status||Shows Sun's Reach progress
+worldstate sunsreach phase|VALUE|Sets the Sun's Reach phase
+worldstate sunsreach subphase|MASK|Sets the Sun's Reach sub-phases
+worldstate sunsreach counter|INDEX VALUE|Sets a Sun's Reach counter
+worldstate sunsreach gate|GATE|Sets which Sunwell gates are open
+worldstate sunsreach gatecounter|INDEX VALUE|Sets a Sunwell gate counter
+worldstate scourgeinvasion show||Shows Scourge Invasion progress
+worldstate scourgeinvasion state|VALUE|Sets the invasion state
+worldstate scourgeinvasion battleswon|VALUE|Changes the count of battles won
+worldstate scourgeinvasion startzone|ID|Starts an invasion in a zone
+# Reset a character
+reset level|[PLAYER]|Returns a character to its starting level
+reset talents|[PLAYER]|Refunds talents
+reset spells|[PLAYER]|Removes all but the default spells
+reset stats|[PLAYER]|Recalculates stats
+reset honor|[PLAYER]|Clears honor and kills
+reset achievements|[PLAYER]|Clears achievements
+reset items equipped|PLAYER|Deletes equipped items
+reset items bags|PLAYER|Deletes items inside bags
+reset items allbags|PLAYER|Deletes bags and everything in them
+reset items bank|PLAYER|Deletes bank items
+reset items keyring|PLAYER|Deletes keys
+reset items currency|PLAYER|Deletes currency items
+reset items vendor_buyback|PLAYER|Clears the buyback list
+reset items all|PLAYER|Deletes all of the above items
+reset all|spells/talents/honor/arena|Resets one of these for every character on the server
+# Run the server
+server info||Shows version, players online and uptime
+server motd||Shows the message of the day
+server set motd|[REALM] [LANGUAGE] TEXT|Changes the message of the day
+server restart|TIME [CODE]|Restarts the server after a delay
+server restart cancel||Cancels a restart
+server shutdown|TIME [CODE]|Shuts the server down after a delay
+server shutdown cancel||Cancels a shutdown
+server idlerestart|TIME [CODE]|Restarts once nobody is online
+server idlerestart cancel||Cancels an idle restart
+server idleshutdown|TIME [CODE]|Shuts down once nobody is online
+server idleshutdown cancel||Cancels an idle shutdown
+server exit||Stops the server immediately
+server set closed|on/off|Blocks or allows new logins
+server set security|LEVEL|Sets the lowest account level allowed to log in
+server set loglevel|a/l NAME LEVEL|Changes how much is logged
+server corpses||Removes expired corpses now
+server debug||Shows setup details for bug reports
+string|ID [LANGUAGE]|Shows one of the server's text messages
+packetlog|on/off|Records your network packets on the server
+disable add spell|ID FLAGS COMMENT|Disables a spell
+disable add quest|ID FLAGS COMMENT|Disables a quest
+disable add map|ID FLAGS COMMENT|Disables a map
+disable add battleground|ID FLAGS COMMENT|Disables a battleground
+disable add outdoorpvp|ID FLAGS COMMENT|Disables an outdoor PvP zone
+disable add vmap|ID FLAGS COMMENT|Disables line-of-sight data for a map
+disable remove spell|ID|Enables a spell again
+disable remove quest|ID|Enables a quest again
+disable remove map|ID|Enables a map again
+disable remove battleground|ID|Enables a battleground again
+disable remove outdoorpvp|ID|Enables an outdoor PvP zone again
+disable remove vmap|ID|Enables line-of-sight data again
+# Waypoints, pools and pathfinding
+wp add||Adds your spot to the selected NPC's path
+wp load|PATH|Gives the selected NPC a path
+wp unload||Removes the selected NPC's path
+wp reload|PATH|Reloads a path from the database
+wp show|on/off/first/last/info [PATH]|Displays a path's points
+wp modify|OPTION [VALUE]|Edits the selected point
+wp event|OPTION|Manages scripts that run at points
+pool info|POOL|Shows a spawn pool
+pool lookup||Finds the pool a spawn belongs to
+pooltools start|NAME|Starts building a pool
+pooltools def|OBJECT CHANCE ...|Sets which objects the pool uses
+pooltools add|[RADIUS]|Adds nearby matching objects
+pooltools remove||Undoes the last addition
+pooltools clear||Discards the pool
+pooltools end||Finishes and logs the pool
+mmap path||Shows a path to your target
+mmap loc||Shows the pathfinding tile you are on
+mmap loadedtiles||Lists loaded pathfinding tiles
+mmap stats||Shows pathfinding statistics
+mmap testarea||Tests paths from nearby NPCs to you
+# Debugging
+debug threat||Shows the target's threat list
+debug threatinfo||Shows what changes the target's threat
+debug combat||Shows who the target is fighting
+debug hostile||Shows who has the target on their threat list
+debug los||Shows whether you can see the target
+debug bg||Lets a battleground start with one player
+debug arena||Lets an arena start with one player
+debug lfg||Lets the dungeon finder start with fewer players
+debug loot|TYPE ID [COUNT]|Simulates loot rolls
+debug cooldown|SPELL TIME ITEM|Starts a test cooldown
+debug zonestats|[PLAYER]|Counts players in a zone
+debug factionchange|[PLAYER]|Checks whether a player can change faction
+debug objectcount|[MAP]|Counts creatures and objects
+debug mapdata||Shows map memory details
+debug visibilitydata||Shows what you can currently see, by type
+debug boundary|[TIME] [fill] [z]|Marks a boss's fighting area
+debug areatriggers||Shows area triggers as you enter them
+debug moveflags|[FLAGS [EXTRA]]|Shows or sets movement flags
+debug unitstate|[STATE]|Shows or sets the target's unit state
+debug anim|EMOTE|Plays an animation
+debug play sound|SOUND|Plays a sound
+debug play music|MUSIC|Plays music
+debug play cinematic|ID|Plays a cinematic
+debug play movie|ID|Plays a movie
+debug play visual|ID|Plays a visual effect
+debug spawnvehicle|NPC [ID]|Spawns a vehicle
+debug entervehicle|NPC [SEAT]|Puts you in a nearby vehicle
+debug setvid|ID|Changes a vehicle's type
+debug itemexpire|ITEM GUID|Makes an item expire
+debug getitemstate|STATE|Lists your items by save state
+debug lootrecipient||Shows who may loot the target
+debug getvalue|FIELD TYPE|Reads an internal field
+debug setvalue|FIELD VALUE|Changes an internal field
+debug getitemvalue|ITEM GUID FIELD|Reads an item's internal field
+debug setitemvalue|ITEM GUID FIELD VALUE|Changes an item's internal field
+debug Mod32Value|FIELD VALUE|Changes bits in an internal field
+debug setbit|FIELD BIT|Sets one internal bit
+debug update|FIELD [VALUE]|Shows or changes an update field
+debug uws|VARIABLE VALUE|Sends a world state value
+debug setaurastate|STATE APPLY|Sets the target's aura state
+debug dummy||Empty command for developers to fill in
+debug send buyerror|ERROR|Sends a test purchase error
+debug send sellerror|ERROR|Sends a test sale error
+debug send equiperror|ERROR|Sends a test equip error
+debug send channelnotify|TYPE|Sends a test channel notice
+debug send chatmessage|TYPE|Sends a test chat message
+debug send largepacket||Sends an oversized test message
+debug send opcode||Sends a packet described in a server file
+debug send qpartymsg|MESSAGE|Sends a test shared-quest message
+debug send qinvalidmsg|ERROR|Sends a test quest error
+debug send setphaseshift|PHASE|Sends a test phase change
+debug send spellfail|RESULT [EXTRA]|Sends a test spell error

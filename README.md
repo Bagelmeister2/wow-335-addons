@@ -67,6 +67,9 @@ DungeonPin exact positions. See [its guide](server/azerothcore/modules/mod-dunge
 
 ## Documentation
 
-`docs/pdf/` has a feature sheet for each addon. The images in it and in
+[docs/pdf/GM-Commands.pdf](docs/pdf/GM-Commands.pdf) lists every AzerothCore GM
+command, what to type and what it does. Its text is in `tools/gm/commands.txt`.
+
+`docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
 screenshots. Rebuild both with `tools/make_docs.sh`.

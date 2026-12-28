@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const [,,src,out]=process.argv;const b=await chromium.launch(),p=await b.newPage();await p.goto('file://'+src);
+await p.pdf({path:out,format:'Letter',printBackground:true,outline:true,tagged:true,displayHeaderFooter:true,margin:{top:'0.6in',bottom:'0.65in',left:'0.65in',right:'0.65in'},headerTemplate:'<span></span>',
+footerTemplate:'<div style="font:8px sans-serif;color:#666;width:100%;padding:0 .65in;display:flex;justify-content:space-between"><span>GM Commands | AzerothCore 3.3.5a</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>'});await b.close()})()
