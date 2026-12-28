@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-28 08:07:50
+Date (UTC):   2026-12-28 14:54:51
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -9,8 +9,9 @@ PASS  MapReadout/MapReadout.lua    sha256 9370d5d9dad5ed10
 PASS  ReadyWatch/ReadyWatch.lua    sha256 35fa8a8054dc7a2d
 PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
 PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
+PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 10 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 14 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -44,13 +45,13 @@ PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 4 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 7 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 7 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 6 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -64,13 +65,13 @@ PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 7 ms
+== PASS: LodeMap without pfQuest - 3 checks, 6 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 9 ms
+== PASS: DungeonPin - 16 checks, 8 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -90,4 +91,18 @@ PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
    ok 16 closes on leaving
    ALL PASS
 
-RESULT: PASS (62 checks passed, 0 failed, 5 of 5 files parse)
+== PASS: ItemCode - 10 checks, 4 ms
+   $ lua5.1 tests/itemcode.lua
+   ok 1 hover shows item ID
+   ok 2 recipe tooltip labelled once
+   ok 3 updates for next item
+   ok 4 no line without an item
+   ok 5 chat link and comparison tooltips
+   ok 6 lookup by link
+   ok 7 lookup by name
+   ok 8 unknown name
+   ok 9 toggle off
+   ok 10 toggle on
+   ALL PASS
+
+RESULT: PASS (72 checks passed, 0 failed, 6 of 6 files parse)

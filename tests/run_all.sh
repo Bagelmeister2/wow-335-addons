@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.." || exit 1
 root=$PWD; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 log=docs/test-log.txt; fail=0
 names=("TempoBars, MapReadout, ReadyWatch (mage)" "TempoBars, ReadyWatch (death knight runes)" \
-       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin")
+       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode")
 cmds=("lua5.1 tests/run.lua" "CLASS=DEATHKNIGHT lua5.1 tests/run.lua" "lua5.1 tests/lodemap.lua" \
-      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua")
+      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua")
 for i in "${!cmds[@]}"; do
   ( s=$(date +%s%N); eval "${cmds[$i]} \"$root\"" >"$tmp/$i.out" 2>&1; echo $? >"$tmp/$i.rc"
     echo $(( ($(date +%s%N) - s) / 1000000 )) >"$tmp/$i.ms" ) &
@@ -17,7 +17,7 @@ done; wait
   echo "Interpreter:  $(lua5.1 -v 2>&1)"
   echo "Environment:  simulated client (tests/mock.lua). NOT run in the WoW client."
   echo; echo "== Syntax (luac5.1 -p) and file checksums"
-  for a in TempoBars MapReadout ReadyWatch LodeMap DungeonPin; do
+  for a in TempoBars MapReadout ReadyWatch LodeMap DungeonPin ItemCode; do
     if luac5.1 -p $a/$a.lua 2>&1; then r=PASS; else r=FAIL; echo 1 >"$tmp/bad"; fi
     printf '%-5s %-28s sha256 %.16s\n' $r "$a/$a.lua" "$(sha256sum <$a/$a.lua)"
   done
@@ -28,6 +28,6 @@ done; wait
     echo; echo "== $r: ${names[$i]} - $n checks, $(cat "$tmp/$i.ms") ms"
     echo "   \$ ${cmds[$i]}"; sed 's/^/   /' "$tmp/$i.out"
   done
-  echo; if [ -f "$tmp/bad" ]; then echo "RESULT: FAIL ($total checks passed)"; else echo "RESULT: PASS ($total checks passed, 0 failed, 5 of 5 files parse)"; fi
+  echo; if [ -f "$tmp/bad" ]; then echo "RESULT: FAIL ($total checks passed)"; else echo "RESULT: PASS ($total checks passed, 0 failed, 6 of 6 files parse)"; fi
 } >$log
 cat $log; [ ! -f "$tmp/bad" ]

@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: ItemCode
+## Notes: Shows the item ID in item tooltips. /itemcode
+## Version: 1.0.0
+## SavedVariables: ItemCodeDB
+
+ItemCode.lua

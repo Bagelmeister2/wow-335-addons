@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Five independent addons for the 3.3.5a client (build 12340, interface 30300).
+Six independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -9,10 +9,11 @@ Five independent addons for the 3.3.5a client (build 12340, interface 30300).
 | ReadyWatch | Cooldown icons with pinned abilities and ready alerts | `/rwatch` |
 | LodeMap | Ore locations on the world map | `/lode` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
+| ItemCode | Item ID in item tooltips | `/itemcode` |
 
 ## Install
 
-Copy the five addon folders into
+Copy the six addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -35,8 +36,14 @@ testing in the game.
     lua5.1 tests/lodemap.lua "$PWD"
     PF=0 lua5.1 tests/lodemap.lua "$PWD"
     lua5.1 tests/dungeonpin.lua "$PWD"
+    lua5.1 tests/itemcode.lua "$PWD"
 
 `tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
+
+## Server SQL
+
+`server/azerothcore/` has SQL for an AzerothCore server that turns bind on
+pickup into bind on equip. See [the guide](docs/azerothcore-sql-guide.md).
 
 ## Documentation
 

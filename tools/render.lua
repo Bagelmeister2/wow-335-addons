@@ -114,6 +114,24 @@ function S.dungeonpin_estimated()
   walk(N,24); walk(E_,28); for _=1,2 do walk(N,12); walk(E_,4); walk(So,12); walk(E_,4) end
   walk(W_,40); walk(N,16); walk(W_,30); walk(N,10); walk(E_,18); tick(.2); crop = {715,140,450,325}
 end
+function S.itemcode()
+  -- Stand-in for the client's tooltip: a frame that stacks lines of text.
+  local tip = CreateFrame("Frame", "GameTooltip", UIParent)
+  tip:SetPoint("TOPLEFT", 480, -300); tip:SetWidth(210)
+  local bg = tip:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(tip); bg:SetTexture(.03, .04, .1, .95)
+  local n = 0
+  local function add(text, side, r, g, b)
+    local f = tip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    f:SetPoint("TOP" .. side, side == "LEFT" and 10 or -10, -8 - n * 15); f:SetText(tostring(text)); f:SetTextColor(r, g, b)
+  end
+  local function line(t, r, g, b) add(t, "LEFT", r, g, b); n = n + 1; tip:SetHeight(16 + n * 15) end
+  function tip:AddDoubleLine(a, b, r, g, bl, r2, g2, b2) add(b, "RIGHT", r2, g2, b2); line(a, r, g, bl) end
+  function tip:GetItem() return "Sample Blade", "|Hitem:12345:0:0:0:0:0:0:0:80|h[Sample Blade]|h" end
+  for _, n in ipairs{"ItemRefTooltip","ShoppingTooltip1","ShoppingTooltip2","ShoppingTooltip3","ItemRefShoppingTooltip1","ItemRefShoppingTooltip2","ItemRefShoppingTooltip3"} do CreateFrame("Frame", n, UIParent) end
+  load_("ItemCode")
+  line("Sample Blade", .64, .21, .93); line("Binds when equipped", 1, 1, 1); line("One-Hand", 1, 1, 1); line("Requires Level 80", 1, 1, 1)
+  tip.scripts.OnTooltipSetItem(tip); crop = {430, 270, 310, 150}
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }

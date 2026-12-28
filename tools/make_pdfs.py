@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -102,6 +102,19 @@ DOCS = {
     "Knockbacks, falls, teleports and running into walls add error in estimated mode. Overlapping floors are drawn on top of each other.",
     "/reload clears the trail and restarts it from your current spot.", "Works in dungeons and raids only."],
   tests=pick(pin, *range(1, 17))),
+"ItemCode": dict(
+  lead="Shows the item ID when you hover over an item.",
+  shots=[("itemcode", "The added line at the bottom of an item tooltip. The item is a made-up sample.")],
+  features=[
+    ("Hover", "Adds an Item ID line to tooltips for items in bags, on your character, at vendors, in loot and elsewhere."),
+    ("Chat links", "Also works on item links you click in chat."),
+    ("Comparison tooltips", "Shows the ID of the equipped item being compared."),
+    ("Lookup command", "Prints an item's ID in chat."),
+    ("Toggle", "Turn the tooltip line on or off. The setting is saved.")],
+  how="The ID is read from the item's own link. It is the same number as the entry column of item_template on an AzerothCore server, so it can be used in SQL and in the .additem command.",
+  commands=[("/itemcode ITEM", "Print an ID. Shift-click an item to insert its link"), ("/itemcode toggle", "Turn the tooltip line on or off")],
+  limits=["Looking up by typed name works only for items your client has already seen. Links always work.", "Shows item IDs only, not spell, NPC or quest IDs."],
+  tests=pick(code, *range(1, 11))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}
