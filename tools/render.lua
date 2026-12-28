@@ -199,7 +199,7 @@ function S.dungeonpin_atlas()
   function GetPlayerMapPosition() return 0, 0 end
   -- The renderer's SetTexture returns nothing; the client returns 1 on success.
   local set = M.SetTexture; function M:SetTexture(...) set(self, ...); return 1 end
-  load_("DungeonPin"); DungeonPinDB.fits.Sample = { ax = .004, ay = 0, bx = .17, by = -.62 }
+  load_("DungeonPin"); DungeonPinDB.fits.Sample = { ax = .004, ay = 0, bx = .17, by = -.56 }
   kind, iname = "party", "Sample Cavern"; fire("PLAYER_ENTERING_WORLD"); tick(.2)
   MoveForwardStart(); facing = -math.pi/2; speed = 7; tick(8); speed = 0; tick(.2); crop = {715, 70, 450, 465}
 end
