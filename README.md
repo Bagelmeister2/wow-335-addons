@@ -77,8 +77,10 @@ command, what to type and what it does. Its text is in
 [docs/WoW-335-Item-List.xlsx](docs/WoW-335-Item-List.xlsx) lists every green,
 blue, purple and orange item with its ID, required level and where to get it.
 [docs/WoW-335-NPC-List.xlsx](docs/WoW-335-NPC-List.xlsx) lists every NPC with its
-ID, title, level, role and location. The data for both comes from AzerothCore's
-world database (GPL-2.0).
+ID, title, level, role and location.
+[docs/WoW-335-Quest-List.xlsx](docs/WoW-335-Quest-List.xlsx) lists every quest
+with its ID, level, side, zone and who starts and ends it. The data for all three
+comes from AzerothCore's world database (GPL-2.0).
 
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
