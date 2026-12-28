@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: MapReadout
+## Notes: Player and cursor coordinates on the world map, plus a minimap readout. /coords
+## Version: 1.0.0
+## SavedVariables: MapReadoutDB
+
+MapReadout.lua

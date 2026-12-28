@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: TempoBars
+## Notes: Cast bar with latency zone, global cooldown bar and cooldown timer bars. /tempo
+## Version: 1.0.0
+## SavedVariables: TempoBarsDB
+
+TempoBars.lua
