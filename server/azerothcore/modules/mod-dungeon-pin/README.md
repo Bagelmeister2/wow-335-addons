@@ -24,9 +24,9 @@ Restart the world server. Players need DungeonPin 1.2.0; there is no client patc
 
 ## Settings
 
-Defaults apply without any configuration. To change them, copy
-`mod_dungeon_pin.conf.dist` to `mod_dungeon_pin.conf` in the server's
-`etc/modules` folder.
+In the server's `etc/modules` folder, copy `mod_dungeon_pin.conf.dist` to
+`mod_dungeon_pin.conf`. Without that file the defaults still apply, but the
+server log fills with "Missing property" warnings.
 
 | Setting | Default | Meaning |
 |---|---|---|

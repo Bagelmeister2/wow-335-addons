@@ -67,6 +67,9 @@ pickup into bind on equip. See [the guide](docs/azerothcore-sql-guide.md).
 `server/azerothcore/modules/mod-dungeon-pin/` is a server module that gives
 DungeonPin exact positions. See [its guide](server/azerothcore/modules/mod-dungeon-pin/README.md).
 
+`server/azerothcore/install/` has a script that installs five community modules
+for a small group. See [its guide](server/azerothcore/install/README.md).
+
 ## Documentation
 
 [docs/pdf/GM-Commands.pdf](docs/pdf/GM-Commands.pdf) lists every AzerothCore GM
@@ -91,6 +94,12 @@ for all five comes from AzerothCore's world database (GPL-2.0).
 [docs/AzerothCore-Server-Settings.xlsx](docs/AzerothCore-Server-Settings.xlsx)
 explains all 645 worldserver and authserver settings, with a column for your own
 values. Rebuild it with `tools/settings/make_settings.py`.
+
+### Lists chosen in the review
+
+[docs/AzerothCore-Voted-Lists.xlsx](docs/AzerothCore-Voted-Lists.xlsx) has world
+events, dungeon access, vendors, profession discoveries, reputation and rare
+spawns, one sheet each. The data comes from AzerothCore (GPL-2.0).
 
 ### Spell list
 

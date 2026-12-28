@@ -26,7 +26,7 @@ GROUPS = [
   ("Fishing", "What can be caught, the skill needed and where schools appear", "251 catches, 1,883 schools"),
   ("Gathering and processing", "Results of skinning, milling, prospecting and disenchanting", "2,156 entries"),
   ("Pickpocketing", "What rogues can steal from each enemy", "13,525 entries"),
-  ("Profession discoveries", "Recipes learned by chance, and chances to make extra items", "574 entries")]),
+  ("Profession discoveries", "Recipes learned by chance, and chances to make extra items. Recipe names need the D1 file", "574 entries")]),
  ("C", "Playing and world building", "For players, quest designers and developers.", [
   ("Leveling", "Experience needed for each level and earned by exploring", "159 entries"),
   ("Class and pet stats", "Base health, mana and stats at every level", "3,546 entries"),
