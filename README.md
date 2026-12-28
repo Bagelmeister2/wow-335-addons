@@ -81,7 +81,10 @@ ID, title, level, role and location.
 [docs/WoW-335-Quest-List.xlsx](docs/WoW-335-Quest-List.xlsx) lists every quest
 with its ID, level, side, zone and who starts and ends it.
 [docs/WoW-335-Object-List.xlsx](docs/WoW-335-Object-List.xlsx) lists every object
-with its ID, type, location and quests. The data for all four comes from AzerothCore's world database (GPL-2.0).
+with its ID, type, location and quests.
+[docs/WoW-335-Teleport-List.xlsx](docs/WoW-335-Teleport-List.xlsx) lists every
+teleport place, doorway and graveyard with the GM command to go there. The data
+for all five comes from AzerothCore's world database (GPL-2.0).
 
 ### Spell list
 
