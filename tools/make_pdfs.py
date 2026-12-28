@@ -1,0 +1,126 @@
+"""Writes one HTML feature sheet per addon; pdf.js turns them into PDFs."""
+import html, re, sys
+from pathlib import Path
+
+root, work = map(Path, sys.argv[1:3])
+log = (root / "docs/test-log.txt").read_text()
+date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
+suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
+main, dk, lode, lode_no_pf, pin = [{int(n): t for n, t in s} for s in suites]
+pick = lambda suite, *ids: [suite[i] for i in ids]
+
+DOCS = {
+"TempoBars": dict(
+  lead="Cast bars, a global cooldown bar and cooldown timer bars.",
+  shots=[("tempobars", "Target cast that cannot be interrupted (gray), player cast with its latency zone (red), global cooldown (yellow) and cooldown bars.")],
+  features=[
+    ("Player cast bar", "Spell name, icon, time left and total time. Supports casts and channels."),
+    ("Latency zone", "Red section sized to the measured delay between sending the cast and the server starting it."),
+    ("Pushback", "Shows time added to the cast in red, for example +0.5."),
+    ("Target cast bar", "Turns gray when the cast cannot be interrupted."),
+    ("Global cooldown", "Thin bar under the player cast bar."),
+    ("Cooldown bars", "Spells and equipped items, soonest first. Abilities with identical timers share one bar."),
+    ("Death knight runes", "Rune recharges are filtered out."),
+    ("Layout", "Three movable groups; adjustable width, scale, minimum cooldown and bar count.")],
+  how="Latency zone width = bar width &times; (latency &divide; cast time). With 100 ms on a 3.0 s cast: 0.100 &divide; 3.0 = 3.3% of the bar. Any cooldown of 1.5 s or less is treated as the global cooldown.",
+  commands=[("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample cooldown bars for 15 s"),
+    ("/tempo target, gcd, cooldowns", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
+    ("/tempo width 100-600", "Bar width (default 240)"), ("/tempo scale 0.5-3", "Scale (default 1)"),
+    ("/tempo min 2-600", "Shortest cooldown shown, seconds (default 3)"), ("/tempo max 1-30", "Most bars shown (default 8)"), ("/tempo reset", "Restore defaults")],
+  limits=["Pet abilities are not tracked.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],
+  tests=pick(main, *range(1, 11), 12, 17, 18, 23) + pick(dk, 1, 2)),
+"MapReadout": dict(
+  lead="Player and cursor coordinates on the world map, and your position on the minimap.",
+  shots=[("mapreadout", "Coordinate bar along the bottom of the world map, and the minimap readout. Map art is a placeholder.")],
+  features=[
+    ("World map: player", "Your coordinates on the displayed map."),
+    ("World map: cursor", "Coordinates under the mouse pointer."),
+    ("Minimap readout", "Your position, updated 10 times per second."),
+    ("Browsing protection", "The minimap value is held and grayed while you view another zone."),
+    ("All map sizes", "Anchored to the map art, so it is designed to follow full-screen, quest and windowed views."),
+    ("Share", "Puts your zone and coordinates in the chat box. Nothing is sent until you press Enter."),
+    ("Precision", "0, 1 or 2 decimals.")],
+  how="Coordinates are percentages of the zone map: x runs left to right and y runs top to bottom, each from 0 to 100.",
+  commands=[("/coords minimap", "Toggle the minimap readout"), ("/coords worldmap", "Toggle the world map bar"),
+    ("/coords decimals 0-2", "Precision (default 1)"), ("/coords share", "Put your location in the chat box")],
+  limits=["Shows --, -- where the client reports no position, which includes most instances."],
+  tests=pick(main, *range(24, 31))),
+"ReadyWatch": dict(
+  lead="A cooldown icon monitor that alerts you when an ability is ready.",
+  shots=[("readywatch", "Ready alert above the icon row. Pinned abilities come first; the rest are sorted by time left. Icons are placeholders.")],
+  features=[
+    ("Automatic icons", "Abilities and equipped items appear while their cooldown runs."),
+    ("Pinned abilities", "Always visible: full color when ready, gray while on cooldown."),
+    ("Three ways to pin", "Type a name, shift-click a link, or drop a spell or item on the unlocked box."),
+    ("Ready alert", "Icon, name and sound when a cooldown ends."),
+    ("Global cooldown handling", "A cooldown hidden by the global cooldown does not trigger an early alert."),
+    ("Countdown", "Sweep and number; the number turns red under 5 seconds."),
+    ("Death knight runes", "Rune recharges are filtered out."),
+    ("Per character", "Pins and settings are saved for each character.")],
+  how="Each scan compares an ability's cooldown with its previous reading. A change from running to finished raises one alert. Cooldowns shorter than the minimum are ignored unless pinned.",
+  commands=[("/rwatch pin NAME", "Pin a known spell, or an item you carry or wear"), ("/rwatch unpin NAME", "Remove a pin by name or number"),
+    ("/rwatch list", "List pins"), ("/rwatch unlock, lock", "Show or hide the drag box"), ("/rwatch auto, alert, sound", "Toggle each part"),
+    ("/rwatch size 16-96", "Icon size (default 36)"), ("/rwatch row 1-24", "Icons per row (default 8)"),
+    ("/rwatch min 2-3600", "Shortest automatic cooldown, seconds (default 8)"), ("/rwatch test", "Show a sample alert")],
+  limits=["Pet abilities are not tracked.", "The alert position cannot be moved."],
+  tests=pick(main, 11, *range(13, 18), *range(19, 23)) + pick(dk, 3)),
+"LodeMap": dict(
+  lead="Ore locations on the world map, color-coded by ore.",
+  shots=[("lodemap", "Ore dots, clickable legend and hover label. Map art and ore positions are made-up samples, not real locations.")],
+  features=[
+    ("Ore dots", "One colored dot per known node on the zone map."),
+    ("Learns as you mine", "Each node you mine is saved and shared by all your characters on the account."),
+    ("pfQuest support", "Reads ore locations from pfQuest if it is installed and enabled."),
+    ("Legend", "Counts per ore. Click an ore to hide or show it."),
+    ("Hover label", "Node name, coordinates and how many times you mined it."),
+    ("Find", "Lists the zones with the most known nodes of an ore."),
+    ("Coverage", "Fifteen ore types from Copper to Titanium, plus Other.")],
+  how="Nodes of the same ore within 0.6% of the map width are treated as one node, so repeat visits raise its count instead of adding dots.",
+  commands=[("/lode find ORE", "Zones with the most known nodes, for example /lode find iron"), ("/lode toggle", "Show or hide dots"),
+    ("/lode size 3-16", "Dot size (default 6)"), ("/lode stats", "Nodes recorded by you and read from pfQuest")],
+  limits=["No ore data is included. Without pfQuest the map starts empty and fills as you mine.",
+    "Coverage from pfQuest depends on the version you install; Northrend coverage was not verified.",
+    "Dots mark known spawn points. They do not show whether a node is up now.", "Dots appear on zone maps, not on continent maps."],
+  tests=pick(lode, *range(1, 11)) + pick(lode_no_pf, 1, 2, 3)),
+"DungeonPin": dict(
+  lead="A movable dungeon map that pins your position.",
+  shots=[("dungeonpin_exact", "Exact mode: map, your arrow and party members. Map art is a placeholder."),
+         ("dungeonpin_estimated", "Estimated mode: the path walked, your arrow, and the entrance in green.")],
+  features=[
+    ("Exact mode", "Uses the client's own instance map and your reported position, where the client has them."),
+    ("Estimated mode", "Elsewhere, draws the path you walk and your distance from the entrance."),
+    ("Direction arrow", "Turns with your character. North is up."),
+    ("Party and raid", "Class-colored dots in exact mode."),
+    ("Floors", "Switches map when you change floor."),
+    ("Automatic", "Opens when you enter an instance and closes when you leave."),
+    ("Movable window", "Adjustable width, transparency and trail range.")],
+  how="Estimated mode adds up movement each frame: &Delta;x = &minus;sin(&theta;)&middot;v&middot;&Delta;t and &Delta;y = cos(&theta;)&middot;v&middot;&Delta;t, where v is speed in yards per second and &theta; is the direction of travel, counter-clockwise from north. Strafing and backpedaling are included. Error accumulates with distance.",
+  commands=[("/dpin", "Show or hide the map (inside instances)"), ("/dpin auto", "Toggle opening automatically"),
+    ("/dpin reset", "Clear the trail and start from your current spot"), ("/dpin width 200-1000", "Map width (default 420)"),
+    ("/dpin alpha 0.2-1", "Transparency (default 0.9)"), ("/dpin range 30-400", "Yards shown to each side in estimated mode (default 80)")],
+  limits=["Estimated mode shows where you have walked, not walls or unexplored rooms.",
+    "Knockbacks, falls, teleports and running into walls add error in estimated mode. Overlapping floors are drawn on top of each other.",
+    "/reload clears the trail and restarts it from your current spot.", "Works in dungeons and raids only."],
+  tests=pick(pin, *range(1, 17))),
+}
+
+CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}
+.lead{font-size:12.5pt;color:#454e57;margin:4pt 0 10pt}h2{font-size:13pt;margin:15pt 0 5pt;border-bottom:1.5pt solid #26547c;padding-bottom:2pt;break-after:avoid}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:4pt 7pt;border-bottom:.6pt solid #cfd6dc}th{background:#eef2f5}td:first-child{width:31%;font-weight:bold}
+.cmd td:first-child{font:9.5pt 'Liberation Mono',monospace;width:40%}tr,figure,li{break-inside:avoid}figure{margin:0 0 8pt}img{display:block;max-width:100%;max-height:3.5in;margin:auto}
+figcaption{font-size:9pt;color:#555e66;margin-top:3pt}.two{display:flex;gap:12pt}.two figure{flex:1}.note{background:#fdf3e1;border-left:3pt solid #d08a1d;padding:5pt 8pt;margin:8pt 0}
+ul{margin:4pt 0;padding-left:16pt}.tests{columns:2;font-size:9.5pt}p{margin:4pt 0}"""
+
+esc = html.escape
+rows = lambda items: "".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in items)
+for name, d in DOCS.items():
+    figs = "".join(f'<figure><img src="file://{root}/docs/screenshots/{s}.png"><figcaption>{esc(c)}</figcaption></figure>' for s, c in d["shots"])
+    tests = "".join(f"<li>{esc(re.sub(r'^(latency) .*', r'latency measured', t))}</li>" for t in d["tests"])
+    (work / f"doc-{name}.html").write_text(f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{name}</title><style>{CSS}</style>
+<h1>{name}</h1><p class="lead">{esc(d['lead'])}</p><div class="{'two' if len(d['shots']) > 1 else ''}">{figs}</div>
+<p class="note"><b>Simulated render.</b> The addon's real code ran in a simulated client. It has not been tested in the WoW client, where fonts, icons and art will differ.</p>
+<h2>Features</h2><table>{rows(d['features'])}</table><h2>How it works</h2><p>{d['how']}</p>
+<h2>Commands</h2><table class="cmd">{rows(d['commands'])}</table>
+<h2>Limits</h2><ul>{''.join(f'<li>{esc(x)}</li>' for x in d['limits'])}</ul>
+<h2>Install</h2><p>Copy the <b>{name}</b> folder into <b>World of Warcraft\\Interface\\AddOns\\</b> and restart the client.</p>
+<h2>Test results</h2><p>{len(d['tests'])} of {len(d['tests'])} simulated checks passed on {date} UTC. Full output: docs/test-log.txt.</p><ul class="tests">{tests}</ul></html>""")

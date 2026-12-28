@@ -1,0 +1,93 @@
+TEST LOG - WoW 3.3.5a addons
+Date (UTC):   2026-12-28 08:07:50
+Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
+Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
+
+== Syntax (luac5.1 -p) and file checksums
+PASS  TempoBars/TempoBars.lua      sha256 77006a7b08a5459e
+PASS  MapReadout/MapReadout.lua    sha256 9370d5d9dad5ed10
+PASS  ReadyWatch/ReadyWatch.lua    sha256 35fa8a8054dc7a2d
+PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
+PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
+
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 10 ms
+   $ lua5.1 tests/run.lua
+   ok 1 cast bar progress
+   ok 2 latency 99 ms
+   ok 3 latency zone width
+   ok 4 unrelated failure ignored
+   ok 5 pushback shown
+   ok 6 interrupt
+   ok 7 bar fades out
+   ok 8 channel drains
+   ok 9 uninterruptible target cast
+   ok 10 target cleared
+   ok 11 no icons for GCD
+   ok 12 cooldown bar
+   ok 13 auto icon, no alert yet
+   ok 14 GCD masking does not alert early
+   ok 15 one ready alert
+   ok 16 no repeat
+   ok 17 trinket
+   ok 18 shared cooldown merged
+   ok 19 pins
+   ok 20 pinned order/state
+   ok 21 drag pin
+   ok 22 unpin
+   ok 23 drag saves position
+   ok 24 minimap coords
+   ok 25 cursor coords
+   ok 26 held while browsing
+   ok 27 share uses own zone
+   ok 28 browsed map untouched
+   ok 29 resync on close
+   ok 30 instance shows dashes
+   ALL PASS
+
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 4 ms
+   $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
+   ok 1 rune recharge not shown
+   ok 2 real DK cooldown shown
+   ok 3 ReadyWatch ignores rune recharge
+
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 7 ms
+   $ lua5.1 tests/lodemap.lua
+   ok 1 pfQuest nodes for shown zone only
+   ok 2 own node merged with pfQuest
+   ok 3 repeat counted
+   ok 4 other spells ignored
+   ok 5 no record while browsing elsewhere
+   ok 6 follows displayed zone
+   ok 7 filter toggles
+   ok 8 hover label
+   ok 9 continent view hides legend
+   ok 10 commands
+   ALL PASS
+
+== PASS: LodeMap without pfQuest - 3 checks, 7 ms
+   $ PF=0 lua5.1 tests/lodemap.lua
+   ok 1 empty without pfQuest
+   ok 2 records and classifies own nodes
+   ok 3 find own
+
+== PASS: DungeonPin - 16 checks, 9 ms
+   $ lua5.1 tests/dungeonpin.lua
+   ok 1 hidden outdoors
+   ok 2 estimated mode opens
+   ok 3 north 35 yd
+   ok 4 facing west, strafe right = north
+   ok 5 backpedal = east 18,70
+   ok 6 both mouse buttons = forward
+   ok 7 Estimated: 70 yd from entrance
+   ok 8 reset
+   ok 9 exact mode
+   ok 10 pin placed
+   ok 11 floor 1 tiles
+   ok 12 party dot
+   ok 13 follows floor change
+   ok 14 pauses while browsing
+   ok 15 resumes
+   ok 16 closes on leaving
+   ALL PASS
+
+RESULT: PASS (62 checks passed, 0 failed, 5 of 5 files parse)

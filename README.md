@@ -35,3 +35,11 @@ testing in the game.
     lua5.1 tests/lodemap.lua "$PWD"
     PF=0 lua5.1 tests/lodemap.lua "$PWD"
     lua5.1 tests/dungeonpin.lua "$PWD"
+
+`tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
+
+## Documentation
+
+`docs/pdf/` has a feature sheet for each addon. The images in it and in
+`docs/screenshots/` are simulated renders with placeholder art, not in-game
+screenshots. Rebuild both with `tools/make_docs.sh`.

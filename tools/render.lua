@@ -1,0 +1,159 @@
+-- Runs one addon in the simulated client, resolves the frames it created and
+-- writes them as HTML. Usage: lua5.1 render.lua <root> <scene> > out.html
+local root, scene = ...
+dofile(root .. "/tests/mock.lua")
+local M = getmetatable(UIParent).__index
+local all, seq = {}, 0
+local SW, SH = 1280, 720
+local function reg(o) seq = seq + 1; o.seq = seq; o.pts = {}; all[#all+1] = o; return o end
+for _, f in ipairs(frames) do reg(f); f.w, f.h = 0, 0 end
+UIParent.fixed = {0, 0, SW, SH}
+for _, n in ipairs{"Minimap","WorldMapFrame","WorldMapDetailFrame","WorldMapPOIFrame"} do _G[n].parent = UIParent end
+WorldMapDetailFrame.parent = WorldMapFrame
+WorldMapFrame.fixed = {139, 26, 1141, 694}; WorldMapDetailFrame.fixed = WorldMapFrame.fixed
+WorldMapDetailFrame.w, WorldMapDetailFrame.h = 1002, 668
+Minimap.fixed = {1145, 585, 1260, 700}
+local create = CreateFrame
+function CreateFrame(k, n, p, t) local o = reg(create(k, n, p)); o.w, o.h = 0, 0; o.level = p and p.level + 1 or 1; return o end
+local ct, cf = M.CreateTexture, M.CreateFontString
+function M:CreateTexture(_, layer) local o = reg(ct(self)); o.layer, o.w, o.h = layer, 0, 0; return o end
+local FONT = { GameFontHighlightSmall={10,"#fff"}, GameFontNormalSmall={10,"#ffd100"}, GameFontDisableSmall={10,"#8a8a8a"}, GameFontNormalLarge={16,"#ffd100"}, NumberFontNormal={14,"#fff"} }
+function M:CreateFontString(_, layer, t) local o = reg(cf(self)); o.layer, o.w, o.h, o.font = layer, 0, 0, assert(FONT[t], t); return o end
+function M:ClearAllPoints() self.pts = {} end
+function M:SetPoint(p, a, b, c, d)
+  local rel, rp, x, y
+  if type(a) == "number" then rel, rp, x, y = nil, p, a, b
+  else rel = a; if type(b) == "string" then rp, x, y = b, c, d else rp, x, y = p, b, c end end
+  self.pts[p] = { rel or self.parent or UIParent, rp or p, x or 0, y or 0 }
+end
+function M:SetAllPoints(o) self.pts = { TOPLEFT = {o,"TOPLEFT",0,0}, BOTTOMRIGHT = {o,"BOTTOMRIGHT",0,0} } end
+function M:SetFrameStrata(s) self.strata = s end
+function M:SetJustifyH(j) self.just = j end
+function M:SetTexture(...) self.tex = {...} end
+function M:SetTextColor(r, g, b) self.tc = {r, g, b} end
+function M:GetEffectiveScale() local s, o = 1, self; while o do s = s * o.scale; o = o.parent end return s end
+local function plain(t) return (t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
+function M:GetStringWidth() return #plain(self.text_) * self.font[1] * 0.56 end
+function rect(o)
+  if o.fixed then return unpack(o.fixed) end
+  local s, l, r, t, b, cx, cy = o:GetEffectiveScale()
+  for p, a in pairs(o.pts) do
+    local L, B, R, T = rect(a[1]); local rp = a[2]
+    local x = (rp:find("LEFT") and L or rp:find("RIGHT") and R or (L+R)/2) + a[3]*s
+    local y = (rp:find("TOP") and T or rp:find("BOTTOM") and B or (T+B)/2) + a[4]*s
+    if p:find("LEFT") then l = x elseif p:find("RIGHT") then r = x else cx = x end
+    if p:find("TOP") then t = y elseif p:find("BOTTOM") then b = y else cy = y end
+  end
+  local w, h = o.w*s, o.h*s
+  if o.font then if w == 0 then w = o:GetStringWidth()*s end; if h == 0 then h = o.font[1]*1.3*s end end
+  if not (l and r) then if l then r = l+w elseif r then l = r-w else cx = cx or 0; l, r = cx-w/2, cx+w/2 end end
+  if not (t and b) then if t then b = t-h elseif b then t = b+h else cy = cy or 0; b, t = cy-h/2, cy+h/2 end end
+  return l, b, r, t
+end
+function M:GetLeft() return (rect(self)) / self:GetEffectiveScale() end
+function M:GetTop() return select(4, rect(self)) / self:GetEffectiveScale() end
+function M:GetCenter() local l,b,r,t = rect(self); local s = self:GetEffectiveScale(); return (l+r)/2/s, (b+t)/2/s end
+function M:GetWidth() local l,_,r = rect(self); return (r-l)/self:GetEffectiveScale() end
+function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiveScale() end
+-- scenes ---------------------------------------------------------
+local function load_(a) assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, {}); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
+local kind, file, level, facing, speed, iname = "none", nil, 0, 0, 0, ""
+function GetMapInfo() return file end
+function GetCurrentMapDungeonLevel() return level end
+function IsInInstance() return kind ~= "none", kind end
+function GetInstanceInfo() return iname end
+function DungeonUsesTerrainMap() return nil end
+function GetPlayerFacing() return facing end
+function GetUnitSpeed() return speed end
+function GetNumRaidMembers() return 0 end
+local party = 0; function GetNumPartyMembers() return party end
+function UnitIsUnit() return false end
+RAID_CLASS_COLORS = { MAGE={r=.41,g=.8,b=.94} }
+function GetMapZones() return "Sample Zone" end
+local crop, back = {0,0,SW,SH}, "world"
+function GetSpellInfo(i) if i == 2575 then return "Mining" end end
+book = {{"Frost Bolt",0},{"Quick Step",0},{"Cold Burst",0},{"Mana Well",0},{"Ice Shell",0},{"Mirror Trick",0}}
+local S = {}
+function S.tempobars()
+  load_("TempoBars")
+  cds = { ["Quick Step"]={now-6,15}, ["Cold Burst"]={now-3,25}, ["Mana Well"]={now-20,240}, ["Ice Shell"]={now-100,300} }
+  trinket = {now-30,120}
+  cast.target = {"Dark Mending","","Dark Mending","i",now*1000,now*1000+2500,nil,9,true}; fire("PLAYER_TARGET_CHANGED")
+  fire("UNIT_SPELLCAST_SENT","player","Frost Bolt"); tick(.18)
+  cast.player = {"Frost Bolt","","Frost Bolt","i",now*1000,now*1000+2500,nil,7,false}; gcd = {now,1.5}
+  fire("UNIT_SPELLCAST_START","player","Frost Bolt","",7); fire("SPELL_UPDATE_COOLDOWN"); tick(1.1)
+  crop = {470,370,610,220}
+end
+function S.mapreadout() file = "Sample"; load_("MapReadout"); WorldMapFrame:Show(); function GetCursorPosition() return 760, 420 end; tick(.3); back = "map" end
+function S.readywatch()
+  load_("ReadyWatch"); local R = SlashCmdList.READYWATCH
+  for _, n in ipairs{"Quick Step","Cold Burst","Ice Shell"} do R("pin "..n) end
+  cds = { ["Quick Step"]={now,2}, ["Ice Shell"]={now-100,300}, ["Mana Well"]={now-190,240}, ["Mirror Trick"]={now-20,60} }
+  trinket = {now-84,90}; fire("SPELL_UPDATE_COOLDOWN"); tick(2.4); crop = {430,170,420,480}
+end
+function S.lodemap()
+  file, zone = "Sample", 1
+  local function pts(seed, n) local t, v = {}, seed; for i = 1, n do v = (v*73+41) % 997; local x = v/997; v = (v*73+41) % 997; t[i] = {18+x*68, 14+v/997*70, 12, 300} end return t end
+  pfDB = { meta={mines={}}, zones={loc={[12]="Sample Zone"}}, objects={ loc={[1731]="Copper Vein",[1732]="Tin Vein",[1733]="Silver Vein",[1735]="Iron Deposit"},
+    data={ [1731]={coords=pts(5,34)}, [1732]={coords=pts(77,21)}, [1733]={coords=pts(311,6)}, [1735]={coords=pts(600,12)} } } }
+  function GetRealZoneText() return "Sample Zone" end
+  load_("LodeMap"); SetMapToCurrentZone(); pos = {.56,.47}
+  for _ = 1, 3 do fire("UNIT_SPELLCAST_SENT","player","Mining","","Copper Vein"); fire("UNIT_SPELLCAST_SUCCEEDED","player","Mining","",1) end
+  WorldMapFrame:Show(); function GetCursorPosition() return 139+1002*.56+3, 694-668*.47-2 end; tick(.3); back = "map"
+end
+function S.dungeonpin_exact()
+  load_("DungeonPin"); kind, iname, file, level, party, facing = "party", "Sample Dungeon", "SampleDungeon", 1, 3, -0.9
+  local P = { player={.47,.52}, party1={.44,.55}, party2={.45,.50}, party3={.43,.53} }; function GetPlayerMapPosition(u) return unpack(P[u]) end
+  fire("PLAYER_ENTERING_WORLD"); tick(.3); crop = {715,140,450,325}
+end
+function S.dungeonpin_estimated()
+  load_("DungeonPin"); function GetPlayerMapPosition() return 0, 0 end
+  kind, iname = "party", "Unmapped Dungeon"; fire("PLAYER_ENTERING_WORLD"); tick(.2); MoveForwardStart()
+  local function walk(f, yd) facing = f; speed = 7; tick(yd/7); speed = 0 end
+  local N, W_, So, E_ = 0, math.pi/2, math.pi, -math.pi/2
+  walk(N,24); walk(E_,28); for _=1,2 do walk(N,12); walk(E_,4); walk(So,12); walk(E_,4) end
+  walk(W_,40); walk(N,16); walk(W_,30); walk(N,10); walk(E_,18); tick(.2); crop = {715,140,450,325}
+end
+S[scene]()
+-- output ---------------------------------------------------------
+local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }
+local LAY = { BACKGROUND=1, BORDER=2, ARTWORK=3, OVERLAY=4 }
+local function strata(o) while o do if o.strata then return STR[o.strata] end o = o.parent end return 3 end
+local function shownAll(o) local a = 1; while o do if not o.shown then return nil end a = a * (o.alpha or 1); o = o.parent end return a end
+local list = {}
+for _, o in ipairs(all) do
+  local fr = (o.kind == "Texture" or o.kind == "Font") and o.parent or o
+  if not o.fixed and shownAll(o) and fr ~= CastingBarFrame and (next(o.pts)) then
+    o.z = strata(fr)*1e7 + fr.level*1e5 + (o == fr and (o.kind == "Cooldown" and 5 or 2) or LAY[o.layer] or 3)*1e4 + o.seq
+    list[#list+1] = o
+  end
+end
+table.sort(list, function(a, b) return a.z < b.z end)
+local function css(r, g, b, a) return string.format("rgba(%d,%d,%d,%.2f)", r*255, g*255, b*255, a or 1) end
+local function hue(s) local h = 7; for i = 1, #s do h = (h*31 + s:byte(i)) % 360 end return (h*67) % 360 end
+io.write('<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;position:relative;overflow:hidden;font-family:"DejaVu Sans","Liberation Sans",sans-serif;background:linear-gradient(#36424d,#28323a 55%,#2f3530)}div{position:absolute}.t{white-space:nowrap;overflow:visible;display:flex;align-items:center;text-shadow:1px 1px 1px #000;letter-spacing:-.2px}</style>')
+io.write('<meta name="crop" content="', table.concat(crop, ","), '">')
+if back == "map" then io.write([[<div style="left:139px;top:26px;width:1002px;height:668px;background:url(zone.svg)"></div>]]) end
+if scene == "mapreadout" then io.write('<div style="left:1145px;top:20px;width:115px;height:115px;border-radius:50%;background:#4c6a48;border:3px solid #222"></div>') end
+for _, o in ipairs(list) do
+  local l, b, r, t = rect(o); local w, h = r-l, t-b
+  local st = string.format("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;opacity:%.2f;", l, SH-t, w, h, shownAll(o))
+  if o.kind == "Font" and o.text_ and o.text_ ~= "" then
+    local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
+    local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
+    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", '"><span style="white-space:pre">', txt, "</span></div>\n")
+  elseif o.kind == "StatusBar" and o.value and o.color then
+    io.write('<div style="', st, "width:", w * math.max(0, math.min(1, o.value/(o.max or 1))), "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n')
+  elseif o.kind == "Cooldown" and o.cdv then
+    local p = (now - o.cdv[1]) / o.cdv[2] * 360
+    io.write('<div style="', st, string.format("background:conic-gradient(transparent %.0fdeg,rgba(0,0,0,.62) %.0fdeg)", p, p), '"></div>\n')
+  elseif o.kind == "Texture" and o.tex and o.tex[1] then
+    local a = o.tex[1]
+    if type(a) == "number" then io.write('<div style="', st, "background:", css(unpack(o.tex)), '"></div>\n')
+    elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
+    elseif a:find("WorldMap") then
+      local i = tonumber(a:match("(%d+)$")) - 1; local cw = DungeonPinDB.width / 1002
+      io.write('<div style="', st, string.format("background:url(dungeon.svg) %.1fpx %.1fpx/%.1fpx auto", -(i%4)*256*cw, -math.floor(i/4)*256*cw, 1024*cw), '"></div>\n')
+    else local hh = hue(a); io.write('<div style="', st, o.desat and "filter:grayscale(1);" or "", string.format("background:radial-gradient(circle at 35%% 30%%,hsl(%d 80%% 75%%),hsl(%d 65%% 42%%) 45%%,hsl(%d 60%% 18%%))", hh, hh, (hh+40)%360), '"></div>\n') end
+  end
+end
