@@ -100,6 +100,9 @@ This writes `WoW-335-Spell-List.xlsx`.
 only the 4,490 spells in AzerothCore's own `spell_dbc` table, mostly hidden helper
 spells. Test the tool with `python tests/test_spell_list.py`.
 
+[docs/pdf/Spreadsheet-Ideas-For-Review.pdf](docs/pdf/Spreadsheet-Ideas-For-Review.pdf)
+lists 40 more AzerothCore spreadsheets that could be made, for others to vote on.
+
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
 screenshots. Rebuild both with `tools/make_docs.sh`.
