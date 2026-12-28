@@ -1,18 +1,29 @@
 # WoW 3.3.5a addons
 
-Three independent addons for the 3.3.5a client (build 12340, interface 30300).
+Five independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
 | TempoBars | Cast bars with latency zone, global cooldown bar, cooldown timer bars | `/tempo` |
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
 | ReadyWatch | Cooldown icons with pinned abilities and ready alerts | `/rwatch` |
+| LodeMap | Ore locations on the world map | `/lode` |
+| DungeonPin | Movable dungeon map with your position | `/dpin` |
 
 ## Install
 
-Copy the `TempoBars`, `MapReadout` and `ReadyWatch` folders into
+Copy the five addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
+
+## Notes
+
+- **LodeMap** ships without ore data. It records each node you mine, and shows
+  ore locations from [pfQuest](https://github.com/shagu/pfQuest) if that addon
+  is installed and enabled.
+- **DungeonPin** shows an exact position where the client has a map for the
+  instance. Elsewhere it estimates your position from speed and facing, so
+  error builds up; `/dpin reset` restarts the trail.
 
 ## Tests
 
@@ -21,3 +32,6 @@ testing in the game.
 
     lua5.1 tests/run.lua "$PWD"
     CLASS=DEATHKNIGHT lua5.1 tests/run.lua "$PWD"
+    lua5.1 tests/lodemap.lua "$PWD"
+    PF=0 lua5.1 tests/lodemap.lua "$PWD"
+    lua5.1 tests/dungeonpin.lua "$PWD"
