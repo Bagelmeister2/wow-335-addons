@@ -74,6 +74,10 @@ command, what to type and what it does. Its text is in
 `tools/gm/commands.txt`, which also feeds StaffPanel through
 `tools/gm/make_addon_data.py`.
 
+[docs/WoW-335-Item-List.xlsx](docs/WoW-335-Item-List.xlsx) lists every green,
+blue, purple and orange item with its ID, required level and where to get it.
+The data comes from AzerothCore's world database (GPL-2.0).
+
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
 screenshots. Rebuild both with `tools/make_docs.sh`.
