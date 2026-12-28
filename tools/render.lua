@@ -193,6 +193,16 @@ local function objectcode(name, second)
 end
 function S.objectcode_exact() objectcode("Old Sample Chest", "Locked") end
 function S.objectcode_shared() objectcode("Plain Sample Chair") end
+function S.dungeonpin_atlas()
+  AtlasMaps = { Sample = { ZoneName = { "Sample Cavern" } } }
+  function GetRealZoneText() return "Sample Cavern" end
+  function GetPlayerMapPosition() return 0, 0 end
+  -- The renderer's SetTexture returns nothing; the client returns 1 on success.
+  local set = M.SetTexture; function M:SetTexture(...) set(self, ...); return 1 end
+  load_("DungeonPin"); DungeonPinDB.fits.Sample = { ax = .004, ay = 0, bx = .17, by = -.62 }
+  kind, iname = "party", "Sample Cavern"; fire("PLAYER_ENTERING_WORLD"); tick(.2)
+  MoveForwardStart(); facing = -math.pi/2; speed = 7; tick(8); speed = 0; tick(.2); crop = {715, 70, 450, 465}
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }
@@ -230,6 +240,7 @@ for _, o in ipairs(list) do
     local a = o.tex[1]
     if type(a) == "number" then io.write('<div style="', st, "background:", css(unpack(o.tex)), '"></div>\n')
     elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
+    elseif a:find("Atlas") then io.write('<div style="', st, 'background:url(dungeon.svg) center/100% 100%"></div>\n')
     elseif a:find("WorldMap") then
       local i = tonumber(a:match("(%d+)$")) - 1; local cw = DungeonPinDB.width / 1002
       io.write('<div style="', st, string.format("background:url(dungeon.svg) %.1fpx %.1fpx/%.1fpx auto", -(i%4)*256*cw, -math.floor(i/4)*256*cw, 1024*cw), '"></div>\n')

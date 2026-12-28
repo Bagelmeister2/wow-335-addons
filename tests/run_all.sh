@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.." || exit 1
 root=$PWD; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 log=docs/test-log.txt; fail=0
 names=("TempoBars, MapReadout, ReadyWatch (mage)" "TempoBars, ReadyWatch (death knight runes)" \
-       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode")
+       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode" "DungeonPin with Atlas-format sample data" "DungeonPin without Atlas")
 cmds=("lua5.1 tests/run.lua" "CLASS=DEATHKNIGHT lua5.1 tests/run.lua" "lua5.1 tests/lodemap.lua" \
-      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua")
+      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua" "lua5.1 tests/dungeonpin_atlas.lua" "ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua")
 for i in "${!cmds[@]}"; do
   ( s=$(date +%s%N); eval "${cmds[$i]} \"$root\"" >"$tmp/$i.out" 2>&1; echo $? >"$tmp/$i.rc"
     echo $(( ($(date +%s%N) - s) / 1000000 )) >"$tmp/$i.ms" ) &

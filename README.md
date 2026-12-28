@@ -32,6 +32,10 @@ Type a command with no arguments to list its options.
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
 
+- **DungeonPin** can also use the detailed maps of the Atlas addon in instances
+  without a client map. Atlas is not included; install it separately. See
+  [Dungeon maps from Atlas](docs/dungeon-maps.md).
+
 ## Tests
 
 The tests run the addons against a simulated client. They do not replace
@@ -42,6 +46,8 @@ testing in the game.
     lua5.1 tests/lodemap.lua "$PWD"
     PF=0 lua5.1 tests/lodemap.lua "$PWD"
     lua5.1 tests/dungeonpin.lua "$PWD"
+    lua5.1 tests/dungeonpin_atlas.lua "$PWD"
+    ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"

@@ -1,7 +1,8 @@
 ## Interface: 30300
 ## Title: DungeonPin
 ## Notes: Movable dungeon map that pins your position. /dpin
-## Version: 1.0.0
+## Version: 1.1.0
+## OptionalDeps: Atlas
 ## SavedVariables: DungeonPinDB
 
 DungeonPin.lua

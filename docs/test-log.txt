@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-28 16:03:45
+Date (UTC):   2026-12-28 16:12:09
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -8,13 +8,13 @@ PASS  TempoBars/TempoBars.lua      sha256 77006a7b08a5459e
 PASS  MapReadout/MapReadout.lua    sha256 9370d5d9dad5ed10
 PASS  ReadyWatch/ReadyWatch.lua    sha256 35fa8a8054dc7a2d
 PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
-PASS  DungeonPin/DungeonPin.lua    sha256 85242eae8f8cfc9a
+PASS  DungeonPin/DungeonPin.lua    sha256 7c8a61e78594bedb
 PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
 PASS  IDLens/IDLens.lua            sha256 9d7b341dbbb375cc
 PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
 PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 16 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 20 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -48,13 +48,13 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 12 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 19 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 6 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 14 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -68,13 +68,13 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 7 ms
+== PASS: LodeMap without pfQuest - 3 checks, 18 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 14 ms
+== PASS: DungeonPin - 16 checks, 20 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -94,7 +94,7 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 10 ms
+== PASS: ItemCode - 10 checks, 22 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -128,7 +128,7 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 14 ms
+== PASS: SpellCode - 18 checks, 22 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -150,7 +150,7 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 12 ms
+== PASS: ObjectCode - 19 checks, 21 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -173,4 +173,41 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
    ok 19 toggle
    ALL PASS
 
-RESULT: PASS (125 checks passed, 0 failed, 9 of 9 files parse)
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 16 ms
+   $ lua5.1 tests/dungeonpin_atlas.lua
+   ok 1 matched by zone name, entrance map skipped
+   ok 2 square window
+   ok 3 similar names not confused
+   ok 4 lettered parts matched
+   ok 5 split map: first part
+   ok 6 next part
+   ok 7 choice remembered
+   ok 8 group name matched
+   ok 9 no match: trail
+   ok 10 manual search
+   ok 11 canvas found
+   ok 12 asks for a first click
+   ok 13 asks for a second click
+   ok 14 short distance refused
+   ok 15 lined up after two clicks
+   ok 16 rotated map: east walks up the image
+   ok 17 arrow turned with the map
+   ok 18 one click corrects drift
+   ok 19 scale kept after correction
+   ok 20 next visit starts at the entrance
+   ok 21 reset asks again
+   ok 22 placement cleared
+   ok 23 trail when turned off
+   ok 24 missing image: trail
+   ok 25 client map still preferred
+   ok 26 square again
+   ok 27 late client map resizes the window
+   ALL PASS
+
+== PASS: DungeonPin without Atlas - 2 checks, 17 ms
+   $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
+   ok 1 trail is used without Atlas
+   ok 2 says Atlas is missing
+   ALL PASS
+
+RESULT: PASS (154 checks passed, 0 failed, 9 of 9 files parse)

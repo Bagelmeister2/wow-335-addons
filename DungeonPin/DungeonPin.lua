@@ -3,6 +3,9 @@
 -- Exact mode:     the client has a map for the instance and reports positions.
 -- Estimated mode: the client has neither, so the path you walk is integrated
 --                 from speed and facing and drawn as a trail from the entrance.
+-- Atlas mode:     estimated mode drawn on a map from the Atlas addon, if that is
+--                 installed. Atlas maps have no coordinates, so the player lines
+--                 the pin up by right-clicking their position at two spots.
 
 local ADDON = "DungeonPin"
 local MAP_W, MAP_H = 1002, 668        -- visible part of the 1024x768 map art
@@ -10,7 +13,7 @@ local TILE, COLUMNS, ROWS = 256, 4, 3
 local CELL = 4                        -- trail cell size, yards
 local ARROW = "Interface\\Minimap\\MinimapArrow"
 
-local DEFAULTS = { width = 420, alpha = 0.9, auto = true, range = 80, x = 300, y = 60 }
+local DEFAULTS = { width = 420, alpha = 0.9, auto = true, atlas = true, range = 80, x = 300, y = 60 }
 
 local db
 local window, canvas, title, status, pin, entrance
@@ -23,6 +26,12 @@ local drawnMap
 local pos = { x = 0, y = 0 }          -- yards from the entrance: x east, y north
 local cells, cellList = {}, {}
 local held = {}                       -- movement keys currently down
+local MIN_CALIBRATION = 20            -- yards to walk between the two clicks
+local atlasImage
+local atlasKey                        -- Atlas map on display, nil when not in use
+local atlasChoices = {}
+local fit                             -- pin placement: { ax, ay, bx, by }
+local firstClick
 local core = CreateFrame("Frame")
 
 local function Print(msg)
@@ -112,7 +121,12 @@ end
 -- Drawing
 ---------------------------------------------------------------------------
 
-local function Size() return db.width, db.width * MAP_H / MAP_W end
+local function UsingAtlas() return not mapped and db.atlas and atlasKey ~= nil end
+
+local function Size()
+    if UsingAtlas() then return db.width, db.width end  -- Atlas images are square
+    return db.width, db.width * MAP_H / MAP_W
+end
 
 local function DrawTiles()
     local file = GetMapInfo()
@@ -237,8 +251,41 @@ local function DrawEstimated(width, height)
         math.sqrt(pos.x * pos.x + pos.y * pos.y)))
 end
 
+-- The fit maps yards to the image as z = a * w + b in complex numbers, which
+-- covers scale, rotation and offset. Image positions are (u, -v): y points up.
+local function DrawAtlas(width, height)
+    HideFrom(tiles, 1)
+    HideFrom(mates, 1)
+    HideFrom(crumbs, 1)
+    entrance:Hide()
+    drawnMap = nil
+    atlasImage:Show()
+    if not fit then
+        pin:Hide()
+        status:SetText(firstClick and "Walk 20+ yd, then right-click your spot again"
+            or "Right-click your spot on the map")
+        return
+    end
+    local u = fit.ax * pos.x - fit.ay * pos.y + fit.bx
+    local v = -(fit.ax * pos.y + fit.ay * pos.x + fit.by)
+    if u < 0 or u > 1 or v < 0 or v > 1 then
+        pin:Hide()
+        status:SetText("Off the map: right-click your spot")
+        return
+    end
+    pin:SetRotation(GetPlayerFacing() + math.atan2(fit.ay, fit.ax))
+    pin:SetAlpha(1)
+    Place(pin, u * width, v * height)
+    status:SetText("Estimated position")
+end
+
 local function Draw()
     local width, height = Size()
+    if UsingAtlas() then
+        DrawAtlas(width, height)
+        return
+    end
+    atlasImage:Hide()
     pin:SetRotation(GetPlayerFacing())
     if mapped then DrawExact(width, height) else DrawEstimated(width, height) end
 end
@@ -259,6 +306,109 @@ local function ApplySettings()
     LayoutTiles()
 end
 
+---------------------------------------------------------------------------
+-- Atlas addon (optional). Its images are read from its own folder.
+---------------------------------------------------------------------------
+
+local function LoadSavedFit()
+    firstClick = nil
+    local saved = atlasKey and db.fits[atlasKey]
+    fit = saved and { ax = saved.ax, ay = saved.ay, bx = saved.bx, by = saved.by } or nil
+end
+
+local function ShowAtlasMap(key)
+    atlasKey = nil
+    if key then
+        local found = atlasImage:SetTexture("Interface\\AddOns\\Atlas\\Images\\Maps\\" .. key)
+        for _, plugin in pairs(rawget(_G, "ATLAS_PLUGINS") or {}) do
+            if found then break end
+            found = atlasImage:SetTexture("Interface\\AddOns\\" .. plugin .. "\\Images\\" .. key)
+        end
+        if found then atlasKey = key end
+    end
+    LoadSavedFit()
+    ApplySettings()
+end
+
+local function AtlasTitle(key)
+    local map = AtlasMaps[key]
+    return type(map) == "table" and type(map.ZoneName) == "table" and map.ZoneName[1] or nil
+end
+
+-- "Group: Place (Part)" and "Place [A] (Part)" both reduce to "Place".
+local function Strip(title)
+    title = string.gsub(title, "%s*%[.*$", "")
+    return (string.gsub(title, "%s*%([^()]*%)$", ""))
+end
+
+-- Finds maps titled with one of the names; broader group names come last.
+local function FindAtlasMaps(names)
+    wipe(atlasChoices)
+    if type(rawget(_G, "AtlasMaps")) ~= "table" then return end
+    for pass = 1, 2 do
+        for _, name in ipairs(names) do
+            for key in pairs(AtlasMaps) do
+                local title = type(key) == "string" and not string.find(key, "Ent$") and AtlasTitle(key)
+                if title and name and name ~= "" then
+                    local group, place = string.match(title, "^(.-): (.+)$")
+                    local match
+                    if pass == 1 then
+                        match = title == name or Strip(title) == name or place and Strip(place) == name
+                    else
+                        match = group == name
+                    end
+                    if match then atlasChoices[#atlasChoices + 1] = key end
+                end
+            end
+            if #atlasChoices > 0 then
+                table.sort(atlasChoices)
+                return
+            end
+        end
+    end
+end
+
+local function PickAtlasMap()
+    FindAtlasMaps({ GetRealZoneText(), instanceName })
+    local saved = db.picked[instanceName]
+    ShowAtlasMap(saved and rawget(_G, "AtlasMaps") and AtlasTitle(saved) and saved or atlasChoices[1])
+end
+
+-- Right-click: "I am here". Two clicks set scale and rotation; once those are
+-- known, a single click moves the pin to correct drift.
+local function OnMapClick()
+    if not inside or not UsingAtlas() then return end
+    local scale = canvas:GetEffectiveScale()
+    local cx, cy = GetCursorPosition()
+    local x = (cx / scale - canvas:GetLeft()) / canvas:GetWidth()
+    local y = (cy / scale - canvas:GetTop()) / canvas:GetHeight()
+    if x < 0 or x > 1 or y > 0 or y < -1 then return end
+
+    if fit then
+        fit.bx = x - (fit.ax * pos.x - fit.ay * pos.y)
+        fit.by = y - (fit.ax * pos.y + fit.ay * pos.x)
+        return
+    end
+    if not firstClick then
+        firstClick = { x = x, y = y, px = pos.x, py = pos.y }
+        return
+    end
+    local wx, wy = pos.x - firstClick.px, pos.y - firstClick.py
+    local zx, zy = x - firstClick.x, y - firstClick.y
+    local d = wx * wx + wy * wy
+    if d < MIN_CALIBRATION ^ 2 or (zx == 0 and zy == 0) then
+        firstClick = { x = x, y = y, px = pos.x, py = pos.y }
+        Print("too close to the first spot. Walk at least 20 yards, then right-click again.")
+        return
+    end
+    fit = { ax = (zx * wx + zy * wy) / d, ay = (zy * wx - zx * wy) / d }
+    fit.bx = x - (fit.ax * pos.x - fit.ay * pos.y)
+    fit.by = y - (fit.ax * pos.y + fit.ay * pos.x)
+    firstClick = nil
+    db.fits[atlasKey] = { ax = fit.ax, ay = fit.ay, bx = fit.bx, by = fit.by }
+    Print("map lined up and saved. Right-click your spot any time to correct the pin.")
+end
+
 local function CreateWindow()
     window = CreateFrame("Frame", "DungeonPinWindow", UIParent)
     window:SetMovable(true)
@@ -272,6 +422,9 @@ local function CreateWindow()
         local ux, uy = UIParent:GetCenter()
         db.x, db.y = wx - ux, wy - uy
         ApplySettings()
+    end)
+    window:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" then OnMapClick() end
     end)
     local bg = window:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints(window)
@@ -289,6 +442,9 @@ local function CreateWindow()
     canvas = CreateFrame("Frame", nil, window)
     canvas:SetPoint("BOTTOMLEFT", 4, 4)
     for i = 1, COLUMNS * ROWS do tiles[i] = canvas:CreateTexture(nil, "BACKGROUND") end
+    atlasImage = canvas:CreateTexture(nil, "BORDER")
+    atlasImage:SetAllPoints(canvas)
+    atlasImage:Hide()
     entrance = canvas:CreateTexture(nil, "ARTWORK")
     entrance:SetWidth(8)
     entrance:SetHeight(8)
@@ -321,6 +477,7 @@ local function CheckInstance()
     mapped, drawnMap = false, nil
     title:SetText(name)
     SyncMap()
+    PickAtlasMap()
     if db.auto then window:Show() end
 end
 
@@ -334,6 +491,8 @@ core:SetScript("OnEvent", function(_, event, arg1)
         for k, v in pairs(DEFAULTS) do
             if db[k] == nil then db[k] = v end
         end
+        if type(db.fits) ~= "table" then db.fits = {} end      -- Atlas map -> pin placement
+        if type(db.picked) ~= "table" then db.picked = {} end  -- instance -> Atlas map
     elseif event == "PLAYER_LOGIN" then
         CreateWindow()
         ApplySettings()
@@ -342,7 +501,7 @@ core:SetScript("OnEvent", function(_, event, arg1)
         core:RegisterEvent("PLAYER_ENTERING_WORLD")
         core:RegisterEvent("ZONE_CHANGED")
         core:RegisterEvent("ZONE_CHANGED_INDOORS")
-        local sinceSync, sinceDraw = 0, 0
+        local sinceSync, sinceDraw, wasSquare = 0, 0, false
         core:SetScript("OnUpdate", function(_, elapsed)
             if not inside then return end
             if not mapped then Integrate(elapsed) end
@@ -353,6 +512,10 @@ core:SetScript("OnEvent", function(_, event, arg1)
             end
             if sinceDraw >= 0.1 and window:IsShown() then
                 sinceDraw = 0
+                if UsingAtlas() ~= wasSquare then  -- the client's map can arrive late
+                    wasSquare = UsingAtlas()
+                    ApplySettings()
+                end
                 Draw()
             end
         end)
@@ -364,6 +527,54 @@ core:SetScript("OnEvent", function(_, event, arg1)
 end)
 
 local NUMBERS = { width = { 200, 1000 }, alpha = { 0.2, 1 }, range = { 30, 400 } }
+
+local function MapCommand(arg)
+    if arg == "off" or arg == "on" then
+        db.atlas = arg == "on"
+        ApplySettings()
+        Print("Atlas maps " .. arg .. ".")
+    elseif not inside then
+        Print("use this inside a dungeon or raid.")
+    elseif type(rawget(_G, "AtlasMaps")) ~= "table" then
+        Print("the Atlas addon is not installed or not enabled.")
+    elseif arg == "clear" then
+        if atlasKey then db.fits[atlasKey] = nil end
+        LoadSavedFit()
+        Print("pin placement cleared. Right-click your spot to start again.")
+    elseif arg == "next" then
+        local nextIndex = 1
+        for i, key in ipairs(atlasChoices) do
+            if key == atlasKey then nextIndex = i % #atlasChoices + 1 end
+        end
+        local key = atlasChoices[nextIndex]
+        if key then
+            db.picked[instanceName] = key
+            ShowAtlasMap(key)
+            Print("map: " .. AtlasTitle(key))
+        else
+            Print("no Atlas map matches this instance. Try /dpin map <part of its name>.")
+        end
+    elseif arg ~= "" then
+        wipe(atlasChoices)
+        for key in pairs(AtlasMaps) do
+            local name = type(key) == "string" and AtlasTitle(key)
+            if name and string.find(string.lower(name), arg, 1, true) then
+                atlasChoices[#atlasChoices + 1] = key
+            end
+        end
+        table.sort(atlasChoices)
+        if atlasChoices[1] then
+            db.picked[instanceName] = atlasChoices[1]
+            ShowAtlasMap(atlasChoices[1])
+            Print("map: " .. AtlasTitle(atlasChoices[1])
+                .. (#atlasChoices > 1 and ". /dpin map next shows " .. (#atlasChoices - 1) .. " more." or ""))
+        else
+            Print("no Atlas map is named like that.")
+        end
+    else
+        Print("/dpin map next | <part of a name> | clear | on | off")
+    end
+end
 
 SLASH_DUNGEONPIN1 = "/dpin"
 SlashCmdList["DUNGEONPIN"] = function(msg)
@@ -379,8 +590,14 @@ SlashCmdList["DUNGEONPIN"] = function(msg)
     elseif cmd == "auto" then
         db.auto = not db.auto
         Print("open automatically " .. (db.auto and "on." or "off."))
+    elseif cmd == "map" then
+        MapCommand(arg)
     elseif cmd == "reset" then
         ResetTrail()
+        if fit then  -- the saved placement assumes a start at the entrance
+            fit = nil
+            firstClick = nil
+        end
         Print("trail cleared. Your current spot is the new starting point.")
     elseif NUMBERS[cmd] then
         local low, high = unpack(NUMBERS[cmd])
@@ -393,7 +610,7 @@ SlashCmdList["DUNGEONPIN"] = function(msg)
             Print(string.format("%s must be between %s and %s (now %s).", cmd, low, high, db[cmd]))
         end
     else
-        Print("/dpin  (show or hide) | auto | reset")
+        Print("/dpin  (show or hide) | auto | reset | map")
         Print("/dpin width <200-1000> | alpha <0.2-1> | range <30-400 yards>")
     end
 end

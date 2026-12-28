@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -85,23 +85,30 @@ DOCS = {
 "DungeonPin": dict(
   lead="A movable dungeon map that pins your position.",
   shots=[("dungeonpin_exact", "Exact mode: map, your arrow and party members. Map art is a placeholder."),
-         ("dungeonpin_estimated", "Estimated mode: the path walked, your arrow, and the entrance in green.")],
+         ("dungeonpin_estimated", "Estimated mode: the path walked, your arrow, and the entrance in green."),
+         ("dungeonpin_atlas", "Atlas mode: your pin on a map from the Atlas addon. The art shown is a placeholder, not an Atlas map.")],
   features=[
     ("Exact mode", "Uses the client's own instance map and your reported position, where the client has them."),
     ("Estimated mode", "Elsewhere, draws the path you walk and your distance from the entrance."),
-    ("Direction arrow", "Turns with your character. North is up."),
+    ("Atlas maps", "If the Atlas addon is installed, estimated mode uses its detailed map as the background."),
+    ("Line up and correct", "Right-click your spot twice to line up the pin on an Atlas map, and once any time to correct drift."),
+    ("Direction arrow", "Turns with your character."),
     ("Party and raid", "Class-colored dots in exact mode."),
     ("Floors", "Switches map when you change floor."),
     ("Automatic", "Opens when you enter an instance and closes when you leave."),
     ("Movable window", "Adjustable width, transparency and trail range.")],
   how="Estimated mode adds up movement each frame: &Delta;x = &minus;sin(&theta;)&middot;v&middot;&Delta;t and &Delta;y = cos(&theta;)&middot;v&middot;&Delta;t, where v is speed in yards per second and &theta; is the direction of travel, counter-clockwise from north. Strafing and backpedaling are included. Error accumulates with distance.",
   commands=[("/dpin", "Show or hide the map (inside instances)"), ("/dpin auto", "Toggle opening automatically"),
+    ("/dpin map next", "Show the next Atlas map that fits, such as an upper floor"), ("/dpin map NAME", "Choose an Atlas map by part of its name"),
+    ("/dpin map clear, on, off", "Forget the pin placement, or turn Atlas maps on or off"),
     ("/dpin reset", "Clear the trail and start from your current spot"), ("/dpin width 200-1000", "Map width (default 420)"),
     ("/dpin alpha 0.2-1", "Transparency (default 0.9)"), ("/dpin range 30-400", "Yards shown to each side in estimated mode (default 80)")],
-  limits=["Estimated mode shows where you have walked, not walls or unexplored rooms.",
+  limits=["Atlas is a separate addon and is not included. Its map names were not tested with this addon; use /dpin map NAME if the wrong map opens.",
+    "On Atlas maps drawn in separate pieces, right-click your spot again when you enter a new piece.",
+    "Estimated mode shows where you have walked, not walls or unexplored rooms.",
     "Knockbacks, falls, teleports and running into walls add error in estimated mode. Overlapping floors are drawn on top of each other.",
     "/reload clears the trail and restarts it from your current spot.", "Works in dungeons and raids only."],
-  tests=pick(pin, *range(1, 17))),
+  tests=pick(pin, *range(1, 17)) + pick(atlas, *range(1, 28)) + pick(no_atlas, 1, 2)),
 "ItemCode": dict(
   lead="Shows the item ID when you hover over an item.",
   shots=[("itemcode", "The added line at the bottom of an item tooltip. The item is a made-up sample.")],
