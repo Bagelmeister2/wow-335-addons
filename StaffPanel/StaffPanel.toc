@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: StaffPanel
+## Notes: Buttons for every AzerothCore GM command, with search. /staff
+## Version: 1.0.0
+## SavedVariables: StaffPanelDB
+
+Commands.lua
+StaffPanel.lua

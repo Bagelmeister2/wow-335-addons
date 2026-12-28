@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -179,6 +179,27 @@ DOCS = {
     "Without GM rights, the near and target commands do nothing useful and may be said aloud in chat.",
     "Names must match your client's language."],
   tests=pick(obj, *range(1, 20))),
+"StaffPanel": dict(
+  lead="A window with buttons for every AzerothCore GM command.",
+  shots=[("staffpanel_buttons", "My buttons: one click for common jobs. Yours to change."),
+         ("staffpanel_commands", "A category, with .additem selected and its values typed in.")],
+  features=[
+    ("All 665 commands", "Every AzerothCore command, in 24 categories, each with a short description."),
+    ("My buttons", "28 ready-made buttons, such as Fly on, Go to target and Bring target."),
+    ("Your own buttons", "Save any command, with its values, as a button. Right-click a button to remove it."),
+    ("Search", "Finds commands by name or by what they do."),
+    ("Fill in values", "Shows what each command needs. One click adds your target's name; shift-clicking an item, spell or quest adds its ID."),
+    ("On and Off", "Commands with an on/off switch get two buttons."),
+    ("Second click", "Commands that delete things or stop the server ask you to click again."),
+    ("Access filter", "Hide commands above your level: Player, Mod, GM or Admin.")],
+  how="The panel types the command into chat for you, so it can do nothing your account is not allowed to do. In a saved button, %t stands for the selected player's name.",
+  commands=[("/staff", "Open or close the panel"), ("/staff WORDS", "Open it and search, for example /staff teleport"),
+    ("/staff reset", "Restore the original buttons and window position")],
+  limits=["Needs an account with GM rights. The server refuses commands above your level.",
+    "If the server has AllowPlayerCommands turned off, a command from an account without rights is said aloud in chat. Do not type passwords into the panel on such an account.",
+    "The list matches AzerothCore as of 28 December 2026. Other versions and other server software differ.",
+    "The access levels shown are the defaults. Your server may have changed them."],
+  tests=pick(staff, *range(1, 35))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

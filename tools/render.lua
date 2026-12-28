@@ -215,6 +215,24 @@ function S.dungeonpin_server()
   at(4, -60); fire("CHAT_MSG_ADDON", "DPIN", "G;Ana,8.0,-50.0,0.0;Bo,-6.0,-64.0,0.0;Cy,40.0,-56.0,0.0", "WHISPER", "Me")
   tick(.2); crop = {715, 140, 450, 325}
 end
+local function staffpanel()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  function ChatEdit_InsertLink() end
+  function UnitExists() return false end
+  assert(loadfile(root .. "/StaffPanel/Commands.lua"))(); load_("StaffPanel"); SlashCmdList.STAFFPANEL("")
+  crop = {280, 115, 720, 490}
+end
+local function press(test, method) for _, f in ipairs(frames) do if test(f) then f.scripts.OnClick(f, "LeftButton") return f end end end
+function S.staffpanel_buttons() staffpanel() end
+function S.staffpanel_commands()
+  staffpanel()
+  press(function(f) return f.index and f.label.text_ == "Items, bags and mail" end)
+  press(function(f) return f.command and f.command[1] == "additem" end)
+  local n = 0
+  for _, f in ipairs(frames) do if f.kind == "EditBox" then n = n + 1; if n == 2 then f.text_ = "Bob 6948" end end end
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }
@@ -243,6 +261,8 @@ for _, o in ipairs(list) do
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
     io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", '"><span style="white-space:pre">', txt, "</span></div>\n")
+  elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
+    io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then
     io.write('<div style="', st, "width:", w * math.max(0, math.min(1, o.value/(o.max or 1))), "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n')
   elseif o.kind == "Cooldown" and o.cdv then

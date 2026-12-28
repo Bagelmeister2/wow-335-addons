@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Nine independent addons for the 3.3.5a client (build 12340, interface 30300).
+Ten independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -13,10 +13,11 @@ Nine independent addons for the 3.3.5a client (build 12340, interface 30300).
 | IDLens | NPC and quest IDs | `/idlens` |
 | SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
 | ObjectCode | Game object IDs in tooltips | `/objectcode` |
+| StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
 
 ## Install
 
-Copy the nine addon folders into
+Copy the ten addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -50,6 +51,7 @@ testing in the game.
     lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     lua5.1 tests/dungeonpin_server.lua "$PWD"
+    lua5.1 tests/staffpanel.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"
@@ -68,7 +70,9 @@ DungeonPin exact positions. See [its guide](server/azerothcore/modules/mod-dunge
 ## Documentation
 
 [docs/pdf/GM-Commands.pdf](docs/pdf/GM-Commands.pdf) lists every AzerothCore GM
-command, what to type and what it does. Its text is in `tools/gm/commands.txt`.
+command, what to type and what it does. Its text is in
+`tools/gm/commands.txt`, which also feeds StaffPanel through
+`tools/gm/make_addon_data.py`.
 
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
