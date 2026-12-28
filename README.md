@@ -82,6 +82,20 @@ ID, title, level, role and location.
 with its ID, level, side, zone and who starts and ends it. The data for all three
 comes from AzerothCore's world database (GPL-2.0).
 
+### Spell list
+
+The full spell list is in the game client, not in AzerothCore's database, so it is
+made from your own copy of `Spell.dbc`. AzerothCore's map extractor puts that file
+in the `dbc` folder of the server's data directory.
+
+    pip install openpyxl
+    python tools/spells/make_spell_list.py path/to/dbc/Spell.dbc
+
+This writes `WoW-335-Spell-List.xlsx`.
+[docs/WoW-335-Spell-List-PARTIAL.xlsx](docs/WoW-335-Spell-List-PARTIAL.xlsx) has
+only the 4,490 spells in AzerothCore's own `spell_dbc` table, mostly hidden helper
+spells. Test the tool with `python tests/test_spell_list.py`.
+
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art, not in-game
 screenshots. Rebuild both with `tools/make_docs.sh`.
