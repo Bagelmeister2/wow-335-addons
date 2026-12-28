@@ -95,6 +95,13 @@ for all five comes from AzerothCore's world database (GPL-2.0).
 explains all 645 worldserver and authserver settings, with a column for your own
 values. Rebuild it with `tools/settings/make_settings.py`.
 
+### All lists in one workbook
+
+[docs/WoW-335-All-Lists.xlsx](docs/WoW-335-All-Lists.xlsx) holds all 18 lists,
+with a Start page and a Lookup page for items, NPCs and quests. It is about
+11 MB. The separate workbooks remain the originals. After changing one, rebuild
+this file with `python tools/combined/build_combined.py`.
+
 ### Boss loot
 
 [docs/WoW-335-Boss-Loot.xlsx](docs/WoW-335-Boss-Loot.xlsx) lists what each boss
