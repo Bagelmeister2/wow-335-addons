@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -133,6 +133,23 @@ DOCS = {
     "When a quest is first offered, its ID appears only if the client provides GetQuestID, which was not confirmed for 3.3.5. After you accept it, the ID comes from your quest log.",
     "Quests under collapsed headers are not listed by /idlens quests."],
   tests=pick(ids, *range(1, 17))),
+"SpellCode": dict(
+  lead="Shows the spell ID in spell, buff and debuff tooltips.",
+  shots=[("spellcode_spell", "Spell ID in a spell tooltip. The spell is a made-up sample."),
+         ("spellcode_buff", "Spell ID in a buff tooltip. The buff is a made-up sample.")],
+  features=[
+    ("Spell tooltips", "Adds a Spell ID line in the spellbook and on action bars."),
+    ("Buffs and debuffs", "Works on you, your target, focus, pet and party."),
+    ("Chat links", "Adds the ID to spell and profession recipe links you click in chat."),
+    ("Two-way lookup", "Find an ID from a spell, or a spell from its ID."),
+    ("Aura list", "Prints the ID of every buff and debuff on your target, or on you."),
+    ("Toggle", "Turn the tooltip line on or off. The setting is saved.")],
+  how="Each rank of a spell has its own ID, so the number shown is for the exact rank in the tooltip. For buffs and debuffs it is the ID of the aura itself, which can differ from the spell that was cast.",
+  commands=[("/spellcode SPELL", "Print an ID from a spell name or shift-clicked link"), ("/spellcode NUMBER", "Print the spell that has that ID"),
+    ("/spellcode auras", "List buff and debuff IDs"), ("/spellcode toggle", "Turn the tooltip line on or off")],
+  limits=["Looking up by name works only for spells your character knows. Links and IDs work for any spell.",
+    "Talent, glyph, pet bar, stance bar and totem tooltips may not show an ID. This was not confirmed for 3.3.5."],
+  tests=pick(spell, *range(1, 19))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

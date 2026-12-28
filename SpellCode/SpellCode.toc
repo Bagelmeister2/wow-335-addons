@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: SpellCode
+## Notes: Shows spell IDs in spell, buff and debuff tooltips. /spellcode
+## Version: 1.0.0
+## SavedVariables: SpellCodeDB
+
+SpellCode.lua

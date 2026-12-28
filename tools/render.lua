@@ -166,6 +166,23 @@ function S.idlens_quest()
   load_("IDLens"); QuestInfo_Display({ questLog = true, elements = { QuestInfo_ShowTitle } })
   GameTooltip.shown = false; QuestLog_UpdatePartyInfoTooltip({ GetID = function() return 1 end }); crop = {420, 265, 370, 205}
 end
+local function spellcode()
+  local tip = tooltip(480, -300, 210)
+  CreateFrame("Frame", "ItemRefTooltip", UIParent).SetHyperlink = function() end
+  for _, m in ipairs{"SetUnitAura", "SetUnitBuff", "SetUnitDebuff"} do tip[m] = function() end end
+  function UnitBuff() return "Swift Blessing", "", "i", 0, nil, 0, 0, "player", nil, nil, 90102 end
+  UnitAura, UnitDebuff = UnitBuff, UnitBuff
+  function tip:GetSpell() return "Frost Bolt", "Rank 3", 90101 end
+  crop = {430, 270, 310, 150}; load_("SpellCode"); return tip
+end
+function S.spellcode_spell()
+  local tip = spellcode(); tip:AddLine("Frost Bolt", 1, 1, 1); tip:AddDoubleLine("120 Mana", "30 yd range", 1, 1, 1, 1, 1, 1)
+  tip:AddLine("2.5 sec cast", 1, 1, 1); tip:AddLine("Hurls a sample bolt of frost."); tip.scripts.OnTooltipSetSpell(tip)
+end
+function S.spellcode_buff()
+  local tip = spellcode(); tip:AddLine("Swift Blessing"); tip:AddLine("Movement speed increased.", 1, 1, 1); tip:AddLine("12 minutes remaining")
+  tip:SetUnitBuff("player", 1)
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }

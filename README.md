@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Seven independent addons for the 3.3.5a client (build 12340, interface 30300).
+Eight independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -11,10 +11,11 @@ Seven independent addons for the 3.3.5a client (build 12340, interface 30300).
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
 | IDLens | NPC and quest IDs | `/idlens` |
+| SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
 
 ## Install
 
-Copy the seven addon folders into
+Copy the eight addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -39,6 +40,7 @@ testing in the game.
     lua5.1 tests/dungeonpin.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
+    lua5.1 tests/spellcode.lua "$PWD"
 
 `tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
 
