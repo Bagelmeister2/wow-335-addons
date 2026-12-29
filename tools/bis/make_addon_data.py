@@ -22,16 +22,16 @@ _spec = importlib.util.spec_from_file_location("gear", ROOT / "tools/gear/make_a
 gear = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(gear)
 
-# Raid -> expansion and step. Steps are the raids of one patch, easiest first.
-RAIDS = {"Molten Core": (1, 1), "Zul'Gurub": (1, 1), "Blackwing Lair": (1, 2), "Ruins of Ahn'Qiraj": (1, 3), "Temple of Ahn'Qiraj": (1, 3),
+# Raid -> expansion and step. The steps of an expansion are its raids in the order they were released.
+RAIDS = {"Molten Core": (1, 1), "Blackwing Lair": (1, 2), "Zul'Gurub": (1, 3), "Ruins of Ahn'Qiraj": (1, 4), "Temple of Ahn'Qiraj": (1, 4),
          "Karazhan": (2, 1), "Gruul's Lair": (2, 1), "Magtheridon's Lair": (2, 1), "Serpentshrine Cavern": (2, 2), "Tempest Keep (The Eye)": (2, 2),
-         "Zul'Aman": (2, 2), "Hyjal Summit": (2, 3), "Black Temple": (2, 3), "Sunwell Plateau": (2, 4),
+         "Hyjal Summit": (2, 3), "Black Temple": (2, 3), "Zul'Aman": (2, 4), "Sunwell Plateau": (2, 5),
          "Naxxramas": (3, 1), "The Obsidian Sanctum": (3, 1), "The Eye of Eternity": (3, 1), "Ulduar": (3, 2), "Trial of the Crusader": (3, 3),
          "Onyxia's Lair": (3, 3), "Icecrown Citadel": (3, 4), "The Ruby Sanctum": (3, 5)}
 VAULT = {"Archavon the Stone Watcher": 1, "Emalon the Storm Watcher": 2, "Koralon the Flame Watcher": 3, "Toravon the Ice Watcher": 4}
 WORLD = {"Azuregos": (1, 1), "Prince Thunderaan": (1, 1), "Doom Lord Kazzak": (2, 1), "Doomwalker": (2, 1)}       # the others: (1, 2)
-# Epics without a raid boss follow the raids by item level: the highest level of each step.
-LEVELS = {1: (65, 71, 77), 2: (115, 125, 138, 151), 3: (200, 213, 226, 258)}
+# Classic released in six phases. Raid step -> the phase it came with; the other expansions have one raid step for each.
+CLASSIC_PHASE = {1: 1, 2: 3, 3: 4, 4: 5}
 # Quest weapons that item level alone puts in the wrong place: name -> source, expansion, step, size.
 WEAPONS = {"Shadowmourne": ("R", 3, 4, 3), "Val'anyr, Hammer of Ancient Kings": ("R", 3, 2, 3), "Quel'Delar": ("Q", 3, 0, 0), "Lightborn Spire": ("Q", 3, 0, 0),
            "Cudgel of Furious Justice": ("Q", 3, 0, 0), "Hammer of Purified Flame": ("Q", 3, 0, 0)}
@@ -195,6 +195,8 @@ FACTIONS = {932: "The Aldor", 934: "The Scryers", 989: "Keepers of Time", 946: "
             1106: "Argent Crusade", 1091: "The Wyrmrest Accord", 1090: "Kirin Tor", 1037: "Alliance Vanguard", 1052: "Horde Expedition"}
 RANKS = {4: "friendly", 5: "honored", 6: "revered", 7: "exalted"}
 COLORS = {0: "R", 1: "B", 2: "Y", 3: "RB", 4: "YB", 5: "RY", 6: "M", 8: "RYB"}
+# Enchanting formulas that came later or from a raid: spell -> phase, raid step needed.
+LATER = {**{n: (5, 4) for n in range(25072, 25087)}, 22749: (1, 1), 22750: (1, 1), 27984: (1, 1), 27981: (1, 1), 27982: (1, 1), 42974: (4, 4), 64441: (2, 2), 64579: (2, 2)}
 CRAFTS = {164: "Blacksmithing", 165: "Leatherworking", 197: "Tailoring", 202: "Engineering", 333: "Enchanting", 755: "Jewelcrafting", 773: "Inscription"}
 
 
@@ -244,6 +246,7 @@ def extras(db, folder, rows, listed, dbc, text, procs):
             if not e:
                 continue
             own, need, base, item, side = "", e[37], spell[38], 0, 0
+            phase, step = LATER.get(spell[0], (1, 0))
             if 333 in skills.get(spell[0], ()) and spell[0] in learned:
                 where, name = "Enchanting", text(spell[136])
                 era = 1 if spell[0] < 27800 else 2 if spell[0] < 43000 or spell[0] in (46578, 46594, 47051) else 3
@@ -257,6 +260,8 @@ def extras(db, folder, rows, listed, dbc, text, procs):
                 name, item, need = r["name"].strip(), r["entry"], max(need, r["RequiredLevel"])
                 era = 1 if r["ItemLevel"] <= 62 and r["entry"] < 24000 else 2 if r["entry"] < 36000 else 3
                 side = gear.side(r)
+                era, phase = release(r)
+                step = 3 if era == 1 and phase == 4 else 0
                 if r["RequiredReputationFaction"] in FACTIONS:
                     where = f'{FACTIONS[r["RequiredReputationFaction"]]}, {RANKS.get(r["RequiredReputationRank"], "")}'
                 elif r["entry"] in crafted:
@@ -281,33 +286,64 @@ def extras(db, folder, rows, listed, dbc, text, procs):
             if e[35]:
                 own = f"{e[35]}:{e[36]}"
             if slots:
-                line = [e[0], name.replace("~", "-"), ",".join(slots), stats, moving, need or "", base or "", era, side or "", own, item or -spell[0], where]
+                line = [e[0], name.replace("~", "-"), ",".join(slots), stats, moving, need or "", base or "", era, side or "", own, item or -spell[0], f"{phase}{step}", where]
                 key = (e[0], tuple(slots))
                 if key not in best or need < (best[key][5] or 0):
                     best[key] = line
     lines = ["~".join(map(str, l)) for _, l in sorted(best.items())]
     write("BestInSlot/Extras.lua", "-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\nlocal _, shared = ...\n"
           "-- item~name~quality~colors, M is meta~stats~expansion~only one~skill\nshared.gems = {\n" + ",\n".join(map(lua, gems)) + "\n}\n"
-          "-- enchant~name~slots, SH shield RG ranged ST staff~stats~average effects~level~item level~expansion~side~skill~item, or minus its spell~source\nshared.enchants = {\n"
+          "-- enchant~name~slots, SH shield RG ranged ST staff~stats~average effects~level~item level~expansion~side~skill~item, or minus its spell~phase and raid step~source\nshared.enchants = {\n"
           + ",\n".join(map(lua, lines)) + "\n}\n")
     print(len(gems), "gems,", len(lines), "enchants")
     return {e[0]: packed(Counter({c: float(v) for c, v in re.findall(r"([A-Z])(-?[\d.]+)", worth_of(e, dbc, procs, ppm, text)[0])})) for e in enchants}
 
 
-def era_of(row):
-    level = row["RequiredLevel"]
-    if level > 70 or row["ItemLevel"] > 164:
-        return 3
-    epic = row["Quality"] >= 4
-    if level > 60 or row["ItemLevel"] > 92 or not epic and row["ItemLevel"] > 71 or epic and row["entry"] >= 24000 and level >= 58:
-        return 3 if (not epic and row["ItemLevel"] > 120 or epic and row["entry"] >= 36000) else 2
-    return 1
+PHASES = {int(a): (int(b), int(c)) for a, b, c in (l.split() for l in (ROOT / "tools/bis/phases.txt").read_text().splitlines() if l[0] != "#")}
 
 
-def step_of(row, era):
-    if row["Quality"] < 4:
-        return 0
-    return sum(row["ItemLevel"] > top for top in LEVELS[era])
+def release(row):
+    """Expansion and phase of an item."""
+    entry, level = row["entry"], row["RequiredLevel"]
+    if entry in PHASES:
+        era, phase = PHASES[entry]
+    else:
+        era = 1 if entry < 24000 else 2 if entry < 35500 and level <= 70 else 3
+        phase = 1
+    if era == 1 and phase == 1:
+        # The database calls many later items phase 1. Their numbers tell when they were made.
+        for first, last, real in ((18250, 18550, 2), (19000, 19135, 3), (19500, 19999, 4), (20000, 20399, 4), (20400, 20578, 5), (20579, 20799, 4), (20800, 22199, 5),
+                                  (22200, 22999, 5), (23000, 23999, 6)):
+            if first <= entry <= last:
+                phase = real
+    return era, phase
+
+
+def raid_needed(row, era, phase, letter, where):
+    """The raid step whose loot is needed for something that does not drop there itself, and the raid size: 0 for any."""
+    if re.search(r"Alterac|Arathi|Warsong|Battleground", where):
+        return 0, 0
+    epic, level, tier = row["Quality"] >= 4, row["ItemLevel"], row["itemset"] and row["AllowableClass"] > 0
+    named = next((step for raid, (e, step) in RAIDS.items() if e == era and raid.split(" of ")[-1].split(" (")[0] in where), 0)
+    if era == 1:
+        step = {1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 4}[phase]
+        if named or re.search(r"Yojamba|Zandalar", where):
+            return max(named, 3 if "Yojamba" in where or "Zandalar" in where else 0), 0
+        if letter in "CTQ" and epic and (phase >= 4 or level > 65) or letter in "TC" and phase == 4 and level >= 65:
+            return step, 0
+    elif era == 2:
+        # Quests that need a raid without naming it.
+        for words, step in (("Fall of Magtheridon", 1), ("The New Directive", 1), ("Verdant Sphere", 2)):
+            if words in where:
+                return step, 0
+        if row["name"].startswith(("Band of Eternity", "Band of the Eternal ")):
+            return 3, 0
+        if named or tier and epic and letter == "T" or letter == "C" and epic and level >= 127:
+            return named or min(phase, 5), 0
+    elif named or tier and letter == "T" and level not in (232, 251) or letter == "C" and epic and level >= 226:
+        # Tier 9 and 10 begin with a version for emblems alone. The others need a token.
+        return named or phase, {200: 1, 213: 3, 219: 1, 226: 3, 245: 3, 258: 4, 264: 3, 277: 4}.get(level, 0) if tier else 0
+    return 0, 0
 
 
 def main():
@@ -369,17 +405,14 @@ def main():
     places, out, count, averaged = {}, defaultdict(list), Counter(), Counter()
 
     def entry(r, slot, kind, level, classes, team, values, source, place):
-        era = era_of(r)
-        from_ = {(l, e or era, s, m) for l, e, s, m in drops.get(r["entry"], ())}
+        era, phase = release(r)
+        from_ = {(l, e or era, st, m) for l, e, st, m in drops.get(r["entry"], ())}
         letter = letters[source]
         if not from_ or letter not in "DRW":
-            step, mode = step_of(r, era), 0
-            if era == 3 and letter == "T" and r["itemset"]:         # tier sets need a token from a raid
-                step = max(step, 1)
-                mode = {213: 3, 226: 3, 245: 3, 258: 4, 264: 3, 277: 4}.get(r["ItemLevel"], 0)
+            step, mode = raid_needed(r, era, phase, letter, place)
             if letter == "R" and step == 0:
-                step = 1
-            from_.add((letter, era, 0 if letter == "D" else step, mode))
+                step = next((n for n, p in CLASSIC_PHASE.items() if p >= phase), 4) if era == 1 else min(phase, 5)
+            from_.add((letter, era, step, mode))
         from_ = {w for name, w in WEAPONS.items() if r["name"].startswith(name)} or from_
         sockets = "".join({1: "M", 2: "R", 4: "Y", 8: "B"}.get(r[f"socketColor_{n}"], "") for n in range(1, 4))
         bonus = bonuses.get(r["socketBonus"], "") if sockets else ""
@@ -392,7 +425,7 @@ def main():
         only = "u" if r["maxcount"] == 1 or r["Flags"] & 0x80000 or letter == "Q" else ""
         skill = f'{r["RequiredSkill"]}:{r["RequiredSkillRank"]}' if r["RequiredSkill"] else ""
         out[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level, classes, team, values,
-                                           moving, ",".join(f"{l}{e}{s}{m}" for l, e, s, m in sorted(from_)), era, r["itemset"] or "", limit, only,
+                                           moving, ",".join(f"{l}{e}{st}{m}{phase}" for l, e, st, m in sorted(from_)), era, r["itemset"] or "", limit, only,
                                            "h" if r["Flags"] & 8 else "", skill, sockets, "" if "L" in bonus else bonus, places.setdefault(shorten(place), len(places) + 1)])))
         count.update({l + str(e) for l, e, _, _ in from_})
 
@@ -419,7 +452,7 @@ def main():
               r["AllowableClass"] if r["AllowableClass"] > 0 and r["AllowableClass"] & 1535 != 1535 else "", gear.side(r) or "", values, kind_of, "; ".join(place.split("; ")[:2]))
     text = ("-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\n"
             "-- id~name~quality~kind~item level~level needed~classes~side~stats~average effects~from~expansion~set~limit~only one~heroic~skill~sockets~socket bonus~place\n"
-            "-- from: D dungeon R raid V gold T token C crafted Q quest W world, then expansion, step and size (1 10, 2 10 heroic, 3 25, 4 25 heroic)\n"
+            "-- from: D dungeon R raid V gold T token C crafted Q quest W world, then expansion,\n-- the raid step that is needed, size (1 10, 2 10 heroic, 3 25, 4 25 heroic) and the phase it was released in\n"
             "local _, shared = ...\nshared.items = {\n")
     for slot, lines in out.items():
         text += f"[{lua(slot)}] = {{\n" + ",\n".join(lua(l) for l in lines) + "\n},\n"

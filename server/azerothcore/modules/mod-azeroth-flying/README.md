@@ -25,8 +25,9 @@ Then build and install as you normally do. Run `cmake` again before building, or
 new module is not picked up. Keep the folder name, because AzerothCore derives the
 name of the startup function from it.
 
-The world server adds eight rows to `spell_script_names` at its next start. If you have
-turned automatic updates off, run `data/sql/db-world/mod_azeroth_flying.sql` yourself.
+At its next start the world server applies the two files in `data/sql/db-world`: one for the
+eight special mounts, and one that adds the trainers below. If you have turned automatic
+updates off, run both yourself.
 
 The log then shows:
 
@@ -54,6 +55,26 @@ patch with the highest number counts.
 
 To remove it, delete the file. The patch is not in this repository, because it is
 made from the game's own table.
+
+## Riding trainers in the cities
+
+| Trainer | Where | Side |
+|---|---|---|
+| Torvin Cloudhammer | Stormwind, beside the flight master Dungar Longdrink | Alliance |
+| Wind Rider Krugha | Orgrimmar, beside the flight master Doras | Horde |
+
+They teach what the Outland trainers teach, at the same prices:
+
+| Riding | Level | Price |
+|---|---|---|
+| Apprentice | 20 | 4 gold |
+| Journeyman | 40 | 50 gold |
+| Expert (flying) | 60 | 250 gold |
+| Artisan (fast flying) | 70 | 5,000 gold |
+
+They use the creature numbers 910001 and 910002. If you use those already, change the two
+`SET` lines at the top of `mod_azeroth_flying_trainers.sql` first. To move a trainer, stand
+where you want it, type `.gps`, and put the numbers in the last lines of that file.
 
 ## Settings
 
@@ -85,4 +106,8 @@ Delete the module folder, run `cmake` and build again. Then:
 
 ```sql
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_azeroth_flying_mount';
+DELETE FROM `creature` WHERE `id` IN (910001, 910002);
+DELETE FROM `creature_default_trainer` WHERE `CreatureId` IN (910001, 910002);
+DELETE FROM `creature_template_model` WHERE `CreatureID` IN (910001, 910002);
+DELETE FROM `creature_template` WHERE `entry` IN (910001, 910002);
 ```

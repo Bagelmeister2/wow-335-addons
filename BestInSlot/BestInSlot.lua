@@ -1,8 +1,8 @@
 -- BestInSlot: the best whole set of gear for your class, role and level, for 3.3.5a.
 --
 -- A set's score is each stat times a weight for your spec, added up over all slots. Hit,
--- expertise and armor penetration stop counting at their caps, and tanks reach the defense
--- they need first. Gems and enchants are chosen together with the gear. Solver.lua finds
+-- expertise and armor penetration stop counting at their caps. Below its cap, defense comes first,
+-- then hit, then expertise. Gems and enchants are chosen together with the gear. Solver.lua finds
 -- the set; tools/bis/make_addon_data.py wrote Items.lua.
 
 local ADDON, UI = ...
@@ -120,11 +120,12 @@ local CLASS_BIT = { WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8, PRIEST = 16
 local SKILLS = { [129] = "First Aid", [164] = "Blacksmithing", [165] = "Leatherworking", [171] = "Alchemy", [182] = "Herbalism", [185] = "Cooking", [186] = "Mining",
     [197] = "Tailoring", [202] = "Engineering", [333] = "Enchanting", [356] = "Fishing", [393] = "Skinning", [755] = "Jewelcrafting", [773] = "Inscription" }
 
--- Raids of each level cap, easiest first, with the average item level people usually bring.
+-- Raids of each level cap in the order they were released: name, the average item level people
+-- usually bring, and the phase of the release that they opened with.
 local STEPS = {
-    [60] = { { "Molten Core, Zul'Gurub", 60 }, { "Blackwing Lair", 66 }, { "Ahn'Qiraj", 71 } },
-    [70] = { { "Karazhan, Gruul, Magtheridon", 105 }, { "Serpentshrine, Tempest Keep, Zul'Aman", 115 }, { "Hyjal, Black Temple", 128 }, { "Sunwell Plateau", 141 } },
-    [80] = { { "Naxxramas", 187 }, { "Ulduar", 200 }, { "Trial of the Crusader", 219 }, { "Icecrown Citadel", 232 }, { "Ruby Sanctum", 251 } },
+    [60] = { { "Molten Core", 58, 1 }, { "Blackwing Lair", 64, 3 }, { "Zul'Gurub", 65, 4 }, { "Ahn'Qiraj", 70, 5 } },
+    [70] = { { "Karazhan, Gruul, Magtheridon", 105, 1 }, { "Serpentshrine, Tempest Keep", 115, 2 }, { "Hyjal, Black Temple", 125, 3 }, { "Zul'Aman", 128, 4 }, { "Sunwell Plateau", 138, 5 } },
+    [80] = { { "Naxxramas", 187, 1 }, { "Ulduar", 200, 2 }, { "Trial of the Crusader", 219, 3 }, { "Icecrown Citadel", 232, 4 }, { "Ruby Sanctum", 251, 5 } },
 }
 -- Meta gems by expansion (2, 3): their other half, such as 3% more critical damage, has no number in the
 -- score, so the usual one for each kind of character is used.
@@ -142,6 +143,9 @@ local SLOTS = { { 1, "Head", "Head" }, { 2, "Neck", "Neck" }, { 3, "Shoulders", 
     { 10, "Hands", "Hands" }, { 6, "Waist", "Waist" }, { 7, "Legs", "Legs" }, { 8, "Feet", "Feet" }, { 11, "Ring", "Finger" }, { 12, "Ring", "Finger" },
     { 13, "Trinket", "Trinket" }, { 14, "Trinket", "Trinket" }, { 16, "Main hand" }, { 17, "Off hand" }, { 18, "Ranged" } }
 local GREEN = "40ff40"
+-- With "caps first", a stat below its cap counts this many times its weight. More than this hardly
+-- gets any set closer to its caps, and costs much more of everything else.
+local CAPS_FIRST = { H = 2, X = 1.2, D = 5 }
 local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration" }
 
 local db, chardb, class, side
@@ -162,7 +166,9 @@ local core = CreateFrame("Frame")
 local function Spec() return SPECS[class][chardb.spec] end
 local function Level() return chardb.level > UnitLevel("player") and chardb.level or UnitLevel("player") end
 local function Steps() return STEPS[Level()] end
-local function Step() return Steps() and math.min(chardb.step[Level()] or 0, #Steps()) or 0 end
+-- The raid you are getting ready for. One more than there are raids means that you have done them all.
+local function Step() return Steps() and math.min(chardb.raid[Level()] or 1, #Steps() + 1) or 0 end
+local function Phase() return Steps() and (Steps()[Step()] and Steps()[Step()][3] or 9) end
 
 -- How much rating is worth less at your level than at level 60.
 local function Scale(level)
@@ -186,7 +192,12 @@ local function BuildWeights()
     weights["^"] = math.max(weights.S, weights.A, weights.I, weights.P)
     local function Cap(code, amount, before, after)
         if before <= 0 then return end
-        caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = before, after = math.min(after, before) }
+        after = math.min(after, before)
+        if db.caps then
+            before = before * (CAPS_FIRST[code] or 1)
+            if code == "H" and spec[3] == "damage" then before = math.max(before, gem * 1.25) end
+        end
+        caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = before, after = after }
         capCodes[#capCodes + 1] = code
     end
     if spec.hit then
@@ -254,20 +265,20 @@ local function CanUse(kind, place)
     return kind == "Other" or string.find(can[3], kind, 1, true) ~= nil
 end
 
--- "R343,T340": R raid D dungeon Q quest C crafted T token V gold W world, then expansion, step and size.
+-- "R3434,T3404": R raid D dungeon Q quest C crafted T token V gold W world, then expansion, the raid
+-- step whose loot it needs, raid size and release phase. Getting ready for a raid means that you have
+-- the loot of the raids before it, and everything else that was out when that raid opened.
 local function Obtainable(from, era)
     local level, step = Level(), Step()
     local mine = level <= 60 and 1 or level <= 70 and 2 or 3
     if Steps() and db.era and era > mine then return false end
-    for source, itsEra, itsStep, size in string.gmatch(from, "(%u)(%d)(%d)(%d)") do
-        itsEra, itsStep = tonumber(itsEra), tonumber(itsStep)
+    for source, itsEra, needs, size, phase in string.gmatch(from, "(%u)(%d)(%d)(%d)(%d)") do
+        itsEra, needs = tonumber(itsEra), tonumber(needs)
         local fits = not (source == "C" and not db.crafted or source == "T" and not db.tokens or source == "W" and not db.world)
         if itsEra == mine and Steps() then
-            fits = fits and itsStep <= step and (size == "0" or string.find(SIZES[chardb.size][2], size, 1, true))
-        elseif source == "R" then
-            fits = fits and step > 0 and itsEra < mine      -- raids of an older expansion
-        elseif itsEra > mine then
-            fits = fits and itsStep == 0
+            fits = fits and needs < step and tonumber(phase) <= Phase() and (size == "0" or string.find(SIZES[chardb.size][2], size, 1, true))
+        elseif needs > 0 then
+            fits = fits and Steps() and step > 1 and itsEra < mine      -- raids of an older expansion
         end
         if fits then return true end
     end
@@ -359,9 +370,10 @@ local function ReadEnchants(slotCode, own, hand)
     local level, found = Level(), {}
     local mine = level <= 60 and 1 or level <= 70 and 2 or 3
     for _, line in ipairs(UI.enchants) do
-        local id, name, slots, stats, moving, need, base, era, team, skill, source, where = UI.Split(line)
+        local id, name, slots, stats, moving, need, base, era, team, skill, source, release, where = UI.Split(line)
+        local phase, step = tonumber(string.sub(release, 1, 1)), tonumber(string.sub(release, 2, 2))
         if string.find("," .. slots .. ",", "," .. slotCode .. ",", 1, true) and (need == "" or tonumber(need) <= level) and (base == "" or tonumber(base) <= level)
-            and (tonumber(era) <= mine or not (Steps() and db.era)) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
+            and (tonumber(era) <= mine or not (Steps() and db.era)) and (not Steps() or tonumber(era) ~= mine or phase <= Phase() and step < Step()) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
             local b, c = Rate(stats, moving, hand or 0)
             found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
         end
@@ -486,7 +498,7 @@ local function SolveAll(pause)
     local problem, lists = BuildProblem(pause)
     local state, worth, limit, prices = UI.Solver.Solve(problem, pause)
     local tier
-    if Steps() and chardb.pieces > 0 and Step() > 0 then
+    if Steps() and chardb.pieces > 0 and Step() > 1 then
         local ways, bestTier = TierWays(lists, prices, chardb.pieces, problem.gems), -1
         for i = 1, math.min(3, #ways) do
             local way, groups = ways[i], {}
@@ -622,7 +634,7 @@ end
 
 local function Key()
     local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces }
-    for _, name in ipairs({ "crafted", "tokens", "world", "era" }) do parts[#parts + 1] = db[name] and 1 or 0 end
+    for _, name in ipairs({ "crafted", "tokens", "world", "era", "caps" }) do parts[#parts + 1] = db[name] and 1 or 0 end
     return table.concat(parts, ":")
 end
 
@@ -690,9 +702,36 @@ local function ExtraEntries()
     return entries
 end
 
+-- Every stat of the whole set together: gear, gems, socket bonuses and enchants. Capped stats come first.
+local function TotalEntries()
+    local sums, entries, capped = {}, {}, {}
+    local function Add(stats)
+        for code, number in string.gmatch(stats or "", "([%a=^])(%-?[%d.]+)") do sums[code] = (sums[code] or 0) + tonumber(number) end
+    end
+    for _, item in pairs(best.set) do
+        Add((select(9, UI.Split(byID[item.id]))))
+        for _, gem in ipairs(item.gems or {}) do Add(gem.stats) end
+        if item.fits then Add(item.bonusKey) end
+        if item.meta and best.gems.meta then Add(best.gems.meta.stats) end
+    end
+    for _, enchant in pairs(best.enchants) do Add(enchant.stats) end
+    sums.G = nil        -- damage per second of three weapons says nothing together
+    for k, cap in ipairs(best.caps) do
+        local code, have = best.codes[k], best.totals[k]
+        capped[code] = true
+        if cap.amount > 0 then entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount } end
+    end
+    for i = 1, #STAT_ORDER do
+        local code = string.sub(STAT_ORDER, i, i)
+        if sums[code] and not capped[code] then entries[#entries + 1] = { stat = code, amount = sums[code] } end
+    end
+    return entries
+end
+
 local function SideEntries()
     local entries = {}
     if view == "extras" then return ExtraEntries() end
+    if view == "totals" then return TotalEntries() end
     if view == "set" then
         for _, entry in ipairs(SLOTS) do
             if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
@@ -841,7 +880,7 @@ local function DrawDoll()
     end
 end
 
-local TABS = { { "items", "This slot" }, { "set", "Whole set" }, { "extras", "Gems, enchants" }, { "places", "Where to go" } }
+local TABS = { { "items", "This slot", 84 }, { "set", "Whole set", 84 }, { "totals", "Totals", 68 }, { "extras", "Gems, enchants", 112 }, { "places", "Where to go", 94 } }
 
 local function Draw(keep)
     local spec = Spec()
@@ -849,7 +888,8 @@ local function Draw(keep)
     buttons.spec.label:SetText("Spec: " .. spec[1])
     buttons.level.label:SetText(chardb.level > UnitLevel("player") and "Plan for level " .. chardb.level or "Level " .. UnitLevel("player") .. " (yours)")
     local steps = Steps()
-    buttons.step.label:SetText(not steps and "Raids: from level 60, 70 or 80" or Step() == 0 and "Raids: none yet" or "Up to: " .. steps[Step()][1])
+    buttons.step.label:SetText(not steps and "Leveling, without raids" or steps[Step()] and "Getting ready for: " .. steps[Step()][1] or "After every raid")
+    buttons.caps.label:SetText(db.caps and "Caps first" or "Caps by value")
     buttons.size.label:SetText(Level() == 80 and SIZES[chardb.size][1] or "Any raid size")
     buttons.pieces.label:SetText(chardb.pieces == 0 and "Tier set: any" or "Tier set: " .. chardb.pieces .. " pieces")
     for _, tab in ipairs(tabs) do UI.Mark(tab, tab.view == view) end
@@ -862,7 +902,7 @@ local function Draw(keep)
         sideList.Set({})
         return
     end
-    sideTitle:SetText(view == "items" and SlotName(slot) .. ", best first" or view == "set" and "Every piece" or view == "extras" and "Gems and enchants for this set" or "Where the pieces you miss come from")
+    sideTitle:SetText(view == "items" and SlotName(slot) .. ", best first" or view == "set" and "Every piece" or view == "totals" and "What the whole set gives" or view == "extras" and "Gems and enchants for this set" or "Where the pieces you miss come from")
     sideList.empty = view == "items" and "Nothing for this slot" or view == "extras" and "None at this level" or "You have the whole set"
     sideList.Set(SideEntries(), keep)
 end
@@ -991,7 +1031,13 @@ local function ExtraTip(entry)
 end
 
 local function DrawRow(row, entry)
-    if entry.place then
+    if entry.stat then
+        local name = CAP_NAMES[entry.stat] or string.gsub(STAT_NAMES[entry.stat], "^%l", string.upper)
+        row.icon:SetTexture("Interface\\Icons\\" .. (entry.cap and "Ability_Marksmanship" or "INV_Misc_Note_01"))
+        row.name:SetText(name)
+        row.text:SetText(not entry.cap and "" or entry.amount >= entry.cap and "Cap of " .. entry.cap .. " reached" or string.format("%d below the cap of %d", math.ceil(entry.cap - entry.amount), entry.cap))
+        row.right:SetText(Color(not entry.cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", entry.amount)))
+    elseif entry.place then
         local names = {}
         for i, item in ipairs(entry.items) do names[i] = item.name end
         row.icon:SetTexture(GetItemIcon(entry.items[1].id) or UI.UNKNOWN_ICON)
@@ -1138,17 +1184,20 @@ local function CreateWindow()
     Button("spec", 136, -32, 180, NextSpec)
     Button("level", 320, -32, 140, NextLevel)
     Button("step", 12, -56, 304, function()
-        if Steps() then chardb.step[Level()] = (Step() + 1) % (#Steps() + 1) end
+        if Steps() then chardb.raid[Level()] = Step() % (#Steps() + 1) + 1 end
     end)
+    Button("caps", 464, -32, 130, function() db.caps = not db.caps end)
     Button("size", 320, -56, 140, function() chardb.size = chardb.size % #SIZES + 1 end)
     Button("pieces", 464, -56, 130, function() chardb.pieces = chardb.pieces == 0 and 2 or chardb.pieces == 2 and 4 or 0 end)
     CreateDoll()
+    local x = 360
     for i, tab in ipairs(TABS) do
-        tabs[i] = UI.PutButton(window, tab[2], 360 + (i - 1) * 115, -84, 112, function()
+        tabs[i] = UI.PutButton(window, tab[2], x, -84, tab[3], function()
             view = tab[1]
             Draw()
         end)
         tabs[i].view = tab[1]
+        x = x + tab[3] + 4
     end
     sideTitle = UI.Text(window, "GameFontNormal", 362, -112, 440)
     sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = 14, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
@@ -1166,6 +1215,7 @@ local function CreateWindow()
             end
         end,
         tip = function(entry)
+            if entry.stat then return end
             if entry.item then return Tip(entry.item) end
             if not entry.place then return ExtraTip(entry) end
             GameTooltip:SetText(entry.place, 1, 0.82, 0, 1, true)
@@ -1181,7 +1231,7 @@ end
 -- Events and commands
 ---------------------------------------------------------------------------
 
-local TOGGLES = { crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", era = "only gear of the expansion that ends at level 60 or 70 " }
+local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", era = "only gear of the expansion that ends at level 60 or 70 " }
 
 core:RegisterEvent("ADDON_LOADED")
 core:RegisterEvent("PLAYER_LOGIN")
@@ -1191,10 +1241,10 @@ core:SetScript("OnEvent", function(_, event, name)
         if type(BestInSlotDB) ~= "table" then BestInSlotDB = {} end
         if type(BestInSlotCharDB) ~= "table" then BestInSlotCharDB = {} end
         db, chardb = BestInSlotDB, BestInSlotCharDB
-        for option, on in pairs({ crafted = true, tokens = true, world = false, era = true }) do
+        for option, on in pairs({ crafted = true, tokens = true, world = false, era = true, caps = true }) do
             if db[option] == nil then db[option] = on end
         end
-        for _, part in ipairs({ "step", "skip", "weights", "hit" }) do chardb[part] = chardb[part] or {} end
+        for _, part in ipairs({ "raid", "skip", "weights", "hit" }) do chardb[part] = chardb[part] or {} end
         chardb.level, chardb.size, chardb.pieces = chardb.level or 0, chardb.size or 1, chardb.pieces or 0
     elseif event == "PLAYER_LOGIN" then
         local _
@@ -1204,7 +1254,8 @@ core:SetScript("OnEvent", function(_, event, name)
         CreateWindow()
         UI.Options(ADDON, "The best whole set of gear for your class, role and level.", "/bis", db,
             { { "Use crafted gear", "crafted", "crafted" }, { "Use gear bought with emblems and tokens", "tokens", "tokens" }, { "Use rare world drops", "world", "world" },
-                { "At level 60 and 70, only gear of that expansion", "era", "era" } })
+                { "At level 60 and 70, only gear of that expansion", "era", "era" },
+                { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
         core:RegisterEvent("UNIT_INVENTORY_CHANGED")
         core:RegisterEvent("PLAYER_LEVEL_UP")
     elseif event == "PLAYER_LEVEL_UP" then
@@ -1265,6 +1316,6 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif msg == "" then
         UI.SetShown(window, not window:IsShown())
     else
-        Print("/bis | crafted | tokens | world | era | unskip | weights | weight STAT NUMBER | hit PERCENT | weights reset | center")
+        Print("/bis | crafted | tokens | world | era | caps | unskip | weights | weight STAT NUMBER | hit PERCENT | weights reset | center")
     end
 end

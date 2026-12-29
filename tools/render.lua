@@ -390,7 +390,7 @@ local function bestinslot()
   function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
   for _, m in ipairs{"SetBlendMode","SetTexCoord","SetUnit","Undress","TryOn","SetRotation"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
   function GetInventorySlotInfo(n) return 1, "PaperDoll-" .. n end; function GetSpellInfo(i) return "", "", "spell" .. i end
-  BestInSlotCharDB = { step = { [80] = 4 }, size = 2 }
+  BestInSlotCharDB = { raid = { [80] = 5 }, size = 2 }
   local worn = { [1] = "47717:3817", [2] = 47607, [3] = "46037:3808", [5] = "45712:3832", [6] = 47614, [7] = 47830, [8] = 45330, [9] = 47680, [10] = 47609, [11] = 47703, [12] = 47578, [13] = 47726, [14] = 46312, [15] = 46032, [16] = 49299, [17] = 46067, [18] = 49305 }
   world("BestInSlot", "WARRIOR", 80)
   function GetItemGem(_, i) if i == 1 then return "gem", "|Hitem:40111:0|h" end end
@@ -399,6 +399,7 @@ local function bestinslot()
   tick(20); crop = {184, 33, 912, 666}
 end
 function S.bestinslot() bestinslot(); press(function(f) return f.slot == 5 and f.kind == "Button" and vis(f) end) end
+function S.bestinslot_totals() bestinslot(); press(function(f) return f.view == "totals" and vis(f) end) end
 function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
 local function extras()
   for _, m in ipairs{"SetOwner","SetHyperlink","ClearModel","SetCreature","SetRotation","HighlightText","SetTexCoord"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
