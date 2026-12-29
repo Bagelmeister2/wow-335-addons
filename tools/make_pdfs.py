@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -337,6 +337,28 @@ DOCS = {
     "Teleporting straight into a dungeon can be refused or can start a new copy. Turning on .gm on first helps.",
     "Zones come from the nearest landmark, so a place near a border may be listed next door. Names are in English."],
   tests=pick(port, *range(1, 50))),
+"EventBoard": dict(
+  lead="World events: what is on now, what is next and what it brings.",
+  shots=[("eventboard_now", "What is on, with Winter Veil picked."), ("eventboard_soon", "What is coming up in the next 60 days.")],
+  features=[
+    ("182 events", "Holidays, battleground weeks, fishing contests, small events, arena seasons and story events."),
+    ("On now", "Everything running, with the time left."),
+    ("Coming up", "Holidays, battleground weeks and contests in the next 60 days."),
+    ("Dates", "When each event ends and its next three starts, through 2030."),
+    ("What it brings", "Visiting vendors and quest givers, and every quest, with its zone."),
+    ("Quest links", "Click a quest to open it in QuestFinder, if you have it."),
+    ("Favorites", "Right-click an event to get a reminder 10 minutes before it starts."),
+    ("Message at login", "Names the holidays and battleground weeks that are on."),
+    ("For GMs", "Ask the server what is running, and start or stop an event. Starting and stopping need a second click.")],
+  how="Times follow AzerothCore's schedule and the server's clock. The holiday dates were printed by AzerothCore's own calendar code, so they match how the server works them out. When a GM asks the server, its answer is used for the next 10 minutes instead.",
+  commands=[("/events", "Open or close the window"), ("/events WORDS", "Search events and their quests, for example /events brewfest"), ("/events ask", "Ask the server what is running. GM only"),
+    ("/events login", "Turn the message at login on or off"), ("/events center", "Move the window back to the middle")],
+  limits=["Holidays are shown as starting at midnight. The real hour is in a game file this addon does not have, so a start or end can be some hours off.",
+    "Timed events can be an hour off during daylight saving time.",
+    "Events started by hand or changed on your server are known only after asking the server.",
+    "Darkmoon Faire and Brewfest setting-up times follow the notes in AzerothCore's code.",
+    "The schedule matches AzerothCore as of 28 December 2026. Older versions used fixed dates, which can differ."],
+  tests=pick(event, *range(1, 44))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

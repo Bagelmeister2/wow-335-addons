@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: EventBoard
+## Notes: World events: what is on now, what is next and what it brings. /events
+## Version: 1.0.0
+## OptionalDeps: QuestFinder
+## SavedVariables: EventBoardDB
+
+Events.lua
+EventBoard.lua

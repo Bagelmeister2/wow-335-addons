@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Sixteen independent addons for the 3.3.5a client (build 12340, interface 30300).
+Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -20,10 +20,11 @@ Sixteen independent addons for the 3.3.5a client (build 12340, interface 30300).
 | RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
 | QuestFinder | Where every quest starts, what it needs and where it ends | `/quests` |
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
+| EventBoard | World events: what is on, what is next and what it brings | `/events` |
 
 ## Install
 
-Copy the sixteen addon folders into
+Copy the seventeen addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -70,6 +71,10 @@ Type a command with no arguments to list its options.
 - **PortFinder** gets its places from `docs/WoW-335-Teleport-List.xlsx`; rebuild it
   with `python tools/ports/make_addon_data.py`.
 
+- **EventBoard** gets its schedule from your AzerothCore source; rebuild it with
+  `python tools/events/make_addon_data.py path/to/db_world`. The holiday dates in
+  `tools/events/holiday_starts.txt` run through 2030.
+
 ## Tests
 
 The tests run the addons against a simulated client. They do not replace
@@ -91,6 +96,7 @@ testing in the game.
     python tests/test_rare_maps.py
     lua5.1 tests/questfinder.lua "$PWD"
     lua5.1 tests/portfinder.lua "$PWD"
+    lua5.1 tests/eventboard.lua "$PWD"
     lua5.1 tests/readywatch_bars.lua "$PWD"
     CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"

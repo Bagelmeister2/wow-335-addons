@@ -373,6 +373,22 @@ function S.portfinder_list()
   assert(loadfile(root .. "/PortFinder/Ports.lua"))(); load_("PortFinder"); SlashCmdList.PORTFINDER("")
   press(function(f) return f.port and vis(f) and f.port.name == "Gadgetzan" end); crop = {220, 100, 840, 520}
 end
+local function eventboard()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  function CalendarGetDate() return 3, 12, 29, 2026 end
+  function GetGameTime() return 20, 15 end
+  EventBoardDB = { favorites = { [15] = true } }
+  assert(loadfile(root .. "/EventBoard/Events.lua"))(); load_("EventBoard"); SlashCmdList.EVENTBOARD(""); crop = {220, 110, 840, 500}
+end
+function S.eventboard_now()
+  eventboard(); press(function(f) return f.event and vis(f) and f.event.name == "Winter Veil" end)
+end
+function S.eventboard_soon()
+  eventboard(); press(function(f) return f.label and vis(f) and f.label.text_ == "Coming up" end)
+  press(function(f) return f.event and vis(f) and f.event.name == "Darkmoon Faire (Mulgore)" end)
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
