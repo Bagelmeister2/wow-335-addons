@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -248,6 +248,30 @@ DOCS = {
     "Random green, gray and cloth drops shared with ordinary enemies are left out. They are in the boss loot spreadsheet.",
     "Icons for items the client has never seen may load late."],
   tests=pick(loot, *range(1, 40))),
+"ShopFinder": dict(
+  lead="What every vendor sells, where they are and what it costs.",
+  shots=[("shopfinder_vendor", "One vendor's stock. Icons are placeholders."), ("shopfinder_item", "Everyone who sells one item, with your own zone first in green."),
+         ("shopfinder_tooltip", "Vendor lines in an item tooltip.")],
+  features=[
+    ("2,018 vendors", "37,845 items for sale in 90 zones, cities and dungeons."),
+    ("Prices", "In gold, silver and copper, with the stack size, such as 25c for 5."),
+    ("Limited stock", "Shows how many the vendor has and how often they come back."),
+    ("Who sells it", "Click an item to list every vendor who has it. Your own zone comes first, in green."),
+    ("Special prices", "Honor, arena points, emblems and tokens are recorded when you visit a vendor. One visit fills in the same price everywhere."),
+    ("Opens where you are", "Jumps to the vendor you are talking to or have targeted, or to your zone."),
+    ("Search", "Finds items, vendors, their titles and places."),
+    ("Filters", "Limited stock, gold only or special currency."),
+    ("Item tooltips", "Shows how many vendors sell an item and its price, and names them if there are three or fewer."),
+    ("Links and previews", "Shift-click links an item in chat. Ctrl-click tries it on.")],
+  how="The list comes from AzerothCore's database. Special prices are stored in the game client, so the addon reads them from the vendor window when you open it and keeps them for all your characters.",
+  commands=[("/shop", "Open or close the window"), ("/shop WORDS", "Search, for example /shop recipe"), ("/shop ITEM LINK", "Show who sells an item. Shift-click the item to add it"),
+    ("/shop tips", "Turn the item tooltip lines on or off"), ("/shop forget", "Clear the recorded special prices"), ("/shop center", "Move the window back to the middle")],
+  limits=["Prices are before reputation discounts.", "It does not say which faction a vendor serves.",
+    "The landmark shown is the nearest graveyard, so it is a rough guide.",
+    "Some vendors only appear during events. Most of those are under Other, in Not always there.",
+    "Names are in English. On other clients, opening on your zone may not work, but targeting a vendor does.",
+    "The list matches AzerothCore as of 28 December 2026. Custom vendors and prices on your server are not included."],
+  tests=pick(shop, *range(1, 47))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

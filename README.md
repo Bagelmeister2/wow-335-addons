@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Twelve independent addons for the 3.3.5a client (build 12340, interface 30300).
+Thirteen independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -16,10 +16,11 @@ Twelve independent addons for the 3.3.5a client (build 12340, interface 30300).
 | StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
 | CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
 | LootLedger | What every boss drops, with chances | `/bossloot` |
+| ShopFinder | What every vendor sells, where and for how much | `/shop` |
 
 ## Install
 
-Copy the twelve addon folders into
+Copy the thirteen addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -47,6 +48,11 @@ Type a command with no arguments to list its options.
 - **LootLedger** gets its data from `docs/WoW-335-Boss-Loot.xlsx`; rebuild it with
   `python tools/bossloot/make_addon_data.py`.
 
+- **ShopFinder** gets its data from the Vendors sheet in
+  `docs/AzerothCore-Voted-Lists.xlsx`; rebuild it with
+  `python tools/vendors/make_addon_data.py`. It records honor, emblem and token
+  prices from the vendors you visit.
+
 ## Tests
 
 The tests run the addons against a simulated client. They do not replace
@@ -63,6 +69,7 @@ testing in the game.
     lua5.1 tests/staffpanel.lua "$PWD"
     lua5.1 tests/craftfinder.lua "$PWD"
     lua5.1 tests/lootledger.lua "$PWD"
+    lua5.1 tests/shopfinder.lua "$PWD"
     lua5.1 tests/readywatch_bars.lua "$PWD"
     CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"

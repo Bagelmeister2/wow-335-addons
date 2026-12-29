@@ -1,0 +1,396 @@
+# Vendor ID and city, worked out from the spawn coordinates in AzerothCore.
+277	Stormwind
+340	Stormwind
+483	Stormwind
+1257	Stormwind
+1275	Stormwind
+1285	Stormwind
+1286	Stormwind
+1287	Stormwind
+1289	Stormwind
+1291	Stormwind
+1294	Stormwind
+1295	Stormwind
+1297	Stormwind
+1298	Stormwind
+1299	Stormwind
+1301	Stormwind
+1302	Stormwind
+1303	Stormwind
+1304	Stormwind
+1305	Stormwind
+1307	Stormwind
+1308	Stormwind
+1309	Stormwind
+1310	Stormwind
+1311	Stormwind
+1312	Stormwind
+1313	Stormwind
+1314	Stormwind
+1315	Stormwind
+1316	Stormwind
+1318	Stormwind
+1319	Stormwind
+1320	Stormwind
+1321	Stormwind
+1323	Stormwind
+1324	Stormwind
+1325	Stormwind
+1326	Stormwind
+1328	Stormwind
+1333	Stormwind
+1339	Stormwind
+1341	Stormwind
+1347	Stormwind
+1348	Stormwind
+1349	Stormwind
+1350	Stormwind
+1351	Stormwind
+2997	Thunder Bluff
+2999	Thunder Bluff
+3002	Thunder Bluff
+3003	Thunder Bluff
+3005	Thunder Bluff
+3010	Thunder Bluff
+3012	Thunder Bluff
+3014	Thunder Bluff
+3015	Thunder Bluff
+3016	Thunder Bluff
+3017	Thunder Bluff
+3018	Thunder Bluff
+3019	Thunder Bluff
+3020	Thunder Bluff
+3021	Thunder Bluff
+3022	Thunder Bluff
+3023	Thunder Bluff
+3025	Thunder Bluff
+3027	Thunder Bluff
+3029	Thunder Bluff
+3092	Thunder Bluff
+3093	Thunder Bluff
+3095	Thunder Bluff
+3312	Orgrimmar
+3313	Orgrimmar
+3314	Orgrimmar
+3315	Orgrimmar
+3316	Orgrimmar
+3317	Orgrimmar
+3319	Orgrimmar
+3321	Orgrimmar
+3322	Orgrimmar
+3323	Orgrimmar
+3329	Orgrimmar
+3330	Orgrimmar
+3331	Orgrimmar
+3333	Orgrimmar
+3334	Orgrimmar
+3335	Orgrimmar
+3342	Orgrimmar
+3346	Orgrimmar
+3348	Orgrimmar
+3350	Orgrimmar
+3351	Orgrimmar
+3356	Orgrimmar
+3358	Orgrimmar
+3359	Orgrimmar
+3360	Orgrimmar
+3361	Orgrimmar
+3362	Orgrimmar
+3364	Orgrimmar
+3366	Orgrimmar
+3367	Orgrimmar
+3368	Orgrimmar
+3369	Orgrimmar
+3400	Orgrimmar
+3405	Orgrimmar
+3409	Orgrimmar
+3410	Orgrimmar
+3413	Orgrimmar
+3518	Stormwind
+3561	Darnassus
+3562	Darnassus
+3937	Stormwind
+4043	Orgrimmar
+4164	Darnassus
+4167	Darnassus
+4168	Darnassus
+4169	Darnassus
+4170	Darnassus
+4171	Darnassus
+4173	Darnassus
+4175	Darnassus
+4177	Darnassus
+4180	Darnassus
+4181	Darnassus
+4203	Darnassus
+4216	Darnassus
+4217	Darnassus
+4220	Darnassus
+4221	Darnassus
+4222	Darnassus
+4223	Darnassus
+4225	Darnassus
+4226	Darnassus
+4228	Darnassus
+4229	Darnassus
+4230	Darnassus
+4231	Darnassus
+4232	Darnassus
+4233	Darnassus
+4235	Darnassus
+4236	Darnassus
+4240	Darnassus
+4241	Darnassus
+4256	Ironforge
+4259	Ironforge
+4553	Undercity
+4554	Undercity
+4555	Undercity
+4556	Undercity
+4557	Undercity
+4558	Undercity
+4559	Undercity
+4560	Undercity
+4561	Undercity
+4562	Undercity
+4569	Undercity
+4570	Undercity
+4571	Undercity
+4574	Undercity
+4575	Undercity
+4577	Undercity
+4580	Undercity
+4581	Undercity
+4585	Undercity
+4587	Undercity
+4589	Undercity
+4590	Undercity
+4592	Undercity
+4597	Undercity
+4599	Undercity
+4600	Undercity
+4601	Undercity
+4602	Undercity
+4603	Undercity
+4604	Undercity
+4610	Undercity
+4615	Undercity
+4617	Undercity
+4730	Darnassus
+4775	Undercity
+4981	Stormwind
+5049	Ironforge
+5052	Undercity
+5100	Ironforge
+5101	Ironforge
+5102	Ironforge
+5103	Ironforge
+5106	Ironforge
+5107	Ironforge
+5108	Ironforge
+5109	Ironforge
+5110	Ironforge
+5111	Ironforge
+5112	Ironforge
+5119	Ironforge
+5120	Ironforge
+5121	Ironforge
+5122	Ironforge
+5123	Ironforge
+5124	Ironforge
+5125	Ironforge
+5126	Ironforge
+5128	Ironforge
+5129	Ironforge
+5132	Ironforge
+5133	Ironforge
+5138	Ironforge
+5140	Ironforge
+5151	Ironforge
+5152	Ironforge
+5154	Ironforge
+5155	Ironforge
+5156	Ironforge
+5158	Ironforge
+5160	Ironforge
+5162	Ironforge
+5163	Ironforge
+5169	Ironforge
+5170	Ironforge
+5175	Ironforge
+5178	Ironforge
+5188	Orgrimmar
+5189	Thunder Bluff
+5190	Undercity
+5191	Darnassus
+5193	Stormwind
+5483	Stormwind
+5494	Stormwind
+5503	Stormwind
+5509	Stormwind
+5510	Stormwind
+5512	Stormwind
+5514	Stormwind
+5519	Stormwind
+5565	Stormwind
+5569	Ironforge
+5570	Ironforge
+5611	Orgrimmar
+5754	Undercity
+5812	Orgrimmar
+5816	Orgrimmar
+5817	Orgrimmar
+5819	Undercity
+5820	Undercity
+5821	Undercity
+6735	Darnassus
+6740	Stormwind
+6741	Undercity
+6746	Thunder Bluff
+6929	Orgrimmar
+7683	Undercity
+7976	Ironforge
+7978	Ironforge
+8117	Ironforge
+8118	Stormwind
+8122	Orgrimmar
+8358	Thunder Bluff
+8359	Thunder Bluff
+8360	Thunder Bluff
+8361	Thunder Bluff
+8362	Thunder Bluff
+8363	Thunder Bluff
+8364	Thunder Bluff
+8398	Thunder Bluff
+8401	Thunder Bluff
+8403	Undercity
+8404	Orgrimmar
+8665	Darnassus
+8666	Stormwind
+8681	Ironforge
+9099	Ironforge
+12778	Stormwind
+12781	Stormwind
+12783	Stormwind
+12784	Stormwind
+12785	Stormwind
+12788	Orgrimmar
+12793	Orgrimmar
+12794	Orgrimmar
+12795	Orgrimmar
+12796	Orgrimmar
+13418	Orgrimmar
+13420	Orgrimmar
+13429	Undercity
+13430	Undercity
+13431	Thunder Bluff
+13433	Ironforge
+13434	Ironforge
+13435	Stormwind
+13436	Stormwind
+14450	Stormwind
+14480	Orgrimmar
+14481	Stormwind
+15011	Ironforge
+15353	Ironforge
+15354	Orgrimmar
+16191	Silvermoon City
+16442	Silvermoon City
+16610	Silvermoon City
+16611	Silvermoon City
+16612	Silvermoon City
+16613	Silvermoon City
+16618	Silvermoon City
+16619	Silvermoon City
+16620	Silvermoon City
+16623	Silvermoon City
+16624	Silvermoon City
+16625	Silvermoon City
+16626	Silvermoon City
+16631	Silvermoon City
+16632	The Exodar
+16635	Silvermoon City
+16636	Silvermoon City
+16637	Silvermoon City
+16638	Silvermoon City
+16641	Silvermoon City
+16650	Silvermoon City
+16657	The Exodar
+16664	Silvermoon City
+16666	Silvermoon City
+16670	Silvermoon City
+16677	Silvermoon City
+16678	Silvermoon City
+16683	Silvermoon City
+16689	Silvermoon City
+16690	Silvermoon City
+16691	Silvermoon City
+16693	Silvermoon City
+16705	The Exodar
+16706	The Exodar
+16708	The Exodar
+16709	The Exodar
+16713	The Exodar
+16714	The Exodar
+16715	The Exodar
+16716	The Exodar
+16718	The Exodar
+16722	The Exodar
+16732	The Exodar
+16735	The Exodar
+16739	The Exodar
+16747	The Exodar
+16748	The Exodar
+16750	The Exodar
+16751	The Exodar
+16753	The Exodar
+16757	The Exodar
+16762	The Exodar
+16765	The Exodar
+16766	The Exodar
+16767	The Exodar
+16768	The Exodar
+16782	Silvermoon City
+17512	The Exodar
+17584	The Exodar
+17630	Silvermoon City
+18277	Silvermoon City
+18347	Silvermoon City
+20121	The Exodar
+21019	The Exodar
+27478	Ironforge
+27489	Orgrimmar
+28347	Stormwind
+30723	Orgrimmar
+30724	Thunder Bluff
+30727	Silvermoon City
+30729	Undercity
+30730	Stormwind
+30731	Darnassus
+30732	The Exodar
+30733	Ironforge
+32380	Stormwind
+32381	Stormwind
+32383	Orgrimmar
+32385	Orgrimmar
+32832	Orgrimmar
+32834	Stormwind
+34036	Orgrimmar
+34038	Orgrimmar
+34043	Orgrimmar
+34058	Orgrimmar
+34060	Orgrimmar
+34063	Orgrimmar
+34073	Stormwind
+34075	Stormwind
+34076	Stormwind
+34078	Stormwind
+34081	Stormwind
+34645	Ironforge
+34681	Darnassus
+34682	Stormwind
+34783	The Exodar
+35337	Stormwind
+35338	Darnassus
+35340	Ironforge
+40607	Stormwind

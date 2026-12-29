@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 05:27:10
+Date (UTC):   2026-12-29 05:36:00
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -16,8 +16,9 @@ PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
 PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
 PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
 PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
+PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 21 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 49 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -51,13 +52,13 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 20 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 30 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 11 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 38 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -71,13 +72,13 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 16 ms
+== PASS: LodeMap without pfQuest - 3 checks, 28 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 60 ms
+== PASS: DungeonPin - 16 checks, 51 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -97,7 +98,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 15 ms
+== PASS: ItemCode - 10 checks, 13 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -111,7 +112,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 11 ms
+== PASS: IDLens - 16 checks, 24 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -131,7 +132,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 17 ms
+== PASS: SpellCode - 18 checks, 24 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -153,7 +154,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 97 ms
+== PASS: ObjectCode - 19 checks, 38 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -176,7 +177,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 61 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 42 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -207,13 +208,13 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 59 ms
+== PASS: DungeonPin without Atlas - 2 checks, 26 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 63 ms
+== PASS: DungeonPin with server positions - 25 checks, 28 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -242,7 +243,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 20 ms
+== PASS: StaffPanel - 34 checks, 37 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -280,7 +281,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 2332 ms
+== PASS: CraftFinder - 37 checks, 4060 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -321,7 +322,7 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 16 ms
+== PASS: ReadyWatch on action bars - 26 checks, 37 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -351,13 +352,13 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 11 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 20 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 161 ms
+== PASS: LootLedger - 39 checks, 185 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -400,4 +401,54 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
    ok 39 closes, also with Escape
    ALL PASS
 
-RESULT: PASS (317 checks passed, 0 failed, 12 of 12 files parse)
+== PASS: ShopFinder - 46 checks, 454 ms
+   $ lua5.1 tests/shopfinder.lua
+   ok 1 starts closed, with nothing unpacked yet
+   ok 2 an item link works as the first command
+   ok 3 /shop opens on the cities
+   ok 4 packed copy is freed
+   ok 5 pick a zone, then a vendor
+   ok 6 price in coins
+   ok 7 long vendor list
+   ok 8 vendor list scrolls
+   ok 9 and stops at the end
+   ok 10 wheel turns the item page
+   ok 11 /shop searches items
+   ok 12 clicking an item lists its vendors
+   ok 13 your zone comes first, in green
+   ok 14 the list stays after the search box clears
+   ok 15 clicking a vendor opens it
+   ok 16 searches vendors
+   ok 17 gold price
+   ok 18 limited stock is shown
+   ok 19 searches titles and places
+   ok 20 no matches
+   ok 21 item link
+   ok 22 an item no vendor sells is explained
+   ok 23 price for a stack
+   ok 24 special price, before a visit
+   ok 25 visiting a vendor records its special prices
+   ok 26 and shows them
+   ok 27 a cost whose name has not loaded is not saved
+   ok 28 honor and arena points
+   ok 29 filter: limited stock
+   ok 30 filter: special currency
+   ok 31 filter: gold only
+   ok 32 Shift-click links an item
+   ok 33 Ctrl-click opens the dressing room
+   ok 34 hover shows the item tooltip
+   ok 35 opens on your zone
+   ok 36 does not move you again in the same zone
+   ok 37 knows the game's city names
+   ok 38 opens on your target
+   ok 39 item tooltip, once only
+   ok 40 names the vendor when there are few
+   ok 41 other items are left alone
+   ok 42 /shop tips turns it off
+   ok 43 /shop forget
+   ok 44 holds all 37,845 sales from 2,018 vendors
+   ok 45 every vendor opens (2018)
+   ok 46 closes, also with Escape
+   ALL PASS
+
+RESULT: PASS (363 checks passed, 0 failed, 13 of 13 files parse)

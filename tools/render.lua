@@ -287,6 +287,29 @@ function S.lootledger_tooltip()
   function tip:GetItem() return "Invincible's Reins", "|Hitem:50818:0|h" end
   tip:AddLine("Invincible's Reins", .64, .21, .93); tip:AddLine("Mount", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
 end
+local function shopfinder()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","RegisterForClicks","ClearFocus"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  tooltip(480, -300, 250); CreateFrame("Frame", "ItemRefTooltip", UIParent)
+  function GetItemIcon(id) return "item" .. id end
+  function UnitExists() return false end
+  function UnitGUID() end
+  function GetRealZoneText() return "Orgrimmar" end
+  ShopFinderDB = { costs = { [2743] = { { count = 1, name = "Emblem of Frost" } } } }
+  assert(loadfile(root .. "/ShopFinder/Shops.lua"))(); load_("ShopFinder"); crop = {195, 100, 890, 520}
+end
+function S.shopfinder_vendor()
+  shopfinder(); GameTooltip:Hide(); SlashCmdList.SHOPFINDER("borya"); press(function(f) return f.entry and vis(f) and f.entry.vendor end)
+end
+function S.shopfinder_item()
+  shopfinder(); GameTooltip:Hide(); SlashCmdList.SHOPFINDER("|Hitem:17020:0|h")
+end
+function S.shopfinder_tooltip()
+  shopfinder(); local tip = GameTooltip; crop = {460, 270, 310, 150}
+  function tip:GetItem() return "Bag", "|Hitem:38082:0|h" end
+  tip:AddLine('"Gigantique" Bag', .64, .21, .93); tip:AddLine("Bag", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
@@ -323,7 +346,7 @@ for _, o in ipairs(list) do
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
-    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", o.fantasy and "font-family:'DejaVu Serif',serif;font-weight:bold;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
+    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", (o.pts.LEFT and o.pts.RIGHT or o.w > 0) and not o.top and "overflow:hidden;" or "", o.fantasy and "font-family:'DejaVu Serif',serif;font-weight:bold;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then
