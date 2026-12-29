@@ -1,5 +1,5 @@
 local root=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","RegisterForClicks","ClearFocus","SetJustifyV"} do M[m]=function() end end
 function M:GetText() return self.text_ end; function M:SetText(t) local c=self.text_~=t; self.text_=t; if c and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end
@@ -12,7 +12,7 @@ local prof={[2018]="Schmiedekunst"}; function GetSpellInfo(i) return prof[i],"",
 skills={{"Professions",true},{"Schmiedekunst",false,300}}; function GetNumSkillLines() return #skills end; function GetSkillLineInfo(i) local s=skills[i]; return s[1],s[2],true,s[3] or 0 end
 trade={}; local other=false; function GetNumTradeSkills() return #trade end; function GetTradeSkillRecipeLink(i) return trade[i]~=0 and "|cffffd000|Henchant:"..trade[i].."|h[x]|h|r" or nil end; function IsTradeSkillLinked() return other end
 assert(loadfile(root.."/CraftFinder/Recipes.lua"))(); local raw=#CraftFinderRecipes
-assert(loadfile(root.."/CraftFinder/CraftFinder.lua"))(); fire("BAG_UPDATE"); fire("ADDON_LOADED","CraftFinder"); fire("PLAYER_LOGIN")
+load_styled("CraftFinder"); fire("BAG_UPDATE"); fire("ADDON_LOADED","CraftFinder"); fire("PLAYER_LOGIN")
 local W,S=CraftFinderWindow,SlashCmdList.CRAFTFINDER; local function plain(t) return (t or ""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","") end
 local function rec() local r={} for _,f in ipairs(frames) do if f.recipe and vis(f) then r[#r+1]=f end end return r end
 local function mat() local r={} for _,f in ipairs(frames) do if f.material and vis(f) then r[#r+1]=f end end return r end
@@ -23,7 +23,7 @@ local function page() return up("pageText").text_ end; local function detail() r
 ok(raw==3502,"holds all 3,502 recipes"); ok(not W.shown and CraftFinderRecipes~=nil,"starts closed, with nothing unpacked yet")
 S(""); ok(W.shown and page()=="1-19 of 3502","/craft opens the full list"); ok(rawget(_G,"CraftFinderRecipes")==nil,"packed copy is freed")
 click(btn("Blacksmithing")); ok(page()=="1-19 of 500" and title()=="Blacksmithing","profession buttons filter")
-W.scripts.OnMouseWheel(W,-1); ok(page()=="20-38 of 500","wheel turns the page"); click(btn("<")); ok(page()=="1-19 of 500","page buttons")
+W.scripts.OnMouseWheel(W,-1); ok(page()=="20-38 of 500","wheel turns the page"); click(page_button("Prev")); ok(page()=="1-19 of 500","page buttons")
 S("arcanite reaper"); ok(#rec()==1 and rec()[1].recipe.spell==16994,"/craft searches by name"); click(rec()[1]); local d=detail()
 ok(#mat()==3 and plain(mat()[1].right.text_)=="0/20","materials show how many you have"); ok(d:find("Skill needed: 300") and d:find("320  330  340") and d:find("Stand at: Anvil") and d:find("Tool: Blacksmith Hammer"),"skill, colors, place and tool")
 ok(d:find("Plans: Arcanite Reaper [12838]",1,true) and d:find("Bannok Grimaxe"),"where to learn it"); ok(d:find("yours: 300"),"your skill, in any client language")

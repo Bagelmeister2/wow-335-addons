@@ -4,6 +4,7 @@
 -- list. The addon records them from the vendors you visit.
 
 local ADDON = "ShopFinder"
+local _, UI = ...               -- Style.lua fills this
 local WIDTH, HEIGHT = 850, 490
 local ZONES, VENDORS, SALES = 178, 190, 446     -- column widths
 local TOP = -56
@@ -208,38 +209,7 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints(frame)
-    texture:SetTexture(r, g, b, a)
-    return texture
-end
-
-local function Label(parent, template, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    label:SetJustifyH(justify or "LEFT")
-    return label
-end
-
-local function MakeButton(parent, width, height, text, onClick, justify)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(width)
-    button:SetHeight(height)
-    button.bg = Fill(button, 0.16, 0.24, 0.33, 1)
-    button.label = Label(button, nil, justify or "CENTER")
-    button.label:SetPoint("LEFT", 4, 0)
-    button.label:SetPoint("RIGHT", -4, 0)
-    button.label:SetHeight(12)
-    button.label:SetText(text)
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function(self) self.label:SetAlpha(0.7) end)
-    button:SetScript("OnLeave", function(self) self.label:SetAlpha(1) end)
-    return button
-end
-
-local function Mark(button, active)
-    if active then button.bg:SetTexture(0.25, 0.38, 0.52, 1) else button.bg:SetTexture(0.12, 0.15, 0.19, 1) end
-end
+local Label, MakeButton, Mark = UI.Label, UI.Button, UI.Mark
 
 ---------------------------------------------------------------------------
 -- Contents
@@ -467,7 +437,7 @@ local function CreateRows(left)
         row:SetWidth(SALES)
         row:SetHeight(ROW_HEIGHT - 1)
         row:SetPoint("TOPLEFT", left, TOP - 18 - (i - 1) * ROW_HEIGHT)
-        Fill(row, 0.12, 0.15, 0.19, 1)
+        UI.Row(row)
         row.icon = row:CreateTexture(nil, "ARTWORK")
         row.icon:SetWidth(29)
         row.icon:SetHeight(29)
@@ -554,22 +524,18 @@ local function CreateWindow()
         db.x, db.y = wx - ux, wy - uy
     end)
     window:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
-    Fill(window, 0.05, 0.06, 0.08, 0.95)
+    UI.Dress(window, ADDON)
+    UI.Panel(window, 8, TOP - 18, ZONES, LIST_ROWS * LIST_HEIGHT)
+    UI.Panel(window, 16 + ZONES, TOP - 18, VENDORS, LIST_ROWS * LIST_HEIGHT)
+    UI.Panel(window, 26 + ZONES + VENDORS, TOP - 18, SALES, ROWS * ROW_HEIGHT, true)
     tinsert(UISpecialFrames, "ShopFinderWindow")  -- Escape closes it
 
-    local heading = Label(window, "GameFontNormalLarge")
-    heading:SetPoint("TOPLEFT", 10, -7)
-    heading:SetText("ShopFinder")
-    MakeButton(window, 20, 18, "X", function() window:Hide() end):SetPoint("TOPRIGHT", -8, -7)
 
-    searchBox = CreateFrame("EditBox", nil, window)
+    searchBox = UI.EditBox(window, "ShopFinderSearch")
     searchBox:SetWidth(220)
     searchBox:SetHeight(20)
-    searchBox:SetFontObject(GameFontHighlightSmall)
     searchBox:SetAutoFocus(false)
-    searchBox:SetTextInsets(6, 6, 0, 0)
-    Fill(searchBox, 0, 0, 0, 0.7)
-    searchBox:SetPoint("TOPRIGHT", -36, -6)
+    searchBox:SetPoint("TOPRIGHT", -34, -6)
     searchBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnTextChanged", function(self)
@@ -579,7 +545,7 @@ local function CreateWindow()
         core:Show()
     end)
     local searchLabel = Label(window, nil, "RIGHT")
-    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -6, 0)
+    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -10, 0)
     searchLabel:SetText("Item or vendor")
     CreateLists()
 
@@ -598,9 +564,9 @@ local function CreateWindow()
     end)
     filterButton:SetPoint("TOPLEFT", left + SALES - 150, -35)
     CreateRows(left)
-    local previous = MakeButton(window, 24, 16, "<", function() Turn(-1) end)
-    previous:SetPoint("BOTTOMLEFT", left, 10)
-    local following = MakeButton(window, 24, 16, ">", function() Turn(1) end)
+    local previous = UI.PageButton(window, "Prev", function() Turn(-1) end)
+    previous:SetPoint("BOTTOMLEFT", left, 6)
+    local following = UI.PageButton(window, "Next", function() Turn(1) end)
     following:SetPoint("LEFT", previous, "RIGHT", 4, 0)
     pageText = Label(window)
     pageText:SetPoint("LEFT", following, "RIGHT", 8, 0)
@@ -661,6 +627,7 @@ core:SetScript("OnEvent", function(_, event, name)
         db.x, db.y = db.x or 0, db.y or 0
     elseif event == "PLAYER_LOGIN" then
         CreateWindow()
+        UI.Options(ADDON, "What every vendor sells, where and for how much.", "/shop", db, { { "Add vendor lines to item tooltips", "tips", "tips" } })
         for _, tooltipName in ipairs(TOOLTIPS) do
             local tooltip = _G[tooltipName]
             tooltip:HookScript("OnTooltipSetItem", OnItem)

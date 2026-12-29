@@ -1,5 +1,5 @@
 local root,dump=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m]=function() end end
 function M:GetText() return self.text_ end; function M:SetText(t) local c=self.text_~=t; self.text_=t; if c and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end
@@ -7,7 +7,7 @@ local function plain(t) return (t or ""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","
 GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert
 local Y,Mo,D,h,mi=2026,12,29,20,15; function CalendarGetDate() return 1,Mo,D,Y end; function GetGameTime() return h,mi end
 local sent={}; function SendChatMessage(t) sent[#sent+1]=t end; local function server(id,name) fire("CHAT_MSG_SYSTEM",id.." - |cffffffff|Hgameevent:"..id.."|h["..name.."]|h|r [active]") end
-assert(loadfile(root.."/EventBoard/Events.lua"))(); local raw=#EventBoardEvents; assert(loadfile(root.."/EventBoard/EventBoard.lua"))(); fire("ADDON_LOADED","EventBoard"); fire("PLAYER_LOGIN")
+assert(loadfile(root.."/EventBoard/Events.lua"))(); local raw=#EventBoardEvents; load_styled("EventBoard"); fire("ADDON_LOADED","EventBoard"); fire("PLAYER_LOGIN")
 local W,S=EventBoardWindow,SlashCmdList.EVENTBOARD
 local function find(k) local r={} for _,f in ipairs(frames) do if f[k] and f.kind=="Button" and vis(f) then r[#r+1]=f end end return r end
 local function btn(t) for _,f in ipairs(frames) do if f.kind=="Button" and vis(f) and f.label and plain(f.label.text_)==t then return f end end end
@@ -19,7 +19,7 @@ if dump then -- status of every event at many moments, for the comparison in Pyt
   local Sch=upv(upv(R,"Collect"),"Running"); Sch=upv(Sch,"Schedule"); local evs=upv(upv(R,"Collect"),"events"); for l in io.lines(dump) do local t=tonumber(l); for _,e in ipairs(evs) do local on,ch=Sch(e,t); print("D\t"..t.."\t"..e.id.."\t"..(on and 1 or 0).."\t"..(ch or "")) end end return end
 ok(raw==182 and not W.shown,"starts closed, with 182 events"); tick(8); ok(chat[1] and plain(chat[1]):find("Winter Veil %(3 days left%)"),"login message names today's holidays"); S(""); ok(W.shown and st("Winter Veil")=="3 days left","Winter Veil is on, on 29 December 2026"); ok(txt("clockText"):find("29 Dec 2026, 20:15") and txt("clockText"):find("schedule"),"server clock"); ok(not ev("Hallow's End"),"others are not")
 click(ev("Winter Veil")); ok(line("Ends 2 Jan 2027") and line("Next: 16 Dec 2027") and line("Then: 15 Dec 2028"),"dates, this year and next"); ok(line("Who comes") and line("Greatfather Winter") and line("Quests ("),"who comes and which quests")
-click("Coming up"); ok(st("Darkmoon Faire (Mulgore)")=="in 4 days","the faire opens on Sunday"); ok(st("Lunar Festival")=="in 37 days","Lunar Festival, 5 February 2027"); ok(not ev("Noblegarden") and not ev("Dalaran: Minigob"),"nothing far off or trivial"); click("Holidays"); ok(#find("event")==19 and btn("<"),"all holidays"); click("Battlegrounds"); ok(#find("event")==6,"battleground weeks"); click("Story events"); ok(st("Scourge Invasion")=="by GM or script","events without a schedule"); click(ev("Scourge Invasion")); ok(line("A GM or a script starts it"),"and says so")
+click("Coming up"); ok(st("Darkmoon Faire (Mulgore)")=="in 4 days","the faire opens on Sunday"); ok(st("Lunar Festival")=="in 37 days","Lunar Festival, 5 February 2027"); ok(not ev("Noblegarden") and not ev("Dalaran: Minigob"),"nothing far off or trivial"); click("Holidays"); ok(#find("event")==19 and page_button("Prev"),"all holidays"); click("Battlegrounds"); ok(#find("event")==6,"battleground weeks"); click("Story events"); ok(st("Scourge Invasion")=="by GM or script","events without a schedule"); click(ev("Scourge Invasion")); ok(line("A GM or a script starts it"),"and says so")
 S("new year"); Mo,D,h,mi,Y=1,1,10,0,2027; S("winter veil"); ok(st("Winter Veil")=="14 hours left","still on after New Year"); D,h,mi=3,0,1; S("winter"); ok(st("Winter Veil"):find("^in 34[67] days"),"over on time"); S("brewfest"); Mo,D=9,14; S("brewfest building"); ok(#find("event")==2 and st("Brewfest Building (Ironforge)")=="6 days left","setting up comes first"); D=20; S("brewfest"); ok(st("Brewfest")=="15 days left","then the main part"); Mo,D=2,28; Y=2028; S("lunar"); Mo,D=2,29; S("lunar"); ok(txt("clockText"):find("29 Feb 2028"),"leap day"); Mo,D=3,1; S("lunar festival"); ok(txt("clockText"):find("1 Mar 2028"),"and the day after")
 Y,Mo,D,h,mi=2026,12,29,20,15; S("greatfather winter is here"); ok(ev("Winter Veil"),"search reads quest names"); S("zzz"); ok(txt("pageText")=="Nothing to show","no matches"); S("19"); ok(ev("Call to Arms: Warsong Gulch!"),"search by event ID"); click("Small events"); W.scripts.OnMouseWheel(W,-1); ok(txt("pageText"):find("^20%-"),"wheel turns the page")
 -- favorites and reminders

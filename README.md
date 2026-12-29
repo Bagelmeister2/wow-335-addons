@@ -4,7 +4,7 @@ Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300
 
 | Addon | Purpose | Command |
 |---|---|---|
-| TempoBars | Cast bars with latency zone, global cooldown bar, cooldown timer bars | `/tempo` |
+| TempoBars | Themed cast bars with latency time, global cooldown bar, cooldown timer bars | `/tempo` |
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
 | ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
 | LodeMap | Ore locations on the world map | `/lode` |
@@ -37,6 +37,13 @@ Type a command with no arguments to list its options.
   instance. Elsewhere it estimates your position from speed and facing, so
   error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
   and module below). `/dpin reset` restarts the trail.
+
+- **TempoBars** has an options page under Interface, AddOns (or `/tempo`), with six
+  themes. Its textures are drawn by `python tools/tempobars/make_art.py`.
+- The seven finder windows (CraftFinder, LootLedger, ShopFinder, RareFinder,
+  QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
+  fonts, and each has a page under Interface, AddOns. Their shared look is
+  `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).

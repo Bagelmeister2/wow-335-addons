@@ -6,14 +6,18 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
 "TempoBars": dict(
-  lead="Cast bars, a global cooldown bar and cooldown timer bars.",
-  shots=[("tempobars", "Target cast that cannot be interrupted (gray), player cast with its latency zone (red), global cooldown (yellow) and cooldown bars.")],
+  lead="Fantasy-styled cast bars, a global cooldown bar and cooldown timer bars, with an options page.",
+  shots=[("tempobars", "Target cast that cannot be interrupted (gray), player cast with its latency zone (red), global cooldown (yellow) and cooldown bars."),
+    ("tempobars_options", "The page under Interface, AddOns."), ("tempobars_themes", "Royal Gold, Frostforged, Felfire, Dragonfire and Moonlit Grove.")],
   features=[
+    ("Themes", "Five metal and gem styles with rounded corners, plus a plain one. The art was drawn for this addon."),
+    ("Options page", "Theme, size, scale and every switch under Interface, AddOns. Cancel puts everything back."),
+    ("Latency time", "In milliseconds, in the bottom right corner of your cast bar. If a cast could not be timed, the game's own reading is used."),
     ("Player cast bar", "Spell name, icon, time left and total time. Supports casts and channels."),
     ("Latency zone", "Red section sized to the measured delay between sending the cast and the server starting it."),
     ("Pushback", "Shows time added to the cast in red, for example +0.5."),
@@ -23,12 +27,12 @@ DOCS = {
     ("Death knight runes", "Rune recharges are filtered out."),
     ("Layout", "Three movable groups; adjustable width, scale, minimum cooldown and bar count.")],
   how="Latency zone width = bar width &times; (latency &divide; cast time). With 100 ms on a 3.0 s cast: 0.100 &divide; 3.0 = 3.3% of the bar. Any cooldown of 1.5 s or less is treated as the global cooldown.",
-  commands=[("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample cooldown bars for 15 s"),
-    ("/tempo target, gcd, cooldowns", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
-    ("/tempo width 100-600", "Bar width (default 240)"), ("/tempo scale 0.5-3", "Scale (default 1)"),
+  commands=[("/tempo", "Open the options page"), ("/tempo theme gold, frost, fel, dragon, moon, plain", "Change the look"), ("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample bars for up to 15 s"),
+    ("/tempo target, gcd, cooldowns, latency", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
+    ("/tempo width 100-600", "Bar width (default 275)"), ("/tempo height 16-60", "Cast bar height (default 29); the other bars follow"), ("/tempo scale 0.5-3", "Scale (default 1)"),
     ("/tempo min 2-600", "Shortest cooldown shown, seconds (default 3)"), ("/tempo max 1-30", "Most bars shown (default 8)"), ("/tempo reset", "Restore defaults")],
   limits=["Pet abilities are not tracked.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],
-  tests=pick(main, *range(1, 11), 12, 17, 18, 23) + pick(dk, 1, 2)),
+  tests=pick(main, *range(1, 11), 12, 17, 18, 23) + pick(dk, 1, 2) + list(tempo.values())),
 "MapReadout": dict(
   lead="Player and cursor coordinates on the world map, and your position on the minimap.",
   shots=[("mapreadout", "Coordinate bar along the bottom of the world map, and the minimap readout. Map art is a placeholder.")],
@@ -360,6 +364,11 @@ DOCS = {
     "The schedule matches AzerothCore as of 28 December 2026. Older versions used fixed dates, which can differ."],
   tests=pick(event, *range(1, 44))),
 }
+
+for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard".split():
+    DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "
+        "A page under Interface, AddOns has its settings and an Open window button."))
+    DOCS[name]["tests"] = list(DOCS[name]["tests"]) + [t for t in style.values() if t.startswith(name)]
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}
 .lead{font-size:12.5pt;color:#454e57;margin:4pt 0 10pt}h2{font-size:13pt;margin:15pt 0 5pt;border-bottom:1.5pt solid #26547c;padding-bottom:2pt;break-after:avoid}

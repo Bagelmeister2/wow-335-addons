@@ -2,8 +2,21 @@
 # Rebuilds the simulated screenshots and feature PDFs. Needs lua5.1, python3, node + Playwright.
 cd "$(dirname "$0")/.." || exit 1
 root=$PWD; work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-scenes="tempobars mapreadout readywatch lodemap dungeonpin_exact dungeonpin_estimated dungeonpin_atlas dungeonpin_server itemcode idlens_npc idlens_quest spellcode_spell spellcode_buff objectcode_exact objectcode_shared staffpanel_buttons staffpanel_commands craftfinder_recipe craftfinder_tooltip lootledger_boss lootledger_search lootledger_tooltip shopfinder_vendor shopfinder_item shopfinder_tooltip rarefinder_list rarefinder_map questfinder_list questfinder_map portfinder_list eventboard_now eventboard_soon"
+scenes="tempobars tempobars_options tempotheme_gold tempotheme_frost tempotheme_fel tempotheme_dragon tempotheme_moon mapreadout readywatch lodemap dungeonpin_exact dungeonpin_estimated dungeonpin_atlas dungeonpin_server itemcode idlens_npc idlens_quest spellcode_spell spellcode_buff objectcode_exact objectcode_shared staffpanel_buttons staffpanel_commands craftfinder_recipe craftfinder_tooltip lootledger_boss lootledger_search lootledger_tooltip shopfinder_vendor shopfinder_item shopfinder_tooltip rarefinder_list rarefinder_map questfinder_list questfinder_map portfinder_list eventboard_now eventboard_soon"
 mkdir -p docs/screenshots docs/pdf; cp tools/*.svg tools/*.js "$work"
+python3 tools/tempobars/make_art.py --png "$work/art" || exit 1; export ART="$work/art"
 for s in $scenes; do lua5.1 tools/render.lua "$root" $s >"$work/$s.html" || exit 1; done
 node "$work/shoot.js" "$root/docs/screenshots" $scenes || exit 1
+python3 - "$root/docs/screenshots" <<'PY' || exit 1
+import sys
+from pathlib import Path
+from PIL import Image
+# One picture of all the TempoBars themes
+folder = Path(sys.argv[1]); parts = [folder / f"tempotheme_{n}.png" for n in ("gold", "frost", "fel", "dragon", "moon")]
+images = [Image.open(p).convert("RGB") for p in parts]; w, h = images[0].size
+sheet = Image.new("RGB", (w, h * len(images)))
+for i, image in enumerate(images): sheet.paste(image, (0, h * i))
+sheet.save(folder / "tempobars_themes.png")
+for p in parts: p.unlink()
+PY
 python3 tools/make_pdfs.py "$root" "$work" && node "$work/pdf.js" "$work" "$root/docs/pdf"

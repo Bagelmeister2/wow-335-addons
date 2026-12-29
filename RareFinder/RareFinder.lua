@@ -1,7 +1,8 @@
 -- RareFinder: rare spawns by zone, with alerts, respawn timers and map pins, for 3.3.5a.
 
 local ADDON = "RareFinder"
-local WIDTH, HEIGHT = 790, 470
+local _, UI = ...               -- Style.lua fills this
+local WIDTH, HEIGHT = 794, 474
 local ZONES, LIST, DETAIL = 178, 300, 276       -- column widths
 local TOP = -56
 local LIST_ROWS, LIST_HEIGHT = 26, 14.8
@@ -236,38 +237,7 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints(frame)
-    texture:SetTexture(r, g, b, a)
-    return texture
-end
-
-local function Label(parent, template, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    label:SetJustifyH(justify or "LEFT")
-    return label
-end
-
-local function MakeButton(parent, width, height, text, onClick, justify)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(width)
-    button:SetHeight(height)
-    button.bg = Fill(button, 0.16, 0.24, 0.33, 1)
-    button.label = Label(button, nil, justify or "CENTER")
-    button.label:SetPoint("LEFT", 4, 0)
-    button.label:SetPoint("RIGHT", -4, 0)
-    button.label:SetHeight(12)
-    button.label:SetText(text)
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function(self) self.label:SetAlpha(0.7) end)
-    button:SetScript("OnLeave", function(self) self.label:SetAlpha(1) end)
-    return button
-end
-
-local function Mark(button, active)
-    if active then button.bg:SetTexture(0.25, 0.38, 0.52, 1) else button.bg:SetTexture(0.12, 0.15, 0.19, 1) end
-end
+local Label, MakeButton, Mark = UI.Label, UI.Button, UI.Mark
 
 ---------------------------------------------------------------------------
 -- Contents
@@ -454,26 +424,22 @@ local function CreateWindow()
         db.x, db.y = wx - ux, wy - uy
     end)
     window:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
-    Fill(window, 0.05, 0.06, 0.08, 0.95)
+    UI.Dress(window, ADDON)
+    UI.Panel(window, 8, TOP - 18, ZONES, LIST_ROWS * LIST_HEIGHT)
+    UI.Panel(window, 18 + ZONES, TOP, LIST, ROWS * ROW_HEIGHT)
+    UI.Panel(window, 28 + ZONES + LIST, -35, DETAIL + 4, HEIGHT - 70, true)
     tinsert(UISpecialFrames, "RareFinderWindow")  -- Escape closes it
 
-    local heading = Label(window, "GameFontNormalLarge")
-    heading:SetPoint("TOPLEFT", 10, -7)
-    heading:SetText("RareFinder")
-    MakeButton(window, 20, 18, "X", function() window:Hide() end):SetPoint("TOPRIGHT", -8, -7)
-    searchBox = CreateFrame("EditBox", nil, window)
+    searchBox = UI.EditBox(window, "RareFinderSearch")
     searchBox:SetWidth(200)
     searchBox:SetHeight(20)
-    searchBox:SetFontObject(GameFontHighlightSmall)
     searchBox:SetAutoFocus(false)
-    searchBox:SetTextInsets(6, 6, 0, 0)
-    Fill(searchBox, 0, 0, 0, 0.7)
-    searchBox:SetPoint("TOPRIGHT", -36, -6)
+    searchBox:SetPoint("TOPRIGHT", -34, -6)
     searchBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnTextChanged", function() offset, refreshAt = 0, GetTime() + 0.2 end)
     local searchLabel = Label(window, nil, "RIGHT")
-    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -6, 0)
+    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -10, 0)
     searchLabel:SetText("Rare or zone")
 
     for i, name in ipairs(REGIONS) do
@@ -515,14 +481,14 @@ local function CreateWindow()
         row.right:SetPoint("RIGHT", -5, 0)
         rows[i] = row
     end
-    local previous = MakeButton(window, 24, 16, "<", function() Turn(-1) end)
-    previous:SetPoint("BOTTOMLEFT", left, 10)
-    local following = MakeButton(window, 24, 16, ">", function() Turn(1) end)
+    local previous = UI.PageButton(window, "Prev", function() Turn(-1) end)
+    previous:SetPoint("BOTTOMLEFT", left, 6)
+    local following = UI.PageButton(window, "Next", function() Turn(1) end)
     following:SetPoint("LEFT", previous, "RIGHT", 4, 0)
     pageText = Label(window)
     pageText:SetPoint("LEFT", following, "RIGHT", 8, 0)
 
-    left = left + LIST + 10
+    left = left + LIST + 14
     detailTitle = Label(window, "GameFontNormalSmall")
     detailTitle:SetPoint("TOPLEFT", left, -37)
     detailTitle:SetWidth(DETAIL)
@@ -571,6 +537,7 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2, _, _, _, destGUID)
     elseif event == "PLAYER_LOGIN" then
         Load()
         CreateWindow()
+        UI.Options(ADDON, "Rare spawns, with alerts, timers and map pins.", "/rares", db, { { "Tell me when a rare is nearby", "alert", "alert" }, { "Play a sound with the alert", "sound", "sound" }, { "Show rares on the world map", "pins", "pins" } })
         CreatePinLayer()
         for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "UNIT_TARGET", "COMBAT_LOG_EVENT_UNFILTERED", "WORLD_MAP_UPDATE" }) do
             core:RegisterEvent(name)

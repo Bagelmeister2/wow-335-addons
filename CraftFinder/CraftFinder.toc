@@ -1,9 +1,10 @@
 ## Interface: 30300
 ## Title: CraftFinder
 ## Notes: Every crafting recipe: materials, skill and where to learn it. /craft
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: CraftFinderDB
 ## SavedVariablesPerCharacter: CraftFinderCharDB
 
 Recipes.lua
+Style.lua
 CraftFinder.lua

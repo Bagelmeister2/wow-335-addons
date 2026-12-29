@@ -1,8 +1,9 @@
 ## Interface: 30300
 ## Title: ShopFinder
 ## Notes: What every vendor sells, where and for how much. /shop
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: ShopFinderDB
 
 Shops.lua
+Style.lua
 ShopFinder.lua

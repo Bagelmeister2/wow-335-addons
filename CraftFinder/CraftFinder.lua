@@ -4,7 +4,8 @@
 -- windows, so open each profession once per character.
 
 local ADDON = "CraftFinder"
-local WIDTH, HEIGHT = 790, 480
+local _, UI = ...               -- Style.lua fills this
+local WIDTH, HEIGHT = 794, 488
 local SIDE, LIST, DETAIL = 112, 345, 297
 local ROWS, ROW_HEIGHT = 19, 21
 local MATERIALS = 8
@@ -147,40 +148,13 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints(frame)
-    texture:SetTexture(r, g, b, a)
-    return texture
-end
-
-local function Label(parent, template, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    label:SetJustifyH(justify or "LEFT")
-    return label
-end
-
-local function MakeButton(parent, width, height, text, onClick)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(width)
-    button:SetHeight(height)
-    button.bg = Fill(button, 0.16, 0.24, 0.33, 1)
-    button.label = Label(button, nil, "CENTER")
-    button.label:SetPoint("LEFT", 4, 0)
-    button.label:SetPoint("RIGHT", -4, 0)
-    button.label:SetHeight(12)
-    button.label:SetText(text)
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function(self) self.bg:SetTexture(0.25, 0.38, 0.52, 1) end)
-    button:SetScript("OnLeave", function(self) self.bg:SetTexture(0.16, 0.24, 0.33, 1) end)
-    return button
-end
+local Label, MakeButton, Mark = UI.Label, UI.Button, UI.Mark
 
 local function IconRow(parent, width, onClick)
     local row = CreateFrame("Button", nil, parent)
     row:SetWidth(width)
     row:SetHeight(ROW_HEIGHT - 1)
-    row.bg = Fill(row, 0.12, 0.15, 0.19, 1)
+    UI.Row(row)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetWidth(18)
     row.icon:SetHeight(18)
@@ -294,8 +268,7 @@ local function Refresh()
     local total = #results
     if offset >= total then offset = 0 end
     for i, button in ipairs(sideButtons) do
-        local active = i - 1 == profession and not item
-        button.label:SetTextColor(1, active and 0.82 or 1, active and 0 or 1)
+        Mark(button, i - 1 == profession and not item)
     end
     for i, row in ipairs(rows) do
         local recipe = results[offset + i]
@@ -307,8 +280,7 @@ local function Refresh()
             row.name:SetText((chardb.known[recipe.spell] and Color(GREEN, "+ ") or "") .. recipe.name
                 .. (times > 0 and Color("80c0ff", "  x" .. times) or ""))
             row.right:SetText(Color(SkillColor(recipe), recipe.skill or "-"))
-            if recipe == selected then row.bg:SetTexture(0.25, 0.38, 0.52, 1)
-            else row.bg:SetTexture(0.12, 0.15, 0.19, 1) end
+            Mark(row, recipe == selected)
         end
         SetShown(row, recipe)
     end
@@ -391,23 +363,18 @@ local function CreateWindow()
     end)
     window:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
     window:SetScript("OnShow", function() Refresh() end)
-    Fill(window, 0.05, 0.06, 0.08, 0.95)
+    UI.Dress(window, ADDON)
+    UI.Panel(window, 8, -54, SIDE, 13 * 24 - 2)
+    UI.Panel(window, SIDE + 18, -54, LIST, ROWS * ROW_HEIGHT)
+    UI.Panel(window, SIDE + LIST + 28, -36, DETAIL + 4, HEIGHT - 46, true)
     tinsert(UISpecialFrames, "CraftFinderWindow")  -- Escape closes it
 
-    local heading = Label(window, "GameFontNormalLarge")
-    heading:SetPoint("TOPLEFT", 10, -7)
-    heading:SetText("CraftFinder")
-    local close = MakeButton(window, 20, 18, "X", function() window:Hide() end)
-    close:SetPoint("TOPRIGHT", -8, -7)
 
-    searchBox = CreateFrame("EditBox", nil, window)
+    searchBox = UI.EditBox(window, "CraftFinderSearch")
     searchBox:SetWidth(220)
     searchBox:SetHeight(20)
-    searchBox:SetFontObject(GameFontHighlightSmall)
     searchBox:SetAutoFocus(false)
-    searchBox:SetTextInsets(6, 6, 0, 0)
-    Fill(searchBox, 0, 0, 0, 0.7)
-    searchBox:SetPoint("TOPRIGHT", -36, -6)
+    searchBox:SetPoint("TOPRIGHT", -34, -6)
     searchBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnTextChanged", function(self)
@@ -417,7 +384,7 @@ local function CreateWindow()
         core:Show()
     end)
     local searchLabel = Label(window, nil, "RIGHT")
-    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -6, 0)
+    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -10, 0)
     searchLabel:SetText("Recipe or material")
 
     local left = SIDE + 18
@@ -433,8 +400,7 @@ local function CreateWindow()
 
     for number = 0, #CraftFinderProfessions do
         local button = MakeButton(window, SIDE, 22, number == 0 and "All" or CraftFinderProfessions[number],
-            function() OpenProfession(number) end)
-        button.label:SetJustifyH("LEFT")
+            function() OpenProfession(number) end, "LEFT")
         button:SetPoint("TOPLEFT", 8, -54 - number * 24)
         sideButtons[number + 1] = button
     end
@@ -444,14 +410,14 @@ local function CreateWindow()
         row:SetPoint("TOPLEFT", left, -54 - (i - 1) * ROW_HEIGHT)
         rows[i] = row
     end
-    local previous = MakeButton(window, 24, 16, "<", function() Turn(-1) end)
-    previous:SetPoint("BOTTOMLEFT", left, 7)
-    local following = MakeButton(window, 24, 16, ">", function() Turn(1) end)
+    local previous = UI.PageButton(window, "Prev", function() Turn(-1) end)
+    previous:SetPoint("BOTTOMLEFT", left, 3)
+    local following = UI.PageButton(window, "Next", function() Turn(1) end)
     following:SetPoint("LEFT", previous, "RIGHT", 4, 0)
     pageText = Label(window)
     pageText:SetPoint("LEFT", following, "RIGHT", 8, 0)
 
-    left = left + LIST + 10
+    left = left + LIST + 14
     nameText = Label(window, "GameFontNormalSmall")
     nameText:SetPoint("TOPLEFT", left, -36)
     nameText:SetWidth(DETAIL)
@@ -526,6 +492,7 @@ core:SetScript("OnEvent", function(_, event, name)
         chardb.known = chardb.known or {}
     elseif event == "PLAYER_LOGIN" then
         CreateWindow()
+        UI.Options(ADDON, "Every crafting recipe, its materials and where to learn it.", "/craft", db, { { "Add crafting lines to item tooltips", "tips", "tips" } })
         ReadRanks()
         for _, tooltipName in ipairs(TOOLTIPS) do
             local tooltip = _G[tooltipName]

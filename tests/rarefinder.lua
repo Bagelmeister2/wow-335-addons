@@ -1,7 +1,7 @@
 local root,maps=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local M=getmetatable(UIParent).__index
-for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","SetJustifyV","SetOwner","AddLine"} do M[m]=function() end end
+for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","SetJustifyV","SetOwner","AddLine","RegisterForClicks"} do M[m]=function() end end
 function M:GetText() return self.text_ end; function M:SetText(t) local c=self.text_~=t; self.text_=t; if c and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end
 function M:SetVertexColor(...) self.vc={...} end; function M:SetPoint(p,a,b,c,d) self.pt={p,a,b,c,d} end; function M:GetTexture() return self.tex end
 function M:GetRegions() return unpack(self.regions or {}) end; function M:GetChildren() return unpack(self.kids or {}) end
@@ -14,7 +14,7 @@ local names={{"Durotar","The Barrens"},{"Elwynn Forest"}}; local files={{"Durota
 function GetMapInfo() return file end; function GetMapContinents() return "Kalimdor","Eastern Kingdoms" end; function GetMapZones(c) return unpack(names[c]) end; function SetMapZoom(c,z) cont,znum=c,z; file=files[c][z]; fire("WORLD_MAP_UPDATE") end; function GetCurrentMapZone() return znum end; function SetMapToCurrentZone() cont,znum,file=1,1,"Durotar" end
 local where="Durotar"; function GetRealZoneText() return where end
 assert(loadfile(root.."/RareFinder/Rares.lua"))(); assert(loadfile(root.."/RareFinder/Maps.lua"))(); if maps then dofile(maps) end
-assert(loadfile(root.."/RareFinder/RareFinder.lua"))(); fire("ADDON_LOADED","RareFinder"); fire("PLAYER_LOGIN")
+load_styled("RareFinder"); fire("ADDON_LOADED","RareFinder"); fire("PLAYER_LOGIN")
 local W,S=RareFinderWindow,SlashCmdList.RAREFINDER
 local function find(k) local r={} for _,f in ipairs(frames) do if f[k] and f.kind=="Button" and vis(f) then r[#r+1]=f end end return r end
 local function btn(t) for _,f in ipairs(frames) do if f.kind=="Button" and vis(f) and f.label and (plain(f.label.text_)==t or plain(f.label.text_):find(t.."  ",1,true)==1) then return f end end end
@@ -30,7 +30,7 @@ click("Northrend"); click("The Storm Peaks"); click("Time-Lost Proto Drake"); lo
 S("skoll"); ok(#find("entry")==1 and txt("titleText")=="Search results","searches names"); S("searing gorge"); ok(#find("entry")>=7,"searches zones"); S("zzz"); ok(txt("pageText")=="Nothing to show","no matches"); click("Outland"); ok(txt("titleText")=="Blade's Edge Mountains","tabs leave the search")
 level=12; click("Kalimdor"); click("The Barrens"); ok(btn("Show: All") and txt("pageText"):find("of 33") or txt("pageText"):find("of 3"),"long zone"); local all=txt("pageText"); click("Show: All"); ok(txt("pageText")~=all,"filter: near my level"); click("Show: Near my level"); click("Show: Not on a timer"); W.scripts.OnMouseWheel(W,-1); ok(txt("pageText"):find("^19%-"),"wheel turns the page"); W.scripts.OnMouseWheel(W,1)
 -- alerts
-chat={}; units.target=rare(32491); fire("PLAYER_TARGET_CHANGED"); ok(big[1]=="Time-Lost Proto Drake is nearby!" and sounds[1]=="RaidWarning" and #chat==1,"targeting a rare alerts"); fire("PLAYER_TARGET_CHANGED"); ok(#big==1,"once, not every time"); clock=clock+200; fire("PLAYER_TARGET_CHANGED"); clock=clock+200; fire("PLAYER_TARGET_CHANGED"); ok(#big==1,"nor while you keep seeing it"); clock=clock+400; fire("PLAYER_TARGET_CHANGED"); ok(#big==2,"again after five minutes away")
+chat={}; units.target=rare(32491); fire("PLAYER_TARGET_CHANGED"); ok(big[1]=="Time-Lost Proto Drake is nearby!" and sounds[#sounds]=="RaidWarning" and #chat==1,"targeting a rare alerts"); fire("PLAYER_TARGET_CHANGED"); ok(#big==1,"once, not every time"); clock=clock+200; fire("PLAYER_TARGET_CHANGED"); clock=clock+200; fire("PLAYER_TARGET_CHANGED"); ok(#big==1,"nor while you keep seeing it"); clock=clock+400; fire("PLAYER_TARGET_CHANGED"); ok(#big==2,"again after five minutes away")
 units.target={guid=rare(32491).guid,dead=true}; clock=clock+400; fire("PLAYER_TARGET_CHANGED"); units.target=rare(68); fire("PLAYER_TARGET_CHANGED"); units.target=rare(32491,"4"); fire("PLAYER_TARGET_CHANGED"); units.target={guid="0x0000000000000001"}; fire("PLAYER_TARGET_CHANGED"); units.target=nil; fire("PLAYER_TARGET_CHANGED"); ok(#big==2,"dead rares, ordinary enemies, pets and players do not")
 units.mouseover=rare(35189); fire("UPDATE_MOUSEOVER_UNIT"); ok(#big==3,"mouse over a rare"); units.party1target=rare(32630); fire("UNIT_TARGET","party1"); ok(#big==4,"a group member's target"); local function plate(n,tex) local f=CreateFrame("Frame",nil,WorldFrame); f.regions={{},{GetTexture=function() return tex end},{},{},{},{},{GetText=function() return n end}}; return f end
 WorldFrame.kids={plate("Vern","Interface\\Tooltips\\Nameplate-Border"),plate("Sarkoth","other"),plate("Wolf","Interface\\Tooltips\\Nameplate-Border")}; tick(1); ok(#big==5 and big[5]:find("Vern"),"an enemy nameplate"); tick(3); ok(#big==5,"nameplates alert once")

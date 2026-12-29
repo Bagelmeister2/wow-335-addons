@@ -1,5 +1,5 @@
 local root,dump=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","SetFocus","ClearFocus","RegisterForClicks","SetOwner","AddLine","SetJustifyV","SetMaxLetters"} do M[m]=function() end end
 function M:GetText() return self.text_ end; function M:SetText(t) local c=self.text_~=t; self.text_=t; if c and self.scripts.OnTextChanged then self.scripts.OnTextChanged(self) end end
@@ -8,7 +8,7 @@ local function plain(t) return (t or ""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","
 CreateFrame("Frame","WorldMapTooltip"); GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert
 local sent={}; function SendChatMessage(t,c) assert(c=="SAY"); sent[#sent+1]=t end; local target,isP; function UnitExists() return target~=nil end; function UnitIsPlayer() return isP end; function UnitName(u) return u=="player" and "Me" or target end
 local where="Tanaris"; function GetRealZoneText() return where end; function GetSubZoneText() return "Gadgetzan" end; local file="Tanaris"; local zn=1; function GetMapInfo() return file end; function GetCurrentMapZone() return zn end
-assert(loadfile(root.."/PortFinder/Ports.lua"))(); local raw=#PortFinderPorts; assert(loadfile(root.."/PortFinder/PortFinder.lua"))(); fire("ADDON_LOADED","PortFinder"); fire("PLAYER_LOGIN")
+assert(loadfile(root.."/PortFinder/Ports.lua"))(); local raw=#PortFinderPorts; load_styled("PortFinder"); fire("ADDON_LOADED","PortFinder"); fire("PLAYER_LOGIN")
 local W,S=PortFinderWindow,SlashCmdList.PORTFINDER
 local function find(k) local r={} for _,f in ipairs(frames) do if f[k] and f.kind=="Button" and vis(f) then r[#r+1]=f end end return r end
 local function btn(t) for _,f in ipairs(frames) do if f.kind=="Button" and vis(f) and f.label and plain(f.label.text_)==t then return f end end end

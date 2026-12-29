@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.." || exit 1
 root=$PWD; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 log=docs/test-log.txt; fail=0
 names=("TempoBars, MapReadout, ReadyWatch (mage)" "TempoBars, ReadyWatch (death knight runes)" \
-       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode" "DungeonPin with Atlas-format sample data" "DungeonPin without Atlas" "DungeonPin with server positions" "StaffPanel" "CraftFinder" "ReadyWatch on action bars" "ReadyWatch on action bars (death knight runes)" "LootLedger" "ShopFinder" "RareFinder" "RareFinder map pins (made-up map file)" "QuestFinder" "PortFinder" "EventBoard")
+       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode" "DungeonPin with Atlas-format sample data" "DungeonPin without Atlas" "DungeonPin with server positions" "StaffPanel" "CraftFinder" "ReadyWatch on action bars" "ReadyWatch on action bars (death knight runes)" "LootLedger" "ShopFinder" "RareFinder" "RareFinder map pins (made-up map file)" "QuestFinder" "PortFinder" "EventBoard" "TempoBars 2: look and options page" "WoW look and options pages of the finder windows")
 cmds=("lua5.1 tests/run.lua" "CLASS=DEATHKNIGHT lua5.1 tests/run.lua" "lua5.1 tests/lodemap.lua" \
-      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua" "lua5.1 tests/dungeonpin_atlas.lua" "ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua" "lua5.1 tests/dungeonpin_server.lua" "lua5.1 tests/staffpanel.lua" "lua5.1 tests/craftfinder.lua" "lua5.1 tests/readywatch_bars.lua" "CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua" "lua5.1 tests/lootledger.lua" "lua5.1 tests/shopfinder.lua" "lua5.1 tests/rarefinder.lua" "python3 tests/test_rare_maps.py" "lua5.1 tests/questfinder.lua" "lua5.1 tests/portfinder.lua" "lua5.1 tests/eventboard.lua")
+      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua" "lua5.1 tests/dungeonpin_atlas.lua" "ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua" "lua5.1 tests/dungeonpin_server.lua" "lua5.1 tests/staffpanel.lua" "lua5.1 tests/craftfinder.lua" "lua5.1 tests/readywatch_bars.lua" "CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua" "lua5.1 tests/lootledger.lua" "lua5.1 tests/shopfinder.lua" "lua5.1 tests/rarefinder.lua" "python3 tests/test_rare_maps.py" "lua5.1 tests/questfinder.lua" "lua5.1 tests/portfinder.lua" "lua5.1 tests/eventboard.lua" "lua5.1 tests/tempobars.lua" "lua5.1 tests/style.lua")
 for i in "${!cmds[@]}"; do
   ( s=$(date +%s%N); eval "${cmds[$i]} \"$root\"" >"$tmp/$i.out" 2>&1; echo $? >"$tmp/$i.rc"
     echo $(( ($(date +%s%N) - s) / 1000000 )) >"$tmp/$i.ms" ) &
@@ -18,7 +18,7 @@ done; wait
   echo "Environment:  simulated client (tests/mock.lua). NOT run in the WoW client."
   echo; echo "== Syntax (luac5.1 -p) and file checksums"
   for a in TempoBars MapReadout ReadyWatch LodeMap DungeonPin ItemCode IDLens SpellCode ObjectCode StaffPanel CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard; do
-    if luac5.1 -p $a/$a.lua 2>&1; then r=PASS; else r=FAIL; echo 1 >"$tmp/bad"; fi
+    if luac5.1 -p $a/*.lua 2>&1; then r=PASS; else r=FAIL; echo 1 >"$tmp/bad"; fi
     printf '%-5s %-28s sha256 %.16s\n' $r "$a/$a.lua" "$(sha256sum <$a/$a.lua)"
   done
   total=0

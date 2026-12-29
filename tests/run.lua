@@ -18,7 +18,7 @@ fire("UNIT_SPELLCAST_FAILED","player","Blink","",8); ok(b.mode=="cast","unrelate
 cast.player[5]=s+500; cast.player[6]=s+3500; fire("UNIT_SPELLCAST_DELAYED","player"); tick(0.1); ok(b.time.text_:find("+0.5",1,true),"pushback shown")
 fire("UNIT_SPELLCAST_INTERRUPTED","player","Fireball","",7); cast.player=nil; ok(b.label.text_=="Interrupted","interrupt"); tick(1); ok(not b.shown,"bar fades out")
 chan.player={"Evocation","","Evocation","i",now*1000,now*1000+8000,nil,false}; fire("UNIT_SPELLCAST_CHANNEL_START","player"); tick(2); b=bar("Evocation"); ok(math.abs(b.value-6)<0.05,"channel drains"); chan.player=nil; fire("UNIT_SPELLCAST_CHANNEL_STOP","player"); tick(1)
-cast.target={"Heal","","Heal","i",now*1000,now*1000+2000,nil,9,true}; fire("PLAYER_TARGET_CHANGED"); tick(.1); ok(bar("Heal").color[1]==0.55,"uninterruptible target cast"); cast.target=nil; fire("PLAYER_TARGET_CHANGED"); ok(not bar("Heal"),"target cleared")
+cast.target={"Heal","","Heal","i",now*1000,now*1000+2000,nil,9,true}; fire("PLAYER_TARGET_CHANGED"); tick(.1); ok(bar("Heal").color[1]==0.62,"uninterruptible target cast"); cast.target=nil; fire("PLAYER_TARGET_CHANGED"); ok(not bar("Heal"),"target cleared")
 -- cooldowns
 ok(nicons()==0,"no icons for GCD"); cds.Blink={now,15}; fire("SPELL_UPDATE_COOLDOWN"); tick(.2); ok(bar("Blink"),"cooldown bar"); ok(nicons()==1 and #sounds==0,"auto icon, no alert yet")
 tick(13.8); gcd={now,1.5}; fire("SPELL_UPDATE_COOLDOWN"); tick(.3); ok(#sounds==0,"GCD masking does not alert early"); tick(1.2); ok(#sounds==1,"one ready alert"); tick(3); ok(#sounds==1 and nicons()==0,"no repeat")

@@ -1,14 +1,19 @@
 -- TempoBars: cast bars, global cooldown and cooldown timer bars for 3.3.5a.
+--
+-- The rounded frame, misty fill and gem in the Art folder were drawn for this
+-- addon by tools/tempobars/make_art.py. They are gray and tinted by the theme.
 
 local ADDON = "TempoBars"
 local GCD_MAX = 1.5          -- longest possible global cooldown, seconds
 local HOLD_TIME = 0.6        -- how long a finished/failed cast stays visible
 local SCAN_DELAY = 0.05      -- merges bursts of cooldown events into one scan
-local BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
+local ART = "Interface\\AddOns\\TempoBars\\Art\\"
+local PLAIN_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
+local INSET = 0.26           -- how far a bar sits inside its frame, as a part of the frame's edge
 local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cloak
 
 local DEFAULTS = {
-    width = 240, scale = 1, minCooldown = 3, maxBars = 8,
+    width = 275, height = 29, theme = "gold", showLatency = true, scale = 1, minCooldown = 3, maxBars = 8,
     showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true,
     positions = {
         player    = { "CENTER", 0, -180 },
@@ -17,12 +22,21 @@ local DEFAULTS = {
     },
 }
 
-local COLORS = {
-    cast    = { 0.25, 0.55, 0.95 },
-    channel = { 0.30, 0.75, 0.45 },
-    locked  = { 0.55, 0.55, 0.60 },  -- target cast that cannot be interrupted
-    done    = { 0.35, 0.85, 0.35 },
-    failed  = { 0.85, 0.25, 0.25 },
+local DONE, FAILED_COLOR = { 0.35, 0.85, 0.35 }, { 0.85, 0.25, 0.25 }
+-- frame, gem, background, cast, channel, target cast that cannot be interrupted, global cooldown
+local THEMES = {
+    { key = "gold", name = "Royal Gold", frame = { 1, 0.80, 0.36 }, gem = { 0.95, 0.20, 0.22 }, back = { 0.09, 0.06, 0.03 },
+        cast = { 0.30, 0.56, 1 }, channel = { 0.30, 0.86, 0.50 }, locked = { 0.62, 0.60, 0.56 }, gcd = { 1, 0.86, 0.42 } },
+    { key = "frost", name = "Frostforged", frame = { 0.72, 0.86, 1 }, gem = { 0.35, 0.85, 1 }, back = { 0.03, 0.07, 0.12 },
+        cast = { 0.42, 0.80, 1 }, channel = { 0.62, 0.72, 1 }, locked = { 0.55, 0.60, 0.68 }, gcd = { 0.85, 0.95, 1 } },
+    { key = "fel", name = "Felfire", frame = { 0.56, 0.60, 0.50 }, gem = { 0.45, 1, 0.20 }, back = { 0.04, 0.07, 0.02 },
+        cast = { 0.45, 0.95, 0.20 }, channel = { 0.95, 0.75, 0.20 }, locked = { 0.55, 0.55, 0.60 }, gcd = { 0.75, 1, 0.45 } },
+    { key = "dragon", name = "Dragonfire", frame = { 0.86, 0.50, 0.28 }, gem = { 1, 0.70, 0.15 }, back = { 0.11, 0.03, 0.02 },
+        cast = { 1, 0.46, 0.14 }, channel = { 1, 0.78, 0.25 }, locked = { 0.60, 0.55, 0.55 }, gcd = { 1, 0.65, 0.30 } },
+    { key = "moon", name = "Moonlit Grove", frame = { 0.78, 0.72, 0.95 }, gem = { 0.75, 0.45, 1 }, back = { 0.06, 0.04, 0.12 },
+        cast = { 0.66, 0.42, 1 }, channel = { 0.25, 0.85, 0.80 }, locked = { 0.58, 0.58, 0.64 }, gcd = { 0.86, 0.80, 1 } },
+    { key = "plain", name = "Plain", back = { 0.05, 0.05, 0.07 },
+        cast = { 0.25, 0.55, 0.95 }, channel = { 0.30, 0.75, 0.45 }, locked = { 0.55, 0.55, 0.60 }, gcd = { 0.95, 0.85, 0.45 } },
 }
 
 local db
@@ -34,6 +48,8 @@ local testUntil = 0
 local scanAt
 local lastCastName
 local gcdBar, cooldownAnchor
+local theme = THEMES[1]
+local panel                  -- the page in the Interface options
 local core = CreateFrame("Frame")
 
 local function Print(msg)
@@ -51,6 +67,8 @@ local function CopyDefaults(src, dst)
     end
 end
 
+local function SetShown(frame, shown) if shown then frame:Show() else frame:Hide() end end
+
 local function FormatTime(s)
     if s >= 3600 then
         return string.format("%dh %02dm", math.floor(s / 3600), math.floor((s % 3600) / 60))
@@ -64,39 +82,99 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function CreateBar(parent, height)
+-- Styles a bar to a height in the current theme. x and y place its outer top left corner.
+local function StyleBar(bar, height)
+    local edge = theme.frame and math.floor(height * 0.5) or 0
+    local inset = math.max(1, edge * INSET)
+    bar.inset, bar.outer = inset, height
+    bar:SetStatusBarTexture(theme.frame and ART .. "Fill" or PLAIN_TEXTURE)
+
+    local function Surround(frame, inner)
+        if theme.frame then
+            frame:SetBackdrop({ edgeFile = ART .. "Border", edgeSize = edge })
+            frame:SetBackdropBorderColor(theme.frame[1], theme.frame[2], theme.frame[3], 1)
+        else
+            frame:SetBackdrop(nil)
+        end
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", inner, "TOPLEFT", -inset, inset)
+        frame:SetPoint("BOTTOMRIGHT", inner, "BOTTOMRIGHT", inset, -inset)
+    end
+    Surround(bar.frame, bar)
+    if bar.iconFrame then Surround(bar.iconFrame, bar.iconBox) end
+    bar.back:SetTexture(theme.back[1], theme.back[2], theme.back[3], 0.88)
+    if not bar.icon then return end
+
+    local box = height - 2 * inset
+    bar.iconBox:SetWidth(box)
+    bar.iconBox:SetHeight(box)
+    bar.iconBox:ClearAllPoints()
+    bar.iconBox:SetPoint("RIGHT", bar, "LEFT", -2 * inset - 2, 0)
+    local font = math.max(8, math.floor(height * 0.42 + 0.5))
+    bar.label:SetFont(STANDARD_TEXT_FONT, font)
+    bar.label:SetHeight(font + 3)
+    bar.time:SetFont(STANDARD_TEXT_FONT, math.max(8, math.floor(height * (bar.zoneText and 0.36 or 0.42) + 0.5)))
+    if bar.gem then
+        bar.gem:SetWidth(height * 0.62)
+        bar.gem:SetHeight(height * 0.72)
+        SetShown(bar.gem, theme.gem)
+        if theme.gem then bar.gem:SetVertexColor(theme.gem[1], theme.gem[2], theme.gem[3]) end
+        bar.spark:SetWidth(height * 0.8)
+        bar.spark:SetHeight(height * 2)
+    end
+end
+
+-- Puts a bar's outer edges on its anchor, leaving room for the icon.
+local function PlaceBar(bar, anchor, y)
+    local inset, height = bar.inset, bar.outer
+    bar:ClearAllPoints()
+    bar:SetPoint("TOPLEFT", anchor, "TOPLEFT", height + 2 + inset, -y - inset)
+    bar:SetPoint("RIGHT", anchor, "RIGHT", -inset, 0)
+    bar:SetHeight(height - 2 * inset)
+end
+
+local function CreateBar(parent, fancy)
     local bar = CreateFrame("StatusBar", nil, parent)
-    bar:SetHeight(height)
-    bar:SetStatusBarTexture(BAR_TEXTURE)
+    bar:SetStatusBarTexture(PLAIN_TEXTURE)
     bar:SetMinMaxValues(0, 1)
+    bar.back = bar:CreateTexture(nil, "BACKGROUND")
+    bar.back:SetAllPoints(bar)
 
-    local bg = bar:CreateTexture(nil, "BACKGROUND")
-    bg:SetPoint("TOPLEFT", -height - 3, 1)
-    bg:SetPoint("BOTTOMRIGHT", 1, -1)
-    bg:SetTexture(0.05, 0.05, 0.07, 0.8)
-
-    bar.icon = bar:CreateTexture(nil, "ARTWORK")
-    bar.icon:SetWidth(height)
-    bar.icon:SetHeight(height)
-    bar.icon:SetPoint("RIGHT", bar, "LEFT", -2, 0)
+    bar.iconBox = CreateFrame("Frame", nil, bar)
+    bar.icon = bar.iconBox:CreateTexture(nil, "ARTWORK")
+    bar.icon:SetAllPoints(bar.iconBox)
     bar.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    bar.iconFrame = CreateFrame("Frame", nil, bar)
 
-    bar.time = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    bar.time:SetPoint("RIGHT", -4, 0)
+    -- The metal frame lies over the bar and hides its square corners. Text goes on top of that.
+    bar.frame = CreateFrame("Frame", nil, bar)
+    bar.frame:SetFrameLevel(bar:GetFrameLevel() + 3)
+    bar.iconFrame:SetFrameLevel(bar:GetFrameLevel() + 3)
+    local top = CreateFrame("Frame", nil, bar)
+    top:SetAllPoints(bar)
+    top:SetFrameLevel(bar:GetFrameLevel() + 4)
+
+    bar.time = top:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.time:SetPoint("RIGHT", -5, 0)
     bar.time:SetJustifyH("RIGHT")
-
-    bar.label = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    bar.label:SetPoint("LEFT", 4, 0)
+    bar.label = top:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.label:SetPoint("LEFT", 6, 0)
     bar.label:SetPoint("RIGHT", bar.time, "LEFT", -4, 0)
     bar.label:SetJustifyH("LEFT")
-    bar.label:SetHeight(height)
+    if fancy then
+        bar.spark = bar:CreateTexture(nil, "OVERLAY")
+        bar.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark")
+        bar.spark:SetBlendMode("ADD")
+        bar.gem = top:CreateTexture(nil, "ARTWORK")
+        bar.gem:SetTexture(ART .. "Gem")
+        bar.gem:SetPoint("CENTER", bar, "TOP", 0, 1)
+    end
     return bar
 end
 
 -- An anchor is an invisible frame; its overlay appears while unlocked.
-local function CreateAnchor(key, title, height)
+local function CreateAnchor(key, title)
     local anchor = CreateFrame("Frame", "TempoBarsAnchor_" .. key, UIParent)
-    anchor:SetHeight(height)
     anchor:SetMovable(true)
     anchor:SetClampedToScreen(true)
 
@@ -138,12 +216,21 @@ local function SetBarColor(bar, color)
     bar:SetStatusBarColor(color[1], color[2], color[3])
 end
 
+-- The time sits in the top right corner when the latency is in the bottom right one.
+local function ShowLatencyText(bar, latency)
+    local shown = latency and db.showLatency
+    bar.zoneText:SetText(shown and string.format("%d ms", latency * 1000 + 0.5) or "")
+    bar.time:ClearAllPoints()
+    if shown then bar.time:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -5, -1)
+    else bar.time:SetPoint("RIGHT", -5, 0) end
+end
+
 local function UpdateLatencyZone(bar)
     if not bar.zone then return end
     local latency = bar.latency
     if not latency or latency <= 0 then
         bar.zone:Hide()
-        bar.zoneText:SetText("")
+        ShowLatencyText(bar, nil)
         return
     end
     local fraction = math.min(latency / bar.duration, 1)
@@ -154,7 +241,7 @@ local function UpdateLatencyZone(bar)
     bar.zone:SetPoint("BOTTOM" .. side, bar)
     bar.zone:SetWidth(math.max(1, bar:GetWidth() * fraction))
     bar.zone:Show()
-    bar.zoneText:SetText(string.format("%d ms", latency * 1000))
+    ShowLatencyText(bar, latency)
 end
 
 local function StopBar(bar)
@@ -174,8 +261,15 @@ local function FinishBar(bar, color, text)
     if text then bar.label:SetText(text) end
     if bar.zone then
         bar.zone:Hide()
-        bar.zoneText:SetText("")
+        ShowLatencyText(bar, nil)
     end
+    if bar.spark then bar.spark:Hide() end
+end
+
+-- The game's own measurement, for casts the addon could not time itself.
+local function NetLatency()
+    local _, _, ms = GetNetStats()
+    return ms and ms > 0 and ms / 1000 or nil
 end
 
 -- Reads the unit's current cast or channel. Returns false if there is none.
@@ -203,13 +297,14 @@ local function ReadCast(bar, isNew)
             if lag < 2 then bar.latency = lag end
             bar.sentAt = nil
         end
+        if bar.zone and not bar.latency then bar.latency = NetLatency() end
     end
     bar.icon:SetTexture(icon)
     bar.label:SetText(text or name)
     if noInterrupt and bar.unit ~= "player" then
-        SetBarColor(bar, COLORS.locked)
+        SetBarColor(bar, theme.locked)
     else
-        SetBarColor(bar, COLORS[mode])
+        SetBarColor(bar, theme[mode])
     end
     UpdateLatencyZone(bar)
     bar:Show()
@@ -237,7 +332,10 @@ local function CastBar_OnUpdate(bar)
         return
     end
     left = math.max(left, 0)
-    bar:SetValue(bar.mode == "channel" and left or (bar.duration - left))
+    local value = bar.mode == "channel" and left or (bar.duration - left)
+    bar:SetValue(value)
+    bar.spark:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * value / bar.duration, 0)
+    SetShown(bar.spark, theme.frame)
 
     local pushback = bar.endTime - (bar.originalEnd or bar.endTime)
     if math.abs(pushback) >= 0.05 then
@@ -263,18 +361,18 @@ local function CastBar_OnEvent(bar, event, unit, spell, _, castID)
     elseif event == "UNIT_SPELLCAST_INTERRUPTIBLE" or event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" then
         if bar.mode == "cast" or bar.mode == "channel" then
             SetBarColor(bar, event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE"
-                and COLORS.locked or COLORS[bar.mode])
+                and theme.locked or theme[bar.mode])
         end
     elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
-        if bar.mode == "channel" then FinishBar(bar, COLORS.done) end
+        if bar.mode == "channel" then FinishBar(bar, DONE) end
     elseif bar.mode == "cast" and castID == bar.castID then
         -- Another button press can fail mid-cast; only the matching ID counts.
         if event == "UNIT_SPELLCAST_STOP" then
-            FinishBar(bar, COLORS.done)
+            FinishBar(bar, DONE)
         elseif event == "UNIT_SPELLCAST_FAILED" then
-            FinishBar(bar, COLORS.failed, FAILED)
+            FinishBar(bar, FAILED_COLOR, FAILED)
         elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-            FinishBar(bar, COLORS.failed, INTERRUPTED)
+            FinishBar(bar, FAILED_COLOR, INTERRUPTED)
         end
     end
 end
@@ -286,11 +384,9 @@ local CAST_EVENTS = {
     "UNIT_SPELLCAST_CHANNEL_STOP", "PLAYER_ENTERING_WORLD",
 }
 
-local function CreateCastBar(unit, title, height)
-    local anchor = CreateAnchor(unit, title, height)
-    local bar = CreateBar(anchor, height)
-    bar:SetPoint("TOPLEFT", height + 2, 0)
-    bar:SetPoint("BOTTOMRIGHT")
+local function CreateCastBar(unit, title)
+    local anchor = CreateAnchor(unit, title)
+    local bar = CreateBar(anchor, true)
     bar.unit = unit
     bar.anchor = anchor
     bar:Hide()
@@ -302,8 +398,9 @@ local function CreateCastBar(unit, title, height)
         bar.zone = bar:CreateTexture(nil, "OVERLAY")
         bar.zone:SetTexture(0.9, 0.2, 0.2, 0.45)
         bar.zone:Hide()
-        bar.zoneText = bar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        bar.zoneText:SetPoint("TOPRIGHT", bar, "BOTTOMRIGHT", 0, -8)
+        bar.zoneText = bar.time:GetParent():CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        bar.zoneText:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -5, 1)
+        bar.zoneText:SetTextColor(0.85, 0.85, 0.80)
     else
         bar:RegisterEvent("PLAYER_TARGET_CHANGED")
         bar:RegisterEvent("UNIT_SPELLCAST_INTERRUPTIBLE")
@@ -412,13 +509,17 @@ local function ScanCooldowns()
     end
 end
 
+-- The other bars keep their size next to the player's cast bar.
+local function TargetHeight() return math.floor(db.height * 0.8 + 0.5) end
+local function CooldownHeight() return math.max(14, math.floor(db.height * 0.72 + 0.5)) end
+
 local function GetCooldownBar(i)
     local bar = cooldownBars[i]
     if not bar then
-        bar = CreateBar(cooldownAnchor, 16)
-        bar:SetPoint("TOPLEFT", cooldownAnchor, "TOPLEFT", 18, -(i - 1) * 19)
-        bar:SetPoint("RIGHT", cooldownAnchor, "RIGHT")
+        bar = CreateBar(cooldownAnchor)
         cooldownBars[i] = bar
+        StyleBar(bar, CooldownHeight())
+        PlaceBar(bar, cooldownAnchor, (i - 1) * (CooldownHeight() + 3))
     end
     return bar
 end
@@ -451,14 +552,10 @@ end
 
 local function CreateGCDBar(castBar)
     gcdBar = CreateFrame("StatusBar", nil, castBar.anchor)
-    gcdBar:SetHeight(4)
-    gcdBar:SetPoint("TOPLEFT", castBar, "BOTTOMLEFT", 0, -3)
-    gcdBar:SetPoint("TOPRIGHT", castBar, "BOTTOMRIGHT", 0, -3)
-    gcdBar:SetStatusBarTexture(BAR_TEXTURE)
-    gcdBar:SetStatusBarColor(0.95, 0.85, 0.45)
-    local bg = gcdBar:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(gcdBar)
-    bg:SetTexture(0.05, 0.05, 0.07, 0.8)
+    gcdBar.back = gcdBar:CreateTexture(nil, "BACKGROUND")
+    gcdBar.back:SetAllPoints(gcdBar)
+    gcdBar.frame = CreateFrame("Frame", nil, gcdBar)
+    gcdBar.frame:SetFrameLevel(gcdBar:GetFrameLevel() + 3)
     gcdBar:Hide()
     gcdBar:SetScript("OnUpdate", function(self)
         local elapsed = GetTime() - self.start
@@ -471,29 +568,216 @@ end
 ---------------------------------------------------------------------------
 
 local function ApplySettings()
+    theme = THEMES[1]
+    for _, other in ipairs(THEMES) do
+        if other.key == db.theme then theme = other end
+    end
+    local heights = { player = db.height, target = TargetHeight(), cooldowns = CooldownHeight() }
     for _, m in ipairs(movers) do
         local pos = db.positions[m.anchor.key]
         m.anchor:SetScale(db.scale)
         m.anchor:SetWidth(db.width)
+        m.anchor:SetHeight(heights[m.anchor.key])
         m.anchor:ClearAllPoints()
         m.anchor:SetPoint(pos[1], UIParent, "CENTER", pos[2], pos[3])
-        if unlocked then m.mover:Show() else m.mover:Hide() end
+        SetShown(m.mover, unlocked)
     end
-    if db.showTarget then castBars.target.anchor:Show() else castBars.target.anchor:Hide() end
+    for unit, bar in pairs(castBars) do
+        StyleBar(bar, heights[unit])
+        PlaceBar(bar, bar.anchor, 0)
+        if bar.zoneText then bar.zoneText:SetFont(STANDARD_TEXT_FONT, math.max(7, math.floor(db.height * 0.29 + 0.5))) end
+        if bar.mode == "cast" or bar.mode == "channel" then
+            SetBarColor(bar, theme[bar.mode])
+            UpdateLatencyZone(bar)
+        end
+    end
+    for i, bar in ipairs(cooldownBars) do
+        StyleBar(bar, heights.cooldowns)
+        PlaceBar(bar, cooldownAnchor, (i - 1) * (heights.cooldowns + 3))
+    end
+    local thin = math.max(7, math.floor(db.height * 0.28 + 0.5))
+    StyleBar(gcdBar, thin)
+    gcdBar:ClearAllPoints()
+    gcdBar:SetPoint("TOPLEFT", castBars.player, "BOTTOMLEFT", 0, -castBars.player.inset - 2 - gcdBar.inset)
+    gcdBar:SetPoint("RIGHT", castBars.player, "RIGHT", 0, 0)
+    gcdBar:SetHeight(thin - 2 * gcdBar.inset)
+    gcdBar:SetStatusBarColor(theme.gcd[1], theme.gcd[2], theme.gcd[3])
+
+    SetShown(castBars.target.anchor, db.showTarget)
     if db.hideBlizzard then
         CastingBarFrame:UnregisterAllEvents()
         CastingBarFrame:Hide()
     end
     scanAt = GetTime()
+    if panel and panel.Sync then panel.Sync() end
+end
+
+-- Sample casts and cooldowns, so you can see what a setting does.
+local function Test()
+    local now = GetTime()
+    testUntil, scanAt = now + 15, now
+    for unit, bar in pairs(castBars) do
+        if bar.mode ~= "cast" and bar.mode ~= "channel" then
+            bar.mode, bar.castID = "cast", nil
+            bar.startTime, bar.endTime, bar.originalEnd, bar.duration = now, now + 12, now + 12, 12
+            bar.latency = bar.zone and (NetLatency() or 0.09)
+            bar:SetMinMaxValues(0, bar.duration)
+            bar:SetAlpha(1)
+            bar.icon:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_01")
+            bar.label:SetText(unit == "player" and "Sample cast" or "Sample target cast")
+            SetBarColor(bar, theme.cast)
+            UpdateLatencyZone(bar)
+            bar:Show()
+        end
+    end
+end
+
+local function ResetSettings()
+    wipe(db)
+    CopyDefaults(DEFAULTS, db)
+    db.version = 2
+    ApplySettings()
+end
+
+---------------------------------------------------------------------------
+-- The page under Interface, AddOns
+---------------------------------------------------------------------------
+
+local function CreatePanel()
+    panel = CreateFrame("Frame", "TempoBarsOptions", UIParent)
+    panel.name = ADDON
+    panel:Hide()
+    local controls, before, syncing = {}, nil, false
+
+    local function Text(font, text, x, y)
+        local label = panel:CreateFontString(nil, "ARTWORK", font)
+        label:SetPoint("TOPLEFT", x, y)
+        label:SetJustifyH("LEFT")
+        label:SetText(text)
+        return label
+    end
+
+    local function Check(text, x, y, get, set)
+        local name = "TempoBarsCheck" .. #controls + 1
+        local box = CreateFrame("CheckButton", name, panel, "InterfaceOptionsCheckButtonTemplate")
+        box:SetPoint("TOPLEFT", x, y)
+        _G[name .. "Text"]:SetText(text)
+        box:SetScript("OnClick", function(self)
+            set(self:GetChecked() and true or false)
+            PlaySound(self:GetChecked() and "igMainMenuOptionCheckBoxOn" or "igMainMenuOptionCheckBoxOff")
+            ApplySettings()
+        end)
+        controls[#controls + 1] = function() box:SetChecked(get()) end
+    end
+
+    local function Slider(text, x, y, key, low, high, step, format)
+        local name = "TempoBarsSlider" .. #controls + 1
+        local slider = CreateFrame("Slider", name, panel, "OptionsSliderTemplate")
+        slider:SetPoint("TOPLEFT", x, y)
+        slider:SetWidth(170)
+        slider:SetMinMaxValues(low, high)
+        slider:SetValueStep(step)
+        _G[name .. "Low"]:SetText(low)
+        _G[name .. "High"]:SetText(high)
+        local function Show() _G[name .. "Text"]:SetText(text .. ": " .. string.format(format, db[key])) end
+        slider:SetScript("OnValueChanged", function(_, value)
+            if syncing then return end      -- moved by the addon, not by you
+            db[key] = math.floor(value / step + 0.5) * step
+            ApplySettings()
+        end)
+        controls[#controls + 1] = function()
+            slider:SetValue(db[key])
+            Show()
+        end
+    end
+
+    local function Button(text, width, x, y, onClick)
+        local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        button:SetPoint("TOPLEFT", x, y)
+        button:SetWidth(width)
+        button:SetHeight(22)
+        button:SetText(text)
+        button:SetScript("OnClick", onClick)
+        return button
+    end
+
+    Text("GameFontNormalLarge", ADDON, 16, -16)
+    Text("GameFontHighlightSmall", "Cast bars, global cooldown and cooldown timers.", 16, -36)
+    Button("Show sample bars", 130, 250, -14, Test)
+
+    Text("GameFontNormal", "Theme", 16, -62)
+    for i, other in ipairs(THEMES) do
+        local button = Button(other.name, 118, 16 + (i - 1) % 3 * 122, -78 - math.floor((i - 1) / 3) * 25, function()
+            db.theme = other.key
+            ApplySettings()
+        end)
+        controls[#controls + 1] = function()
+            if other == theme then button:LockHighlight() else button:UnlockHighlight() end
+        end
+    end
+
+    Slider("Width", 20, -154, "width", 100, 600, 5, "%d")
+    Slider("Height", 210, -154, "height", 16, 60, 1, "%d")
+    Slider("Scale", 20, -198, "scale", 0.5, 3, 0.05, "%.2f")
+    Slider("Most cooldown bars", 210, -198, "maxBars", 1, 30, 1, "%d")
+    Slider("Shortest cooldown shown", 20, -242, "minCooldown", 2, 120, 1, "%d s")
+
+    local function Setting(key) return function() return db[key] end, function(on) db[key] = on end end
+    Check("Target cast bar", 14, -272, Setting("showTarget"))
+    Check("Global cooldown bar", 204, -272, Setting("showGCD"))
+    Check("Cooldown bars", 14, -298, Setting("showCooldowns"))
+    Check("Latency time", 204, -298, Setting("showLatency"))
+    Check("Hide the default cast bar", 14, -324, function() return db.hideBlizzard end, function(on)
+        db.hideBlizzard = on
+        if not on then Print("type /reload to restore the default cast bar.") end
+    end)
+    Check("Unlock to move the bars", 204, -324, function() return unlocked end, function(on) unlocked = on end)
+    Button("Reset positions", 130, 16, -358, function()
+        db.positions = nil
+        CopyDefaults(DEFAULTS, db)
+        ApplySettings()
+    end)
+
+    function panel.Sync()
+        syncing = true
+        for _, control in ipairs(controls) do control() end
+        syncing = false
+    end
+    -- Cancel puts back what you had when the page opened.
+    local Copy
+    function Copy(from)
+        local to = {}
+        for k, v in pairs(from) do to[k] = type(v) == "table" and Copy(v) or v end
+        return to
+    end
+    function panel.refresh()
+        before = before or Copy(db)
+        panel.Sync()
+    end
+    function panel.okay()
+        before = nil        -- unlocked bars stay unlocked, so you can drag them now
+    end
+    function panel.cancel()
+        unlocked = false
+        if before then
+            wipe(db)
+            for k, v in pairs(before) do db[k] = v end
+            before = nil
+        end
+        ApplySettings()
+    end
+    InterfaceOptionsFrame:HookScript("OnShow", function() before = Copy(db) end)
+    panel.default = ResetSettings
+    InterfaceOptions_AddCategory(panel)
 end
 
 local function Initialize()
     local _, class = UnitClass("player")
     isDeathKnight = class == "DEATHKNIGHT"
-    CreateCastBar("player", "TempoBars: player cast", 22)
-    CreateCastBar("target", "TempoBars: target cast", 18)
+    CreateCastBar("player", "TempoBars: player cast")
+    CreateCastBar("target", "TempoBars: target cast")
     CreateGCDBar(castBars.player)
-    cooldownAnchor = CreateAnchor("cooldowns", "TempoBars: cooldowns", 16)
+    cooldownAnchor = CreateAnchor("cooldowns", "TempoBars: cooldowns")
     BuildSpellList()
     ApplySettings()
 
@@ -528,10 +812,14 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2)
         if arg1 == ADDON then
             if type(TempoBarsDB) ~= "table" then TempoBarsDB = {} end
             db = TempoBarsDB
+            -- Version 1 saved its default width of 240. A width you chose yourself is kept.
+            if not db.version and db.width == 240 then db.width = nil end
             CopyDefaults(DEFAULTS, db)
+            db.version = 2
         end
     elseif event == "PLAYER_LOGIN" then
         Initialize()
+        CreatePanel()
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         if arg1 == "player" then
             lastCastName = arg2
@@ -543,9 +831,9 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 end)
 
-local TOGGLES = { target = "showTarget", gcd = "showGCD",
+local TOGGLES = { latency = "showLatency", target = "showTarget", gcd = "showGCD",
                   cooldowns = "showCooldowns", blizzard = "hideBlizzard" }
-local NUMBERS = { width = { "width", 100, 600 }, scale = { "scale", 0.5, 3 },
+local NUMBERS = { height = { "height", 16, 60 }, width = { "width", 100, 600 }, scale = { "scale", 0.5, 3 },
                   min = { "minCooldown", 2, 600 }, max = { "maxBars", 1, 30 } }
 
 SLASH_TEMPOBARS1 = "/tempo"
@@ -556,14 +844,25 @@ SlashCmdList["TEMPOBARS"] = function(msg)
         ApplySettings()
         Print(unlocked and "unlocked. Drag the blue boxes, then type /tempo lock." or "locked.")
     elseif cmd == "test" then
-        testUntil = GetTime() + 15
-        scanAt = GetTime()
-        Print("showing test cooldown bars.")
+        Test()
+        Print("showing sample bars.")
     elseif cmd == "reset" then
-        wipe(db)
-        CopyDefaults(DEFAULTS, db)
-        ApplySettings()
+        ResetSettings()
         Print("settings reset.")
+    elseif cmd == "options" or cmd == "" then
+        InterfaceOptionsFrame_OpenToCategory(panel)
+    elseif cmd == "theme" then
+        local found
+        for _, other in ipairs(THEMES) do found = found or other.key == arg and other end
+        if found then
+            db.theme = found.key
+            ApplySettings()
+            Print("theme = " .. found.name)
+        else
+            local names = {}
+            for i, other in ipairs(THEMES) do names[i] = other.key end
+            Print("/tempo theme " .. table.concat(names, " | "))
+        end
     elseif TOGGLES[cmd] then
         local key = TOGGLES[cmd]
         db[key] = not db[key]
@@ -576,7 +875,7 @@ SlashCmdList["TEMPOBARS"] = function(msg)
         local key, low, high = unpack(NUMBERS[cmd])
         local value = tonumber(arg)
         if value and value >= low and value <= high then
-            if key == "maxBars" then value = math.floor(value) end
+            if key == "maxBars" or key == "height" then value = math.floor(value) end
             db[key] = value
             ApplySettings()
             Print(key .. " = " .. value)
@@ -584,8 +883,8 @@ SlashCmdList["TEMPOBARS"] = function(msg)
             Print(string.format("%s must be between %s and %s (now %s).", cmd, low, high, db[key]))
         end
     else
-        Print("/tempo unlock | lock | test | reset")
-        Print("/tempo target | gcd | cooldowns | blizzard  (toggles)")
-        Print("/tempo width <100-600> | scale <0.5-3> | min <seconds> | max <bars>")
+        Print("/tempo  (opens the options page) | unlock | lock | test | reset")
+        Print("/tempo theme <name> | target | gcd | cooldowns | latency | blizzard  (toggles)")
+        Print("/tempo width <100-600> | height <16-60> | scale <0.5-3> | min <seconds> | max <bars>")
     end
 end

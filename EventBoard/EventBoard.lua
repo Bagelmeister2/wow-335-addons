@@ -4,7 +4,8 @@
 -- server which events are running, and start or stop them.
 
 local ADDON = "EventBoard"
-local WIDTH, HEIGHT = 800, 470
+local _, UI = ...               -- Style.lua fills this
+local WIDTH, HEIGHT = 800, 480
 local SIDE, LIST, DETAIL = 130, 340, 300        -- column widths
 local TOP = -56
 local ROWS, ROW_HEIGHT = 19, 20
@@ -179,39 +180,7 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints(frame)
-    texture:SetTexture(r, g, b, a)
-    return texture
-end
-
-local function Label(parent, template, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    label:SetJustifyH(justify or "LEFT")
-    return label
-end
-
-local function MakeButton(parent, width, height, text, onClick, justify)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(width)
-    button:SetHeight(height)
-    button.bg = Fill(button, 0.16, 0.24, 0.33, 1)
-    button.label = Label(button, nil, justify or "CENTER")
-    button.label:SetPoint("LEFT", 4, 0)
-    button.label:SetPoint("RIGHT", -4, 0)
-    button.label:SetHeight(12)
-    button.label:SetText(text)
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function(self) self.label:SetAlpha(0.7) end)
-    button:SetScript("OnLeave", function(self) self.label:SetAlpha(1) end)
-    return button
-end
-
-local function Mark(button, active)
-    if active then button.bg:SetTexture(0.25, 0.38, 0.52, 1) else button.bg:SetTexture(0.12, 0.15, 0.19, 1) end
-end
+local Label, MakeButton, Mark = UI.Label, UI.Button, UI.Mark
 
 ---------------------------------------------------------------------------
 -- Contents
@@ -370,26 +339,22 @@ local function CreateWindow()
         db.x, db.y = wx - ux, wy - uy
     end)
     window:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
-    Fill(window, 0.05, 0.06, 0.08, 0.95)
+    UI.Dress(window, ADDON)
+    UI.Panel(window, 8, TOP, SIDE, 9 * 24 + 8)
+    UI.Panel(window, 16 + SIDE, TOP, LIST, ROWS * ROW_HEIGHT)
+    UI.Panel(window, 26 + SIDE + LIST, -37, DETAIL, LINES * LINE_HEIGHT + 2, true)
     tinsert(UISpecialFrames, "EventBoardWindow")  -- Escape closes it
 
-    local heading = Label(window, "GameFontNormalLarge")
-    heading:SetPoint("TOPLEFT", 10, -7)
-    heading:SetText("EventBoard")
-    MakeButton(window, 20, 18, "X", function() window:Hide() end):SetPoint("TOPRIGHT", -8, -7)
-    searchBox = CreateFrame("EditBox", nil, window)
+    searchBox = UI.EditBox(window, "EventBoardSearch")
     searchBox:SetWidth(200)
     searchBox:SetHeight(20)
-    searchBox:SetFontObject(GameFontHighlightSmall)
     searchBox:SetAutoFocus(false)
-    searchBox:SetTextInsets(6, 6, 0, 0)
-    Fill(searchBox, 0, 0, 0, 0.7)
-    searchBox:SetPoint("TOPRIGHT", -36, -6)
+    searchBox:SetPoint("TOPRIGHT", -34, -6)
     searchBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     searchBox:SetScript("OnTextChanged", function() offset, refreshAt = 0, GetTime() + 0.2 end)
     local searchLabel = Label(window, nil, "RIGHT")
-    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -6, 0)
+    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -10, 0)
     searchLabel:SetText("Event or quest")
 
     for i, name in ipairs(VIEWS) do
@@ -427,9 +392,9 @@ local function CreateWindow()
     end
     pageText = Label(window, nil, "RIGHT")
     pageText:SetPoint("BOTTOMLEFT", left + LIST - 90, 12)
-    local previous = MakeButton(window, 24, 16, "<", function() Turn(-1) end)
-    previous:SetPoint("BOTTOMLEFT", left + LIST - 150, 10)
-    local following = MakeButton(window, 24, 16, ">", function() Turn(1) end)
+    local previous = UI.PageButton(window, "Prev", function() Turn(-1) end)
+    previous:SetPoint("BOTTOMLEFT", left + LIST - 150, 6)
+    local following = UI.PageButton(window, "Next", function() Turn(1) end)
     following:SetPoint("LEFT", previous, "RIGHT", 4, 0)
 
     left = left + LIST + 10
@@ -502,6 +467,7 @@ core:SetScript("OnEvent", function(_, event, text)
     elseif event == "PLAYER_LOGIN" then
         Load()
         CreateWindow()
+        UI.Options(ADDON, "World events: what is on now and what is next.", "/events", db, { { "Name the holidays that are on when I log in", "greet", "login" } })
         core:RegisterEvent("CHAT_MSG_SYSTEM")
         local greetAt, nextLook = GetTime() + 6, GetTime() + 5
         core:SetScript("OnUpdate", function()

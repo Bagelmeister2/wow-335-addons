@@ -1,9 +1,10 @@
 ## Interface: 30300
 ## Title: RareFinder
 ## Notes: Rare spawns by zone, with alerts, respawn timers and map pins. /rares
-## Version: 1.0.1
+## Version: 1.1.0
 ## SavedVariables: RareFinderDB
 
 Rares.lua
 Maps.lua
+Style.lua
 RareFinder.lua

@@ -23,6 +23,11 @@ function M:SetScript(k,f) self.scripts[k]=f end; M.HookScript=M.SetScript
 function M:RegisterEvent(e) self.events[e]=true end; function M:UnregisterAllEvents() self.events={} end
 function M:CreateTexture() return obj("Texture",self) end; function M:CreateFontString() return obj("Font",self) end
 function CreateFrame(k,n,p) local f=obj(k,p,n); frames[#frames+1]=f; return f end
+for _,m in ipairs{"SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetBlendMode","SetVertexColor","SetValueStep","LockHighlight","UnlockHighlight","SetHighlightTexture","SetNormalTexture","SetPushedTexture"} do M[m]=function() end end
+do local create=CreateFrame; function CreateFrame(k,n,p,t) local f=create(k,n,p); if t=="OptionsSliderTemplate" or t=="InterfaceOptionsCheckButtonTemplate" then for _,s in ipairs{"Text","Low","High"} do _G[n..s]=f:CreateFontString() end end return f end end
+function M:GetScript(k) return self.scripts[k] end; function M:SetChecked(v) self.checked=v and 1 or nil end; function M:GetChecked() return self.checked end
+options={}; function InterfaceOptions_AddCategory(p) assert(p.name); options[#options+1]=p end; function InterfaceOptionsFrame_OpenToCategory(p) optionsOpened=p; for _,o in ipairs(options) do if o.refresh then o.refresh() end end p:Show() end
+STANDARD_TEXT_FONT="Fonts\\FRIZQT__.TTF"; netms=0; function GetNetStats() return 0,0,netms end
 for _,n in ipairs{"UIParent","Minimap","WorldMapFrame","WorldMapDetailFrame","WorldMapPOIFrame","CastingBarFrame"} do CreateFrame("Frame",n) end
 WorldMapFrame.shown=false; WorldMapDetailFrame.w=1000; WorldMapDetailFrame.h=500
 DEFAULT_CHAT_FRAME={AddMessage=function(_,m) chat[#chat+1]=m end}
@@ -60,3 +65,9 @@ function fire(e,...) for i=1,#frames do local f=frames[i]; if f.events[e] and f.
 function vis(f) while f do if not f.shown then return false end f=f.parent end return true end
 function tick(t) local e=now+t; while now<e-1e-9 do now=now+0.02; for i=1,#frames do local f=frames[i]; if f.scripts.OnUpdate and vis(f) then f.scripts.OnUpdate(f,0.02) end end end end
 local n=0; function ok(c,m) n=n+1; if not c then error("FAIL: "..m,2) end print("ok "..n.." "..m) end
+
+CreateFrame("Frame","InterfaceOptionsFrame")
+
+-- Loads an addon that uses the shared window style, the way the game does: one table for all its files.
+function load_styled(name) local shared={}; for _,f in ipairs{"Style",name} do assert(loadfile(root_.."/"..name.."/"..f..".lua"))(name,shared) end end
+function page_button(way) for _,f in ipairs(frames) do if f.way==way and vis(f) then return f end end end

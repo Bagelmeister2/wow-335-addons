@@ -14,10 +14,33 @@ WorldMapFrame.fixed = {139, 26, 1141, 694}; WorldMapDetailFrame.fixed = WorldMap
 WorldMapDetailFrame.w, WorldMapDetailFrame.h = 1002, 668
 Minimap.fixed = {1145, 585, 1260, 700}
 local create = CreateFrame
-function CreateFrame(k, n, p, t) local o = reg(create(k, n, p)); o.w, o.h = 0, 0; o.level = p and p.level + 1 or 1; return o end
 local ct, cf = M.CreateTexture, M.CreateFontString
+function CreateFrame(k, n, p, t)
+  local o = reg(create(k, n, p)); o.w, o.h = 0, 0; o.level = p and p.level + 1 or 1; o.template = t
+  if t == "OptionsSliderTemplate" or t == "InterfaceOptionsCheckButtonTemplate" then
+    for _, part in ipairs{"Text","Low","High"} do
+      local f = o:CreateFontString(nil, "OVERLAY", t == "OptionsSliderTemplate" and part ~= "Text" and "GameFontHighlightSmall" or t == "OptionsSliderTemplate" and "GameFontNormalSmall" or "GameFontHighlight")
+      _G[n .. part] = f
+      if k == "CheckButton" then f:SetPoint("LEFT", o, "RIGHT", 0, 1) elseif part == "Text" then f:SetPoint("BOTTOM", o, "TOP", 0, 2)
+      else f:SetPoint(part == "Low" and "TOPLEFT" or "TOPRIGHT", o, part == "Low" and "BOTTOMLEFT" or "BOTTOMRIGHT", 0, 3) end
+    end
+    o.w, o.h = k == "Slider" and 144 or 26, k == "Slider" and 17 or 26
+  elseif t == "UIPanelCloseButton" then o.w, o.h = 32, 32 end
+  return o
+end
+function M:SetBackdrop(b) self.bd = b or nil end
+function M:SetBackdropColor(r, g, b, a) self.bdc = {r, g, b, a or 1} end
+function M:SetBackdropBorderColor(r, g, b, a) self.bdb = {r, g, b, a or 1} end
+function M:SetVertexColor(r, g, b, a) self.vc = {r, g, b, a or 1} end
+function M:SetStatusBarTexture(t) self.st = t end
+function M:LockHighlight() self.lit = true end
+function M:UnlockHighlight() self.lit = false end
+function M:SetHighlightTexture() end
+function M:SetNormalTexture(t) self.normal = t end
+function M:SetPushedTexture() end
+function M:SetDisabledTexture() end
 function M:CreateTexture(_, layer) local o = reg(ct(self)); o.layer, o.w, o.h = layer, 0, 0; return o end
-local FONT = { GameFontHighlightSmall={10,"#fff"}, GameFontNormalSmall={10,"#ffd100"}, GameFontDisableSmall={10,"#8a8a8a"}, GameFontNormalLarge={16,"#ffd100"}, NumberFontNormal={14,"#fff"} }
+local FONT = { GameFontHighlight={12,"#fff"}, GameFontNormal={12,"#ffd100"}, GameFontDisable={12,"#8a8a8a"}, GameFontHighlightSmall={10,"#fff"}, GameFontNormalSmall={10,"#ffd100"}, GameFontDisableSmall={10,"#8a8a8a"}, GameFontNormalLarge={16,"#ffd100"}, NumberFontNormal={14,"#fff"} }
 function M:CreateFontString(_, layer, t) local o = reg(cf(self)); o.layer, o.w, o.h, o.font = layer, 0, 0, assert(FONT[t], t); return o end
 function M:ClearAllPoints() self.pts = {} end
 function M:SetPoint(p, a, b, c, d)
@@ -33,6 +56,7 @@ function M:SetJustifyH(j) self.just = j end
 function M:SetTexture(...) self.tex = {...} end
 function M:SetTextColor(r, g, b) self.tc = {r, g, b} end
 function M:GetEffectiveScale() local s, o = 1, self; while o do s = s * o.scale; o = o.parent end return s end
+function M:SetText(t) self.text_ = t ~= nil and tostring(t) or nil end
 local function plain(t) return (t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") end
 function M:GetStringWidth() return #plain(self.text_) * self.font[1] * 0.56 end
 function rect(o)
@@ -54,10 +78,11 @@ end
 function M:GetLeft() return (rect(self)) / self:GetEffectiveScale() end
 function M:GetTop() return select(4, rect(self)) / self:GetEffectiveScale() end
 function M:GetCenter() local l,b,r,t = rect(self); local s = self:GetEffectiveScale(); return (l+r)/2/s, (b+t)/2/s end
+function M:SetMinMaxValues(a, b) self.min, self.max = a, b end
 function M:GetWidth() local l,_,r = rect(self); return (r-l)/self:GetEffectiveScale() end
 function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiveScale() end
 -- scenes ---------------------------------------------------------
-local function load_(a) assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, {}); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
+local function load_(a) local shared = {}; local style = loadfile(root.."/"..a.."/Style.lua"); if style then style(a, shared) end; assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, shared); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
 local kind, file, level, facing, speed, iname = "none", nil, 0, 0, 0, ""
 function GetMapInfo() return file end
 function GetCurrentMapDungeonLevel() return level end
@@ -85,10 +110,18 @@ function S.tempobars()
   fire("UNIT_SPELLCAST_START","player","Frost Bolt","",7); fire("SPELL_UPDATE_COOLDOWN"); tick(1.1)
   crop = {470,370,610,220}
 end
+for _, name in ipairs{"gold","frost","fel","dragon","moon"} do S["tempotheme_" .. name] = function()
+  TempoBarsDB = { theme = name, version = 2 }; S.tempobars(); crop = {490, 512, 300, 84}
+end end
+function S.tempobars_options()
+  load_("TempoBars"); InterfaceOptionsFrame_OpenToCategory(TempoBarsOptions)
+  local P = TempoBarsOptions; P:ClearAllPoints(); P:SetPoint("TOPLEFT", 430, -150); P:SetWidth(420); P:SetHeight(400); P:SetFrameStrata("DIALOG")
+  P:SetBackdrop({ bgFile = "Tooltip", edgeFile = "Tooltip" }); P:SetBackdropBorderColor(.5, .5, .5); crop = {410, 130, 460, 440}
+end
 function S.mapreadout() file = "Sample"; load_("MapReadout"); WorldMapFrame:Show(); function GetCursorPosition() return 760, 420 end; tick(.3); back = "map" end
 function IsAddOnLoaded() return false end
 STANDARD_TEXT_FONT = "standard"
-function M:SetFont(path, size) self.font = { size, "#fff" }; self.outlined = true; return 1 end
+function M:SetFont(_, size, flags) self.font = { size, "#fff" }; self.outlined = flags and flags ~= ""; return 1 end
 function S.readywatch()
   local left = { [2] = 7, [3] = 42, [5] = 2.4, [6] = 95, [8] = 18, [11] = 240 }
   local cooldown, bar = {}, CreateFrame("Frame", nil, UIParent)
@@ -263,7 +296,7 @@ local function craftfinder()
   function GetNumTradeSkills() return #known end
   function GetTradeSkillRecipeLink(i) return "|Henchant:" .. known[i] .. "|h" end
   assert(loadfile(root .. "/CraftFinder/Recipes.lua"))(); load_("CraftFinder"); fire("TRADE_SKILL_SHOW"); tick(.5)
-  crop = {235, 110, 810, 500}
+  crop = {211, 74, 858, 558}
 end
 local function lootledger()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","RegisterForClicks","ClearFocus"} do M[m] = function() end end
@@ -272,7 +305,7 @@ local function lootledger()
   tooltip(480, -300, 250); CreateFrame("Frame", "ItemRefTooltip", UIParent)
   function GetItemIcon(id) return "item" .. id end
   function UnitExists() return false end
-  assert(loadfile(root .. "/LootLedger/Loot.lua"))(); load_("LootLedger"); crop = {195, 100, 890, 520}
+  assert(loadfile(root .. "/LootLedger/Loot.lua"))(); load_("LootLedger"); crop = {171, 64, 938, 578}
 end
 local function open(text) press(function(f) return f.label and vis(f) and f.label.text_ == text end) end
 function S.lootledger_boss()
@@ -297,7 +330,7 @@ local function shopfinder()
   function UnitGUID() end
   function GetRealZoneText() return "Orgrimmar" end
   ShopFinderDB = { costs = { [2743] = { { count = 1, name = "Emblem of Frost" } } } }
-  assert(loadfile(root .. "/ShopFinder/Shops.lua"))(); load_("ShopFinder"); crop = {195, 100, 890, 520}
+  assert(loadfile(root .. "/ShopFinder/Shops.lua"))(); load_("ShopFinder"); crop = {171, 64, 938, 578}
 end
 function S.shopfinder_vendor()
   shopfinder(); GameTooltip:Hide(); SlashCmdList.SHOPFINDER("borya"); press(function(f) return f.entry and vis(f) and f.entry.vendor end)
@@ -311,7 +344,7 @@ function S.shopfinder_tooltip()
   tip:AddLine('"Gigantique" Bag', .64, .21, .93); tip:AddLine("Bag", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
 end
 local function rarefinder()
-  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus"} do M[m] = function() end end
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m] = function() end end
   function M:GetText() return self.text_ end
   function M:SetVertexColor(...) self.vc = {...} end
   function M:GetChildren() end
@@ -328,7 +361,7 @@ local function rarefinder()
   load_("RareFinder")
 end
 function S.rarefinder_list()
-  rarefinder(); SlashCmdList.RAREFINDER(""); press(function(f) return f.entry and vis(f) and f.entry.rare.npc == 32491 end); crop = {225, 110, 830, 500}
+  rarefinder(); SlashCmdList.RAREFINDER(""); press(function(f) return f.entry and vis(f) and f.entry.rare.npc == 32491 end); crop = {201, 74, 878, 558}
 end
 function S.rarefinder_map()
   -- Real spawn points of one region, drawn on a placeholder map with sample edges.
@@ -356,7 +389,7 @@ local function questfinder()
   load_("QuestFinder"); fire("QUEST_QUERY_COMPLETE")
 end
 function S.questfinder_list()
-  questfinder(); SlashCmdList.QUESTFINDER(""); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); press(function(f) return f.quest and vis(f) and f.quest.id == 11 end); crop = {205, 100, 870, 520}
+  questfinder(); SlashCmdList.QUESTFINDER(""); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); press(function(f) return f.quest and vis(f) and f.quest.id == 11 end); crop = {181, 64, 918, 578}
 end
 function S.questfinder_map()
   -- Real quest givers of one region, drawn on a placeholder map with sample edges.
@@ -371,7 +404,7 @@ function S.portfinder_list()
   function GetRealZoneText() return "Tanaris" end
   PortFinderDB = { favorites = { [".teleport Gadgetzan"] = true } }
   assert(loadfile(root .. "/PortFinder/Ports.lua"))(); load_("PortFinder"); SlashCmdList.PORTFINDER("")
-  press(function(f) return f.port and vis(f) and f.port.name == "Gadgetzan" end); crop = {220, 100, 840, 520}
+  press(function(f) return f.port and vis(f) and f.port.name == "Gadgetzan" end); crop = {196, 64, 888, 578}
 end
 local function eventboard()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m] = function() end end
@@ -380,7 +413,7 @@ local function eventboard()
   function CalendarGetDate() return 3, 12, 29, 2026 end
   function GetGameTime() return 20, 15 end
   EventBoardDB = { favorites = { [15] = true } }
-  assert(loadfile(root .. "/EventBoard/Events.lua"))(); load_("EventBoard"); SlashCmdList.EVENTBOARD(""); crop = {220, 110, 840, 500}
+  assert(loadfile(root .. "/EventBoard/Events.lua"))(); load_("EventBoard"); SlashCmdList.EVENTBOARD(""); crop = {196, 74, 888, 558}
 end
 function S.eventboard_now()
   eventboard(); press(function(f) return f.event and vis(f) and f.event.name == "Winter Veil" end)
@@ -414,6 +447,33 @@ for _, o in ipairs(all) do
 end
 table.sort(list, function(a, b) return a.z < b.z end)
 local function css(r, g, b, a) return string.format("rgba(%d,%d,%d,%.2f)", r*255, g*255, b*255, a or 1) end
+-- TempoBars' own art as PNG tiles, from tools/tempobars/make_art.py --png
+local art = {}
+local function data(name)
+  if not art[name] then
+    local f = assert(io.popen("base64 -w0 '" .. assert(os.getenv("ART"), "set ART") .. "/" .. name .. ".png'")); art[name] = "url(data:image/png;base64," .. f:read("*a") .. ")"; f:close()
+  end
+  return art[name]
+end
+local function tinted(name, c, l, t, w, h, a, full)
+  local d = data(name); local size = (full and full .. "px 100%" or "100% 100%")
+  c = c or {1, 1, 1}
+  io.write(string.format('<div style="left:%.2fpx;top:%.2fpx;width:%.2fpx;height:%.2fpx;opacity:%.2f;background:%s 0 0/%s,%s;background-blend-mode:multiply;-webkit-mask:%s 0 0/%s"></div>\n', l, t, w, h, a, d, size, css(c[1], c[2], c[3]), d, size))
+end
+local function nine(c, e, l, t, w, h, a)
+  tinted("L", c, l, t+e, e, h-2*e, a); tinted("R", c, l+w-e, t+e, e, h-2*e, a); tinted("T", c, l+e, t, w-2*e, e, a); tinted("B", c, l+e, t+h-e, w-2*e, e, a)
+  tinted("TL", c, l, t, e, e, a); tinted("TR", c, l+w-e, t, e, e, a); tinted("BL", c, l, t+h-e, e, e, a); tinted("BR", c, l+w-e, t+h-e, e, e, a)
+end
+-- Plain stand-ins for the game's own window art, which is not included.
+local function backdrop(o, st, l, t, w, h, a)
+  local b, edge, bg = o.bd, o.bd.edgeFile or "", o.bd.bgFile
+  if edge:find("Art\\Border") then nine(o.bdb, b.edgeSize * o:GetEffectiveScale(), l, t, w, h, a) return end
+  local c = o.bdc or {1, 1, 1, 1}
+  local look = "background:" .. (not bg and "none" or bg:find("DialogBox") and "repeating-linear-gradient(38deg,rgba(255,255,255,.012) 0 3px,transparent 3px 7px),rgba(13,12,11,.93)" or css(c[1]*.12, c[2]*.12, c[3]*.13, c[4]*.9)) .. ";"
+  if edge:find("DialogBox") then look = look .. "border:9px solid;border-image:linear-gradient(160deg,#8d8a86,#4d4a47 25%,#75726e 50%,#3b3937 75%,#6b6864) 1;box-shadow:inset 0 0 0 1px #000,0 0 0 2px #0a0908,0 6px 18px rgba(0,0,0,.6);"
+  elseif edge:find("Tooltip") then local e = o.bdb or {.8, .8, .8}; look = look .. "border:2px solid " .. css(e[1], e[2], e[3]) .. ";border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.6);" end
+  io.write('<div style="', st, look, '"></div>\n')
+end
 local function hue(s) local h = 7; for i = 1, #s do h = (h*31 + s:byte(i)) % 360 end return (h*67) % 360 end
 io.write('<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;position:relative;overflow:hidden;font-family:"DejaVu Sans","Liberation Sans",sans-serif;background:linear-gradient(#36424d,#28323a 55%,#2f3530)}div{position:absolute}.t{white-space:nowrap;overflow:visible;display:flex;align-items:center;text-shadow:1px 1px 1px #000;letter-spacing:-.2px}</style>')
 io.write('<meta name="crop" content="', table.concat(crop, ","), '">')
@@ -422,6 +482,23 @@ if scene == "mapreadout" then io.write('<div style="left:1145px;top:20px;width:1
 for _, o in ipairs(list) do
   local l, b, r, t = rect(o); local w, h = r-l, t-b
   local st = string.format("left:%.1fpx;top:%.1fpx;width:%.1fpx;height:%.1fpx;opacity:%.2f;", l, SH-t, w, h, shownAll(o))
+  local T = SH - t
+  if o.bd then backdrop(o, st, l, T, w, h, shownAll(o)) end
+  if o.template == "UIPanelButtonTemplate" then
+    io.write('<div style="', st, "border-radius:4px;border:1px solid #1a0a08;background:", o.lit and "linear-gradient(#d23a22,#8e1408 45%,#6d0d05 55%,#a5230f)" or "linear-gradient(#a02414,#6b0f07 45%,#4c0904 55%,#7a190c)", ';box-shadow:inset 0 0 0 1px ', o.lit and "#ffcf6a" or "#8a6a3c", '"></div>\n')
+    if o.text_ then io.write('<div class="t" style="', st, 'justify-content:center;font-size:', (o.fs or 11) * o:GetEffectiveScale(), 'px;color:#ffd100">', o.text_, "</div>\n") end
+  elseif o.template == "UIPanelCloseButton" then
+    io.write('<div class="t" style="', st, 'padding:6px"><span style="width:100%;height:100%;border-radius:4px;background:linear-gradient(#b52a17,#5c0c05);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #c49a4c;display:flex;align-items:center;justify-content:center;color:#ffd100;font:bold 13px sans-serif">&#10005;</span></div>\n')
+  elseif o.template == "InputBoxTemplate" then
+    io.write('<div style="', st, 'border-radius:6px;background:rgba(0,0,0,.65);box-shadow:0 0 0 1.5px #7d7568,inset 0 1px 3px #000"></div>\n')
+  elseif o.template == "OptionsSliderTemplate" then
+    local v = ((o.value or 0) - (o.min or 0)) / math.max((o.max or 1) - (o.min or 0), 1e-6)
+    io.write('<div style="', st, 'border-radius:5px;height:9px;margin-top:4px;background:rgba(0,0,0,.6);box-shadow:0 0 0 1px #777"></div><div style="left:', l + v * (w - 12), 'px;top:', T, 'px;width:12px;height:17px;border-radius:3px;background:linear-gradient(#f2e2b0,#9a7a35);box-shadow:0 0 0 1px #000"></div>\n')
+  elseif o.template == "InterfaceOptionsCheckButtonTemplate" then
+    io.write('<div class="t" style="', st, 'padding:4px"><span style="width:100%;height:100%;border-radius:3px;background:rgba(0,0,0,.7);box-shadow:0 0 0 1px #8a8a8a;display:flex;align-items:center;justify-content:center;color:#ffd100;font:bold 16px sans-serif">', o.checked and "&#10003;" or "", "</span></div>\n")
+  elseif o.normal and o.normal:find("Page") then
+    io.write('<div class="t" style="', st, 'justify-content:center;border-radius:50%;background:radial-gradient(#6b4a1c,#2a1a08);box-shadow:0 0 0 1.5px #b8923f;color:#ffd100;font:bold 11px sans-serif">', o.normal:find("Prev") and "&#9664;" or "&#9654;", "</div>\n")
+  end
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
@@ -429,13 +506,20 @@ for _, o in ipairs(list) do
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then
-    io.write('<div style="', st, "width:", w * math.max(0, math.min(1, o.value/(o.max or 1))), "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n')
+    local part = w * math.max(0, math.min(1, o.value/(o.max or 1)))
+    if o.st and o.st:find("Art") then tinted("Fill", o.color, l, T, part, h, shownAll(o), w)
+    else io.write('<div style="', st, "width:", part, "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n') end
   elseif o.kind == "Cooldown" and o.cdv then
     local p = (now - o.cdv[1]) / o.cdv[2] * 360
     io.write('<div style="', st, string.format("background:conic-gradient(transparent %.0fdeg,rgba(0,0,0,.62) %.0fdeg)", p, p), '"></div>\n')
   elseif o.kind == "Texture" and o.tex and o.tex[1] then
     local a = o.tex[1]
     if type(a) == "number" then io.write('<div style="', st, "background:", css(unpack(o.tex)), '"></div>\n')
+    elseif a:find("Art\\Gem") then tinted("Gem", o.vc, l, T, w, h, shownAll(o))
+    elseif a:find("Spark") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(ellipse 18% 46% at center,rgba(255,250,225,.95),rgba(255,230,160,.35) 55%,transparent)"></div>\n')
+    elseif a:find("DialogBox%-Header") then io.write('<div style="left:', l + w*.22, 'px;top:', T, 'px;width:', w*.56, 'px;height:', h*.6, 'px;border-radius:3px;background:linear-gradient(#4b4038,#2a231e);box-shadow:0 0 0 3px #6f6c68,0 0 0 4px #0a0908,inset 0 0 6px #000"></div>\n')
+    elseif a:find("QuestTitleHighlight") then io.write('<div style="', st, 'background:linear-gradient(90deg,transparent,rgba(90,140,220,.55) 12%,rgba(90,140,220,.55) 88%,transparent)"></div>\n')
+    elseif a:find("Parchment") then local c = o.vc or {1,1,1}; io.write('<div style="', st, "background:radial-gradient(ellipse at 30% 20%,", css(c[1]*.95, c[2]*.80, c[3]*.58), ",", css(c[1]*.62, c[2]*.48, c[3]*.32), ')"></div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
     elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
