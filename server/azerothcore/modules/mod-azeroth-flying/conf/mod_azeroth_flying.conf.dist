@@ -1,0 +1,38 @@
+[worldserver]
+
+########################################
+# Azeroth flying: flying mounts in Kalimdor and the Eastern Kingdoms
+########################################
+#
+#    AzerothFlying.Enable
+#        Description: Allow flying in the old world. Players also need the client patch.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+AzerothFlying.Enable = 1
+
+#
+#    AzerothFlying.EasternKingdoms
+#    AzerothFlying.Kalimdor
+#        Description: Allow it on this continent.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+AzerothFlying.EasternKingdoms = 1
+AzerothFlying.Kalimdor = 1
+
+#
+#    AzerothFlying.MinLevel
+#        Description: Lowest level that may fly in the old world.
+#        Default:     60
+
+AzerothFlying.MinLevel = 60
+
+#
+#    AzerothFlying.RequireExpertRiding
+#        Description: Only for characters with Expert Riding (or Artisan Riding).
+#                     Most flying mounts need it anyway. This also covers druids in flight form.
+#        Default:     1 - (Enabled)
+#                     0 - (Disabled)
+
+AzerothFlying.RequireExpertRiding = 1
