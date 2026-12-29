@@ -1,4 +1,4 @@
-# BestInSlot 1.5.0: changes, tests, and how it differs from GearGuide
+# BestInSlot 1.6.0: changes, tests, and how it differs from GearGuide
 
 ## What changed
 
@@ -15,6 +15,7 @@
 | Expertise is asked for at level 60 | The level 80 rules were scaled down | No target and no score up to level 60 (1.4.0) |
 | Pieces in the sets that the character can't have | See "Gear that did not belong" below | All of them corrected (1.4.0) |
 | Level 80 talents counted for a level 60 character | Each spec had one fixed number for hit and expertise from talents, and one set of weights | Read from the character's own talents, for the targets and for the worth of every stat (1.5.0). See "Your talents" in the [stats guide](stats-guide.md) |
+| Dark Advisor's Pendant, which has shadow damage, first for a healer | The list has the standard 3.3.5 items, where it has 16 spell power for everything. The server has the items as they once were | A second list for such servers, which the addon picks by itself (1.6.0). See "Original items" below |
 
 Quests, tokens and recipes that need a raid now count as loot of that raid. "Caps by value" switches
 back to the old weighing.
@@ -68,6 +69,35 @@ character without professions. It counts the sets with at least one such piece, 
 - **Both sides:** where the Alliance and the Horde quest for an item have different levels, the later one
   counts.
 
+## Original items
+
+The server module [Individual Progression](https://github.com/ZhengPeiRu21/mod-individual-progression) gives
+items of level 60 and 70 the stats, sources and quests they had before Wrath of the Lich King. `Original.lua`
+has the 2,498 items that differ: 2,197 changed and 301 new. 59 others cannot be had there or have no stats left.
+
+| | Standard | Original |
+|---|---|---|
+| Dark Advisor's Pendant | 7 intellect, 8 stamina, 16 spell power | 7 intellect, 8 stamina, 20 shadow damage |
+| Its score for a Discipline priest at level 60 | 2,055 | 455 |
+| Lady Maye's Pendant | 1,455 | 1,455 |
+
+Scores with the weights of a full build: 7 x 65 + 16 x 100 = 2,055, 7 x 65 = 455, and 19 x 65 + 10 x 22 = 1,455.
+
+- **Which list:** after you log in, the addon asks the server for three items whose agility or spirit differs, and
+  takes the list that fits. It remembers the answer for each server. The window then says "Original level 60 and
+  70 items". `/bis items original`, `standard` or `auto` sets it by hand, for example if the client still has
+  old item data. Deleting the client's `Cache` folder cures that too.
+- **Damage of one school** counts for the specs that use the school, and never for healers. How much is an
+  estimate where a spec uses two: `SCHOOLS` in `Server.lua`.
+- **Naxxramas** is the fifth raid of level 60. Onyxia's level 60 loot counts with Molten Core.
+- **PvP gear that needs a rank** is left out, because a rank takes thousands of kills. `/bis ranks` adds it.
+- **Defense and hit** stay ratings on these items, so the caps are the same.
+- **Not counted:** more critical hits for single schools, such as holy on Benediction, and more damage against
+  undead.
+- **The spell data** is that of the normal client. With the module's own client patches, healing gear from
+  before Wrath has more healing than damage, and the list has to be made again with that `Spell.dbc`.
+- **GearGuide** still has the standard items.
+
 ## Tests
 
 All ran in a simulated client with the real item list. None ran in the real game.
@@ -87,6 +117,9 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Hit, damage specs at 70 and 80 | At least 93% of the cap in every tested set |
 | Stockade Pauldrons, level 60 protection paladin | Not listed with world drops off. With them on, the best shoulders before every raid, and second (0.7% behind) after the last one |
 | Where to go, level 60 protection paladin preparing for Molten Core | With the third best helm, Enchanted Thorium Helm is optional. With the fourth best, it is not |
+| Original items: finding out what the server has | 17 of 17 checks, with a made-up server that answers late, not at all, or changes |
+| Original items: every spec and raid step at 60 and 70 | 384 sets: right level and side, nothing from Naxxramas before it, no rank gear, and no healer gains from damage of one school. Every piece can be had in the module's database |
+| Original against standard items, level 60 | 152 of 160 sets have at least one other piece, 23 of 25 for healers |
 | Quality of the sets | 0.06 to 0.12% below the limit on average, 1.01% at worst |
 
 "The limit" is a score that no set can pass, so the real best set lies between the two.

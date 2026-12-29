@@ -160,7 +160,9 @@ See [docs/mod-manager.md](docs/mod-manager.md).
 
 - **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
   after GearGuide's. Release phases in `tools/bis/phases.txt` come from the WoWSims databases (MIT License).
-  `BestInSlot/Talents.lua` has the talents it reads, and `BestInSlot/Solver.lua` explains how it finds the set.
+  `BestInSlot/Original.lua` has the items of servers with the module
+  [Individual Progression](https://github.com/ZhengPeiRu21/mod-individual-progression). Rebuild it with
+  `tools/bis/export_tables.py` and `tools/bis/original.py`. `BestInSlot/Talents.lua` has the talents it reads, and `BestInSlot/Solver.lua` explains how it finds the set.
   [Changes, tests and how it differs from GearGuide](docs/bestinslot-and-gearguide.md)
 - **CraftFinder** marks the recipes you know after you open each profession window
   once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with

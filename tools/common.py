@@ -8,14 +8,17 @@ VALUE = re.compile(r"'((?:[^'\\]|\\.|'')*)'|([^,']+)")
 
 
 def table(folder, name):
-    """Rows of an AzerothCore SQL file as dictionaries."""
-    columns = []
+    """Rows of an AzerothCore SQL file as dictionaries. Files from mysqldump --skip-extended-insert work too."""
+    columns, start = [], f"INSERT INTO `{name}` VALUES ("
     with open(Path(folder) / f"{name}.sql", encoding="utf-8") as lines:
         for line in lines:
             column = re.match(r"  `(\w+)`", line)
             if column:
                 columns.append(column[1])
-            elif line.startswith("("):
+                continue
+            if line.startswith(start):
+                line = line[len(start) - 1:]
+            if line.startswith("("):
                 values = []
                 for text, plain in VALUE.findall(line.rstrip().rstrip(",;")[1:-1]):
                     if not plain:

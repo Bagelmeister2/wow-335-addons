@@ -1,6 +1,6 @@
 # WoW 3.3.5a stats, and how Best in Slot uses them
 
-A short guide for testing the BestInSlot addon (`/bis`), version 1.5.0.
+A short guide for testing the BestInSlot addon (`/bis`), version 1.6.0.
 
 ## Do healers need hit?
 
@@ -321,7 +321,8 @@ For hunters, attack power includes ranged attack power.
 
 ## If something looks wrong
 
-First check that the AddOns list shows BestInSlot **1.5.0**. Then send:
+First check that the AddOns list shows BestInSlot **1.6.0**. On a server with the
+module Individual Progression, the window says "Original level 60 and 70 items" at the bottom. Then send:
 
 1. Class, level, talents, and the **Role**, **Spec** and **Getting ready for** buttons
 2. The name of the item, and what you expected instead
