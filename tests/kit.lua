@@ -23,7 +23,7 @@ function UnitLevel(u) return U(u).level end; function UnitIsPlayer(u) return U(u
 function UnitPower(u) return U(u).mp end; function UnitPowerMax(u) return U(u).mpm end; function UnitPowerType(u) return U(u).ptype or 0 end; function UnitIsConnected(u) return U(u).on end; function UnitIsDeadOrGhost(u) return U(u).dead end; UnitIsDead=UnitIsDeadOrGhost
 function UnitInRange(u) return U(u).near end; function UnitIsVisible(u) return U(u).on and not U(u).unseen end; function UnitIsUnit(a,b) return U(a)==U(b) end; function UnitCanAttack(_,u) return U(u) and U(u).foe end; function UnitClassification(u) return U(u).kind or "normal" end
 function UnitAffectingCombat() return false end; function UnitBuff(u,i) local b=U(u).buffs and U(u).buffs[i]; if b then return b[1],"","",0,nil,600,b[3] or now+600,"player",nil,nil,b[2] end end
-faction="Alliance"; function UnitFactionGroup() return faction end; function GetGuildInfo(u) return U(u).guild,"Member" end
+function UnitIsFeignDeath() return false end; faction="Alliance"; function UnitFactionGroup() return faction end; function GetGuildInfo(u) return U(u).guild,"Member" end
 party,raid=0,0; function GetNumPartyMembers() return party end; function GetNumRaidMembers() return raid end; function IsRaidLeader() return true end; function IsRaidOfficer() return false end
 clock=1800000000; function time() return clock+math.floor(now) end
 function GetNumSavedInstances() return 0 end; function RequestRaidInfo() end; function QueryQuestsCompleted() end; function GetNumQuestLogEntries() return 0 end; function GetItemIcon(i) return "icon"..i end; function IsInInstance() return false,"none" end; function GetInstanceInfo() return "x","none",1 end

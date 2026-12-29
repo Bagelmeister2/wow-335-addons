@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 16:08:53
+Date (UTC):   2026-12-29 16:15:42
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -30,9 +30,9 @@ PASS  KickWatch/KickWatch.lua      sha256 afcbb647f25e56bf
 PASS  PullCheck/PullCheck.lua      sha256 e43480823fca1408
 PASS  RepPlanner/RepPlanner.lua    sha256 02b157c3fcfd18e4
 PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
-PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
+PASS  FightMeter/FightMeter.lua    sha256 84bfe530a5d24514
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 77 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 151 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -66,13 +66,13 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 84 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 37 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 70 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 65 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -86,13 +86,13 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 47 ms
+== PASS: LodeMap without pfQuest - 3 checks, 12 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 32 ms
+== PASS: DungeonPin - 16 checks, 124 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -112,7 +112,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 58 ms
+== PASS: ItemCode - 10 checks, 25 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -126,7 +126,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 29 ms
+== PASS: IDLens - 16 checks, 24 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -146,7 +146,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 66 ms
+== PASS: SpellCode - 18 checks, 38 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -168,7 +168,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 63 ms
+== PASS: ObjectCode - 19 checks, 32 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -191,7 +191,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 79 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 69 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -222,13 +222,13 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 10 ms
+== PASS: DungeonPin without Atlas - 2 checks, 20 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 97 ms
+== PASS: DungeonPin with server positions - 25 checks, 85 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -257,7 +257,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 163 ms
+== PASS: StaffPanel - 34 checks, 97 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -295,7 +295,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 4706 ms
+== PASS: CraftFinder - 37 checks, 5027 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -336,7 +336,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 106 ms
+== PASS: ReadyWatch on action bars - 26 checks, 124 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -366,13 +366,13 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 48 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 46 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 961 ms
+== PASS: LootLedger - 39 checks, 1083 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -415,7 +415,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 1521 ms
+== PASS: ShopFinder - 46 checks, 1802 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -465,7 +465,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 392 ms
+== PASS: RareFinder - 34 checks, 331 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -503,7 +503,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 726 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 748 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -572,7 +572,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 394 ms
+== PASS: PortFinder - 49 checks, 354 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -625,7 +625,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 994 ms
+== PASS: EventBoard - 43 checks, 1149 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -672,7 +672,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 126 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 81 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -708,7 +708,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 1465 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 1539 ms
    $ lua5.1 tests/style.lua
    ok 1 all nineteen share one style file
    ok 2 eight pages under Interface, AddOns
@@ -730,7 +730,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 78 ms
+== PASS: TempoBars channel ticks - 19 checks, 72 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -753,7 +753,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 65 ms
+== PASS: ReadyWatch look and options page - 14 checks, 69 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -771,7 +771,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 24 checks, 4117 ms
+== PASS: GearGuide - 24 checks, 3960 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -799,7 +799,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 24 looks ahead
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 468 ms
+== PASS: ItemGiver - 27 checks, 996 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -830,7 +830,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 54 ms
+== PASS: PlayerCard - 20 checks, 77 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -854,7 +854,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 209 ms
+== PASS: EventHost - 23 checks, 117 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -881,7 +881,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 77 ms
+== PASS: AltTracker - 16 checks, 38 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -901,7 +901,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 87 ms
+== PASS: KickWatch - 24 checks, 51 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -929,7 +929,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 20 checks, 52 ms
+== PASS: PullCheck - 20 checks, 54 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -953,7 +953,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 20 not for ordinary enemies
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 249 ms
+== PASS: RepPlanner - 18 checks, 233 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -975,7 +975,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 428 ms
+== PASS: DungeonGuide - 18 checks, 387 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -997,7 +997,7 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 18 all 74 places are complete
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 1666 ms
+== PASS: FightMeter - 57 checks, 1546 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1058,4 +1058,43 @@ PASS  FightMeter/FightMeter.lua    sha256 560c0466896f8b21
    ok 57 options
    ALL PASS
 
-RESULT: PASS (880 checks passed, 0 failed, 27 of 27 files parse)
+== PASS: FightMeter, more measurements - 35 checks, 188 ms
+   $ lua5.1 tests/fightmeter_more.lua
+   ok 1 fights saved by the last version open in every view
+   ok 2 names
+   ok 3 short buffs from before the fight are seen, long ones ignored
+   ok 4 no buttons on top of each other
+   ok 5 8. healing taken: who healed whom, without overhealing
+   ok 6 2. activity: actions at 0, 1 and 10 s keep a player busy 3 s each, without counting twice
+   ok 7 shown as a share of the fight
+   ok 8 3. interrupts and dispels
+   ok 9 a cast nobody stopped, but not one that cannot be stopped
+   ok 10 named
+   ok 11 what was stopped
+   ok 12 4. right-click marks an attack as avoidable
+   ok 13 only that counts, also for past fights
+   ok 14 and can be unmarked
+   ok 15 5. uptime: overlapping targets count once
+   ok 16 as a share of the fight
+   ok 17 only effects of your group
+   ok 18 an effect ends when its target dies
+   ok 19 effects that are still up count too
+   ok 20 7. misses: share of all attempts, absorbed hits left out
+   ok 21 by attack, with what helps
+   ok 22 1. deaths
+   ok 23 the last hits and heals, with health
+   ok 24 reported without colors
+   ok 25 other measurements can be reported
+   ok 26 nobody is busy after the end
+   ok 27 effects started after the last hit add nothing
+   ok 28 6. first best on a boss, with its difficulty
+   ok 29 a better one is announced
+   ok 30 a worse one is not
+   ok 31 list of bosses
+   ok 32 picking a boss leaves the graph alone
+   ok 33 the window's list of measurements
+   ok 34 the small meter's button goes round the main ones
+   ok 35 feign death is no death
+   ALL PASS
+
+RESULT: PASS (915 checks passed, 0 failed, 27 of 27 files parse)

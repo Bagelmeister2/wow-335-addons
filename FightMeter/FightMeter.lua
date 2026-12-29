@@ -5,8 +5,18 @@
 
 local ADDON, UI = ...
 local Color, Print = UI.Color, UI.Print
-local KINDS = { "damage", "healing", "taken" }
-local TITLES = { damage = "Damage", healing = "Healing", taken = "Damage taken" }
+local KINDS = { "damage", "healing", "taken", "healed" }        -- these have amounts, spells and a graph
+local TITLES = { damage = "Damage", healing = "Healing", taken = "Damage taken", healed = "Healing taken", avoidable = "Avoidable damage", deaths = "Deaths",
+    activity = "Activity", interrupts = "Interrupts and dispels", uptime = "Effect uptime", misses = "Misses", bests = "Personal bests" }
+local CYCLE = { "damage", "healing", "taken", "healed", "deaths", "activity", "interrupts" }     -- the small meter's button
+local MORE = { "healed", "avoidable", "deaths", "activity", "interrupts", "uptime", "misses", "bests" }     -- the window's list
+-- What the graph shows for measurements without a graph of their own.
+local GRAPH_KIND = { avoidable = "avoidable", deaths = "taken", activity = "damage", interrupts = "damage", uptime = "damage", misses = "damage", bests = "damage" }
+local ACTIVE = 3                -- seconds that one action counts as being busy
+local RECAP, RECAP_SECONDS = 25, 10     -- what is kept of the moments before a death
+local SHORT_BUFF = 120          -- longer buffs than this are not tracked if they were up before the fight
+local LOST = { MISS = "missed", DODGE = "dodged", PARRY = "parried", RESIST = "resisted", DEFLECT = "deflected", REFLECT = "reflected" }
+local THROUGH = "Got through"
 local MAX_FIGHTS, MAX_BARS = 20, 60
 local WIDE_BARS = 30           -- fewer bars show the shape of a fight, more show single hits
 local QUIET = 3                 -- seconds without combat that end a fight
@@ -18,27 +28,36 @@ local DONE_COLOR, TAKEN_COLOR = { 0.34, 0.71, 0.91 }, { 0.84, 0.37, 0 }
 local GROUP, PET = 7, 0x3000    -- combat log flags: mine, party or raid; pet or guardian
 local REACTION_HOSTILE = 0x60   -- neutral or hostile
 
-local db
+local db, account
 local fight                     -- the one going on
 local lastSet                   -- the newest fight, also after it has ended
 local here                      -- key of the instance you are in, or "world"
-local owners, classes = {}, {}  -- pet GUID -> owner's name, player's name -> class
+local owners, classes, unitOf = {}, {}, {}      -- pet GUID -> owner's name, player's name -> class, player's name -> unit
+local recent = {}               -- player's name -> the last hits and heals
+local difficultyName
 local core = CreateFrame("Frame")
 local meter, window
 local Refresh
 
 ---------------------------------------------------------------------------
 -- Recording. A set is a fight, or everything in an instance:
--- { name, length, players = { name = { class, deaths, damage = { total, spells } } } }
+-- { name, length, players = { name = { class, deaths, damage = { total, spells }, ... } } }
 ---------------------------------------------------------------------------
 
 local function NewSet(name) return { name = name, length = 0, players = {}, stamp = time() } end
 
+-- Gives a player everything that is measured. Fights saved by older versions lack some of it.
+local function Fill(player)
+    for _, kind in ipairs(KINDS) do player[kind] = player[kind] or { total = 0, over = 0, spells = {} } end
+    player.deaths, player.active, player.tries = player.deaths or 0, player.active or 0, player.tries or 0
+    player.lost, player.stops, player.effects = player.lost or {}, player.stops or {}, player.effects or {}
+    return player
+end
+
 local function Player(set, name)
     local player = set.players[name]
     if not player then
-        player = { class = classes[name], deaths = 0 }
-        for _, kind in ipairs(KINDS) do player[kind] = { total = 0, over = 0, spells = {} } end
+        player = Fill({ class = classes[name] })
         set.players[name] = player
     end
     player.class = player.class or classes[name]
@@ -66,15 +85,119 @@ local function Overall()
     return a and (not b or a.stamp >= b.stamp) and a or b
 end
 
+local ScanBuffs
+
 local function StartFight()
     fight = NewSet("Fight")
     fight.start, fight.last, fight.enemies, fight.deaths = GetTime(), GetTime(), {}, {}
+    fight.live, fight.busy, fight.casts, fight.through = {}, {}, {}, {}     -- effects, activity, enemy casts, casts nobody stopped
     lastSet = fight
     -- Each fight belongs to the instance it is in, or to the outside world.
     local key = here == "world" and "world" or "instance"
     db[key] = db[key] or NewSet("Outside instances")
     db[key].bars = db[key].bars or {}
+    db[key].deaths, db[key].through = db[key].deaths or {}, db[key].through or {}
     fight.whole = key
+    ScanBuffs()
+end
+
+---------------------------------------------------------------------------
+-- Activity: an action keeps a player busy for a few seconds, or until the cast is over
+---------------------------------------------------------------------------
+
+local function Both(name) return Player(fight, name), Player(db[fight.whole], name) end
+
+local function Act(name)
+    local now, unit = GetTime(), unitOf[name]
+    local stop = now + ACTIVE
+    if unit then
+        local _, _, _, _, _, ends = UnitCastingInfo(unit)
+        if not ends then _, _, _, _, _, ends = UnitChannelInfo(unit) end
+        if ends then stop = math.max(stop, ends / 1000) end
+    end
+    local known = fight.busy[name] or now
+    if stop > known then
+        local more = stop - math.max(now, known)
+        local a, b = Both(name)
+        a.active, b.active = a.active + more, b.active + more
+        fight.busy[name] = stop
+    end
+end
+
+---------------------------------------------------------------------------
+-- Effects: how long each buff and debuff of a player was up on at least one target
+---------------------------------------------------------------------------
+
+local function EffectOn(who, name, guid, buff)
+    local key = who .. "~" .. name
+    local live = fight.live[key]
+    if not live then
+        live = { who = who, name = name, count = 0, on = {}, buff = buff }
+        fight.live[key] = live
+        for _, player in ipairs({ Both(who) }) do player.effects[name] = player.effects[name] or { time = 0, count = 0, buff = buff } end
+    end
+    for _, player in ipairs({ Both(who) }) do player.effects[name].count = player.effects[name].count + 1 end
+    if live.on[guid] then return end
+    live.on[guid], live.count = true, live.count + 1
+    if live.count == 1 then live.since = GetTime() end
+end
+
+local function StopEffect(live, now)
+    for _, player in ipairs({ Both(live.who) }) do player.effects[live.name].time = player.effects[live.name].time + math.max(0, now - live.since) end
+    live.count, live.on = 0, {}
+end
+
+local function EffectOff(who, name, guid)
+    local live = fight.live[who .. "~" .. name]
+    if not live or not live.on[guid] then return end
+    if live.count == 1 then
+        StopEffect(live, GetTime())
+    else
+        live.on[guid], live.count = nil, live.count - 1
+    end
+end
+
+-- Short buffs that were already up when the fight began.
+function ScanBuffs()
+    for _, unit in pairs(unitOf) do
+        for i = 1, 40 do
+            local name, _, _, _, _, duration, _, caster = UnitBuff(unit, i)
+            if not name then break end
+            local who = caster and UnitName(caster)
+            if who and unitOf[who] and duration and duration > 0 and duration <= SHORT_BUFF then EffectOn(who, name, UnitGUID(unit), true) end
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- The moments before a death
+---------------------------------------------------------------------------
+
+-- amount is below zero for damage.
+local function Remember(name, text, amount)
+    local list, unit = recent[name], unitOf[name]
+    if not list then
+        list = {}
+        recent[name] = list
+    end
+    local most = unit and UnitHealthMax(unit) or 0
+    list[#list + 1] = { at = GetTime(), text = text, amount = amount, health = most > 0 and UnitHealth(unit) / most or nil }
+    if #list > RECAP then table.remove(list, 1) end
+end
+
+local function Died(name)
+    if unitOf[name] and UnitIsFeignDeath(unitOf[name]) then return end
+    local now, log = GetTime(), {}
+    for _, entry in ipairs(recent[name] or {}) do
+        if now - entry.at <= RECAP_SECONDS then log[#log + 1] = { before = now - entry.at, text = entry.text, amount = entry.amount, health = entry.health } end
+    end
+    recent[name] = nil
+    local whole = db[fight.whole]
+    local death = { name = name, at = now - fight.start, log = log }
+    fight.deaths[#fight.deaths + 1] = death
+    whole.deaths[#whole.deaths + 1] = death
+    if #whole.deaths > MAX_FIGHTS then table.remove(whole.deaths, 1) end
+    for _, player in ipairs({ Both(name) }) do player.deaths = player.deaths + 1 end
 end
 
 local function FightName(set)
@@ -87,19 +210,48 @@ local function FightName(set)
     return best .. (count > 1 and " +" .. count - 1 or "")
 end
 
+-- Remembers your best damage and healing on each boss, for all your characters.
+local function SaveBest(set)
+    local own = set.players[UnitName("player")]
+    if not own then return end
+    local key = set.boss .. " (" .. (difficultyName or "Normal") .. ")"
+    account.bests[key] = account.bests[key] or {}
+    local mine = account.bests[key][UnitName("player")] or { class = own.class }
+    account.bests[key][UnitName("player")] = mine
+    local role = own.healing.total > own.damage.total and "healing" or "damage"
+    for _, kind in ipairs({ "damage", "healing" }) do
+        local rate, old = own[kind].total / set.length, mine[kind]
+        if own[kind].total > 0 and (not old or rate > old.rate) then
+            mine[kind] = { rate = rate, total = own[kind].total, length = set.length, stamp = time() }
+            if old and kind == role then Print(string.format("new personal best on %s: %d %s per second (was %d).", key, rate, kind, old.rate)) end
+        end
+    end
+end
+
 local function EndFight()
     local set = fight
     fight = nil
     set.length = math.max(1, set.last - set.start)
     set.name, set.stamp = FightName(set), time()
     local whole = db[set.whole]
+    fight = set                                 -- the two loops below still add to it
+    for _, live in pairs(set.live) do
+        if live.count > 0 then StopEffect(live, set.last) end
+    end
+    for name, busy in pairs(set.busy) do        -- nobody is busy after the end
+        if busy > set.last then
+            for _, player in ipairs({ Both(name) }) do player.active = math.max(0, player.active - (busy - set.last)) end
+        end
+    end
+    fight = nil
+    if set.killed and set.whole == "instance" then SaveBest(set) end
     whole.length, whole.stamp = whole.length + set.length, time()
     -- One line for the instance graph: what everyone did in this fight.
     local bar = { name = set.name, length = set.length, boss = set.boss and true, killed = set.killed, deaths = #set.deaths, players = {} }
-    for name, player in pairs(set.players) do bar.players[name] = { damage = player.damage.total, healing = player.healing.total, taken = player.taken.total } end
+    for name, player in pairs(set.players) do bar.players[name] = { damage = player.damage.total, healing = player.healing.total, taken = player.taken.total, healed = player.healed.total } end
     whole.bars[#whole.bars + 1] = bar
     if #whole.bars > MAX_BARS then table.remove(whole.bars, 1) end
-    set.enemies, set.whole, set.start, set.last = nil, nil, nil, nil
+    set.enemies, set.whole, set.start, set.last, set.live, set.busy, set.casts = nil, nil, nil, nil, nil, nil, nil
     table.insert(db.fights, 1, set)
     if #db.fights > MAX_FIGHTS then
         local drop = #db.fights
@@ -124,11 +276,12 @@ local function Units()
 end
 
 local function ReadRoster()
+    wipe(unitOf)
     for _, unit in ipairs(Units()) do
         local name = UnitName(unit)
         if name then
             local _, class = UnitClass(unit)
-            classes[name] = class
+            classes[name], unitOf[name] = class, unit
             local pet = unit == "player" and "pet" or string.gsub(unit, "(%a+)(%d+)", "%1pet%2")
             local guid = UnitExists(pet) and UnitGUID(pet)
             if guid then owners[guid] = name end
@@ -150,7 +303,7 @@ local function Record(kind, name, spell, amount, crit, over)
     Add(db[fight.whole], kind, name, spell, amount, crit, over)
 end
 
-local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, spell, amount, crit)
+local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, spell, amount, crit, direct)
     local who, pet = Source(srcGUID, srcName, srcFlags)
     local victimInGroup = bit.band(dstFlags, GROUP) ~= 0
     if who and not victimInGroup then
@@ -161,13 +314,52 @@ local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, sp
         fight.last = GetTime()
         fight.enemies[dstName or "?"] = (fight.enemies[dstName or "?"] or 0) + amount
         Record("damage", who, pet and pet .. ": " .. spell or spell, amount, crit, 0)
+        if not pet then
+            local unit = unitOf[who]
+            if direct or unit and UnitChannelInfo(unit) then Act(who) end
+            if direct then
+                for _, player in ipairs({ Both(who) }) do player.tries = player.tries + 1 end
+            end
+        end
     elseif victimInGroup and bit.band(dstFlags, PET) == 0 and dstName then
         if not fight then
             if who or not srcName or bit.band(srcFlags, REACTION_HOSTILE) == 0 then return end
             StartFight()
         end
         if not who then fight.last = GetTime() end
-        Record("taken", dstName, (srcName and srcName .. ": " or "") .. spell, amount, crit, 0)
+        local attack = (srcName and srcName .. ": " or "") .. spell
+        Record("taken", dstName, attack, amount, crit, 0)
+        Remember(dstName, attack, -amount)
+    end
+end
+
+-- An attack that did not land.
+local function Missed(srcGUID, srcName, srcFlags, dstFlags, spell, how)
+    local who, pet = Source(srcGUID, srcName, srcFlags)
+    if not fight or not who or pet or not LOST[how] or bit.band(dstFlags, GROUP) ~= 0 then return end
+    Act(who)
+    for _, player in ipairs({ Both(who) }) do
+        player.tries = player.tries + 1
+        local key = spell .. "~" .. how
+        player.lost[key] = (player.lost[key] or 0) + 1
+    end
+end
+
+-- Whether an enemy's cast can be interrupted. Only known while someone in the group has it targeted.
+local function CanStop(guid)
+    for _, unit in pairs(unitOf) do
+        local target = unit .. "target"
+        if UnitExists(target) and UnitGUID(target) == guid then
+            local name, _, _, _, _, _, _, _, locked = UnitCastingInfo(target)
+            if name then return not locked end
+        end
+    end
+end
+
+local function Stopped(who, verb, what)
+    for _, player in ipairs({ Both(who) }) do
+        local key = verb .. " " .. what
+        player.stops[key] = (player.stops[key] or 0) + 1
     end
 end
 
@@ -175,31 +367,67 @@ local SPELLS = { SPELL_DAMAGE = true, SPELL_PERIODIC_DAMAGE = true, RANGE_DAMAGE
 
 local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, a, b, c, d, e, f, g, h, i, j)
     if what == "SWING_DAMAGE" then          -- amount, overkill, school, resisted, blocked, absorbed, critical
-        Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, "Melee", a, g)
+        Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, "Melee", a, g, true)
     elseif SPELLS[what] then                -- spell ID, name, school, then the same as above
-        Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, what == "SPELL_PERIODIC_DAMAGE" and b .. " (over time)" or b, d, j)
+        Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, what == "SPELL_PERIODIC_DAMAGE" and b .. " (over time)" or b, d, j,
+            what == "SPELL_DAMAGE" or what == "RANGE_DAMAGE")
     elseif what == "ENVIRONMENTAL_DAMAGE" then      -- type, amount
         if fight and dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then
-            Record("taken", dstName, string.upper(string.sub(a, 1, 1)) .. string.lower(string.sub(a, 2)), b, false, 0)
+            local cause = string.upper(string.sub(a, 1, 1)) .. string.lower(string.sub(a, 2))
+            Record("taken", dstName, cause, b, false, 0)
+            Remember(dstName, cause, -b)
         end
     elseif what == "SPELL_HEAL" or what == "SPELL_PERIODIC_HEAL" then      -- spell ID, name, school, amount, overhealing, absorbed, critical
         local who, pet = Source(srcGUID, srcName, srcFlags)
         if fight and who then
             local name = what == "SPELL_PERIODIC_HEAL" and b .. " (over time)" or b
             Record("healing", who, pet and pet .. ": " .. name or name, d - (e or 0), g, e or 0)
+            if dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then
+                Record("healed", dstName, who .. ": " .. name, d - (e or 0), g, e or 0)
+                Remember(dstName, who .. ": " .. name, d)
+            end
+            if not pet and what == "SPELL_HEAL" then Act(who) end
         end
+    elseif what == "SWING_MISSED" then
+        Missed(srcGUID, srcName, srcFlags, dstFlags, "Melee", a)
+    elseif what == "SPELL_MISSED" or what == "RANGE_MISSED" then
+        Missed(srcGUID, srcName, srcFlags, dstFlags, b, d)
+    elseif what == "SPELL_CAST_START" or what == "SPELL_CAST_SUCCESS" then
+        if not fight then return end
+        local who, pet = Source(srcGUID, srcName, srcFlags)
+        if who then
+            if not pet then Act(who) end
+        elseif what == "SPELL_CAST_START" then
+            fight.casts[srcGUID] = { spell = b, who = srcName, open = CanStop(srcGUID) }
+        else
+            local cast = fight.casts[srcGUID]
+            if cast and cast.spell == b and cast.open then
+                for _, set in ipairs({ fight, db[fight.whole] }) do
+                    local key = (srcName or "?") .. ": " .. b
+                    set.through[key] = (set.through[key] or 0) + 1
+                end
+            end
+            fight.casts[srcGUID] = nil
+        end
+    elseif what == "SPELL_INTERRUPT" or what == "SPELL_DISPEL" or what == "SPELL_STOLEN" then      -- your spell, then the ID and name of the other one
+        local who = Source(srcGUID, srcName, srcFlags)
+        if fight and who then
+            if what == "SPELL_INTERRUPT" then fight.casts[dstGUID] = nil end
+            Stopped(who, what == "SPELL_INTERRUPT" and "Interrupted" or what == "SPELL_STOLEN" and "Stole" or "Dispelled", e or "?")
+        end
+    elseif what == "SPELL_AURA_APPLIED" or what == "SPELL_AURA_REFRESH" or what == "SPELL_AURA_REMOVED" then
+        if not fight or not srcName or not unitOf[srcName] then return end
+        local friend = bit.band(dstFlags, GROUP) ~= 0
+        if friend ~= (d == "BUFF") then return end
+        if what == "SPELL_AURA_REMOVED" then EffectOff(srcName, b, dstGUID) else EffectOn(srcName, b, dstGUID, friend) end
     elseif what == "SPELL_SUMMON" then
         local who = Source(srcGUID, srcName, srcFlags)
         if who then owners[dstGUID] = who end
     elseif what == "UNIT_DIED" and fight then
         if dstName == fight.boss then fight.killed = true end
-        if bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 and dstName then
-            fight.deaths[#fight.deaths + 1] = { name = dstName, at = GetTime() - fight.start }
-            for _, set in ipairs({ fight, db[fight.whole] }) do
-                local player = Player(set, dstName)
-                player.deaths = player.deaths + 1
-            end
-        end
+        fight.casts[dstGUID] = nil
+        for _, live in pairs(fight.live) do EffectOff(live.who, live.name, dstGUID) end
+        if bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 and dstName then Died(dstName) end
     end
 end
 
@@ -214,6 +442,9 @@ local function Watch()
             fight.boss = UnitName(target)
         end
     end
+    for guid, cast in pairs(fight.casts) do     -- the client may not have known yet when the cast began
+        if cast.open == nil then cast.open = CanStop(guid) end
+    end
     fight.length = math.max(1, fight.last - fight.start)
     if not busy and GetTime() - fight.last > QUIET then EndFight() end
 end
@@ -221,10 +452,11 @@ end
 local function EnterPlace()
     local _, kind = IsInInstance()
     if kind ~= "party" and kind ~= "raid" then
-        here = "world"
+        here, difficultyName = "world", nil
         return
     end
-    local name, _, difficulty = GetInstanceInfo()
+    local name, _, difficulty, label = GetInstanceInfo()
+    difficultyName = label and label ~= "" and label or nil
     here = name .. " " .. (difficulty or 1)
     if not db.instance or db.instance.key ~= here then
         db.instance = NewSet(name)
@@ -291,13 +523,207 @@ local function ClassColor(class)
     return color.r, color.g, color.b
 end
 
+---------------------------------------------------------------------------
+-- Every measurement answers two questions: who is on the list, and what is behind one name.
+-- Rank gives { name, class, total, right, report }, Details gives { spell, right, tip }.
+---------------------------------------------------------------------------
+
+-- "Ingvar: Smash" -> "Smash". That is the name you mark as avoidable.
+local function Attack(spell) return (string.gsub(spell, "^.-: ", "")) end
+
+local function Avoidable(player)
+    local sum = 0
+    for spell, entry in pairs(player.taken.spells) do
+        if account.avoid[Attack(spell)] then sum = sum + entry.total end
+    end
+    return sum
+end
+
+local function Percent(part, whole) return whole > 0 and math.min(100, part / whole * 100) or 0 end
+
+local function Sum(list)
+    local sum = 0
+    for _, amount in pairs(list) do sum = sum + amount end
+    return sum
+end
+
+local function EffectTime(set, name, effect, entry)
+    local live = fight and (set == fight or set == db[fight.whole]) and fight.live[name .. "~" .. effect]
+    return entry.time + (live and live.count > 0 and GetTime() - live.since or 0)
+end
+
+-- Measurements with one number per player: the number to sort by, and how it is written.
+local SINGLE = {
+    avoidable = function(player)
+        local sum = Avoidable(player)
+        return sum, string.format("%s  (%.0f%% of all)", Short(sum), Percent(sum, player.taken.total))
+    end,
+    deaths = function(player) return player.deaths, tostring(player.deaths) end,
+    activity = function(player, set)
+        local share = Percent(player.active, Length(set))
+        return share, string.format("%.0f%%", share)
+    end,
+    interrupts = function(player)
+        local stops, others = 0, 0
+        for what, count in pairs(player.stops) do
+            if string.find(what, "^Interrupted") then stops = stops + count else others = others + count end
+        end
+        return stops * 1000 + others, stops .. " / " .. others
+    end,
+    uptime = function(player)
+        local count = 0
+        for _ in pairs(player.effects) do count = count + 1 end
+        return count, count .. (count == 1 and " effect" or " effects")
+    end,
+    misses = function(player)
+        local lost = Sum(player.lost)
+        return player.tries > 0 and Percent(lost, player.tries) + 0.001 or 0, string.format("%.1f%% of %d", Percent(lost, player.tries), player.tries)
+    end,
+}
+
+local function RankBests()
+    local list = {}
+    for boss, characters in pairs(account.bests) do
+        local best, newest = { rate = 0 }, 0
+        for _, mine in pairs(characters) do
+            for _, kind in ipairs({ "damage", "healing" }) do
+                if mine[kind] then
+                    if mine[kind].rate > best.rate then best = { rate = mine[kind].rate, kind = kind } end
+                    newest = math.max(newest, mine[kind].stamp)
+                end
+            end
+        end
+        local right = string.format("%s/s", Short(best.rate))
+        list[#list + 1] = { name = boss, total = newest, right = right, report = right .. " " .. (best.kind or "") }
+    end
+    return list
+end
+
+local function Rank(set, id)
+    if SINGLE[id] then
+        local list = {}
+        for name, player in pairs(set and set.players or {}) do
+            local total, right = SINGLE[id](player, set)
+            if total > 0 then list[#list + 1] = { name = name, class = player.class, total = total, right = right, report = right } end
+        end
+        if id == "interrupts" and set and set.through and next(set.through) then
+            local count = Sum(set.through)
+            list[#list + 1] = { name = THROUGH, total = -1, right = tostring(count), report = count .. (count == 1 and " cast" or " casts") }
+        end
+        table.sort(list, function(a, b)
+            if a.total ~= b.total then return a.total > b.total end
+            return a.name < b.name
+        end)
+        return list, #list
+    elseif id == "bests" then
+        local list = RankBests()
+        table.sort(list, function(a, b)
+            if a.total ~= b.total then return a.total > b.total end
+            return a.name < b.name
+        end)
+        return list, #list
+    end
+    local list, sum = Ranking(set, id)
+    for _, entry in ipairs(list) do
+        entry.right = string.format("%s  (%s, %.0f%%)", Short(entry.total), Short(entry.rate), entry.share * 100)
+        entry.report = string.format("%s  (%d per second, %.0f%%)", Short(entry.total), entry.rate, entry.share * 100)
+    end
+    return list, sum
+end
+
+local function SortDetails(list)
+    table.sort(list, function(a, b)
+        if a.total ~= b.total then return a.total > b.total end
+        return a.spell < b.spell
+    end)
+    return list
+end
+
+local DETAILS = {
+    avoidable = function(set, player, name)
+        local list = {}
+        for _, row in ipairs(Spells(set, "taken", name)) do
+            if account.avoid[Attack(row.spell)] then
+                row.right = Short(row.total)
+                list[#list + 1] = row
+            end
+        end
+        return list
+    end,
+    deaths = function(set, _, name)
+        local list = {}
+        for i = #set.deaths, 1, -1 do           -- the latest death first
+            local death = set.deaths[i]
+            if death.name == name then
+                list[#list + 1] = { spell = "Died at " .. Clock(death.at), right = "", heading = true }
+                for n = #death.log, 1, -1 do
+                    local entry = death.log[n]
+                    list[#list + 1] = { spell = string.format("%.1f s before: %s", entry.before, entry.text), recap = entry,
+                        right = (entry.amount > 0 and Color("40ff40", "+" .. Short(entry.amount)) or Color("ff6060", "-" .. Short(-entry.amount)))
+                            .. (entry.health and string.format("  %3.0f%%", entry.health * 100) or "") }
+                end
+            end
+        end
+        return list
+    end,
+    activity = function(set, player)
+        local length = Length(set)
+        local busy = math.min(player.active, length)
+        return { { spell = "Acting", right = Clock(busy) }, { spell = "Doing nothing", right = Clock(length - busy) }, { spell = "Length", right = Clock(length) } }
+    end,
+    interrupts = function(_, player)
+        local list = {}
+        for what, count in pairs(player.stops) do list[#list + 1] = { spell = what, total = count, right = "x" .. count } end
+        return SortDetails(list)
+    end,
+    uptime = function(set, player, name)
+        local list = {}
+        for effect, entry in pairs(player.effects) do
+            local share = Percent(EffectTime(set, name, effect, entry), Length(set))
+            list[#list + 1] = { spell = effect, total = share, right = string.format("%.0f%%", share), effect = entry }
+        end
+        return SortDetails(list)
+    end,
+    misses = function(_, player)
+        local list = {}
+        for key, count in pairs(player.lost) do
+            local spell, how = UI.Split(key)
+            list[#list + 1] = { spell = spell .. " " .. LOST[how], total = count, right = string.format("%d  %.1f%%", count, Percent(count, player.tries)), how = how }
+        end
+        return SortDetails(list)
+    end,
+}
+
+local function Details(set, id, name)
+    if id == "bests" then
+        local list = {}
+        for character, mine in pairs(account.bests[name] or {}) do
+            for _, kind in ipairs({ "damage", "healing" }) do
+                if mine[kind] then list[#list + 1] = { spell = character .. ", " .. kind, total = mine[kind].rate, right = Short(mine[kind].rate) .. "/s", best = mine[kind] } end
+            end
+        end
+        return SortDetails(list)
+    elseif id == "interrupts" and name == THROUGH then
+        local list = {}
+        for what, count in pairs(set.through or {}) do list[#list + 1] = { spell = what, total = count, right = "x" .. count } end
+        return SortDetails(list)
+    elseif not set or not set.players[name] then
+        return {}
+    elseif DETAILS[id] then
+        return DETAILS[id](set, set.players[name], name)
+    end
+    local list = Spells(set, id, name)
+    for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Short(row.total), row.share * 100) end
+    return list
+end
+
 local function PlayerTip(set, kind, name, count)
     GameTooltip:SetText(name .. ": " .. string.lower(TITLES[kind]))
-    local list = Spells(set, kind, name)
+    local list = Details(set, kind, name)
     for i = 1, math.min(count or 10, #list) do
         local entry = list[i].entry
-        GameTooltip:AddDoubleLine(i .. ". " .. list[i].spell .. (entry.crits > 0 and Color("9d9d9d", string.format("  %d%% crit", entry.crits / entry.hits * 100)) or ""),
-            string.format("%s  %.0f%%", Short(list[i].total), list[i].share * 100), 1, 1, 1, 1, 0.82, 0)
+        GameTooltip:AddDoubleLine((list[i].entry and i .. ". " or "") .. list[i].spell
+            .. (entry and entry.crits > 0 and Color("9d9d9d", string.format("  %d%% crit", entry.crits / entry.hits * 100)) or ""), list[i].right, 1, 1, 1, 1, 0.82, 0)
     end
     if #list > (count or 10) then GameTooltip:AddLine("and " .. #list - (count or 10) .. " more", 0.6, 0.6, 0.6) end
     local player = set.players[name]
@@ -305,7 +731,7 @@ local function PlayerTip(set, kind, name, count)
         GameTooltip:AddDoubleLine("Overhealing", string.format("%s  %.0f%%", Short(player.healing.over),
             player.healing.over / (player.healing.over + player.healing.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
     end
-    if player and player.deaths > 0 then GameTooltip:AddLine(player.deaths == 1 and "Died once" or "Died " .. player.deaths .. " times", 1, 0.4, 0.4) end
+    if player and player.deaths > 0 and kind ~= "deaths" then GameTooltip:AddLine(player.deaths == 1 and "Died once" or "Died " .. player.deaths .. " times", 1, 0.4, 0.4) end
 end
 
 ---------------------------------------------------------------------------
@@ -325,24 +751,28 @@ local function Send(lines)
 end
 
 local function Report(set, kind)
-    local list, sum = Ranking(set, kind)
+    local list, sum = Rank(set, kind)
     if sum == 0 then
         Print("nothing to report yet.")
         return
     end
-    local lines = { string.format("%s: %s (%s), %s, %d per second", TITLES[kind], SetTitle(set), Clock(Length(set)), Short(sum), sum / Length(set)) }
-    for i = 1, math.min(db.lines, #list) do
-        lines[#lines + 1] = string.format("%d. %s  %s  (%d per second, %.0f%%)", i, list[i].name, Short(list[i].total), list[i].rate, list[i].share * 100)
-    end
+    local head = kind == "bests" and TITLES[kind] or string.format("%s: %s (%s)", TITLES[kind], SetTitle(set), Clock(Length(set)))
+    if not SINGLE[kind] and kind ~= "bests" then head = head .. string.format(", %s, %d per second", Short(sum), sum / Length(set)) end
+    local lines = { head }
+    for i = 1, math.min(db.lines, #list) do lines[#lines + 1] = string.format("%d. %s  %s", i, list[i].name, list[i].report) end
     Send(lines)
 end
 
 local function ReportPlayer(set, kind, name)
-    local list = Spells(set, kind, name)
+    local list = Details(set, kind, name)
     if #list == 0 then return end
-    local lines = { string.format("%s's %s: %s (%s)", name, string.lower(TITLES[kind]), SetTitle(set), Clock(Length(set))) }
-    for i = 1, math.min(db.lines, #list) do
-        lines[#lines + 1] = string.format("%d. %s  %s  (%.0f%%)", i, list[i].spell, Short(list[i].total), list[i].share * 100)
+    local head = kind == "bests" and name or string.format("%s's %s: %s (%s)", name, string.lower(TITLES[kind]), SetTitle(set), Clock(Length(set)))
+    if name == THROUGH then head = "Casts that got through: " .. SetTitle(set) end
+    local lines = { head }
+    for i = 1, math.min(db.lines + (kind == "deaths" and 1 or 0), #list) do
+        -- Chat refuses some color codes, so reports are plain.
+        local right = string.gsub(string.gsub(list[i].right, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")
+        lines[#lines + 1] = (list[i].entry and i .. ". " or "") .. list[i].spell .. (right ~= "" and "  " .. (list[i].entry and list[i].share and string.format("%s  (%.0f%%)", Short(list[i].total), list[i].share * 100) or right) or "")
     end
     Send(lines)
 end
@@ -359,10 +789,10 @@ end
 local function DrawMeter()
     if not meter:IsShown() then return end
     local set = MeterSet()
-    local list, sum = Ranking(set, db.kind)
+    local list, sum = Rank(set, db.kind)
     meter.title:SetText(set and SetTitle(set) .. Color("9d9d9d", "  " .. Clock(Length(set))) or "No fight yet")
-    meter.total:SetText(sum > 0 and Short(sum / Length(set)) .. "/s" or "")
-    meter.kind.label:SetText(TITLES[db.kind])
+    meter.total:SetText(sum > 0 and not SINGLE[db.kind] and db.kind ~= "bests" and Short(sum / Length(set)) .. "/s" or "")
+    meter.kind.label:SetText(db.kind == "interrupts" and "Interrupts" or db.kind == "bests" and "Bests" or TITLES[db.kind])
     meter.view.label:SetText(db.view == "instance" and "Instance" or "Fight")
     if meter.offset >= #list then meter.offset = 0 end
     for i, row in ipairs(meter.rows) do
@@ -373,9 +803,9 @@ local function DrawMeter()
             local r, g, b = ClassColor(entry.class)
             row:SetStatusBarColor(r * 0.75, g * 0.75, b * 0.75)
             row:SetMinMaxValues(0, math.max(1, list[1].total))
-            row:SetValue(entry.total)
+            row:SetValue(math.max(0, entry.total))
             row.name:SetText(meter.offset + i .. ". " .. entry.name)
-            row.amount:SetText(string.format("%s  (%s, %.0f%%)", Short(entry.total), Short(entry.rate), entry.share * 100))
+            row.amount:SetText(entry.right)
         end
     end
 end
@@ -462,9 +892,9 @@ local function CreateMeter()
     local function Button(onClick) return UI.Button(meter, 50, 18, "", onClick) end
     meter.kind = Button(function(_, mouse)
         local now = 1
-        for i, kind in ipairs(KINDS) do if kind == db.kind then now = i end end
+        for i, kind in ipairs(CYCLE) do if kind == db.kind then now = i end end
         db.both = false
-        db.kind = KINDS[(now - 1 + (mouse == "RightButton" and 2 or 1)) % 3 + 1]
+        db.kind = CYCLE[(now - 1 + (mouse == "RightButton" and #CYCLE - 1 or 1)) % #CYCLE + 1]
         Refresh()
     end)
     meter.view = Button(function()
@@ -485,7 +915,8 @@ end
 
 local GRAPH = { left = 252, top = -64, width = 574, height = 150 }
 local shownSet, shownName       -- what the window shows; no name means everyone
-local fightList, playerList, spellList, graph, kindButtons, viewButton, barsButton, bothButton
+local graphName                 -- the same name if it is a player, who can have a graph
+local moreList, fightList, playerList, spellList, graph, kindButtons, viewButton, barsButton, bothButton
 
 -- The names that get a color, the most first. Everything else is added up as "Others".
 local function TopNames(totals)
@@ -503,6 +934,8 @@ end
 -- Bars of a fight: { from, to, parts = { name = amount }, total, seconds, deaths }.
 -- One bar covers as many seconds as it takes to fit the fight in 30 bars, or 60 fine ones.
 local function FightBars(set, kind, who)
+    local avoidable = kind == "avoidable"
+    if avoidable then kind = "taken" end
     local length, step = math.ceil(Length(set)), STEPS[#STEPS]
     for _, s in ipairs(STEPS) do
         if length / s <= (db.fine and MAX_BARS or WIDE_BARS) then
@@ -518,6 +951,7 @@ local function FightBars(set, kind, who)
     for name, player in pairs(set.players) do
         if not who or name == who then
             for spell, entry in pairs(player[kind].spells) do
+                if avoidable and not account.avoid[Attack(spell)] then entry = { total = 0 } end
                 local key = who and spell or name
                 totals[key] = (totals[key] or 0) + entry.total
                 for second, amount in pairs(entry.times or {}) do
@@ -537,13 +971,15 @@ end
 
 -- An instance has one bar for every fight.
 local function InstanceBars(set, kind, who)
+    if kind == "avoidable" then kind = "taken" end      -- its fights only keep totals
     local bars, totals = {}, {}
     for i, source in ipairs(set.bars or {}) do
         local bar = { name = source.name, boss = source.boss, killed = source.killed, parts = {}, total = 0, seconds = source.length, deaths = {}, count = source.deaths }
         for name, player in pairs(source.players) do
             if not who or name == who then
-                bar.parts[name], bar.total = player[kind], bar.total + player[kind]
-                totals[name] = (totals[name] or 0) + player[kind]
+                local amount = player[kind] or 0
+                bar.parts[name], bar.total = amount, bar.total + amount
+                totals[name] = (totals[name] or 0) + amount
             end
         end
         bars[i] = bar
@@ -611,8 +1047,8 @@ end
 local function DrawBoth()
     local whole = shownSet.bars ~= nil
     local Bars = whole and InstanceBars or FightBars
-    local bars, _, step = Bars(shownSet, "damage", shownName)
-    local taken, most = Bars(shownSet, "taken", shownName), 0
+    local bars, _, step = Bars(shownSet, "damage", graphName)
+    local taken, most = Bars(shownSet, "taken", graphName), 0
     for i, bar in ipairs(bars) do
         bar.taken = taken[i]
         most = math.max(most, bar.total / math.max(1, bar.seconds), taken[i].total / math.max(1, bar.seconds))
@@ -637,7 +1073,7 @@ local function DrawBoth()
     graph.middle:SetText(most > 0 and "0" or "")
     graph.low:SetText(most > 0 and Short(top) .. "/s" or "")
     graph.none:SetText(most > 0 and "" or "Nothing here yet")
-    DrawLabels(bars, wide, whole, step, { "Damage done", "Damage taken" }, (shownName or "Everyone") .. ", damage done and taken")
+    DrawLabels(bars, wide, whole, step, { "Damage done", "Damage taken" }, (graphName or "Everyone") .. ", damage done and taken")
 end
 
 local function DrawGraph()
@@ -647,7 +1083,9 @@ local function DrawGraph()
     end
     graph.low:SetText("")
     local whole = shownSet.bars ~= nil
-    local bars, totals, step = (whole and InstanceBars or FightBars)(shownSet, db.kind, shownName)
+    local kind = GRAPH_KIND[db.kind] or db.kind
+    if whole and kind == "avoidable" then kind = "taken" end
+    local bars, totals, step = (whole and InstanceBars or FightBars)(shownSet, kind, graphName)
     local names, colored = TopNames(totals)
     local most, used = 0, 0
     for _, bar in ipairs(bars) do most = math.max(most, bar.total / math.max(1, bar.seconds)) end
@@ -674,9 +1112,12 @@ local function DrawGraph()
     graph.middle:SetText(most > 0 and Short(top / 2) or "")
     graph.none:SetText(most > 0 and "" or "Nothing here yet")
     local keys = {}
-    for rank = 1, math.min(TOP, #names) do keys[rank] = names[rank] end
+    for rank = 1, math.min(TOP, #names) do
+        -- The enemy's name would leave no room for the attack.
+        keys[rank] = graphName and (kind == "taken" or kind == "avoidable") and Attack(names[rank]) or names[rank]
+    end
     if #names > TOP then keys[TOP + 1] = "Others" end
-    DrawLabels(bars, wide, whole, step, keys, (shownName and shownName .. (whole and "" or ", by spell") or "Everyone") .. ", " .. string.lower(TITLES[db.kind]))
+    DrawLabels(bars, wide, whole, step, keys, (graphName and graphName .. (whole and "" or ", by spell") or "Everyone") .. ", " .. string.lower(TITLES[kind]))
     graph.names, graph.colored = names, colored
 end
 
@@ -704,13 +1145,29 @@ local function BarTip(bar)
         Total("Damage taken", bar.taken.total, TAKEN_COLOR)
         PartsTip(bar.taken, 4, { 1, 1, 1 })
     else
-        Total(TITLES[db.kind], bar.total, { 1, 0.82, 0 })
+        Total(TITLES[GRAPH_KIND[db.kind] or db.kind], bar.total, { 1, 0.82, 0 })
         PartsTip(bar, 8)
     end
     if bar.name then GameTooltip:AddLine("Lasted " .. Clock(bar.seconds), 0.6, 0.6, 0.6) end
     for _, name in ipairs(bar.deaths) do GameTooltip:AddLine(name .. " died", 1, 0.4, 0.4) end
     if (bar.count or 0) > 0 then GameTooltip:AddLine(bar.count .. (bar.count == 1 and " death" or " deaths"), 1, 0.4, 0.4) end
 end
+
+local HEADINGS = {
+    damage = function(name) return name .. "'s spells" end, taken = function(name) return "What hit " .. name end, healed = function(name) return "Who healed " .. name end,
+    avoidable = function(name) return "What " .. name .. " could have avoided" end, deaths = function(name) return "Before " .. name .. " died, latest first" end,
+    activity = function(name) return name .. "'s time" end, interrupts = function(name) return name == THROUGH and "Casts nobody stopped" or "What " .. name .. " stopped" end,
+    uptime = function(name) return name .. "'s effects" end, misses = function(name) return "How " .. name .. "'s attacks failed" end, bests = function(name) return name end,
+}
+local HINTS = {
+    taken = "Right-click an attack to mark it as avoidable.", avoidable = "Right-click an attack to unmark it.", interrupts = "Interrupts / dispels.",
+    deaths = "The health is the last your game knew of.", activity = "Each action counts as " .. ACTIVE .. " seconds, or until the cast is over.",
+    uptime = "Up on at least one target.", misses = "Missed: more hit helps. Dodged or parried: more expertise, or stand behind.",
+}
+local EMPTY = {
+    avoidable = "Nothing marked was taken. Open Taken and right-click an attack to mark it.", deaths = "Nobody died.", interrupts = "Nobody interrupted or dispelled.",
+    bests = "Kill a boss in an instance to set your first.",
+}
 
 local function DrawWindow(keep)
     if not window:IsShown() then return end
@@ -722,15 +1179,22 @@ local function DrawWindow(keep)
     local known = false
     for _, set in ipairs(sets) do known = known or set == shownSet end
     if not known then shownSet = fight or db.fights[1] or sets[1] or NewSet("No fight yet") end
-    if shownName and not shownSet.players[shownName] then shownName = nil end
+    local ranked = Rank(shownSet, db.kind)
+    local listed = shownName and shownSet.players[shownName] and db.kind ~= "bests"
+    for _, entry in ipairs(ranked) do listed = listed or entry.name == shownName end
+    if not listed then shownName = nil end
+    graphName = db.kind ~= "bests" and shownName and shownSet.players[shownName] and shownName or nil
     for kind, button in pairs(kindButtons) do UI.Mark(button, kind == db.kind and not db.both) end
     UI.Mark(bothButton, db.both)
+    moreList.Set(MORE, true)
     fightList.Set(sets, true)
-    playerList.Set((Ranking(shownSet, db.kind)), keep)
-    local name = shownName or playerList.entries[1] and playerList.entries[1].name
-    spellList.Set(name and Spells(shownSet, db.kind, name) or {}, keep)
-    window.spells:SetText(name and name .. "'s spells" or "Spells")
-    if db.kind == "taken" and name then window.spells:SetText("What hit " .. name) end
+    playerList.empty = EMPTY[db.kind] or "Nothing here yet"
+    playerList.Set(ranked, keep)
+    local name = shownName or ranked[1] and ranked[1].name
+    spellList.Set(name and Details(shownSet, db.kind, name) or {}, keep)
+    window.players:SetText(db.kind == "bests" and "Bosses" or TITLES[db.kind])
+    window.spells:SetText(name and (HEADINGS[db.kind] or HEADINGS.damage)(name) or "Details")
+    window.hint:SetText(#ranked == 0 and EMPTY[db.kind] or HINTS[db.kind] or "")
     UI.SetShown(viewButton, shownName)
     barsButton.label:SetText(db.fine and "Wider bars" or "Finer bars")
     UI.SetShown(barsButton, not shownSet.bars)
@@ -750,7 +1214,7 @@ end
 local function CreateWindow()
     window = UI.Window(840, 508, db)
     kindButtons = {}
-    for i, kind in ipairs(KINDS) do
+    for i, kind in ipairs({ "damage", "healing", "taken" }) do
         kindButtons[kind] = UI.PutButton(window, kind == "taken" and "Taken" or TITLES[kind], GRAPH.left - 40 + (i - 1) * 72, -30, 70, function()
             db.kind, db.both = kind, false
             Refresh()
@@ -772,7 +1236,7 @@ local function CreateWindow()
         if shownName then ReportPlayer(shownSet, db.kind, shownName) else Report(shownSet, db.kind) end
     end)
     UI.Text(window, "GameFontNormalSmall", 12, -36):SetText("Fights")
-    fightList = UI.List(window, { left = 12, top = -56, width = 184, rows = 25, height = 17, rightWidth = 42,
+    fightList = UI.List(window, { left = 12, top = -56, width = 184, rows = 15, height = 17, rightWidth = 42,
         selected = function(set) return set == shownSet end,
         draw = function(row, set)
             local name = SetTitle(set)
@@ -787,6 +1251,16 @@ local function CreateWindow()
             GameTooltip:SetText(SetTitle(set))
             GameTooltip:AddLine(date("%H:%M, %d %b", set.stamp), 1, 1, 1)
             if set.boss then GameTooltip:AddLine(set.killed and "Boss, killed" or "Boss, not killed", 1, 0.56, 0.25) end
+        end })
+
+    UI.Text(window, "GameFontNormalSmall", 12, -330):SetText("More measurements")
+    moreList = UI.List(window, { left = 12, top = -348, width = 184, rows = #MORE, height = 17, rightWidth = 5,
+        selected = function(id) return id == db.kind and not db.both end,
+        draw = function(row, id) row.name:SetText(TITLES[id]) end,
+        click = function(id)
+            db.kind, db.both = id, false
+            Refresh()
+            DrawWindow()
         end })
 
     UI.Panel(window, GRAPH.left - 40, GRAPH.top, GRAPH.width + 40, GRAPH.height + 46)
@@ -849,13 +1323,13 @@ local function CreateWindow()
         graph.keys[i] = key
     end
 
-    UI.Text(window, "GameFontNormalSmall", 212, -280):SetText("Players")
+    window.players = UI.Text(window, "GameFontNormalSmall", 212, -280, 250)
     playerList = UI.List(window, { left = 212, top = -298, width = 256, rows = 10, height = 17, rightWidth = 128,
         selected = function(entry) return entry.name == shownName end,
         draw = function(row, entry)
             row.name:SetText(entry.name)
-            row.name:SetTextColor(ClassColor(entry.class))
-            row.right:SetText(string.format("%s  (%s, %.0f%%)", Short(entry.total), Short(entry.rate), entry.share * 100))
+            if entry.class then row.name:SetTextColor(ClassColor(entry.class)) end
+            row.right:SetText(entry.right)
         end,
         click = function(entry)
             if IsShiftKeyDown() then
@@ -869,20 +1343,43 @@ local function CreateWindow()
     window.spells = UI.Text(window, "GameFontNormalSmall", 482, -280, 340)
     spellList = UI.List(window, { left = 482, top = -298, width = 344, rows = 10, height = 17, rightWidth = 100, aged = true,
         draw = function(row, entry)
-            row.name:SetText(entry.spell)
-            row.right:SetText(string.format("%s  %.0f%%", Short(entry.total), entry.share * 100))
+            local marked = (db.kind == "taken" or db.kind == "avoidable") and account.avoid[Attack(entry.spell)]
+            row.name:SetText(entry.heading and Color("ffd100", entry.spell) or marked and Color("ff9040", entry.spell) or entry.spell)
+            row.right:SetText(entry.right)
+        end,
+        click = function(entry, mouse)
+            if mouse ~= "RightButton" or db.kind ~= "taken" and db.kind ~= "avoidable" then return end
+            local attack = Attack(entry.spell)
+            account.avoid[attack] = not account.avoid[attack] or nil
+            Print(attack .. (account.avoid[attack] and " now counts as avoidable, in every fight." or " no longer counts as avoidable."))
+            Refresh()
         end,
         tip = function(row)
-            local entry = row.entry
             GameTooltip:SetText(row.spell)
-            GameTooltip:AddDoubleLine("Hits", entry.hits, 1, 1, 1, 1, 1, 1)
-            GameTooltip:AddDoubleLine("Average", Short(entry.total / entry.hits), 1, 1, 1, 1, 1, 1)
-            GameTooltip:AddDoubleLine("Largest", Short(entry.most), 1, 1, 1, 1, 1, 1)
-            GameTooltip:AddDoubleLine("Critical", string.format("%.0f%%", entry.crits / entry.hits * 100), 1, 1, 1, 1, 1, 1)
-            if entry.over > 0 then
-                GameTooltip:AddDoubleLine("Overhealing", string.format("%.0f%%", entry.over / (entry.over + entry.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
+            local function Line(label, value) GameTooltip:AddDoubleLine(label, value, 1, 1, 1, 1, 1, 1) end
+            local entry = row.entry
+            if entry then
+                Line("Hits", entry.hits)
+                Line("Average", Short(entry.total / entry.hits))
+                Line("Largest", Short(entry.most))
+                Line("Critical", string.format("%.0f%%", entry.crits / entry.hits * 100))
+                if entry.over > 0 then
+                    GameTooltip:AddDoubleLine("Overhealing", string.format("%.0f%%", entry.over / (entry.over + entry.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
+                end
+            elseif row.recap and row.recap.health then
+                Line("Health", string.format("about %.0f%%", row.recap.health * 100))
+            elseif row.effect then
+                Line("Times applied or renewed", row.effect.count)
+                GameTooltip:AddLine(row.effect.buff and "On you or your group" or "On enemies", 0.6, 0.6, 0.6)
+            elseif row.how then
+                GameTooltip:AddLine((row.how == "DODGE" or row.how == "PARRY") and "Expertise lowers this. Attacks from behind cannot be parried." or "Hit rating lowers this.", 0.6, 0.6, 0.6, true)
+            elseif row.best then
+                Line("Total", Short(row.best.total))
+                Line("Length", Clock(row.best.length))
+                Line("When", date("%d %b %Y", row.best.stamp))
             end
         end })
+    window.hint = UI.Text(window, "GameFontDisableSmall", 212, -482, 610)
     window:SetScript("OnShow", function() DrawWindow() end)
 end
 
@@ -963,6 +1460,16 @@ core:SetScript("OnEvent", function(_, event, ...)
         db = FightMeterDB
         for key, value in pairs(DEFAULTS) do if db[key] == nil then db[key] = value end end
         db.fights = db.fights or {}
+        if type(FightMeterAccountDB) ~= "table" then FightMeterAccountDB = {} end
+        account = FightMeterAccountDB
+        account.avoid, account.bests = account.avoid or {}, account.bests or {}
+        local sets = { db.instance or {}, db.world or {} }
+        for _, set in ipairs(db.fights) do sets[#sets + 1] = set end
+        for _, set in ipairs(sets) do
+            set.deaths, set.through = set.deaths or {}, set.through or {}
+            for _, death in ipairs(set.deaths) do death.log = death.log or {} end
+            for _, player in pairs(set.players or {}) do Fill(player) end
+        end
     elseif event == "PLAYER_LOGIN" then
         EnterPlace()
         ReadRoster()
@@ -1001,7 +1508,7 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         if window:IsShown() then window:Hide() else OpenWindow(MeterSet()) end
     elseif msg == "report" then
         Report(MeterSet(), db.kind)
-    elseif msg == "damage" or msg == "healing" or msg == "taken" then
+    elseif TITLES[msg] then
         db.kind, db.both = msg, false
         Refresh()
     elseif msg == "both" then
@@ -1024,5 +1531,6 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         window.Center()
     else
         Print("/meter  (show or hide) | graph | report | damage | healing | taken | both | fight | instance | lock | center | reset")
+        Print("/meter healed | avoidable | deaths | activity | interrupts | uptime | misses | bests")
     end
 end

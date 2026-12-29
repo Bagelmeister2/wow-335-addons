@@ -364,7 +364,8 @@ local function battle()
   INSTANCE_RESET_SUCCESS = "%s"; function date() return "20:00" end
   local busy = false
   math.randomseed(7); world("FightMeter", "MAGE"); function UnitAffectingCombat() return busy end; function IsInGuild() end; function IsInInstance() return true, "party" end; function GetInstanceInfo() return "Utgarde Keep", "party", 2 end; fire("PLAYER_ENTERING_WORLD"); SlashCmdList.FIGHTMETER("")
-  local function u(n, c, g) return { name = n, class = c, level = 80, guid = g, on = true } end
+  local function u(n, c, g) return { name = n, class = c, level = 80, guid = g, on = true, hp = 9000, hpm = 10000 } end
+  function UnitIsFeignDeath() end
   units.player = u("You", "MAGE", "P0"); units.party1 = u("Bob", "WARRIOR", "P1"); units.party2 = u("Ann", "PRIEST", "P2"); units.party3 = u("Eli", "ROGUE", "P3"); units.party4 = u("Dora", "DRUID", "P4"); function GetNumPartyMembers() return 4 end; fire("PARTY_MEMBERS_CHANGED")
   local function log(e, s, d, ...) fire("COMBAT_LOG_EVENT_UNFILTERED", 1, e, s.guid, s.name, 0x512, d.guid, d.name, d.flags or 0x512, ...) end
   local P = units
@@ -385,6 +386,18 @@ local function battle()
       end
       if math.random() < .3 then log("SPELL_DAMAGE", { guid = "x", name = name }, P.party1, 1, "Smash", 1, math.random(2000, 6000), 0, 1) end
       if math.random() < .25 then local h = ({ "Flash Heal", "Renew", "Prayer of Mending", "Greater Heal" })[math.random(4)]; log("SPELL_HEAL", P.party2, P.party1, 1, h, 2, math.random(2500, 6500), math.random(0, 1500), 0, nil) end
+      if boss then
+        if t % 12 == 0 then log("SPELL_AURA_APPLIED", P.player, foe, 1, "Living Bomb", 4, "DEBUFF") elseif t % 12 == 10.5 then log("SPELL_AURA_REMOVED", P.player, foe, 1, "Living Bomb", 4, "DEBUFF") end
+        if t == 2 or t == 60 then log("SPELL_AURA_APPLIED", P.player, foe, 1, "Improved Scorch", 4, "DEBUFF") elseif t == 45 then log("SPELL_AURA_REMOVED", P.player, foe, 1, "Improved Scorch", 4, "DEBUFF") end
+        if t % 40 == 20 then log("SPELL_AURA_APPLIED", P.player, P.player, 1, "Combustion", 4, "BUFF") elseif t % 40 == 32 then log("SPELL_AURA_REMOVED", P.player, P.player, 1, "Combustion", 4, "BUFF") end
+        if t % 17 == 5 then log("SPELL_INTERRUPT", t % 2 == 1 and P.party3 or P.party1, foe, 1, "Kick", 1, 2, "Dreadful Roar", 1) end
+        if t % 45 == 11 then log("SPELL_DISPEL", P.party2, P.party1, 1, "Dispel Magic", 2, 3, "Woe Strike", 1) end
+        if t % 9 == 4 and not (dead and t > dead and t % 2 == 0) then log("SPELL_DAMAGE", { guid = "x", name = name }, t % 2 == 0 and P.party3 or P.party4, 1, "Dark Smash", 32, math.random(1800, 3400), 0, 32) end
+        if dead then units.party3.hp = math.max(400, 10000 - math.max(0, t - dead + 8) * 1150) end
+        if dead and t > dead - 8 and t < dead and t % 2 == 0 then log("SPELL_DAMAGE", { guid = "x", name = name }, P.party3, 1, t % 4 == 0 and "Dark Smash" or "Smash", 32, math.random(1900, 2600), 0, 32) end
+        if dead and t == dead - 5 then log("SPELL_HEAL", P.party2, P.party3, 1, "Flash Heal", 2, 2200, 0, 0, nil) end
+      end
+      if math.random() < .06 then log("SPELL_MISSED", P.party3, foe, 1, "Sinister Strike", 1, ({ "DODGE", "PARRY", "MISS" })[math.random(3)]) end
       if math.random() < .05 then log("SPELL_HEAL", P.party4, P.party1, 1, "Rejuvenation", 8, math.random(1000, 2500), 300, 0, nil) end
       if dead and t >= dead and t < dead + .5 then fire("COMBAT_LOG_EVENT_UNFILTERED", 1, "UNIT_DIED", nil, nil, 0, "P3", "Eli", 0x512) end
       now = now + .5; t = t + .5; if t % 5 == 0 then tick(.02) end
@@ -401,6 +414,15 @@ end
 function S.fightmeter_group() battle(); FightMeterDB.shown = false; SlashCmdList.FIGHTMETER("graph"); FightMeterFrame:Hide(); crop = {176, 60, 928, 606} end
 function S.fightmeter_player() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.name == "You" and f.entry.rate end) end
 function S.fightmeter_both() S.fightmeter_group(); SlashCmdList.FIGHTMETER("both"); FightMeterFrame:Hide(); press(function(f) return f.entry and vis(f) and f.entry.name == "Bob" and f.entry.rate end) end
+local function more(id, who)
+  S.fightmeter_group(); FightMeterAccountDB.avoid["Dark Smash"] = true; SlashCmdList.FIGHTMETER(id); FightMeterFrame:Hide()
+  if who then press(function(f) return f.entry and vis(f) and f.entry.name == who and f.entry.right end) end
+end
+function S.fightmeter_deaths() more("deaths", "Eli") end
+function S.fightmeter_uptime() more("uptime", "You") end
+function S.fightmeter_avoidable() more("avoidable") end
+function S.fightmeter_activity() more("activity") end
+function S.fightmeter_interrupts() more("interrupts") end
 function S.fightmeter_instance() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.bars end) end
 local function staffpanel()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
