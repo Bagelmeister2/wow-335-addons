@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: RepPlanner
+## Notes: What gives reputation with each faction, and how much is left. /rep
+## Version: 1.0.0
+## SavedVariables: RepPlannerDB
+
+Style.lua
+Window.lua
+Reputation.lua
+RepPlanner.lua

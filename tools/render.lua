@@ -82,7 +82,14 @@ function M:SetMinMaxValues(a, b) self.min, self.max = a, b end
 function M:GetWidth() local l,_,r = rect(self); return (r-l)/self:GetEffectiveScale() end
 function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiveScale() end
 -- scenes ---------------------------------------------------------
-local function load_(a) local shared = {}; for _, f in ipairs{"Style","Ticks"} do local part = loadfile(root.."/"..a.."/"..f..".lua"); if part then part(a, shared) end end; assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, shared); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
+local function load_(a)
+  local shared = {}
+  for l in io.lines(root .. "/" .. a .. "/" .. a .. ".toc") do
+    if l == "Style.lua" or l == "Window.lua" or l == "Ticks.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
+  end
+  fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2)
+  return shared
+end
 local kind, file, level, facing, speed, iname = "none", nil, 0, 0, 0, ""
 function GetMapInfo() return file end
 function GetCurrentMapDungeonLevel() return level end
@@ -284,6 +291,73 @@ function S.tempobars_ticks()
   fire("UNIT_SPELLCAST_CHANNEL_START", "player", "Blizzard", "Rank 9"); fire("UNIT_SPELLCAST_CHANNEL_START", "target", "Mind Flay", "Rank 9")
   tick(1.2); crop = {490, 450, 300, 140}
 end
+-- The addons built on Window.lua, with the pretend player and group from tests/kit.lua.
+local function world(name, class, level)
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus","Enable"} do M[m] = function() end end
+  function M:GetText() return self.text_ end; function M:Disable() self.off = true end; function M:GetScale() return self.scale end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  tooltip(480, -300, 250); GameTooltip:Hide(); CreateFrame("Frame", "ItemRefTooltip", UIParent)
+  local f = assert(io.open(root .. "/tests/kit.lua")); local kit = f:read("*a"); f:close()
+  assert(loadstring(assert(kit:match("%-%- units:.-\n(.-)%-%- helpers"))))()
+  assert(loadstring(assert(kit:match("\n(bit=.-)\nRAID"))))()
+  RANDOM_ROLL_RESULT = "%s rolls %d (%d-%d)"; function ChatEdit_InsertLink() end; function IsShiftKeyDown() end; IsControlKeyDown = IsShiftKeyDown; _G.party, _G.raid = 0, 0
+  local function c(r, g, b) return { r = r, g = g, b = b } end
+  RAID_CLASS_COLORS = { MAGE = c(.41,.8,.94), PRIEST = c(1,1,1), WARRIOR = c(.78,.61,.43), DRUID = c(1,.49,.04), ROGUE = c(1,.96,.41) }
+  CLASS_ICON_TCOORDS = {}; units.player.class, units.player.level = class or "WARRIOR", level or 80; WITH_DATA = true
+  local shared = load_(name); SlashCmdList[name:upper()](""); tick(.8); return shared
+end
+local function press(test, method) for _, f in ipairs(frames) do if test(f) then f.scripts.OnClick(f, "LeftButton") return f end end end
+local function rowOf(text) press(function(f) return f.entry and vis(f) and f.name and f.name.text_ and f.name.text_:find(text, 1, true) end) end
+function S.gearguide()
+  function GetTalentTabInfo(i) return "", "", ({ 5, 55, 11 })[i] end; function GetActiveTalentGroup() return 1 end; function GetItemStats() return {} end
+  local wear = { [1]=37135, [2]=37861, [3]=36971, [5]=37165, [6]=37194, [7]=37193, [8]=37666, [9]=37668, [10]=37409, [11]=37642, [12]=37151, [13]=37723, [14]=37390, [15]=43566, [16]=37401, [17]=44187, [18]=37191 }
+  world("GearGuide"); worn = wear; for i, id in pairs(wear) do items[id] = { name = "Your " .. ({ "helm", "necklace" })[i == 2 and 2 or 1] } end
+  function GetInventoryItemLink(_, i) return worn[i] and "|cff0070dd|Hitem:" .. worn[i] .. "|h[Your old gear]|h|r" end; SlashCmdList.GEARGUIDE(""); SlashCmdList.GEARGUIDE(""); tick(1); rowOf("Chest"); tick(.1); crop = {201, 56, 878, 610}
+end
+function S.itemgiver()
+  world("ItemGiver"); ItemGiverSearch:SetText("epic plate head"); SlashCmdList.ITEMGIVER("epic plate head"); press(function(f) return f.entry and type(f.entry) == "table" and vis(f) end); crop = {196, 72, 888, 578}
+end
+function S.playercard()
+  function CanInspect() return true end; function CheckInteractDistance() return true end; function NotifyInspect() end
+  world("PlayerCard"); units.target = { name = "Bob", class = "WARRIOR", race = "Dwarf", level = 72, hp = 9120, hpm = 11300, player = true, guild = "Sample Guild", worn = { [1] = 1, [5] = 2 }, on = true }
+  items[1] = { name = "a", level = 174 }; items[2] = { name = "b", level = 181 }
+  PlayerCardDB.history = { "Ann", "Cat" }; SlashCmdList.PLAYERCARD(""); SlashCmdList.PLAYERCARD("")
+  for _, l in ipairs{"Player Bob (guid: 12)", "Account: BOB (ID: 7), GMLevel: 0", "Latency: 48 ms", "Level: 72 (310500/1555500 XP (1245000 XP left))", "Race: Male Dwarf, Warrior", "Alive ?: Yes", "Money: 812g45s10c", "Map: Northrend, Zone: Howling Fjord", "Guild: Sample Guild (ID: 3)", "Played time: 9d 4h 12m", "Mails: 2 Read/5 Total"} do fire("CHAT_MSG_SYSTEM", l) end
+  crop = {286, 96, 708, 528}
+end
+function S.eventhost()
+  world("EventHost"); for _, n in ipairs{"Ann", "Bob", "Cat", "Dora", "Eli"} do EventHostDB.players[#EventHostDB.players + 1] = { name = n, picked = n ~= "Dora", winner = n == "Cat" } end
+  items[49623] = { name = "Shadowmourne" }; EventHostItem:SetText("49623"); EventHostItem.scripts.OnTextChanged(); EventHostGold:SetText("100"); EventHostText:SetText("Hide and seek starts in Stormwind!"); EventHostWindow.scripts.OnShow(); crop = {246, 76, 788, 568}
+  end
+function S.alttracker()
+  function GetContainerNumSlots() return 0 end; function GetMoney() return 48123456 end; function GetRealmName() return "Home" end; function UnitXP() return 0 end; function UnitXPMax() return 0 end; function GetXPExhaustion() end; function IsResting() end; function GetNumSkillLines() return 0 end; function GetSpellInfo() end
+  world("AltTracker"); local R = AltTrackerDB.realms.Home; local t = time()
+  R.Me.bags, R.Me.bank = {}, {}
+  R.Sample = { class = "PRIEST", race = "Human", level = 80, money = 91234567, seen = t - 7200, zone = "Dalaran", bank = {}, guild = "Sample Guild" }
+  R.Tester = { class = "ROGUE", race = "Gnome", level = 64, money = 3456789, seen = t - 86400 * 4, zone = "Shattrath City", bank = {}, xp = 220000, xpMax = 600000, rest = 100000, resting = true }
+  R.Banker = { class = "MAGE", race = "Human", level = 12, money = 512345600, seen = t - 86400, zone = "Stormwind City", xp = 2000, xpMax = 10000, rest = 0, resting = true }
+  SlashCmdList.ALTTRACKER(""); SlashCmdList.ALTTRACKER(""); crop = {206, 88, 868, 546}
+end
+function S.kickwatch()
+  function GetSpellInfo(i) return i == 6552 and "Pummel" or nil end; function GetSpellCooldown() return 0, 0, 1 end
+  world("KickWatch"); options[1]:Hide(); KickWatchDB.y = 0; SlashCmdList.KICKWATCH("center"); SlashCmdList.KICKWATCH("test"); tick(1.4); crop = {470, 150, 340, 104}
+end
+function S.pullcheck()
+  local sp = { [21562] = "Prayer of Fortitude", [20217] = "Kings", [1126] = "Mark", [35272] = "Well Fed", [27681] = "Prayer of Spirit" }; function GetSpellInfo(i) return sp[i] end; function GetInventoryItemDurability() return 90, 100 end; function SendAddonMessage() end
+  world("PullCheck"); function GetNumPartyMembers() return 4 end; local F, S_, K, W = { "Prayer of Fortitude", 21562 }, { "Prayer of Spirit", 27681 }, { "Mark", 1126 }, { "Well Fed", 1 }
+  local function u(n, c, b, x) local t = { name = n, class = c, level = 80, hp = 100, hpm = 100, mp = 100, mpm = 100, on = true, near = true, buffs = b }; for k, v in pairs(x or {}) do t[k] = v end return t end
+  units.player = u("You", "WARRIOR", { F, K, W }); units.party1 = u("Ann", "PRIEST", { F, S_, K, W }); units.party2 = u("Bob", "DRUID", { S_, K }, { mp = 52 }); units.party3 = u("Cat", "MAGE", { F, S_, K, W }, { near = false }); units.party4 = u("Eli", "ROGUE", { F, K, W })
+  fire("CHAT_MSG_ADDON", "PullCheck", "18", "PARTY", "Bob"); tick(1.2); crop = {361, 148, 558, 428}
+end
+function S.repplanner()
+  local list = { { "Argent Crusade", 7, 30500 }, { "Kirin Tor", 6, 12200 }, { "Knights of the Ebon Blade", 6, 9800 }, { "The Wyrmrest Accord", 7, 24100 }, { "The Kalu'ak", 5, 5200 }, { "Timbermaw Hold", 4, 900 }, { "Stormwind", 8, 42500 }, { "Ironforge", 7, 33000 }, { "The Sons of Hodir", 4, 0 }, { "Argent Dawn", 5, 4100 } }
+  function GetNumFactions() return #list end; function GetFactionInfo(i) local f = list[i]; return f[1], "", f[2], 0, 0, f[3] end; function GetQuestsCompleted() return {} end
+  world("RepPlanner"); fire("QUEST_QUERY_COMPLETE"); rowOf("Timbermaw"); crop = {206, 78, 868, 566}
+end
+function S.dungeonguide()
+  saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
+  world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
+end
 local function staffpanel()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
   function M:GetText() return self.text_ end
@@ -293,7 +367,6 @@ local function staffpanel()
   assert(loadfile(root .. "/StaffPanel/Commands.lua"))(); load_("StaffPanel"); SlashCmdList.STAFFPANEL("")
   crop = {260, 78, 760, 550}
 end
-local function press(test, method) for _, f in ipairs(frames) do if test(f) then f.scripts.OnClick(f, "LeftButton") return f end end end
 function S.staffpanel_buttons() staffpanel() end
 function S.staffpanel_commands()
   staffpanel()
@@ -525,7 +598,7 @@ for _, o in ipairs(list) do
   end
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
-    local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
+    local txt = o.text_:gsub("|H.-|h(.-)|h", "%1"):gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
     io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", (o.pts.LEFT and o.pts.RIGHT or o.w > 0) and not o.top and "overflow:hidden;" or "", o.outlined and "font-family:'Liberation Sans Narrow','Arial Narrow','Liberation Sans',Arial,sans-serif;font-weight:bold;letter-spacing:0;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
@@ -546,6 +619,7 @@ for _, o in ipairs(list) do
     elseif a:find("Parchment") then local c = o.vc or {1,1,1}; io.write('<div style="', st, "background:radial-gradient(ellipse at 30% 20%,", css(c[1]*.95, c[2]*.80, c[3]*.58), ",", css(c[1]*.62, c[2]*.48, c[3]*.32), ')"></div>\n')
     elseif a:find("Quickslot2") then local z = w * 36 / 66; io.write('<div style="left:', l + (w - z) / 2 - 2, 'px;top:', T + (h - z) / 2 - 2, 'px;width:', z + 4, 'px;height:', z + 4, 'px;border-radius:5px;box-shadow:inset 0 0 0 2px #7a756b,inset 0 0 0 3px #1a1814,0 0 0 1px #000"></div>\n')
     elseif a:find("ActionButton%-Border") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(circle,transparent 42%,rgba(255,205,80,.75) 50%,transparent 66%)"></div>\n')
+    elseif a:find("ReadyCheck") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 18px sans-serif;color:#40ff40">&#10003;</div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
     elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')

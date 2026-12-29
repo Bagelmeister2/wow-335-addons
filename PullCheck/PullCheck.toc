@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: PullCheck
+## Notes: Is your group ready for the boss? /pullcheck
+## Version: 1.0.0
+## SavedVariables: PullCheckDB
+
+Style.lua
+Window.lua
+Elixirs.lua
+PullCheck.lua

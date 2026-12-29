@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300).
+Twenty-six independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -21,11 +21,20 @@ Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300
 | QuestFinder | Where every quest starts, what it needs and where it ends | `/quests` |
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
+| GearGuide | Better gear for every slot, and where to get it | `/gear` |
+| DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
+| AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
+| RepPlanner | What gives reputation with each faction, and how much is left | `/rep` |
+| PullCheck | Missing buffs, food, durability and range before a boss | `/pullcheck` |
+| KickWatch | When to interrupt your focus or target | `/kw` |
+| ItemGiver | Find any item and give it to a player (GM) | `/give` |
+| PlayerCard | One player's details, with buttons to help them (GM) | `/card` |
+| EventHost | Gather, announce, roll and hand out prizes (GM) | `/host` |
 
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-18 of 18 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+27 of 27 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 <table>
 <tr>
@@ -45,23 +54,42 @@ Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300
 <td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
+<td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
+<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/repplanner.png" alt="RepPlanner: Reputation"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
-<td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
+<td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemgiver.png" alt="ItemGiver: Give items"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>PlayerCard</b>: One player<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/playercard.png" alt="PlayerCard: One player"></td>
+<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
 <td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 </table>
@@ -69,7 +97,7 @@ Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300
 
 ## Install
 
-Copy the seventeen addon folders into
+Copy the addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to open its window or options, or to list what it can do.
 
@@ -91,6 +119,12 @@ Type a command with no arguments to open its window or options, or to list what 
   QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
   fonts, and each has a page under Interface, AddOns. Their shared look is
   `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.
+
+- **GearGuide**'s stat weights are approximate; `/gear weight STAT NUMBER` changes them.
+  Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
+- **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
+  `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
+- The nine newest addons also share `tools/ui/Window.lua`.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).

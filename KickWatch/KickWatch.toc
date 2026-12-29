@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: KickWatch
+## Notes: Shows when to interrupt your focus or target. /kw
+## Version: 1.0.0
+## SavedVariables: KickWatchDB
+
+Style.lua
+Window.lua
+KickWatch.lua

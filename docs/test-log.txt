@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 07:13:44
+Date (UTC):   2026-12-29 08:16:26
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -21,8 +21,17 @@ PASS  RareFinder/RareFinder.lua    sha256 965c61a44d2fc931
 PASS  QuestFinder/QuestFinder.lua  sha256 8f209e1181a3c456
 PASS  PortFinder/PortFinder.lua    sha256 a29a89888e48cd59
 PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
+PASS  GearGuide/GearGuide.lua      sha256 c97912d800a399d6
+PASS  ItemGiver/ItemGiver.lua      sha256 c7b8ce306198e68f
+PASS  PlayerCard/PlayerCard.lua    sha256 787ec57c732717a9
+PASS  EventHost/EventHost.lua      sha256 1bda9f90e53aecda
+PASS  AltTracker/AltTracker.lua    sha256 f00494a9102e41cc
+PASS  KickWatch/KickWatch.lua      sha256 afcbb647f25e56bf
+PASS  PullCheck/PullCheck.lua      sha256 e43480823fca1408
+PASS  RepPlanner/RepPlanner.lua    sha256 02b157c3fcfd18e4
+PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 70 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 140 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -56,13 +65,13 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 60 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 65 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 48 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 33 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -76,13 +85,13 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 54 ms
+== PASS: LodeMap without pfQuest - 3 checks, 49 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 54 ms
+== PASS: DungeonPin - 16 checks, 77 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -102,7 +111,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 11 ms
+== PASS: ItemCode - 10 checks, 9 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -116,7 +125,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 37 ms
+== PASS: IDLens - 16 checks, 41 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -136,7 +145,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 16 ms
+== PASS: SpellCode - 18 checks, 7 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -158,7 +167,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 40 ms
+== PASS: ObjectCode - 19 checks, 62 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -181,7 +190,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 60 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 81 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -218,7 +227,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 83 ms
+== PASS: DungeonPin with server positions - 25 checks, 93 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -247,7 +256,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 67 ms
+== PASS: StaffPanel - 34 checks, 99 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -285,7 +294,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 2539 ms
+== PASS: CraftFinder - 37 checks, 3524 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -326,7 +335,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 62 ms
+== PASS: ReadyWatch on action bars - 26 checks, 71 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -356,13 +365,13 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 49 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 21 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 494 ms
+== PASS: LootLedger - 39 checks, 500 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -405,7 +414,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 860 ms
+== PASS: ShopFinder - 46 checks, 876 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -455,7 +464,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 262 ms
+== PASS: RareFinder - 34 checks, 358 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -493,7 +502,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 230 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 462 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -510,7 +519,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: QuestFinder - 48 checks, 851 ms
+== PASS: QuestFinder - 48 checks, 999 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -562,7 +571,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 106 ms
+== PASS: PortFinder - 49 checks, 211 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -615,7 +624,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 671 ms
+== PASS: EventBoard - 43 checks, 713 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -662,7 +671,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 41 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 95 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -698,9 +707,9 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 657 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 909 ms
    $ lua5.1 tests/style.lua
-   ok 1 all nine share one style file
+   ok 1 all eighteen share one style file
    ok 2 eight pages under Interface, AddOns
    ok 3 CraftFinder: stone border, title plate, close button, panels, search box, 1 red buttons
    ok 4 CraftFinder options page: 1 setting, open button
@@ -720,7 +729,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 48 ms
+== PASS: TempoBars channel ticks - 19 checks, 68 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -743,7 +752,7 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 42 ms
+== PASS: ReadyWatch look and options page - 14 checks, 51 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -761,4 +770,230 @@ PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
    ok 14 drag box in the game's style
    ALL PASS
 
-RESULT: PASS (633 checks passed, 0 failed, 17 of 17 files parse)
+== PASS: GearGuide - 24 checks, 2018 ms
+   $ lua5.1 tests/gearguide.lua
+   ok 1 opens with the spec that has most talents
+   ok 2 upgrades for the head, best first
+   ok 3 slot list names the best one
+   ok 4 small-group filter: no raids, no tokens, right side and class
+   ok 5 an empty slot shows new
+   ok 6 main hand opens
+   ok 7 says why hands cannot be compared with a two-hander
+   ok 8 source filter
+   ok 9 everything includes raids
+   ok 10 raids only
+   ok 11 spec button
+   ok 12 warriors see shields
+   ok 13 lists the weights
+   ok 14 own weight
+   ok 15 used
+   ok 16 reset
+   ok 17 unknown stat refused
+   ok 18 hover shows the item
+   ok 19 shift-click links it
+   ok 20 tooltip shows the gain
+   ok 21 nothing on what you wear
+   ok 22 all ten classes only get armor they can wear
+   ok 23 a level 30 hunter gets leather up to level 30
+   ok 24 looks ahead
+   ALL PASS
+
+== PASS: ItemGiver - 27 checks, 478 ms
+   $ lua5.1 tests/itemgiver.lua
+   ok 1 opens
+   ok 2 holds 39289 items
+   ok 3 every item is complete
+   ok 4 search by name
+   ok 5 search by ID
+   ok 6 even the first item in the list
+   ok 7 quality, type and slot words
+   ok 8 nothing found
+   ok 9 kinds
+   ok 10 give to me, by name so a target does not get it
+   ok 11 an NPC target is refused
+   ok 12 give to target
+   ok 13 taking back asks first
+   ok 14 and takes the same number
+   ok 15 only once
+   ok 16 give to group, without offline players
+   ok 17 mail
+   ok 18 a letter holds 12 stacks
+   ok 19 a name with quotes is refused
+   ok 20 bad numbers refused
+   ok 21 favorites
+   ok 22 removed
+   ok 23 recent, once
+   ok 24 quality filter
+   ok 25 hides white items
+   ok 26 /give with an item link
+   ok 27 link in chat
+   ALL PASS
+
+== PASS: PlayerCard - 20 checks, 87 ms
+   $ lua5.1 tests/playercard.lua
+   ok 1 opens for your target, asks the server and inspects
+   ok 2 level, guild, health and gear
+   ok 3 shows the server's answer without color codes
+   ok 4 email and IP address are left out
+   ok 5 later messages are ignored
+   ok 6 shown only when you ask for them
+   ok 7 buttons send the right commands
+   ok 8 disconnect asks first
+   ok 9 then does it
+   ok 10 the question expires
+   ok 11 level, 1 to 80 only
+   ok 12 gold
+   ok 13 teleport
+   ok 14 message
+   ok 15 target-only command refuses without the target
+   ok 16 others still work by name
+   ok 17 /card NAME, and recent players
+   ok 18 bad name refused
+   ok 19 recent players open again
+   ok 20 follow option
+   ALL PASS
+
+== PASS: EventHost - 23 checks, 104 ms
+   $ lua5.1 tests/eventhost.lua
+   ok 1 /host opens
+   ok 2 adds the group
+   ok 3 adds typed names once, refuses others
+   ok 4 bringing everyone asks first
+   ok 5 only for those checked
+   ok 6 revive
+   ok 7 countdown
+   ok 8 a long countdown says only 60, 30, 10 and 5 to 1
+   ok 9 stop
+   ok 10 roll-off: first roll counts, only 1-100
+   ok 11 ties
+   ok 12 random winner
+   ok 13 one, from those checked
+   ok 14 needs a prize
+   ok 15 shift-click fills the item
+   ok 16 prizes ask first
+   ok 17 item and gold by mail
+   ok 18 to everyone checked
+   ok 19 bad item refused
+   ok 20 whole server
+   ok 21 screen message
+   ok 22 shift-click removes
+   ok 23 clear asks first
+   ALL PASS
+
+== PASS: AltTracker - 16 checks, 52 ms
+   $ lua5.1 tests/alttracker.lua
+   ok 1 records bags and worn items; bank waits until you open it
+   ok 2 gold and professions
+   ok 3 lockouts, without expired ones
+   ok 4 bank read when open and kept after
+   ok 5 characters of this realm
+   ok 6 rested experience grows while away, 5% per 8 hours
+   ok 7 total gold
+   ok 8 items added up
+   ok 9 search
+   ok 10 professions tab
+   ok 11 lockouts tab hides past ones
+   ok 12 tooltip
+   ok 13 can be turned off
+   ok 14 never forgets the one you play
+   ok 15 forget asks first
+   ok 16 then forgets only that one
+   ALL PASS
+
+== PASS: KickWatch - 24 checks, 56 ms
+   $ lua5.1 tests/kickwatch.lua
+   ok 1 hidden at first
+   ok 2 does not take over the game's /kick
+   ok 3 focus cast: shows, says now, plays a sound
+   ok 4 one sound per cast
+   ok 5 gone when the cast ends
+   ok 6 locked cast: gray, silent
+   ok 7 changes when it unlocks
+   ok 8 counts down your cooldown
+   ok 9 until ready
+   ok 10 no sound when you cannot make it
+   ok 11 global cooldown is not counted
+   ok 12 channels
+   ok 13 ends by itself if the stop is missed
+   ok 14 friends are ignored
+   ok 15 target can be turned off
+   ok 16 and on
+   ok 17 announcing is off at first
+   ok 18 tells the group, only about yours
+   ok 19 test
+   ok 20 test ends
+   ok 21 unlock
+   ok 22 lock
+   ok 23 options page
+   ok 24 size slider
+   ALL PASS
+
+== PASS: PullCheck - 20 checks, 52 ms
+   $ lua5.1 tests/pullcheck.lua
+   ok 1 alone: durability, food, own buffs, and nothing you cannot get
+   ok 2 updates every second
+   ok 3 opens on a ready check and asks others
+   ok 4 offline
+   ok 5 health; group version of a buff counts
+   ok 6 range, buffs about to end, and no mana checks for warriors
+   ok 7 buffs the priest could give
+   ok 8 count
+   ok 9 durability from others
+   ok 10 answers with yours
+   ok 11 tells the group
+   ok 12 ready check button
+   ok 13 flask check
+   ok 14 flask found
+   ok 15 one elixir
+   ok 16 two elixirs are fine
+   ok 17 closes when the fight starts
+   ok 18 opens for a boss
+   ok 19 once per boss
+   ok 20 not for ordinary enemies
+   ALL PASS
+
+== PASS: RepPlanner - 18 checks, 110 ms
+   $ lua5.1 tests/repplanner.lua
+   ok 1 reads folded factions and folds them again
+   ok 2 others are listed as not met
+   ok 3 other side's factions are hidden
+   ok 4 standing and what is left
+   ok 5 kills needed
+   ok 6 one-time quests add up
+   ok 7 finished quests are left out
+   ok 8 server rate
+   ok 9 doubles the gain
+   ok 10 bad rate refused
+   ok 11 goal button
+   ok 12 goal reached
+   ok 13 tabard hint
+   ok 14 some enemies stop at Friendly
+   ok 15 and the list says so: Argent Dawn
+   ok 16 only met factions
+   ok 17 /rep NAME
+   ok 18 every line of data is complete
+   ALL PASS
+
+== PASS: DungeonGuide - 18 checks, 339 ms
+   $ lua5.1 tests/dungeonguide.lua
+   ok 1 opens at a dungeon for your level
+   ok 2 entrance, level and lockout
+   ok 3 bosses, and a mark for lockouts
+   ok 4 loot with chances
+   ok 5 quests
+   ok 6 marks finished quests
+   ok 7 and those you are on
+   ok 8 none from the other side
+   ok 9 raid
+   ok 10 difficulty
+   ok 11 switches
+   ok 12 and stays when you pick another boss
+   ok 13 heroic rules
+   ok 14 search finds items anywhere
+   ok 15 click opens the boss
+   ok 16 /dungeon NAME
+   ok 17 opens at the dungeon you are in
+   ok 18 all 74 places are complete
+   ALL PASS
+
+RESULT: PASS (823 checks passed, 0 failed, 26 of 26 files parse)

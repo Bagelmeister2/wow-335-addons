@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: PlayerCard
+## Notes: One player's details, with buttons to help them (GM). /card
+## Version: 1.0.0
+## SavedVariables: PlayerCardDB
+
+Style.lua
+Window.lua
+PlayerCard.lua

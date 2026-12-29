@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: AltTracker
+## Notes: Gold, items, professions and lockouts of all your characters. /alts
+## Version: 1.0.0
+## SavedVariables: AltTrackerDB
+
+Style.lua
+Window.lua
+AltTracker.lua

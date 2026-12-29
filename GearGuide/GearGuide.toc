@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: GearGuide
+## Notes: Better gear for every slot, and where to get it. /gear
+## Version: 1.0.0
+## SavedVariables: GearGuideDB
+## SavedVariablesPerCharacter: GearGuideCharDB
+
+Style.lua
+Window.lua
+Gear.lua
+GearGuide.lua

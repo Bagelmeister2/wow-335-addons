@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 18 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 27 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -52,6 +52,21 @@ quickest way to get it fixed.
 - [ ] **EventBoard**, save as `eventboard.jpg`
   - Do: Type `/events` and click an event.
   - Show: The event's details on the right.
+- [ ] **GearGuide**, save as `gearguide.jpg`
+  - Do: Type `/gear` and click a slot.
+  - Show: Upgrades with percentages. Check that the spec at the top left is yours.
+- [ ] **DungeonGuide**, save as `dungeonguide.jpg`
+  - Do: Type `/dungeon utgarde keep`.
+  - Show: Entry rules, bosses and loot.
+- [ ] **AltTracker**, save as `alttracker.jpg`
+  - Do: Log in to two characters once, then type `/alts`.
+  - Show: Both characters and the gold total.
+- [ ] **RepPlanner**, save as `repplanner.jpg`
+  - Do: Type `/rep` and click a faction.
+  - Show: Your standing and what gives reputation.
+- [ ] **KickWatch**, save as `kickwatch.jpg`
+  - Do: Type `/kw test`.
+  - Show: The bar in the middle of the screen.
 
 ## In a city or out in the world
 
@@ -82,9 +97,21 @@ quickest way to get it fixed.
 - [ ] **ObjectCode**, save as `objectcode.jpg`
   - Do: Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute.
   - Show: The Object ID line.
+- [ ] **ItemGiver**, save as `itemgiver.jpg`
+  - Do: Type `/give epic plate head` and click an item.
+  - Show: The item and the give buttons on the right.
+- [ ] **PlayerCard**, save as `playercard.jpg`
+  - Do: Target a player and type `/card`.
+  - Show: The server's answer. No email or IP address should be in it.
+- [ ] **EventHost**, save as `eventhost.jpg`
+  - Do: Type `/host` and add a few names.
+  - Show: The list and the buttons.
 
 ## Needs some preparation
 
+- [ ] **PullCheck**, save as `pullcheck.jpg`
+  - Do: Join a group and type `/pullcheck`.
+  - Show: Everyone with what they are missing.
 - [ ] **LodeMap**, save as `lodemap.jpg`
   - Do: Mine a few veins first, or install pfQuest. Then open the map of that zone.
   - Show: Ore dots and the legend.

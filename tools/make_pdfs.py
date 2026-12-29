@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -366,6 +366,183 @@ DOCS = {
     "The schedule matches AzerothCore as of 28 December 2026. Older versions used fixed dates, which can differ."],
   tests=pick(event, *range(1, 44))),
 }
+
+DOCS['GearGuide'] = dict(
+  lead='Better gear for every slot, and where to get it.',
+  shots=[('gearguide', 'Upgrades for one slot. Icons are placeholders.')],
+  features=[
+    ('Upgrades by slot', 'The best 100 items for each slot, with how much better they are than yours.'),
+    ('Where to get it', 'The boss, vendor, quest or recipe.'),
+    ('Small group filter', 'Leaves out raids and token vendors. Seven other filters.'),
+    ('Your spec', 'Found from your talents; one click changes it.'),
+    ('Tooltips', 'Shows the gain on any item you point at.'),
+    ('Your weights', 'Change how much each stat counts.')],
+  how='Score = sum of (stat &times; weight) &divide; 100. A socket counts as a typical gem.',
+  commands=[
+    ('/gear', 'Open the window'),
+    ('/gear weights', 'List the weights'),
+    ('/gear weight STAT NUMBER', 'Change one, for example /gear weight hit 80'),
+    ('/gear weights reset', 'Back to the originals'),
+    ('/gear tips', 'Turn the tooltip line on or off')],
+  limits=[
+    'The weights are approximate and written from memory of common guides.',
+    'Hit, expertise and defense are not capped: an item can look better than it is once you have enough.',
+    'Set bonuses, procs, gems, enchants and use effects are not counted, so trinkets are the least reliable.',
+    'Items with random stats and heirlooms are not listed.'],
+  tests=list(t_gearguide.values()))
+DOCS['ItemGiver'] = dict(
+  lead='Find any of 39,289 items and give it to a player.',
+  shots=[('itemgiver', 'A search, with one item picked. Icons are placeholders.')],
+  features=[
+    ('Search', 'By name, type, slot, quality or ID, for example epic plate head.'),
+    ('Give', 'To yourself, your target or your whole group.'),
+    ('Mail', 'Also works for players who are offline.'),
+    ('Take back', 'Removes the last gift again, after a second click.'),
+    ('Favorites and recent', 'Keeps what you give often.')],
+  how='Sends .additem NAME ID COUNT or .send items. The name is always included, so an item never goes to the wrong target.',
+  commands=[
+    ('/give', 'Open the window'),
+    ('/give WORDS or ITEM', 'Search, or open a shift-clicked item'),
+    ('/give center', 'Center the window')],
+  limits=[
+    'Needs a GM account.',
+    'Items added directly need the player online with bag space. Mail does not.'],
+  tests=list(t_itemgiver.values()))
+DOCS['PlayerCard'] = dict(
+  lead="One player's details, with buttons to help them.",
+  shots=[('playercard', 'A made-up player.')],
+  features=[
+    ('Card', 'Level, race, class, guild, health and average item level.'),
+    ("Server's answer", 'Shows what .pinfo says. Email and IP address are left out unless you turn them on.'),
+    ('Buttons', 'Go to, bring, send back, revive, repair, freeze, end combat, reset talents and more.'),
+    ('Fields', 'Set level, mail gold, teleport and message.'),
+    ('Second click', 'For level, gold, talents and disconnecting.')],
+  how='Reads the system messages that follow .pinfo for 3 seconds.',
+  commands=[
+    ('/card', 'Open for your target'),
+    ('/card NAME', 'Open by name'),
+    ('/card follow', 'Follow whoever you target'),
+    ('/card private', 'Show or hide email and IP address')],
+  limits=[
+    'Needs a GM account.',
+    'Clear cooldowns works only on your target.',
+    'Freeze acts on a creature instead if you have one targeted.'],
+  tests=list(t_playercard.values()))
+DOCS['EventHost'] = dict(
+  lead='Run a small event: gather, announce, roll and hand out prizes.',
+  shots=[('eventhost', 'A made-up event.')],
+  features=[
+    ('Player list', 'Add your group or type names, and check who takes part.'),
+    ('Everyone at once', 'Bring, send back, revive, repair, freeze, unfreeze.'),
+    ('Talk', 'To the whole server, the middle of the screen or your group.'),
+    ('Countdowns', 'From 5, 10, 30 or 60.'),
+    ('Winners', 'A /roll contest or a random pick.'),
+    ('Prizes', 'Items and gold by mail, after a second click.')],
+  how="Commands go out 0.35 seconds apart so the server's chat limit is not hit. Stop everything cancels those still waiting.",
+  commands=[
+    ('/host', 'Open the window'),
+    ('/host stop', 'Stop countdowns, rolls and waiting commands')],
+  limits=[
+    'Needs a GM account.',
+    'Freeze acts on a creature instead if you have one targeted.'],
+  tests=list(t_eventhost.values()))
+DOCS['AltTracker'] = dict(
+  lead='Gold, items, professions and lockouts of all your characters.',
+  shots=[('alttracker', 'Made-up characters.')],
+  features=[
+    ('Characters', 'Level, place, gold and rested experience, with a total.'),
+    ('Items', 'Everything you own, searchable.'),
+    ('Tooltips', 'Who has an item, in bags, bank or worn.'),
+    ('Professions', 'Skill of every character.'),
+    ('Lockouts', 'Saved dungeons and raids, with the time left.')],
+  how='Each character is recorded while you play it. Rested experience since then is worked out: 5% of a level per 8 hours in an inn or city, a quarter of that elsewhere.',
+  commands=[
+    ('/alts', 'Open the window'),
+    ('/alts WORDS', 'Find an item'),
+    ('/alts forget NAME', 'Remove a character'),
+    ('/alts tips', 'Turn tooltip lines on or off')],
+  limits=[
+    'Log in to each character once, and open its bank once.',
+    'Mail, auctions and guild banks are not included.',
+    'Altoholic does similar things and more, so you may not need both.'],
+  tests=list(t_alttracker.values()))
+DOCS['KickWatch'] = dict(
+  lead='Shows when to interrupt your focus or target.',
+  shots=[('kickwatch', 'A test cast.')],
+  features=[
+    ('Large cast bar', 'For your focus, or your target if your focus is not casting.'),
+    ('Colors', 'Green: now. Orange: your interrupt is not ready. Gray: cannot be interrupted.'),
+    ('Your cooldown', 'Counts down to your interrupt.'),
+    ('Sound', 'Once per cast you can stop in time.'),
+    ('Group message', 'Optional: says what you interrupted.')],
+  how="Uses the interrupts your class knows, including the felhunter's Spell Lock.",
+  commands=[
+    ('/kw', 'Open the options page'),
+    ('/kw test', 'Show a sample'),
+    ('/kw unlock, lock', 'Move the bar'),
+    ('/kw target, sound, announce', 'Turn each on or off')],
+  limits=[
+    'An addon cannot cast for you. Use a macro such as /cast [@focus] Pummel.',
+    'Stuns are offered for druids and paladins, but bosses are immune to them.'],
+  tests=list(t_kickwatch.values()))
+DOCS['PullCheck'] = dict(
+  lead='Is your group ready for the boss?',
+  shots=[('pullcheck', 'A made-up group.')],
+  features=[
+    ('Problems first', 'Dead, offline, far away, low health or mana, missing buffs.'),
+    ('Fair', 'Only misses buffs someone in the group can cast.'),
+    ('Food and flasks', 'Food on, flasks off at first.'),
+    ('Durability', 'Yours, and that of others who have PullCheck.'),
+    ('Opens by itself', 'On a ready check, or when you target a boss. Closes when the fight starts.'),
+    ('Tell the group', 'Posts the problems to the group.')],
+  how='Buffs count whichever version was cast, single or group.',
+  commands=[
+    ('/pullcheck', 'Open or close'),
+    ('/pullcheck food, flask', 'Turn each check on or off'),
+    ('/pullcheck auto, boss', 'Turn opening by itself on or off'),
+    ('/pullcheck tell', 'Post the problems')],
+  limits=[
+    'Warrior shouts and paladin auras are not checked.'],
+  tests=list(t_pullcheck.values()))
+DOCS['RepPlanner'] = dict(
+  lead='What gives reputation with each faction, and how much is left.',
+  shots=[('repplanner', 'Made-up standings.')],
+  features=[
+    ('Standing', 'Every faction, with your progress.'),
+    ('Goal', 'Friendly, Honored, Revered or Exalted.'),
+    ('Enemies', 'How many kills you need, and where killing stops helping.'),
+    ('Quests', 'Dailies and repeatables with a count, and one-time quests you have not done.'),
+    ("Your server's rate", 'Set it on the options page.')],
+  how='Kills or quests needed = reputation left &divide; reputation each, rounded up. Humans get 10% more.',
+  commands=[
+    ('/rep', 'Open the window'),
+    ('/rep NAME', 'Find a faction'),
+    ('/rep rate NUMBER', "Your server's reputation rate"),
+    ('/rep known', 'List only factions you have met')],
+  limits=[
+    'Low-level enemies and quests give less than shown.',
+    "Reputation shared between a side's cities is not counted.",
+    'English clients only, because factions are matched by name.'],
+  tests=list(t_repplanner.values()))
+DOCS['DungeonGuide'] = dict(
+  lead='Bosses, loot, quests, entry rules and lockouts of every dungeon and raid.',
+  shots=[('dungeonguide', 'One dungeon. Icons are placeholders.')],
+  features=[
+    ('74 places', 'From Ragefire Chasm to the Ruby Sanctum.'),
+    ('Entry rules', 'Entrance, level, item level, and quests or keys needed.'),
+    ('Loot', 'Green and better gear for each boss and difficulty, with chances.'),
+    ('Quests', 'For your side, marked if done or in your log.'),
+    ('Lockouts', 'Marks places you are saved to, with the time left.'),
+    ('Opens where you are', 'Shows the dungeon you are in.')],
+  how='Built from the same AzerothCore data as LootLedger and QuestFinder. Click a quest to open it in QuestFinder.',
+  commands=[
+    ('/dungeon', 'Open the window'),
+    ('/dungeon NAME', 'Open a place, or search'),
+    ('/dungeon center', 'Center the window')],
+  limits=[
+    'No boss tactics.',
+    'Recipes, mounts and other non-gear loot are in LootLedger.'],
+  tests=list(t_dungeonguide.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

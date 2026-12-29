@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: ItemGiver
+## Notes: Find any item and give it to a player (GM). /give
+## Version: 1.0.0
+## SavedVariables: ItemGiverDB
+
+Style.lua
+Window.lua
+Items.lua
+ItemGiver.lua

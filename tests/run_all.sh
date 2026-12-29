@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.." || exit 1
 root=$PWD; tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 log=docs/test-log.txt; fail=0
 names=("TempoBars, MapReadout, ReadyWatch (mage)" "TempoBars, ReadyWatch (death knight runes)" \
-       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode" "DungeonPin with Atlas-format sample data" "DungeonPin without Atlas" "DungeonPin with server positions" "StaffPanel" "CraftFinder" "ReadyWatch on action bars" "ReadyWatch on action bars (death knight runes)" "LootLedger" "ShopFinder" "RareFinder" "RareFinder map pins (made-up map file)" "QuestFinder" "PortFinder" "EventBoard" "TempoBars 2: look and options page" "WoW look and options pages of the addon windows" "TempoBars channel ticks" "ReadyWatch look and options page")
+       "LodeMap with pfQuest-format sample data" "LodeMap without pfQuest" "DungeonPin" "ItemCode" "IDLens" "SpellCode" "ObjectCode" "DungeonPin with Atlas-format sample data" "DungeonPin without Atlas" "DungeonPin with server positions" "StaffPanel" "CraftFinder" "ReadyWatch on action bars" "ReadyWatch on action bars (death knight runes)" "LootLedger" "ShopFinder" "RareFinder" "RareFinder map pins (made-up map file)" "QuestFinder" "PortFinder" "EventBoard" "TempoBars 2: look and options page" "WoW look and options pages of the addon windows" "TempoBars channel ticks" "ReadyWatch look and options page" "GearGuide" "ItemGiver" "PlayerCard" "EventHost" "AltTracker" "KickWatch" "PullCheck" "RepPlanner" "DungeonGuide")
 cmds=("lua5.1 tests/run.lua" "CLASS=DEATHKNIGHT lua5.1 tests/run.lua" "lua5.1 tests/lodemap.lua" \
-      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua" "lua5.1 tests/dungeonpin_atlas.lua" "ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua" "lua5.1 tests/dungeonpin_server.lua" "lua5.1 tests/staffpanel.lua" "lua5.1 tests/craftfinder.lua" "lua5.1 tests/readywatch_bars.lua" "CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua" "lua5.1 tests/lootledger.lua" "lua5.1 tests/shopfinder.lua" "lua5.1 tests/rarefinder.lua" "python3 tests/test_rare_maps.py" "lua5.1 tests/questfinder.lua" "lua5.1 tests/portfinder.lua" "lua5.1 tests/eventboard.lua" "lua5.1 tests/tempobars.lua" "lua5.1 tests/style.lua" "lua5.1 tests/ticks.lua" "lua5.1 tests/readywatch_options.lua")
+      "PF=0 lua5.1 tests/lodemap.lua" "lua5.1 tests/dungeonpin.lua" "lua5.1 tests/itemcode.lua" "lua5.1 tests/idlens.lua" "lua5.1 tests/spellcode.lua" "lua5.1 tests/objectcode.lua" "lua5.1 tests/dungeonpin_atlas.lua" "ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua" "lua5.1 tests/dungeonpin_server.lua" "lua5.1 tests/staffpanel.lua" "lua5.1 tests/craftfinder.lua" "lua5.1 tests/readywatch_bars.lua" "CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua" "lua5.1 tests/lootledger.lua" "lua5.1 tests/shopfinder.lua" "lua5.1 tests/rarefinder.lua" "python3 tests/test_rare_maps.py" "lua5.1 tests/questfinder.lua" "lua5.1 tests/portfinder.lua" "lua5.1 tests/eventboard.lua" "lua5.1 tests/tempobars.lua" "lua5.1 tests/style.lua" "lua5.1 tests/ticks.lua" "lua5.1 tests/readywatch_options.lua" "lua5.1 tests/gearguide.lua" "lua5.1 tests/itemgiver.lua" "lua5.1 tests/playercard.lua" "lua5.1 tests/eventhost.lua" "lua5.1 tests/alttracker.lua" "lua5.1 tests/kickwatch.lua" "lua5.1 tests/pullcheck.lua" "lua5.1 tests/repplanner.lua" "lua5.1 tests/dungeonguide.lua")
 for i in "${!cmds[@]}"; do
   ( s=$(date +%s%N); eval "${cmds[$i]} \"$root\"" >"$tmp/$i.out" 2>&1; echo $? >"$tmp/$i.rc"
     echo $(( ($(date +%s%N) - s) / 1000000 )) >"$tmp/$i.ms" ) &
@@ -17,7 +17,7 @@ done; wait
   echo "Interpreter:  $(lua5.1 -v 2>&1)"
   echo "Environment:  simulated client (tests/mock.lua). NOT run in the WoW client."
   echo; echo "== Syntax (luac5.1 -p) and file checksums"
-  for a in TempoBars MapReadout ReadyWatch LodeMap DungeonPin ItemCode IDLens SpellCode ObjectCode StaffPanel CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard; do
+  for a in TempoBars MapReadout ReadyWatch LodeMap DungeonPin ItemCode IDLens SpellCode ObjectCode StaffPanel CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard GearGuide ItemGiver PlayerCard EventHost AltTracker KickWatch PullCheck RepPlanner DungeonGuide; do
     if luac5.1 -p $a/*.lua 2>&1; then r=PASS; else r=FAIL; echo 1 >"$tmp/bad"; fi
     printf '%-5s %-28s sha256 %.16s\n' $r "$a/$a.lua" "$(sha256sum <$a/$a.lua)"
   done
@@ -28,6 +28,6 @@ done; wait
     echo; echo "== $r: ${names[$i]} - $n checks, $(cat "$tmp/$i.ms") ms"
     echo "   \$ ${cmds[$i]}"; sed 's/^/   /' "$tmp/$i.out"
   done
-  echo; if [ -f "$tmp/bad" ]; then echo "RESULT: FAIL ($total checks passed)"; else echo "RESULT: PASS ($total checks passed, 0 failed, 17 of 17 files parse)"; fi
+  echo; if [ -f "$tmp/bad" ]; then echo "RESULT: FAIL ($total checks passed)"; else echo "RESULT: PASS ($total checks passed, 0 failed, 26 of 26 files parse)"; fi
 } >$log
 cat $log; [ ! -f "$tmp/bad" ]
