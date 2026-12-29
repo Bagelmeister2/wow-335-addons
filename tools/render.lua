@@ -86,11 +86,22 @@ function S.tempobars()
   crop = {470,370,610,220}
 end
 function S.mapreadout() file = "Sample"; load_("MapReadout"); WorldMapFrame:Show(); function GetCursorPosition() return 760, 420 end; tick(.3); back = "map" end
+function IsAddOnLoaded() return false end
+STANDARD_TEXT_FONT = "standard"
+function M:SetFont(path, size) self.font = { size, "#fff" }; self.fantasy = path:find("SKURRI") or path:find("MORPHEUS"); return 1 end
 function S.readywatch()
-  load_("ReadyWatch"); local R = SlashCmdList.READYWATCH
-  for _, n in ipairs{"Quick Step","Cold Burst","Ice Shell"} do R("pin "..n) end
-  cds = { ["Quick Step"]={now,2}, ["Ice Shell"]={now-100,300}, ["Mana Well"]={now-190,240}, ["Mirror Trick"]={now-20,60} }
-  trinket = {now-84,90}; fire("SPELL_UPDATE_COOLDOWN"); tick(2.4); crop = {430,170,420,480}
+  local left = { [2] = 7, [3] = 42, [5] = 2.4, [6] = 95, [8] = 18, [11] = 240 }
+  local cooldown, bar = {}, CreateFrame("Frame", nil, UIParent)
+  bar:SetPoint("TOPLEFT", 390, -330); bar:SetWidth(500); bar:SetHeight(48)
+  local bg = bar:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(bar); bg:SetTexture(.08, .07, .06, .95)
+  for i = 1, 12 do
+    local b = CreateFrame("CheckButton", "ActionButton" .. i, bar); b:SetWidth(36); b:SetHeight(36); b:SetPoint("LEFT", 6 + (i - 1) * 41, 0)
+    local icon = b:CreateTexture(nil, "ARTWORK"); icon:SetAllPoints(b); icon:SetTexture("ability" .. i * 7)
+    cooldown[i] = CreateFrame("Cooldown", nil, b); cooldown[i]:SetAllPoints(b)
+  end
+  load_("ReadyWatch")
+  for i, s in pairs(left) do cooldown[i]:SetCooldown(now - s * .5, s * 1.5) end
+  tick(.12); crop = {370, 300, 540, 110}
 end
 function S.lodemap()
   file, zone = "Sample", 1
@@ -254,6 +265,28 @@ local function craftfinder()
   assert(loadfile(root .. "/CraftFinder/Recipes.lua"))(); load_("CraftFinder"); fire("TRADE_SKILL_SHOW"); tick(.5)
   crop = {235, 110, 810, 500}
 end
+local function lootledger()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","RegisterForClicks","ClearFocus"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  tooltip(480, -300, 250); CreateFrame("Frame", "ItemRefTooltip", UIParent)
+  function GetItemIcon(id) return "item" .. id end
+  function UnitExists() return false end
+  assert(loadfile(root .. "/LootLedger/Loot.lua"))(); load_("LootLedger"); crop = {195, 100, 890, 520}
+end
+local function open(text) press(function(f) return f.label and vis(f) and f.label.text_ == text end) end
+function S.lootledger_boss()
+  lootledger(); GameTooltip:Hide(); SlashCmdList.LOOTLEDGER(""); open("Wrath"); open("Ulduar"); open("Freya"); open("25"); open("Show: Green and better"); open("Show: Blue and better")
+  LootLedgerWindow.scripts.OnMouseWheel(LootLedgerWindow, -1)
+end
+function S.lootledger_search()
+  lootledger(); GameTooltip:Hide(); SlashCmdList.LOOTLEDGER("bonereaver"); SlashCmdList.LOOTLEDGER("tier"); SlashCmdList.LOOTLEDGER("reins")
+end
+function S.lootledger_tooltip()
+  lootledger(); local tip = GameTooltip; crop = {460, 270, 310, 150}
+  function tip:GetItem() return "Invincible's Reins", "|Hitem:50818:0|h" end
+  tip:AddLine("Invincible's Reins", .64, .21, .93); tip:AddLine("Mount", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
@@ -290,7 +323,7 @@ for _, o in ipairs(list) do
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
-    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
+    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", o.fantasy and "font-family:'DejaVu Serif',serif;font-weight:bold;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then

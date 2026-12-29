@@ -48,6 +48,7 @@ zone,pos=5,{0.4523,0.601}; shownZone=0
 function SetMapToCurrentZone() shownZone=zone end; function GetCurrentMapZone() return shownZone end; function GetCurrentMapContinent() return 1 end; function GetCurrentMapDungeonLevel() return 0 end
 function GetPlayerMapPosition() return pos[1],pos[2] end; function GetCursorPosition() return 350,450 end
 function GetRealZoneText() return "Dalaran" end; function ChatFrame_OpenChat(t) opened=t end
+function M:GetParent() return self.parent end; function M:GetName() return self.name end; function M:SetFont(f,s,o) self.fontset={f,s,o}; return 1 end
 function M:SetRotation(r) self.rot=r end; function M:GetStringWidth() return 80 end
 function hooksecurefunc(n,f,g) if g then local t,k,o=n,f,n[f]; assert(o,k); t[k]=function(...) o(...); g(...) end return end; local o=_G[n]; assert(type(o)=="function",n); _G[n]=function(...) o(...); f(...) end end
 for _,n in ipairs{"MoveForward","MoveBackward","StrafeLeft","StrafeRight","TurnLeft","TurnRight","MoveAndSteer","CameraOrSelectOrMove","TurnOrAction"} do _G[n.."Start"]=function() end; _G[n.."Stop"]=function() end end

@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -46,24 +46,24 @@ DOCS = {
   limits=["Shows --, -- where the client reports no position, which includes most instances."],
   tests=pick(main, *range(24, 31))),
 "ReadyWatch": dict(
-  lead="A cooldown icon monitor that alerts you when an ability is ready.",
-  shots=[("readywatch", "Ready alert above the icon row. Pinned abilities come first; the rest are sorted by time left. Icons are placeholders.")],
+  lead="Countdown numbers on your action bar buttons.",
+  shots=[("readywatch", "Numbers on the action bar. Icons and the font are placeholders; the game uses its own Skurri font.")],
   features=[
-    ("Automatic icons", "Abilities and equipped items appear while their cooldown runs."),
-    ("Pinned abilities", "Always visible: full color when ready, gray while on cooldown."),
-    ("Three ways to pin", "Type a name, shift-click a link, or drop a spell or item on the unlocked box."),
-    ("Ready alert", "Icon, name and sound when a cooldown ends."),
-    ("Global cooldown handling", "A cooldown hidden by the global cooldown does not trigger an early alert."),
-    ("Countdown", "Sweep and number; the number turns red under 5 seconds."),
-    ("Death knight runes", "Rune recharges are filtered out."),
-    ("Per character", "Pins and settings are saved for each character.")],
-  how="Each scan compares an ability's cooldown with its previous reading. A change from running to finished raises one alert. Cooldowns shorter than the minimum are ignored unless pinned.",
-  commands=[("/rwatch pin NAME", "Pin a known spell, or an item you carry or wear"), ("/rwatch unpin NAME", "Remove a pin by name or number"),
-    ("/rwatch list", "List pins"), ("/rwatch unlock, lock", "Show or hide the drag box"), ("/rwatch auto, alert, sound", "Toggle each part"),
-    ("/rwatch size 16-96", "Icon size (default 36)"), ("/rwatch row 1-24", "Icons per row (default 8)"),
-    ("/rwatch min 2-3600", "Shortest automatic cooldown, seconds (default 8)"), ("/rwatch test", "Show a sample alert")],
-  limits=["Pet abilities are not tracked.", "The alert position cannot be moved."],
-  tests=pick(main, 11, *range(13, 18), *range(19, 23)) + pick(dk, 3)),
+    ("Numbers on your buttons", "Every ability on cooldown shows its time left, right on its action button."),
+    ("Bold fantasy font", "Uses Skurri, the game's bold combat font, with a thick outline. Morpheus and Friz are one command away."),
+    ("Colors", "White above a minute, gold under a minute, red under 5 seconds with tenths under 3."),
+    ("Fits the button", "Text size follows the button size, and longer times use smaller text."),
+    ("All your bars", "The default bars, pet bar, stance bar and totem bar, plus Bartender4 and Dominos."),
+    ("Ready sound", "Plays when a longer cooldown ends."),
+    ("No clutter", "The global cooldown and death knight rune recharges get no number."),
+    ("Icon row (optional)", "The separate icons and pins from version 1 are still there, turned off.")],
+  how="When the game starts the dark sweep on an action button, the addon adds a number to that button. Settings from version 1 switch to numbers only the first time you log in.",
+  commands=[("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
+    ("/rwatch sound", "Turn the ready sound on or off"), ("/rwatch alert", "Turn the ready pop-up on or off (default off)"), ("/rwatch min 2-3600", "Shortest cooldown that plays the sound, seconds (default 8)"),
+    ("/rwatch icons", "Show or hide the separate icon row"), ("/rwatch pin, unpin, list", "Pins for the icon row"), ("/rwatch unlock, lock", "Move the icon row"), ("/rwatch size 16-96, row 1-24", "Icon size and icons per row")],
+  limits=["If OmniCC is installed, ReadyWatch adds no numbers, so you do not see two.", "Bars from addons other than Bartender4 and Dominos may not be recognized.",
+    "Clients without the Skurri font file use the standard game font."],
+  tests=pick(watch, *range(1, 27)) + pick(watch_dk, 1, 2)),
 "LodeMap": dict(
   lead="Ore locations on the world map, color-coded by ore.",
   shots=[("lodemap", "Ore dots, clickable legend and hover label. Map art and ore positions are made-up samples, not real locations.")],
@@ -224,6 +224,30 @@ DOCS = {
     "Sources match AzerothCore as of 28 December 2026. Custom recipes and vendors on your server are not included.",
     "Recipes nobody can learn in AzerothCore are left out."],
   tests=pick(craft, *range(1, 38))),
+"LootLedger": dict(
+  lead="What every boss drops, with the chance, for each difficulty.",
+  shots=[("lootledger_boss", "Freya on 25-player, showing the extra loot for leaving elders alive. Icons are placeholders."),
+         ("lootledger_search", "Searching for reins."), ("lootledger_tooltip", "Drop lines in an item tooltip.")],
+  features=[
+    ("512 bosses", "78 dungeons, raids and other places, from Classic to Wrath, plus world bosses."),
+    ("Drop chances", "The chance that at least one drops, for each item."),
+    ("Difficulties", "Normal, Heroic, 10-player and 25-player loot, one click apart."),
+    ("Hard modes", "Loot that needs a hard mode is labelled in orange."),
+    ("Limits", "Faction, profession and quest limits are labelled in blue."),
+    ("Opens where you are", "Jumps to your targeted boss, or to the dungeon you have just entered, at its difficulty."),
+    ("Search", "Finds items, bosses and dungeons. Click a result to open its boss."),
+    ("Quality filter", "Everything, or only green, blue or purple and better."),
+    ("Item tooltips", "Shows the three likeliest bosses that drop the item."),
+    ("Links and previews", "Shift-click links an item in chat. Ctrl-click tries it on.")],
+  how="The chances were calculated from AzerothCore's loot tables with its own roll rules. They are the chance of seeing the item when the boss dies, not of winning it.",
+  commands=[("/bossloot", "Open or close the window"), ("/bossloot WORDS", "Search, for example /bossloot ragnaros"),
+    ("/bossloot ITEM LINK", "Show which bosses drop an item. Shift-click the item to add it"), ("/bossloot tips", "Turn the item tooltip lines on or off"),
+    ("/bossloot center", "Move the window back to the middle")],
+  limits=["Names are in English. On other clients, opening on your dungeon may not work, but targeting a boss does.",
+    "Chances assume AzerothCore as of 28 December 2026 with all drop rates at 1. Custom loot and changed rates on your server are not included.",
+    "Random green, gray and cloth drops shared with ordinary enemies are left out. They are in the boss loot spreadsheet.",
+    "Icons for items the client has never seen may load late."],
+  tests=pick(loot, *range(1, 40))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

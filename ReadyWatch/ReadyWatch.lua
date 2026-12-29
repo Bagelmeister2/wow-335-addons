@@ -1,13 +1,24 @@
--- ReadyWatch: icon cooldown monitor with ready alerts for 3.3.5a.
+-- ReadyWatch: cooldown numbers on the action bars, with ready alerts, for 3.3.5a.
+--
+-- A separate row of cooldown icons is also available. It is off by default.
 
 local ADDON = "ReadyWatch"
 local GCD_MAX = 1.5
 local SPACING = 4
 local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cloak
 
+-- Fonts that come with the game. Skurri is the bold one used for combat damage.
+local FONTS = { { "Skurri", "Fonts\\SKURRI.TTF" }, { "Morpheus", "Fonts\\MORPHEUS.TTF" }, { "Friz", "Fonts\\FRIZQT__.TTF" } }
+-- Action buttons of the default bars, Bartender4 and Dominos.
+local BUTTONS = {
+    "^ActionButton%d+$", "^BonusActionButton%d+$", "^MultiBar%a+Button%d+$", "^PetActionButton%d+$",
+    "^ShapeshiftButton%d+$", "^MultiCastActionButton%d+$", "^BT4%a*Button%d+$", "^Dominos%a*Button%d+$",
+}
+
 local DEFAULTS = {
+    numbers = true, font = 1, textScale = 100, icons = false,
     size = 36, perRow = 8, minCooldown = 8,
-    auto = true, alert = true, sound = true,
+    auto = true, alert = false, sound = true,
     x = 0, y = -240, alertX = 0, alertY = 120,
 }
 
@@ -20,6 +31,7 @@ local queue = {}     -- ready alerts waiting to be shown
 local anchor, mover, alertFrame
 local scanAt
 local isDeathKnight
+local numbers = {}   -- cooldown frame -> its number, or false if not on an action button
 local core = CreateFrame("Frame")
 
 local function Print(msg)
@@ -31,6 +43,86 @@ local function FormatTime(s)
     if s >= 60 then return string.format("%d:%02d", math.floor(s / 60), math.floor(s % 60)) end
     if s >= 3 then return string.format("%d", math.ceil(s)) end
     return string.format("%.1f", s)
+end
+
+---------------------------------------------------------------------------
+-- Numbers on the action buttons
+---------------------------------------------------------------------------
+
+local IsRuneRecharge
+
+local function OnActionButton(cooldown)
+    local button = cooldown:GetParent()
+    local name = button and button:GetName()
+    if not name or cooldown.noCooldownCount then return nil end
+    for _, pattern in ipairs(BUTTONS) do
+        if string.find(name, pattern) then return button end
+    end
+end
+
+local function GetNumber(cooldown)
+    local number = numbers[cooldown]
+    if number == nil then
+        local button = OnActionButton(cooldown)
+        number = false
+        if button then
+            number = CreateFrame("Frame", nil, button)
+            number:SetAllPoints(button)
+            number:SetFrameLevel(cooldown:GetFrameLevel() + 3)  -- above the dark sweep
+            number.button = button
+            number.text = number:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+            number.text:SetPoint("CENTER", 0, 0)
+            number:Hide()
+        end
+        numbers[cooldown] = number
+    end
+    return number
+end
+
+-- Runs after the game starts any cooldown sweep.
+local function OnSetCooldown(cooldown, start, duration)
+    local number = GetNumber(cooldown)
+    if not number then return end
+    start, duration = start or 0, duration or 0
+    if start > 0 and duration > GCD_MAX and start + duration > GetTime() and not IsRuneRecharge(start, duration) then
+        number.endTime = start + duration
+    else
+        number.endTime = nil
+        number:Hide()
+    end
+end
+
+local function SetNumberFont(number, size)
+    local path = FONTS[db.font][2]
+    if number.size == size and number.path == path then return end
+    number.size, number.path = size, path
+    -- A client without that font file gets the standard one.
+    if not number.text:SetFont(path, size, "THICKOUTLINE") then
+        number.text:SetFont(STANDARD_TEXT_FONT, size, "THICKOUTLINE")
+    end
+end
+
+local function UpdateNumbers(now)
+    for cooldown, number in pairs(numbers) do
+        if number and number.endTime then
+            local left = number.endTime - now
+            if left <= 0 or not cooldown:IsShown() then
+                number.endTime = nil
+                number:Hide()
+            elseif db.numbers then
+                local text = FormatTime(left)
+                local share = #text <= 2 and 0.62 or #text == 3 and 0.5 or 0.38
+                SetNumberFont(number, math.max(8, math.floor(number.button:GetWidth() * share * db.textScale / 100 + 0.5)))
+                number.text:SetText(text)
+                if left < 5 then number.text:SetTextColor(1, 0.2, 0.15)
+                elseif left < 60 then number.text:SetTextColor(1, 0.82, 0.1)
+                else number.text:SetTextColor(1, 1, 1) end
+                number:Show()
+            else
+                number:Hide()
+            end
+        end
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -59,7 +151,7 @@ local function BuildSpellList()
     end
 end
 
-local function IsRuneRecharge(start, duration)
+function IsRuneRecharge(start, duration)
     if not isDeathKnight then return false end
     for i = 1, 6 do
         local rs, rd = GetRuneCooldown(i)
@@ -144,6 +236,7 @@ local function Scan()
 
     -- Pinned entries come first in pin order, then the rest by time left.
     wipe(display)
+    if not db.icons then return end
     for _, pin in ipairs(db.pins) do
         display[#display + 1] = { key = pin.key, icon = pin.icon, cd = state[pin.key], pinned = true }
     end
@@ -224,8 +317,6 @@ local function UpdateIcons(now)
                 icons[i].time:SetText(FormatTime(left))
                 if left < 5 then icons[i].time:SetTextColor(1, 0.35, 0.3)
                 else icons[i].time:SetTextColor(1, 1, 1) end
-            else
-                scanAt = scanAt or now  -- expired: no event is guaranteed
             end
         end
     end
@@ -369,6 +460,13 @@ local function Initialize()
     CreateAlert()
     BuildSpellList()
     ApplySettings()
+    if IsAddOnLoaded("OmniCC") then
+        Print("OmniCC already puts numbers on your buttons, so ReadyWatch leaves them to it.")
+    else
+        local sample = CreateFrame("Cooldown", nil, UIParent)   -- every sweep shares its methods
+        sample:Hide()
+        hooksecurefunc(getmetatable(sample).__index, "SetCooldown", OnSetCooldown)
+    end
     core:RegisterEvent("SPELL_UPDATE_COOLDOWN")
     core:RegisterEvent("BAG_UPDATE_COOLDOWN")
     core:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -388,6 +486,10 @@ local function Initialize()
         sinceDraw = sinceDraw + elapsed
         if sinceDraw >= 0.1 then
             sinceDraw = 0
+            UpdateNumbers(now)
+            for _, cd in pairs(state) do    -- no event is guaranteed when one ends
+                if cd.endTime <= now then scanAt = scanAt or now end
+            end
             UpdateIcons(now)
             ShowNextAlert()
         end
@@ -401,6 +503,8 @@ core:SetScript("OnEvent", function(_, event, arg1)
         if arg1 ~= ADDON then return end
         if type(ReadyWatchDB) ~= "table" then ReadyWatchDB = {} end
         db = ReadyWatchDB
+        -- Version 1 showed icons and a pop-up. Version 2 puts numbers on the bars instead.
+        if db.numbers == nil then db.alert = nil end
         for k, v in pairs(DEFAULTS) do
             if db[k] == nil then db[k] = v end
         end
@@ -413,7 +517,7 @@ core:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
-local NUMBERS = { size = { "size", 16, 96 }, row = { "perRow", 1, 24 },
+local NUMBERS = { text = { "textScale", 50, 160 }, size = { "size", 16, 96 }, row = { "perRow", 1, 24 },
                   min = { "minCooldown", 2, 3600 } }
 
 SLASH_READYWATCH1 = "/rwatch"
@@ -423,6 +527,7 @@ SlashCmdList["READYWATCH"] = function(msg)
     if cmd == "unlock" or cmd == "lock" then
         unlocked = cmd == "unlock"
         ApplySettings()
+        if unlocked and not db.icons then Print("the icons are off. Type /rwatch icons to show them.") end
         Print(unlocked and "unlocked. Type /rwatch lock when finished." or "locked.")
     elseif cmd == "pin" and arg ~= "" then
         AddPin(ResolvePin(arg))
@@ -443,7 +548,10 @@ SlashCmdList["READYWATCH"] = function(msg)
     elseif cmd == "list" then
         if #db.pins == 0 then Print("nothing is pinned.") end
         for i, pin in ipairs(db.pins) do Print(i .. ". " .. pin.name) end
-    elseif cmd == "auto" or cmd == "alert" or cmd == "sound" then
+    elseif cmd == "font" then
+        db.font = db.font % #FONTS + 1
+        Print("font = " .. FONTS[db.font][1])
+    elseif cmd == "numbers" or cmd == "icons" or cmd == "auto" or cmd == "alert" or cmd == "sound" then
         db[cmd] = not db[cmd]
         scanAt = GetTime()
         Print(cmd .. " " .. (db[cmd] and "on." or "off."))
@@ -460,7 +568,8 @@ SlashCmdList["READYWATCH"] = function(msg)
             Print(string.format("%s must be between %d and %d (now %d).", cmd, low, high, db[key]))
         end
     else
-        Print("/rwatch unlock | lock | list | test")
+        Print("/rwatch numbers  (on or off) | font  (next font) | text <50-160>  (size, percent)")
+        Print("/rwatch icons  (separate icon row) | unlock | lock | list | test")
         Print("/rwatch pin <spell or item> | unpin <name or number>")
         Print("/rwatch auto | alert | sound  (toggles)")
         Print("/rwatch size <16-96> | row <1-24> | min <seconds>")

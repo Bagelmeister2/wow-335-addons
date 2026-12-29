@@ -1,12 +1,12 @@
 # WoW 3.3.5a addons
 
-Eleven independent addons for the 3.3.5a client (build 12340, interface 30300).
+Twelve independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
 | TempoBars | Cast bars with latency zone, global cooldown bar, cooldown timer bars | `/tempo` |
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
-| ReadyWatch | Cooldown icons with pinned abilities and ready alerts | `/rwatch` |
+| ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
 | LodeMap | Ore locations on the world map | `/lode` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
@@ -15,10 +15,11 @@ Eleven independent addons for the 3.3.5a client (build 12340, interface 30300).
 | ObjectCode | Game object IDs in tooltips | `/objectcode` |
 | StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
 | CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
+| LootLedger | What every boss drops, with chances | `/bossloot` |
 
 ## Install
 
-Copy the eleven addon folders into
+Copy the twelve addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -43,6 +44,9 @@ Type a command with no arguments to list its options.
   once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
   `python tools/recipes/make_addon_data.py`.
 
+- **LootLedger** gets its data from `docs/WoW-335-Boss-Loot.xlsx`; rebuild it with
+  `python tools/bossloot/make_addon_data.py`.
+
 ## Tests
 
 The tests run the addons against a simulated client. They do not replace
@@ -58,6 +62,9 @@ testing in the game.
     lua5.1 tests/dungeonpin_server.lua "$PWD"
     lua5.1 tests/staffpanel.lua "$PWD"
     lua5.1 tests/craftfinder.lua "$PWD"
+    lua5.1 tests/lootledger.lua "$PWD"
+    lua5.1 tests/readywatch_bars.lua "$PWD"
+    CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"

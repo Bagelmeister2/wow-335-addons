@@ -1,12 +1,12 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 00:49:19
+Date (UTC):   2026-12-29 05:27:10
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
 == Syntax (luac5.1 -p) and file checksums
 PASS  TempoBars/TempoBars.lua      sha256 77006a7b08a5459e
 PASS  MapReadout/MapReadout.lua    sha256 9370d5d9dad5ed10
-PASS  ReadyWatch/ReadyWatch.lua    sha256 35fa8a8054dc7a2d
+PASS  ReadyWatch/ReadyWatch.lua    sha256 82c905c34d1ff670
 PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
 PASS  DungeonPin/DungeonPin.lua    sha256 b0182a8a3fd13c21
 PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
@@ -15,8 +15,9 @@ PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
 PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
 PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
 PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
+PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 14 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 21 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -50,13 +51,13 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 18 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 20 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 16 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 11 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -70,13 +71,13 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 10 ms
+== PASS: LodeMap without pfQuest - 3 checks, 16 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 19 ms
+== PASS: DungeonPin - 16 checks, 60 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -96,7 +97,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 10 ms
+== PASS: ItemCode - 10 checks, 15 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -110,7 +111,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 23 ms
+== PASS: IDLens - 16 checks, 11 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -130,7 +131,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 11 ms
+== PASS: SpellCode - 18 checks, 17 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -152,7 +153,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 19 ms
+== PASS: ObjectCode - 19 checks, 97 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -175,7 +176,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 24 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 61 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -206,13 +207,13 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 24 ms
+== PASS: DungeonPin without Atlas - 2 checks, 59 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 11 ms
+== PASS: DungeonPin with server positions - 25 checks, 63 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -241,7 +242,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 17 ms
+== PASS: StaffPanel - 34 checks, 20 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -279,7 +280,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 2255 ms
+== PASS: CraftFinder - 37 checks, 2332 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -320,4 +321,83 @@ PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
    ok 37 closes, also with Escape
    ALL PASS
 
-RESULT: PASS (250 checks passed, 0 failed, 11 of 11 files parse)
+== PASS: ReadyWatch on action bars - 26 checks, 16 ms
+   $ lua5.1 tests/readywatch_bars.lua
+   ok 1 old settings move to numbers only, sound kept
+   ok 2 number appears on the action button
+   ok 3 bold Skurri font, sized to the button
+   ok 4 drawn above the dark sweep
+   ok 5 global cooldown gets no number
+   ok 6 minutes and seconds
+   ok 7 longer times use smaller text
+   ok 8 pet bar and Bartender buttons too
+   ok 9 bags and other sweeps are left alone
+   ok 10 counts down
+   ok 11 tenths at the end
+   ok 12 disappears when ready
+   ok 13 gone at zero
+   ok 14 cleared early when the cooldown is reset
+   ok 15 cleared when only the global cooldown is left
+   ok 16 no separate icon
+   ok 17 ready sound still plays
+   ok 18 no pop-up
+   ok 19 /rwatch font changes it
+   ok 20 /rwatch text changes the size
+   ok 21 bad size refused
+   ok 22 /rwatch numbers off
+   ok 23 and on again, mid-cooldown
+   ok 24 /rwatch icons brings the icon row back
+   ok 25 and hides it
+   ok 26 missing font falls back
+   ALL PASS
+
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 11 ms
+   $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
+   ok 1 rune recharge gets no number
+   ok 2 real death knight cooldown does
+   ALL PASS
+
+== PASS: LootLedger - 39 checks, 161 ms
+   $ lua5.1 tests/lootledger.lua
+   ok 1 starts closed, with nothing unpacked yet
+   ok 2 opens on Molten Core outside dungeons
+   ok 3 packed copy is freed
+   ok 4 bosses in fight order
+   ok 5 drop chance, orange first
+   ok 6 wheel turns the page
+   ok 7 page buttons
+   ok 8 expansion tabs
+   ok 9 headings do nothing
+   ok 10 four difficulties
+   ok 11 heroic loot
+   ok 12 difficulty is kept for the next boss
+   ok 13 shared difficulties
+   ok 14 hard mode loot is labelled
+   ok 15 world bosses
+   ok 16 the longest boss list fits
+   ok 17 /bossloot searches items
+   ok 18 clicking a result opens the boss
+   ok 19 and stays there
+   ok 20 searches bosses, with the difficulty
+   ok 21 no matches
+   ok 22 item link
+   ok 23 an item no boss drops is explained
+   ok 24 quality filter
+   ok 25 Shift-click links an item, even one never seen
+   ok 26 Ctrl-click opens the dressing room
+   ok 27 hover shows the item tooltip
+   ok 28 opens on the dungeon you are in, at its difficulty
+   ok 29 knows the game's other names
+   ok 30 opens on your target
+   ok 31 also when the loot is in a chest
+   ok 32 does not move you again in the same dungeon
+   ok 33 item tooltip, once only
+   ok 34 long lists are cut to three
+   ok 35 other items are left alone
+   ok 36 /bossloot tips turns it off
+   ok 37 holds all 14,405 drops from 512 bosses
+   ok 38 every boss opens
+   ok 39 closes, also with Escape
+   ALL PASS
+
+RESULT: PASS (317 checks passed, 0 failed, 12 of 12 files parse)

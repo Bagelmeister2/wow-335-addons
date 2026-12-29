@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: ReadyWatch
-## Notes: Cooldown icons with pinned abilities and ready alerts. /rwatch
-## Version: 1.0.0
+## Notes: Cooldown numbers on your action bars, with a ready sound. /rwatch
+## Version: 2.0.0
 ## SavedVariablesPerCharacter: ReadyWatchDB
 
 ReadyWatch.lua
