@@ -180,6 +180,7 @@ local function tooltip(x, y, w)
   function tip:AddDoubleLine(a, b, r, g, bl, r2, g2, b2) add(b, "RIGHT", r2, g2, b2); tip:AddLine(a, r, g, bl) end
   function tip:SetText(t) self:AddLine(t) end
   function tip:SetHyperlink() end
+  function tip:SetOwner() end
   function tip:IsOwned() return false end
   return tip
 end
@@ -358,6 +359,48 @@ function S.dungeonguide()
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
   world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
 end
+-- A made-up two-minute boss fight after three smaller ones, played through the combat log.
+local function battle()
+  INSTANCE_RESET_SUCCESS = "%s"; function date() return "20:00" end
+  local busy = false
+  math.randomseed(7); world("FightMeter", "MAGE"); function UnitAffectingCombat() return busy end; function IsInGuild() end; function IsInInstance() return true, "party" end; function GetInstanceInfo() return "Utgarde Keep", "party", 2 end; fire("PLAYER_ENTERING_WORLD"); SlashCmdList.FIGHTMETER("")
+  local function u(n, c, g) return { name = n, class = c, level = 80, guid = g, on = true } end
+  units.player = u("You", "MAGE", "P0"); units.party1 = u("Bob", "WARRIOR", "P1"); units.party2 = u("Ann", "PRIEST", "P2"); units.party3 = u("Eli", "ROGUE", "P3"); units.party4 = u("Dora", "DRUID", "P4"); function GetNumPartyMembers() return 4 end; fire("PARTY_MEMBERS_CHANGED")
+  local function log(e, s, d, ...) fire("COMBAT_LOG_EVENT_UNFILTERED", 1, e, s.guid, s.name, 0x512, d.guid, d.name, d.flags or 0x512, ...) end
+  local P = units
+  local kit_ = { { P.player, 1.8, { { "Fireball", 5200 }, { "Scorch", 2300 }, { "Living Bomb", 1500 }, { "Fire Blast", 2600 }, { "Pyroblast", 7800 } } }, { P.party1, 1.4, { { "Heroic Strike", 2100 }, { "Shield Slam", 2900 }, { "Revenge", 1300 }, { "Melee", 800 } } },
+    { P.party3, .8, { { "Sinister Strike", 1500 }, { "Eviscerate", 4100 }, { "Melee", 900 }, { "Deadly Poison", 700 } } }, { P.party4, 2, { { "Wrath", 3200 }, { "Starfire", 6100 }, { "Moonfire", 1100 } } }, { P.party2, 4, { { "Smite", 1600 }, { "Holy Fire", 2500 } } } }
+  local function fight(name, seconds, boss, dead)
+    busy = true; local foe = { guid = "M" .. name, name = name, flags = 0x10a48 }; units.party1target = { name = name, foe = true, level = boss and -1 or 80 }
+    local due = {}; local t = 0
+    while t < seconds do
+      for i, k in ipairs(kit_) do
+        due[i] = due[i] or math.random() * k[2]
+        if t >= due[i] and not (dead and i == 3 and t > dead) then
+          local rush = boss and (t > seconds * .72 and 1.9 or t > 42 and t < 54 and .25) or 1
+          local s = k[3][math.random(#k[3])]; local crit = math.random() < .28
+          if rush > .3 or math.random() < .3 then log("SPELL_DAMAGE", k[1], foe, 1, s[1], 4, math.floor(s[2] * (.8 + math.random() * .4) * (crit and 1.8 or 1) * math.max(rush, 1)), 0, 4, 0, 0, 0, crit and 1 or nil) end
+          due[i] = t + k[2] * (.8 + math.random() * .4)
+        end
+      end
+      if math.random() < .3 then log("SPELL_DAMAGE", { guid = "x", name = name }, P.party1, 1, "Smash", 1, math.random(2000, 6000), 0, 1) end
+      if math.random() < .25 then local h = ({ "Flash Heal", "Renew", "Prayer of Mending", "Greater Heal" })[math.random(4)]; log("SPELL_HEAL", P.party2, P.party1, 1, h, 2, math.random(2500, 6500), math.random(0, 1500), 0, nil) end
+      if math.random() < .05 then log("SPELL_HEAL", P.party4, P.party1, 1, "Rejuvenation", 8, math.random(1000, 2500), 300, 0, nil) end
+      if dead and t >= dead and t < dead + .5 then fire("COMBAT_LOG_EVENT_UNFILTERED", 1, "UNIT_DIED", nil, nil, 0, "P3", "Eli", 0x512) end
+      now = now + .5; t = t + .5; if t % 5 == 0 then tick(.02) end
+    end
+    if boss then fire("COMBAT_LOG_EVENT_UNFILTERED", 1, "UNIT_DIED", nil, nil, 0, foe.guid, name, foe.flags) end
+    busy = false; tick(4.5)
+  end
+  fight("Dragonflayer Ironhelm", 24); fight("Prince Keleseth", 71, true); fight("Proto-Drake Rider", 33); fight("Dalronn the Controller", 64, true, 40); fight("Dragonflayer Strategist", 28); fight("Tunneling Ghoul", 19); fight("Ingvar the Plunderer", 118, true, 88)
+end
+function S.fightmeter()
+  battle(); local f = FightMeterFrame; FightMeterDB.meterX, FightMeterDB.meterY = 60, 0; SlashCmdList.FIGHTMETER("center"); FightMeterWindow:Hide()
+  tooltip(388, -300, 190); f.rows[1].scripts.OnEnter(f.rows[1]); GameTooltip:ClearAllPoints(); GameTooltip:SetPoint("TOPLEFT", 300, -285); crop = {285, 270, 500, 185}
+end
+function S.fightmeter_group() battle(); FightMeterDB.shown = false; SlashCmdList.FIGHTMETER("graph"); FightMeterFrame:Hide(); crop = {176, 60, 928, 606} end
+function S.fightmeter_player() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.name == "You" and f.entry.rate end) end
+function S.fightmeter_instance() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.bars end) end
 local function staffpanel()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
   function M:GetText() return self.text_ end
@@ -622,7 +665,7 @@ for _, o in ipairs(list) do
     elseif a:find("ReadyCheck") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 18px sans-serif;color:#40ff40">&#10003;</div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
-    elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
+    elseif a:find("TargetingFrame%-Skull") or a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
     elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
     elseif a:find("Atlas") then io.write('<div style="', st, 'background:url(dungeon.svg) center/100% 100%"></div>\n')
     elseif a:find("WorldMap") then

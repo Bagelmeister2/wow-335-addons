@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Twenty-six independent addons for the 3.3.5a client (build 12340, interface 30300).
+Twenty-seven independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -26,6 +26,7 @@ Twenty-six independent addons for the 3.3.5a client (build 12340, interface 3030
 | AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
 | RepPlanner | What gives reputation with each faction, and how much is left | `/rep` |
 | PullCheck | Missing buffs, food, durability and range before a boss | `/pullcheck` |
+| FightMeter | Damage, healing and damage taken per fight and instance, with a graph and reports | `/meter` |
 | KickWatch | When to interrupt your focus or target | `/kw` |
 | ItemGiver | Find any item and give it to a player (GM) | `/give` |
 | PlayerCard | One player's details, with buttons to help them (GM) | `/card` |
@@ -34,7 +35,7 @@ Twenty-six independent addons for the 3.3.5a client (build 12340, interface 3030
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-27 of 27 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+29 of 29 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 <table>
 <tr>
@@ -63,6 +64,10 @@ Twenty-six independent addons for the 3.3.5a client (build 12340, interface 3030
 </tr>
 <tr>
 <td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter.png" alt="FightMeter: Damage by spell"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter_group.png" alt="FightMeter: Damage over time"></td>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
 </tr>
 <tr>
@@ -124,7 +129,7 @@ Type a command with no arguments to open its window or options, or to list what 
   Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
 - **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
   `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
-- The nine newest addons also share `tools/ui/Window.lua`.
+- The ten newest addons also share `tools/ui/Window.lua`.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).

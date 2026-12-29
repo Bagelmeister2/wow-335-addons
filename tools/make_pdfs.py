@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -543,6 +543,26 @@ DOCS['DungeonGuide'] = dict(
     'No boss tactics.',
     'Recipes, mounts and other non-gear loot are in LootLedger.'],
   tests=list(t_dungeonguide.values()))
+DOCS["FightMeter"] = dict(
+  lead="Damage, healing and damage taken for each fight and the whole instance, with a graph over time.",
+  shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
+         ("fightmeter_player", "One player, colored by spell."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
+  features=[
+    ("Small meter", "Everyone in your group, the most first, with total, per second and share."),
+    ("Spells", "Point at a name to see which spells did it, with critical hits. Pets and totems count for their owner."),
+    ("Fight or instance", "One click switches between the last fight and everything since you entered."),
+    ("Healing", "Real healing, with overhealing shown apart."),
+    ("Damage taken", "Which enemy and attack hit each player."),
+    ("Report", "To party or raid chat. Shift-click a name to report that player's spells."),
+    ("Graph", "Stacked bars over time, by player or by spell. Point at a bar for the details."),
+    ("History", "The last 20 fights. Bosses are kept the longest.")],
+  how="Per second = total &divide; length of the fight, from the first hit to the last, the same length for everyone. A fight ends 3 seconds after nobody in the group is fighting.",
+  commands=[("/meter", "Show or hide the small meter"), ("/meter graph", "Open the graph"), ("/meter report", "Report what the meter shows"),
+    ("/meter damage, healing, taken", "Choose what to show"), ("/meter fight, instance", "Last fight or the whole instance"), ("/meter lock, center", "Lock it, or bring it back"), ("/meter reset", "Clear all numbers")],
+  limits=["Shields such as Power Word: Shield are not counted as healing: the 3.3.5a combat log does not say whose shield took the damage.",
+    "Damage includes the part beyond an enemy's last health.", "Only what happens near you is in the combat log, so far-away group members can be too low.",
+    "Recount measures time differently, so its rates can be higher. Totals should be close."],
+  tests=list(t_fightmeter.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

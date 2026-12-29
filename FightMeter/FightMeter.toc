@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: FightMeter
+## Notes: Damage and healing for each fight and instance, with a graph and reports. /meter
+## Version: 1.0.0
+## SavedVariablesPerCharacter: FightMeterDB
+
+Style.lua
+Window.lua
+FightMeter.lua

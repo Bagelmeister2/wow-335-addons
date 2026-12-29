@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 27 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 29 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -70,6 +70,12 @@ quickest way to get it fixed.
 
 ## In a city or out in the world
 
+- [ ] **FightMeter**, save as `fightmeter.jpg`
+  - Do: Fight something, then point at a name on the small meter.
+  - Show: The meter and the list of spells.
+- [ ] **FightMeter**, save as `fightmeter_graph.jpg`
+  - Do: After a longer fight, type `/meter graph`.
+  - Show: The graph. Check that the bars line up with the colors below.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.

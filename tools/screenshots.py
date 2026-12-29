@@ -32,6 +32,8 @@ GROUPS = [
         ("kickwatch", "KickWatch", "When to interrupt", "Type `/kw test`", "The bar in the middle of the screen", "kickwatch"),
     ]),
     ("In a city or out in the world", [
+        ("fightmeter", "FightMeter", "Damage by spell", "Fight something, then point at a name on the small meter", "The meter and the list of spells", "fightmeter"),
+        ("fightmeter_graph", "FightMeter", "Damage over time", "After a longer fight, type `/meter graph`", "The graph. Check that the bars line up with the colors below", "fightmeter_group"),
         ("mapreadout", "MapReadout", "Coordinates", "Open the map with M and put the mouse on it", "Both coordinates along the bottom of the map", "mapreadout"),
         ("idlens", "IDLens", "NPC ID", "Point at any NPC", "The NPC ID line", "idlens_npc"),
         ("shopfinder", "ShopFinder", "Vendor stock and prices", "In a city, type `/shop` and click a vendor", "Items with prices", "shopfinder_vendor"),
