@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 05:36:00
+Date (UTC):   2026-12-29 05:50:08
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -17,8 +17,9 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
 PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
 PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
 PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
+PASS  RareFinder/RareFinder.lua    sha256 db86e42af9c4e67b
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 49 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 28 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -52,13 +53,13 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 30 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 35 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 38 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 42 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -72,13 +73,13 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 28 ms
+== PASS: LodeMap without pfQuest - 3 checks, 20 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 51 ms
+== PASS: DungeonPin - 16 checks, 40 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -98,7 +99,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 13 ms
+== PASS: ItemCode - 10 checks, 25 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -112,7 +113,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 24 ms
+== PASS: IDLens - 16 checks, 34 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -132,7 +133,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 24 ms
+== PASS: SpellCode - 18 checks, 26 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -154,7 +155,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 38 ms
+== PASS: ObjectCode - 19 checks, 40 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -177,7 +178,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 42 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 19 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -208,13 +209,13 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 26 ms
+== PASS: DungeonPin without Atlas - 2 checks, 30 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 28 ms
+== PASS: DungeonPin with server positions - 25 checks, 45 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -243,7 +244,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 37 ms
+== PASS: StaffPanel - 34 checks, 43 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -281,7 +282,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 4060 ms
+== PASS: CraftFinder - 37 checks, 4862 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -322,7 +323,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 37 ms
+== PASS: ReadyWatch on action bars - 26 checks, 41 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -352,13 +353,13 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 20 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 25 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 185 ms
+== PASS: LootLedger - 39 checks, 252 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -401,7 +402,7 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 454 ms
+== PASS: ShopFinder - 46 checks, 572 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -451,4 +452,59 @@ PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
    ok 46 closes, also with Escape
    ALL PASS
 
-RESULT: PASS (363 checks passed, 0 failed, 13 of 13 files parse)
+== PASS: RareFinder - 34 checks, 106 ms
+   $ lua5.1 tests/rarefinder.lua
+   ok 1 starts closed
+   ok 2 /rares opens on your zone
+   ok 3 pick another zone
+   ok 4 level, respawn and spawn points
+   ok 5 spawn point buttons
+   ok 6 GM command is typed, not sent
+   ok 7 searches names
+   ok 8 searches zones
+   ok 9 no matches
+   ok 10 tabs leave the search
+   ok 11 long zone
+   ok 12 filter: near my level
+   ok 13 wheel turns the page
+   ok 14 targeting a rare alerts
+   ok 15 once, not every time
+   ok 16 nor while you keep seeing it
+   ok 17 again after five minutes away
+   ok 18 dead rares, ordinary enemies, pets and players do not
+   ok 19 mouse over a rare
+   ok 20 a group member's target
+   ok 21 an enemy nameplate
+   ok 22 nameplates alert once
+   ok 23 /rares alert turns alerts off
+   ok 24 alerts repeat in places without a map position
+   ok 25 killing a rare starts its timer
+   ok 26 timer in the list
+   ok 27 timer ends
+   ok 28 other deaths are ignored
+   ok 29 places you saw rares are pinned in green
+   ok 30 only on their own map
+   ok 31 says so when the position is unknown
+   ok 32 /rares forget
+   ok 33 every rare opens (479)
+   ok 34 closes, also with Escape
+   ALL PASS
+
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 247 ms
+   $ python3 tests/test_rare_maps.py
+   ok 0 reads the zone maps in WorldMapArea.dbc
+   ok 1 converter keeps zone maps, not continents
+   ok 2 spawn points show map coordinates
+   ok 3 every spawn point in the zone gets a pin (20)
+   ok 4 pin is in the right place
+   ok 5 picked rare is gold
+   ok 6 a rare you just killed fades
+   ok 7 /rares pins hides them
+   ok 8 no pins on continent maps
+   ok 9 Show on map opens the right zone
+   ALL PASS
+   ok 10 refuses a cut-off file
+   ok 11 refuses another file
+   ok 12 refuses the wrong table
+
+RESULT: PASS (410 checks passed, 0 failed, 14 of 14 files parse)

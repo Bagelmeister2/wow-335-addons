@@ -310,6 +310,31 @@ function S.shopfinder_tooltip()
   function tip:GetItem() return "Bag", "|Hitem:38082:0|h" end
   tip:AddLine('"Gigantique" Bag', .64, .21, .93); tip:AddLine("Bag", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
 end
+local function rarefinder()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  function M:SetVertexColor(...) self.vc = {...} end
+  function M:GetChildren() end
+  UISpecialFrames, tinsert, GameFontHighlightSmall, ChatTypeInfo = {}, table.insert, {}, { RAID_WARNING = {} }
+  for _, n in ipairs{"WorldFrame","WorldMapTooltip","RaidWarningFrame"} do CreateFrame("Frame", n, UIParent) end
+  local clock = 1000000; function time() return clock end
+  function RaidNotice_AddMessage() end
+  function UnitExists() return false end
+  function UnitLevel() return 80 end
+  function GetRealZoneText() return "The Storm Peaks" end
+  RareFinderDB = { killed = { [35189] = clock - 9000 }, seen = { [32630] = { time = clock - 700 } } }
+  assert(loadfile(root .. "/RareFinder/Rares.lua"))(); RareFinderMaps = {}
+  if scene == "rarefinder_map" then RareFinderMaps.Sample = { 1, 300, -2700, 1300, -900 } end
+  load_("RareFinder")
+end
+function S.rarefinder_list()
+  rarefinder(); SlashCmdList.RAREFINDER(""); press(function(f) return f.entry and vis(f) and f.entry.rare.npc == 32491 end); crop = {225, 110, 830, 500}
+end
+function S.rarefinder_map()
+  -- Real spawn points of one region, drawn on a placeholder map with sample edges.
+  file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
+  rarefinder(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
@@ -357,6 +382,7 @@ for _, o in ipairs(list) do
   elseif o.kind == "Texture" and o.tex and o.tex[1] then
     local a = o.tex[1]
     if type(a) == "number" then io.write('<div style="', st, "background:", css(unpack(o.tex)), '"></div>\n')
+    elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
     elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
     elseif a:find("Atlas") then io.write('<div style="', st, 'background:url(dungeon.svg) center/100% 100%"></div>\n')
     elseif a:find("WorldMap") then
