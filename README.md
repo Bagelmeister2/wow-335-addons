@@ -97,9 +97,9 @@ values. Rebuild it with `tools/settings/make_settings.py`.
 
 ### All lists in one workbook
 
-[docs/WoW-335-All-Lists.xlsx](docs/WoW-335-All-Lists.xlsx) holds all 18 lists,
-with a Start page and a Lookup page for items, NPCs and quests. It is about
-11 MB. The separate workbooks remain the originals. After changing one, rebuild
+[docs/WoW-335-All-Lists.xlsx](docs/WoW-335-All-Lists.xlsx) holds all 21 lists,
+with a Start page and a Lookup page for items, NPCs, quests and recipes. It is
+about 14 MB. The separate workbooks remain the originals. After changing one, rebuild
 this file with `python tools/combined/build_combined.py`.
 
 ### Boss loot
@@ -114,6 +114,13 @@ comes from AzerothCore (GPL-2.0).
 events, dungeon access, vendors, profession discoveries, reputation and rare
 spawns, one sheet each. The data comes from AzerothCore (GPL-2.0).
 
+### Crafting recipes
+
+[docs/WoW-335-Recipe-List.xlsx](docs/WoW-335-Recipe-List.xlsx) lists 3,502
+recipes with their skill, materials, result and where to learn them. It uses
+`Spell.dbc`, `SkillLineAbility.dbc` and three related game files. Those files
+belong to Blizzard and are not in this repository.
+
 ### Spell list
 
 The full spell list is in the game client, not in AzerothCore's database, so it is
@@ -124,9 +131,8 @@ in the `dbc` folder of the server's data directory.
     python tools/spells/make_spell_list.py path/to/dbc/Spell.dbc
 
 This writes `WoW-335-Spell-List.xlsx`.
-[docs/WoW-335-Spell-List-PARTIAL.xlsx](docs/WoW-335-Spell-List-PARTIAL.xlsx) has
-only the 4,490 spells in AzerothCore's own `spell_dbc` table, mostly hidden helper
-spells. Test the tool with `python tests/test_spell_list.py`.
+[docs/WoW-335-Spell-List.xlsx](docs/WoW-335-Spell-List.xlsx) is the complete
+list, with AzerothCore's `spell_dbc` additions. Test the tool with `python tests/test_spell_list.py`.
 
 [docs/pdf/Spreadsheet-Ideas-For-Review.pdf](docs/pdf/Spreadsheet-Ideas-For-Review.pdf)
 lists 40 more AzerothCore spreadsheets that could be made, for others to vote on.

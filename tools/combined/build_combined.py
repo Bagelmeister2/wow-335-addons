@@ -17,8 +17,8 @@ from openpyxl.worksheet.properties import PageSetupProperties
 DOCS = Path(__file__).resolve().parents[2] / "docs"
 OUT = DOCS / "WoW-335-All-Lists.xlsx"
 ITEM, NPC, QUEST = "WoW-335-Item-List", "WoW-335-NPC-List", "WoW-335-Quest-List"
-OBJ, TELE, SPELL = "WoW-335-Object-List", "WoW-335-Teleport-List", "WoW-335-Spell-List-PARTIAL"
-BOSS, VOTED, CONF = "WoW-335-Boss-Loot", "AzerothCore-Voted-Lists", "AzerothCore-Server-Settings"
+OBJ, TELE, SPELL = "WoW-335-Object-List", "WoW-335-Teleport-List", "WoW-335-Spell-List"
+BOSS, RECIPE, VOTED, CONF = "WoW-335-Boss-Loot", "WoW-335-Recipe-List", "AzerothCore-Voted-Lists", "AzerothCore-Server-Settings"
 # group, tab color, [(sheet, workbook, what it shows)]
 GROUPS = [
     ("Items and loot", "7B2FA8", [
@@ -40,19 +40,22 @@ GROUPS = [
         ("Dungeon access", VOTED, "Level, item level, quests and keys needed to enter"),
         ("World events", VOTED, "Every event, how often it runs, and its commands")]),
     ("Spells and professions", "1565C0", [
-        ("Spells", SPELL, "PARTIAL: only the spells in AzerothCore's own database"),
-        ("Discoveries", VOTED, "PARTIAL: profession discoveries and bonus results")]),
+        ("Recipes", RECIPE, "Every crafting recipe: skill, materials, what it makes and where to learn it"),
+        ("Used in", RECIPE, "Filter by a material to see everything it makes"),
+        ("Materials", RECIPE, "Every crafting material and where to get it"),
+        ("Discoveries", VOTED, "Profession discoveries and bonus results"),
+        ("Spells", SPELL, "Every spell: name, rank, level, class and school")]),
     ("Running the server", "616161", [
         ("Settings", CONF, "Every server setting, its default and what it does")]),
 ]
 # notes to carry over: workbook -> (its notes sheet, heading, rows to leave out)
 NOTES = [
     (ITEM, "Summary", "Items"), (BOSS, "Guide", "Boss loot"), (NPC, "Summary", "NPCs"), (QUEST, "Summary", "Quests"),
-    (OBJ, "Summary", "Objects"), (TELE, "Summary", "Teleports, doorways and graveyards"), (SPELL, "Summary", "Spells"),
+    (OBJ, "Summary", "Objects"), (TELE, "Summary", "Teleports, doorways and graveyards"), (RECIPE, "Guide", "Recipes and materials"), (SPELL, "Summary", "Spells"),
     (VOTED, "Guide", "Vendors, reputation, rare spawns, events, access and discoveries"), (CONF, "Guide", "Settings")]
 FIRST = {ITEM: "Level to Equip", BOSS: "Drop Chance", NPC: "NPC ID", QUEST: "Quest ID", OBJ: "Object ID", TELE: "Type This",
-         SPELL: "Spell ID", VOTED: "World events", CONF: "Your Value"}
-LEFT_OUT = {"Test and unused", "Hidden and test", "Test and disabled", "Unnamed and test"}
+         RECIPE: "Skill Needed", SPELL: "Spell ID", VOTED: "World events", CONF: "Your Value"}
+LEFT_OUT = {"Test and unused", "Hidden and test", "Test and disabled", "Unnamed and test", "No way to learn"}
 
 A = lambda **k: Font(name="Arial", **{"size": 10, **k})
 PLAIN, BOLD, GREY, LINK = A(), A(bold=True), A(color="7A7A7A", italic=True), A(color="0563C1", underline="single")
@@ -164,11 +167,11 @@ class Lookup:
                 formula = special[name].format(formula)
             self.put(self.row, 1, name, BOLD)
             c = self.put(self.row, 2, "=" + formula)
-            if name in ("Where to Get It", "Starts With", "Ends With", "Requires First", "Leads To", "Location", "Notes", "Role"):
+            if name in ("Where to Get It", "Starts With", "Ends With", "Requires First", "Leads To", "Location", "Notes", "Role", "Materials", "Where to Learn It"):
                 self.ws.merge_cells(start_row=self.row, start_column=2, end_row=self.row, end_column=7)
                 c.alignment = WRAP
-                if name == "Where to Get It":
-                    self.ws.row_dimensions[self.row].height = 45
+                if name in ("Where to Get It", "Where to Learn It", "Materials"):
+                    self.ws.row_dimensions[self.row].height = 30 if name == "Materials" else 45
             self.row += 1
 
     def matches(self, title, sheet, key_name, key, fields, count, formats=None, hint=""):
@@ -200,19 +203,23 @@ class Lookup:
         self.row = 5
         jump["Item"] = self.row
         item, row = self.search("Item", "Item", "Items", "Item ID", "Item Name", "Bonereaver's Edge",
-                                [("Boss loot", "Item ID", "Item"), ("Vendors", "Item ID", "Item"), ("Random extras", "Item ID", "Item")])
+                                [("Boss loot", "Item ID", "Item"), ("Vendors", "Item ID", "Item"), ("Recipes", "Makes Item ID", "Makes"),
+                                 ("Materials", "Item ID", "Material"), ("Random extras", "Item ID", "Item")])
         name = f'IF(ISNUMBER({row}),INDEX({self.col("Items", "Item Name", 1)},{row}),'
         tail = '""'
-        for s in ("Random extras", "Vendors", "Boss loot"):
-            tail = f'IFERROR(INDEX({self.col(s, "Item")},MATCH({item},{self.col(s, "Item ID")},0)),{tail})'
+        for s, i, n in (("Random extras", "Item ID", "Item"), ("Materials", "Item ID", "Material"), ("Recipes", "Makes Item ID", "Makes"),
+                        ("Vendors", "Item ID", "Item"), ("Boss loot", "Item ID", "Item")):
+            tail = f'IFERROR(INDEX({self.col(s, n)},MATCH({item},{self.col(s, i)},0)),{tail})'
         self.put(self.row, 1, "Item Name", BOLD)
         self.put(self.row, 2, "=" + name + tail + ")", BOLD)
-        self.put(self.row, 3, f'=IF({item}="",IF($B${jump["Item"] + 1}="","","No item found"),IF(ISNUMBER({row}),"","Gray, white, test and removed items are not in the Items list. Bosses and vendors below may still have it."))', GREY)
+        self.put(self.row, 3, f'=IF({item}="",IF($B${jump["Item"] + 1}="","","No item found"),IF(ISNUMBER({row}),"","Gray, white, test and removed items are not in the Items list. The lists below may still have it."))', GREY)
         self.row += 1
         self.facts("Items", row, ["Quality", "Level to Equip", "Item Level", "Type", "Slot", "Main Source", "Where to Get It"])
         self.row += 1
         self.matches("Bosses that drop it", "Boss loot", "Item ID", item, ["Boss", "Dungeon or Raid", "Difficulty", "Only When", "Drop Chance", "Who or What It Needs"], 10, {"Drop Chance": "0.0##%"})
         self.matches("Vendors that sell it", "Vendors", "Item ID", item, ["Vendor", "Vendor Title", "Location", "Price (gold)", "Special Currency", "Stock Limit"], 8, {"Price (gold)": "#,##0.00##", "Stock Limit": '0;-0;"No limit"'})
+        self.matches("Recipes that make it", "Recipes", "Makes Item ID", item, ["Recipe", "Materials", "Profession", "Skill Needed", "How You Learn It", "Where to Learn It"], 3)
+        self.matches("Recipes that use it", "Used in", "Material ID", item, ["Recipe", "Makes", "Profession", "Amount", "Skill Needed"], 10)
         self.put(self.row, 1, "Random extras", BOLD)
         self.put(self.row, 2, f'=IF({item}="","",COUNTIF({self.col("Random extras", "Item ID")},{item}))')
         self.put(self.row, 3, "Rows in the Random extras sheet, usually tiny chances", GREY)
@@ -230,6 +237,10 @@ class Lookup:
         jump["Quest"] = self.row
         quest, row = self.search("Quest", "Quest", "Quests", "Quest ID", "Quest Name", "The Battle of Darrowshire")
         self.facts("Quests", row, ["Quest Name", "Quest Level", "Min Level", "Side", "Class", "Zone or Category", "Type", "Repeats", "Starts With", "Ends With", "Requires First", "Leads To"])
+        self.row += 2
+        jump["Recipe"] = self.row
+        recipe, row = self.search("Recipe", "Recipe", "Recipes", "Recipe Spell ID", "Recipe", "Arcanite Reaper")
+        self.facts("Recipes", row, ["Recipe", "Profession", "Skill Needed", "Makes", "How Many", "Quality", "Materials", "How You Learn It", "Where to Learn It", "Trainer Cost (gold)", "Yellow At", "Green At", "Gray At", "Where to Stand", "Tool Needed", "Cooldown", "Also Needs"])
         for i, (text, line) in enumerate(jump.items(), 1):
             c = self.put(3, i, f"Go to {text}", LINK)
             c.hyperlink, c.font = f"#'Lookup'!A{line}", LINK
@@ -253,7 +264,7 @@ def start_page(sheet, book, left_out):
     sheet["A1"], sheet["A1"].font = "WoW 3.3.5a: all lists", TITLE
     sheet["A2"], sheet["A2"].font = "For AzerothCore private servers. Select a blue name to open that list.", PLAIN
     go(sheet, sheet["A3"], "Lookup", "Lookup")
-    sheet["C3"], sheet["C3"].font = "Type an item, NPC or quest to see everything about it in one place", PLAIN
+    sheet["C3"], sheet["C3"].font = "Type an item, NPC, quest or recipe to see everything about it in one place", PLAIN
     go(sheet, sheet["A4"], "Notes", "Notes")
     sheet["C4"], sheet["C4"].font = "What the columns mean, the limits of each list, and the sources", PLAIN
     r = 6
@@ -274,7 +285,7 @@ def start_page(sheet, book, left_out):
         ("Finding a sheet", "Tab colors match the groups above. In Excel, right-click the arrows at the bottom left to list every sheet."),
         ("Searching everything", 'Press Ctrl+F, choose Options, and set "Within" to Workbook.'),
         ("Slow to open?", "Use the separate file named in the last column. It holds the same list."),
-        ("Not in this file", f"{left_out:,} test, unused, hidden and unnamed entries. They are in the separate item, NPC, quest, object and spell files."),
+        ("Not in this file", f"{left_out:,} test, unused, hidden, unnamed and unlearnable entries. They are in the separate files."),
         ("Your own settings", "If you type in the yellow cells on the Settings sheet, use either this file or the separate one, not both. They are not linked."),
         ("Standard data only", "Custom content on your server is not included, and nothing here was checked in the game.")]:
         r += 1
