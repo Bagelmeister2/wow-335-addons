@@ -24,7 +24,7 @@ MAPS = dict(item.split(":") for item in """
 462:EversongWoods 463:Ghostlands 464:AzuremystIsle 465:Hellfire 467:Zangarmarsh 471:TheExodar 473:ShadowmoonValley 475:BladesEdgeMountains
 476:BloodmystIsle 477:Nagrand 478:TerokkarForest 479:Netherstorm 480:SilvermoonCity 481:ShattrathCity 486:BoreanTundra 488:Dragonblight
 490:GrizzlyHills 491:HowlingFjord 492:IcecrownGlacier 493:SholazarBasin 495:TheStormPeaks 496:ZulDrak 499:Sunwell 501:LakeWintergrasp
-504:Dalaran 510:CrystalsongForest 541:HrothgarsLanding""".split())
+502:ScarletEnclave 504:Dalaran 510:CrystalsongForest 541:HrothgarsLanding""".split())
 SMALL = 10          # areas smaller than this many tenths of a percent become a single place
 
 

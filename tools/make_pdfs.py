@@ -333,7 +333,7 @@ DOCS = {
   how="The lists come from AzerothCore's database. Marks are placed with the edges of each zone map, which are included. In a zone without them, the addon works them out as you talk to quest givers.",
   commands=[("/quests", "Open or close the window"), ("/quests WORDS", "Search, for example /quests hogger"), ("/quests QUEST LINK", "Open a quest. Shift-click it to add the link"),
     ("/quests pins", "Turn the map marks on or off"), ("/quests areas", "Turn the shaded areas on or off"), ("/quests low", "Also mark low-level quests"), ("/quests forget", "Clear the maps it has learned"), ("/quests center", "Move the window back to the middle")],
-  limits=["Areas show outdoor zones and cities, not dungeons, battlegrounds or the death knight starting zone. Quests that only send you to someone have none.",
+  limits=["Areas show outdoor zones and cities, not dungeons or battlegrounds. Quests that only send you to someone have none.",
     "A small circle is an objective in a single place.",
     "1,098 quests have no known starting place, for example those started by an item or a script. They can still be searched.",
     "Objective places are the middle of the area, up to four for each objective.",
