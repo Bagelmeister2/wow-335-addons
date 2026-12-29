@@ -25,9 +25,10 @@ Then build and install as you normally do. Run `cmake` again before building, or
 new module is not picked up. Keep the folder name, because AzerothCore derives the
 name of the startup function from it.
 
-At its next start the world server applies the three files in `data/sql/db-world`: one for the
-eight special mounts, one that adds the trainers below, and one that lets level 60 characters
-use fast flying mounts. If you have turned automatic updates off, run all three yourself.
+At its next start the world server applies the four files in `data/sql/db-world`: one for the
+eight special mounts, one that adds the trainers below, one that adds the mount vendors, and
+one that lets level 60 characters use fast flying mounts. If you have turned automatic
+updates off, run all four yourself.
 
 The log then shows:
 
@@ -73,8 +74,7 @@ They teach what the Outland trainers teach, at the same prices, but fast flying 
 | Artisan (fast flying) | 60 | 5,000 gold |
 
 All 59 mounts that need Artisan Riding can be used from level 60 as well, on every continent
-that allows flying. Vendors at Honor Hold and Thrallmar in Hellfire Peninsula sell the basic
-ones. **After this change every player should delete the `Cache` folder in the game folder
+that allows flying. **After this change every player should delete the `Cache` folder in the game folder
 once**, because the game remembers the old "Requires Level 70". Swift Flight Form of druids
 stays as it was. The trainers in Outland and Northrend still ask for level 70.
 
@@ -85,8 +85,24 @@ UPDATE `item_template` SET `RequiredLevel` = 70
 WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
 ```
 
-The trainers use the creature numbers 910001 and 910002, and the trainer number 910001. If you use those already, change the two
-`SET` lines at the top of `mod_azeroth_flying_trainers.sql` first. To move a trainer, stand
+## Mount vendors in the cities
+
+| Vendor | Where | Sells |
+|---|---|---|
+| Marda Cloudhammer | Stormwind, beside the flight master | Gryphons |
+| Sharga Windmane | Orgrimmar, beside the flight master | Wind riders |
+
+| Mounts | Riding | Price |
+|---|---|---|
+| 4 swift ones | Artisan | 100 gold each |
+| 1 armored one | Artisan | 2,000 gold |
+| 3 normal ones | Expert | 50 gold each |
+
+## Numbers and places
+
+The trainers use the creature numbers 910001 and 910002, and the trainer number 910001. The
+vendors use the creature numbers 910003 and 910004. If you use those already, change the two
+`SET` lines at the top of the trainers or vendors file first. To move someone, stand
 where you want it, type `.gps`, and put the numbers in the last lines of that file.
 
 ## Settings
@@ -119,12 +135,13 @@ Delete the module folder, run `cmake` and build again. Then:
 
 ```sql
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_azeroth_flying_mount';
-DELETE FROM `creature` WHERE `id` IN (910001, 910002);
+DELETE FROM `creature` WHERE `id` BETWEEN 910001 AND 910004;
+DELETE FROM `npc_vendor` WHERE `entry` IN (910003, 910004);
 DELETE FROM `creature_default_trainer` WHERE `CreatureId` IN (910001, 910002);
 DELETE FROM `trainer_spell` WHERE `TrainerId` = 910001;
 DELETE FROM `trainer` WHERE `Id` = 910001;
-DELETE FROM `creature_template_model` WHERE `CreatureID` IN (910001, 910002);
-DELETE FROM `creature_template` WHERE `entry` IN (910001, 910002);
+DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN 910001 AND 910004;
+DELETE FROM `creature_template` WHERE `entry` BETWEEN 910001 AND 910004;
 UPDATE `item_template` SET `RequiredLevel` = 70
 WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
 ```

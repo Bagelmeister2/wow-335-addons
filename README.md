@@ -237,7 +237,7 @@ testing in the game.
 ## Server SQL and module
 
 **Flying in the old world:** `server/azerothcore/modules/mod-azeroth-flying` opens Kalimdor and the
-Eastern Kingdoms to flying mounts, from level 60 with Expert Riding, and adds riding trainers to Stormwind and Orgrimmar that teach fast flying from level 60 too. Players also need a small client
+Eastern Kingdoms to flying mounts, from level 60 with Expert Riding, and adds riding trainers to Stormwind and Orgrimmar that teach fast flying from level 60 too, with mount vendors beside them. Players also need a small client
 patch, made by `tools/flying/make_client_patch.py`. The module's README explains both.
 
 `server/azerothcore/` has SQL for an AzerothCore server that turns bind on
