@@ -312,8 +312,8 @@ For hunters, attack power includes ranged attack power.
 ## Which gear counts
 
 - **Bound gear stays bound.** Crafted gear that binds to its maker is offered only if your character has
-  the profession and the skill. The lists assume that the server does not use
-  `server/azerothcore/apply/bop_to_boe.sql`, which makes such gear tradeable.
+  the profession and the skill. The lists assume that the server has not
+  changed bind on pickup gear to bind on equip, which would make such gear tradeable.
 - **Quest rewards** count from the level at which the whole quest chain can be done, for the classes and
   the side that can take the quest. Of the rewards that one quest lets you choose from, a set has one.
 - **Specialties can't be seen.** Gear for one kind of blacksmith, tailor or leatherworker is offered to

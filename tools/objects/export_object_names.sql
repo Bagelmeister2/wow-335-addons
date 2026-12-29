@@ -1,7 +1,7 @@
 -- Writes every object name and its IDs as a Lua table for the ObjectCode addon.
 -- Reads only; changes nothing. Database: acore_world. Run it with -N -r:
 --   mysql -N -r -u acore -p --default-character-set=utf8mb4 acore_world \
---     < server/azerothcore/export/export_object_names.sql > ObjectCode/ObjectData.lua
+--     < tools/objects/export_object_names.sql > ObjectCode/ObjectData.lua
 
 SET SESSION group_concat_max_len = 1000000;
 
