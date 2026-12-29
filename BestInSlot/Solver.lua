@@ -355,9 +355,8 @@ end
 -- Gems one by one
 ---------------------------------------------------------------------------
 
-local NEED = { R = 1, Y = 1, B = 2 }        -- colors that keep the usual meta gems active
-
-local function Colors(state)
+-- need is how many gems of each color the meta gem asks for.
+local function Colors(state, need)
     local count, meta, used = { R = 0, Y = 0, B = 0 }, false, {}
     for _, place in ipairs(state) do
         local item = place.item
@@ -370,7 +369,7 @@ local function Colors(state)
         end
     end
     local missing = 0
-    for color, need in pairs(NEED) do missing = missing + math.max(need - count[color], 0) end
+    for color, amount in pairs(need or {}) do missing = missing + math.max(amount - count[color], 0) end
     return meta and missing or 0, used
 end
 Solver.Colors = Colors
@@ -379,7 +378,8 @@ Solver.Colors = Colors
 local function BestChange(state, problem, gems, accept, rank)
     local caps, meta = problem.caps, problem.gems.meta
     local before = Worth(state, caps)
-    local missing, used = Colors(state)
+    local need = problem.gems.need
+    local missing, used = Colors(state, need)
     local best, change = nil, nil
     for _, place in ipairs(state) do
         local item = place.item
@@ -390,7 +390,7 @@ local function BestChange(state, problem, gems, accept, rank)
                     for n, g in ipairs(item.gems) do list[n] = g end
                     list[i] = gem
                     place.item = Filled(item.base, list, caps, meta)
-                    local gain, now = Worth(state, caps) - before, (Colors(state))
+                    local gain, now = Worth(state, caps) - before, (Colors(state, need))
                     if accept(gain, now, missing, gem, old) then
                         local value = rank(gain, now, missing)
                         if not best or value > best then best, change = value, { place, place.item } end
@@ -417,7 +417,7 @@ function Solver.Finish(state, problem, own, pause)
     for _, gem in ipairs(problem.gems.list) do everything[#everything + 1] = gem end
     for _, gem in ipairs(problem.gems.single or {}) do everything[#everything + 1] = gem end
     for _ = 1, 4 do
-        if Colors(state) == 0 then break end
+        if Colors(state, problem.gems.need) == 0 then break end
         BestChange(state, problem, everything, function(_, now, missing) return now < missing end, function(gain, now, missing) return gain / (missing - now) end)
         if pause then pause() end
     end

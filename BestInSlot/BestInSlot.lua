@@ -128,7 +128,11 @@ local STEPS = {
 }
 -- Meta gems by expansion (2, 3): their other half, such as 3% more critical damage, has no number in the
 -- score, so the usual one for each kind of character is used.
-local METAS = { tank = { 25896, 41380 }, healing = { 25901, 41401 }, magic = { 34220, 41285 }, weapon = { 32409, 41398 } }
+-- After each gem, the colors it asks for (SpellItemEnchantmentCondition.dbc).
+local METAS = {
+    tank = { { 25896, { B = 3 } }, { 41380, { R = 1, B = 2 } } }, healing = { { 25901, { R = 2, Y = 2, B = 2 } }, { 41401, { R = 1, Y = 1, B = 1 } } },
+    magic = { { 34220, { B = 2 } }, { 41285, { B = 2 } } }, weapon = { { 32409, { R = 2, Y = 2, B = 2 } }, { 41398, { R = 1, Y = 1, B = 1 } } },
+}
 -- Death knights put runes on their weapons instead of enchants.
 local RUNES = { tank = { { 62158, "Rune of the Stoneskin Gargoyle" } }, damage = { { 53344, "Rune of the Fallen Crusader" }, { 53343, "Rune of Razorice" } } }
 local SIZES = { { "10-player", "1" }, { "10-player and heroic", "12" }, { "10 and 25-player", "13" }, { "10 and 25, and heroic", "1234" } }
@@ -198,7 +202,7 @@ local function BuildWeights()
     if weights.Z > 0 then Cap("Z", 100 * 4.26923 * scale, weights.Z, 0) end
     if spec[3] == "tank" and not spec.uncrittable then
         -- Below this, a boss can land critical hits. The death knight's gargoyle rune gives 25 of it.
-        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * 1.5 * scale, weights.D * 8, weights.D)
+        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * 1.5 * Scale(math.max(level, 34)), weights.D * 8, weights.D)
     end
 end
 
@@ -327,9 +331,9 @@ local function ReadGems(own)
             local b, c = Rate(stats, "", 0)
             local gem = { id = id, name = name, quality = tonumber(quality), colors = colors, b = b, c = c, key = name, stats = stats }
             if colors == "M" then
-                if id == wanted then
+                if id == wanted[1] then
                     gem.b = gem.b + weights.meta
-                    result.meta = gem
+                    result.meta, result.need = gem, wanted[2]
                 end
             elseif skill ~= "" then
                 gem.own = true

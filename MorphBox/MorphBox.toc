@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: MorphBox
+## Notes: Find a creature look by name and wear it. For GMs. /morph
+## Version: 1.0.0
+## SavedVariables: MorphBoxDB
+
+Style.lua
+Window.lua
+Extra.lua
+Looks.lua
+MorphBox.lua

@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: PetFinder
+## Notes: Every beast a hunter can tame, and where it is. /pets
+## Version: 1.0.0
+## SavedVariables: PetFinderDB
+
+Style.lua
+Window.lua
+Extra.lua
+Beasts.lua
+PetFinder.lua

@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: SetTracker
+## Notes: Every armor set, its bonuses, and what you have of it. /sets
+## Version: 1.0.0
+## SavedVariables: SetTrackerDB
+
+Style.lua
+Window.lua
+Sets.lua
+SetTracker.lua

@@ -60,14 +60,8 @@ def sides(db, pfquest, templates):
     return found
 
 
-def main():
-    if len(sys.argv) != 4:
-        sys.exit(__doc__)
-    db, zones = sys.argv[1], edges()
-    known = labels(sys.argv[2], zones)
-    templates = {r["entry"]: r for r in table(db, "creature_template")}
-    side_of = sides(db, sys.argv[3], templates)
-
+def zone_finder(zones, known):
+    """A function that names the zone map a place belongs to, or None."""
     def zone(area, x, y, z):
         inside = lambda f: zones[f][3] <= y <= zones[f][2] and zones[f][5] <= x <= zones[f][4]
         for city, (m, x1, x2, y1, y2, z1, z2) in CITIES.items():
@@ -79,6 +73,18 @@ def main():
                 return files[n]
         return None
 
+    return zone
+
+
+def main():
+    if len(sys.argv) != 4:
+        sys.exit(__doc__)
+    db, zones = sys.argv[1], edges()
+    known = labels(sys.argv[2], zones)
+    templates = {r["entry"]: r for r in table(db, "creature_template")}
+    side_of = sides(db, sys.argv[3], templates)
+
+    zone = zone_finder(zones, known)
     layers, lost = defaultdict(lambda: defaultdict(list)), Counter()
 
     def add(layer, area, x, y, z, name, side=0, extra="", file=None):

@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: TalentPlanner
+## Notes: Plan talents and glyphs for any class and for hunter pets. /planner
+## Version: 1.0.0
+## SavedVariables: TalentPlannerDB
+
+Style.lua
+Window.lua
+Trees.lua
+TalentPlanner.lua

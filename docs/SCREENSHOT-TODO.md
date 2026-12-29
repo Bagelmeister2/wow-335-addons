@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 33 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -85,6 +85,24 @@ quickest way to get it fixed.
 - [ ] **BestInSlot**, save as `bestinslot.jpg`
   - Do: Type `/bis` and choose your raid step.
   - Show: The set, caps and choices for one slot.
+- [ ] **StatSmith**, save as `statsmith.jpg`
+  - Do: Type `/stats` and click Melee hit.
+  - Show: Your rating, the formula and what is missing.
+- [ ] **TalentPlanner**, save as `talentplanner.jpg`
+  - Do: Type `/planner` on a character with talents.
+  - Show: All three trees with your points.
+- [ ] **PetFinder**, save as `petfinder.jpg`
+  - Do: Type `/pets loque` and click the beast.
+  - Show: The picture, food and places.
+- [ ] **TrainerPlan**, save as `trainerplan.jpg`
+  - Do: Type `/train` on a leveling character.
+  - Show: Spells, cost and nearest trainers.
+- [ ] **SetTracker**, save as `settracker.jpg`
+  - Do: Type `/sets` and click a set you have pieces of.
+  - Show: Bonuses, pieces and where they drop.
+- [ ] **MorphBox**, save as `morphbox.jpg`
+  - Do: Type `/morph murloc` and click a look.
+  - Show: The list and the picture.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.

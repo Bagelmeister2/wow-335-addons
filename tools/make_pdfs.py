@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3 = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -653,13 +653,98 @@ DOCS["BestInSlot"] = dict(
     ("/bis weights reset", "Back to the original weights"), ("/bis center", "Move the window back to the middle")],
   limits=["The weights are approximate and made for level 80. A simulation of your own character can give a somewhat different order.",
     "Set bonuses, damage effects and weapon speed are not counted.",
-    "The meta gem is the usual one for damage, healing or tanking. Its colors follow the most common rules (1 red, 1 yellow, 2 blue), so check that it lights up.",
+    "The meta gem is the usual one for damage, healing or tanking. The other gems include the colors it needs.",
     "Death knight runes are shown but have no score. Blacksmiths\' extra sockets are not used.",
     "Caps assume the usual talents of each spec. Change that with /bis hit.",
     "Many relics change a single spell and have no score. They are listed, but not picked.",
     "Gear with resilience, random stats or no known source is left out.",
     "Naxxramas at level 60 no longer exists in 3.3.5, so its gear is not listed."],
   tests=list(t_bis.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:])
+DOCS["StatSmith"] = dict(
+  lead="What every stat is worth to you, and the formulas behind it.",
+  shots=[("statsmith", "The ratings of a level 80 warrior against a raid boss, with made-up gear.")],
+  features=[
+    ("Ratings", "What you have, what 1% costs at your level, and how much you need for hit, expertise, armor penetration and defense."),
+    ("Main stats", "What strength, agility, stamina, intellect, spirit, attack power and armor do for your class."),
+    ("Your attacks", "The chances of every result of an auto attack, special attack or spell, and how much more critical chance still counts."),
+    ("Attacks on you", "Your chance to be missed, dodge, parry, block or be hit critically, and what a tank still needs."),
+    ("The math", "Every number comes with its formula and your own values in it."),
+    ("What if", "Type an amount to see what that much more would give you, with diminishing returns for dodge and parry."),
+    ("Plan ahead", "See the numbers for level 60, 70 or 80, and against enemies up to 3 levels above you.")],
+  how="Rating costs are calculated and checked against the game's own tables for all 80 levels. Hit, dodge, glancing and critical chances follow AzerothCore's combat code.",
+  commands=[("/stats", "Open or close the window"), ("/stats front", "Attacks from the front or from behind"), ("/stats center", "Move the window back to the middle")],
+  limits=["Needed ratings are before talents. The attack page includes hit from talents.", "Dodge and parry count the part from rating, defense and agility. Talents are not in that part.",
+    "Hit from talents for some spells only is not included."],
+  tests=list(t_stat.values()))
+DOCS["TalentPlanner"] = dict(
+  lead="Plan talents and glyphs for any class and for hunter pets.",
+  shots=[("talentplanner", "A Fury warrior. Icons and backgrounds are placeholders.")],
+  features=[
+    ("Every class", "All 10 classes and the 3 kinds of hunter pets, with the game's own rules for rows and needed talents."),
+    ("Glyphs", "Three major and three minor glyphs belong to a plan."),
+    ("Your own talents", "Starts with what you have. One button brings it back."),
+    ("Codes", "A plan is a short code. Copy it, paste it, or paste an address of Wowhead's Wrath talent calculator."),
+    ("Share", "Shows the plan to your group. They type the command to open it."),
+    ("Save", "Keep as many plans as you like, for all your characters."),
+    ("Into the game", "Fills your real talent window as a preview. Nothing is learned until you press Learn there.")],
+  how="The trees come from the game's own talent tables. Names, icons and descriptions are the ones of your client.",
+  commands=[("/planner", "Open or close the window"), ("/planner me", "Your own talents"), ("/planner CODE", "Open a code"), ("/planner NAME", "Open a saved plan"), ("/planner center", "Move the window back to the middle")],
+  limits=["If you already have points in other talents, reset them at a trainer before filling a plan into the game.", "Pets have 16 points. The other 4 need Beast Mastery."],
+  tests=list(t_talent.values()))
+DOCS["PetFinder"] = dict(
+  lead="Every beast a hunter can tame, and where it is.",
+  shots=[("petfinder", "Loque'nahak. The game draws the picture of the beast.")],
+  features=[
+    ("872 beasts", "In 32 families, with level, elite, rare and exotic marks."),
+    ("Where", "The zones and dungeons it lives in, with the number of spawns, and its places on the world map."),
+    ("Families", "What they eat, what they learn and which talents they use."),
+    ("Filters", "By talents, family, your level or the zone you are in, or search by name, zone, rare or exotic."),
+    ("Picture", "See the beast before you go. Drag to turn it.")],
+  how="Beasts and places come from AzerothCore's database, families from the game's own tables.",
+  commands=[("/pets", "Open or close the window"), ("/pets WORDS", "Search, for example /pets spirit beast"), ("/pets pins", "Marks on the world map on or off"), ("/pets mine", "Only beasts up to your level, or all"), ("/pets center", "Move the window back to the middle")],
+  limits=["Many spawns close together share one mark, up to 10 marks for each zone.", "Beasts that only appear through a quest, a script or an event are not listed.", "The picture needs a moment, because the game asks the server for it first."],
+  tests=list(t_pet.values()))
+DOCS["TrainerPlan"] = dict(
+  lead="What your trainers can teach you now and later, and what it costs.",
+  shots=[("trainerplan", "A level 18 warrior with three spells.")],
+  features=[
+    ("What to learn", "Now, in the next 10 levels, or everything that is left, with level and price."),
+    ("What it costs", "For everything you can learn now, for each coming level, and in all."),
+    ("Professions and riding", "The same for the trainers of your professions and for riding."),
+    ("Nearest trainer", "All trainers for it, sorted by distance. Click one to see it on the map."),
+    ("New level", "A chat message says how many new spells your trainer has, and the price.")],
+  how="Lessons and prices come from AzerothCore's database. The addon compares them with your spellbook.",
+  commands=[("/train", "Open or close the window"), ("/train MINING", "A profession, or riding"), ("/train tell", "Messages at a new level on or off"), ("/train center", "Move the window back to the middle")],
+  limits=["Open a profession window once, so that the addon knows your recipes.", "Prices are before the discount for a good reputation.", "Further ranks of a talent show up once you have the talent.", "Profession names are in English, so professions need an English client."],
+  tests=list(t_train.values()))
+DOCS["SetTracker"] = dict(
+  lead="Every armor set, its bonuses, what you have of it and where to get the rest.",
+  shots=[("settracker", "Bloodfang Armor with four pieces worn and one in the bags. In the game the bonuses show their real text.")],
+  features=[
+    ("408 sets", "From the first dungeon sets to Icecrown, for your class or all."),
+    ("Your progress", "Pieces you wear, carry or have in the bank, and which bonuses are active."),
+    ("Where to get it", "The boss, vendor, quest or craft for every piece."),
+    ("Bonuses", "In the game's own words."),
+    ("Order", "By item level, by name, or the most complete first."),
+    ("Try it on", "Ctrl-click a piece to see it on your character, Shift-click to link it.")],
+  how="Sets come from the game's own tables, places from AzerothCore's database and this repository's loot lists.",
+  commands=[("/sets", "Open or close the window"), ("/sets WORDS", "Search, for example /sets bloodfang"), ("/sets center", "Move the window back to the middle")],
+  limits=["Versions of a set with different item levels are listed together and count as one piece each.", "Bank items count after you have opened the bank once.", "Bonus text appears once the game knows an item of the set. Until then you see the name of the bonus."],
+  tests=list(t_set.values()))
+DOCS["MorphBox"] = dict(
+  lead="Find a creature's look by name and wear it. For GMs.",
+  shots=[("morphbox", "Searching for murlocs. The game draws the creature.")],
+  features=[
+    ("20,975 looks", "Search by name or number, or by kind: beasts, dragons, demons, mounts and more."),
+    ("Picture", "See the creature before you use it. Drag to turn it."),
+    ("Wear or ride it", "Changes you or your selected target, with one button back to normal."),
+    ("Size", "From 0.1 to 10 times."),
+    ("Favorites and recent", "Right-click a look to keep it. The last 30 you used are remembered."),
+    ("Surprise me", "Picks one from the list at random.")],
+  how="The addon types AzerothCore's own commands for you: .morph target, .morph reset, .modify mount, .dismount and .modify scale.",
+  commands=[("/morph", "Open or close the window"), ("/morph WORDS", "Search, for example /morph murloc"), ("/morph reset", "Back to your own look"), ("/morph center", "Move the window back to the middle")],
+  limits=["Your account needs the rights for these commands.", "Looks are listed under one creature that has them, although others may share them.", "Not every look can be ridden well. The kind Mount has those that are made for it."],
+  tests=list(t_morph.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

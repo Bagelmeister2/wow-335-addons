@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 18:44:35
+Date (UTC):   2026-12-29 19:18:44
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -34,9 +34,15 @@ PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
 PASS  FightMeter/FightMeter.lua    sha256 84bfe530a5d24514
 PASS  MapLayers/MapLayers.lua      sha256 dab74f43c597bc4f
 PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
-PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
+PASS  BestInSlot/BestInSlot.lua    sha256 9e36bb558f506050
+PASS  StatSmith/StatSmith.lua      sha256 a1c657ece7cf8527
+PASS  TalentPlanner/TalentPlanner.lua sha256 a31c1de6b83759e0
+PASS  PetFinder/PetFinder.lua      sha256 149e492b602c3cff
+PASS  TrainerPlan/TrainerPlan.lua  sha256 a1a649b109a7a4da
+PASS  SetTracker/SetTracker.lua    sha256 e84b12c8a626fe7a
+PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 172 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 206 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -70,13 +76,13 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 100 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 136 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 175 ms
+== PASS: LodeMap and BloomMap - 26 checks, 106 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -106,7 +112,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 26 so does ore
    ALL PASS
 
-== PASS: DungeonPin - 16 checks, 86 ms
+== PASS: DungeonPin - 16 checks, 131 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -126,7 +132,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 62 ms
+== PASS: ItemCode - 10 checks, 47 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -140,7 +146,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 50 ms
+== PASS: IDLens - 16 checks, 51 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -160,7 +166,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 47 ms
+== PASS: SpellCode - 18 checks, 56 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -182,7 +188,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 55 ms
+== PASS: ObjectCode - 19 checks, 83 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -205,7 +211,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 99 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 109 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -236,13 +242,13 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 11 ms
+== PASS: DungeonPin without Atlas - 2 checks, 93 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 134 ms
+== PASS: DungeonPin with server positions - 25 checks, 107 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -271,7 +277,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 199 ms
+== PASS: StaffPanel - 34 checks, 174 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -309,7 +315,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 6576 ms
+== PASS: CraftFinder - 37 checks, 6290 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -350,7 +356,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 112 ms
+== PASS: ReadyWatch on action bars - 26 checks, 164 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -380,13 +386,13 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 84 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 121 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 1359 ms
+== PASS: LootLedger - 39 checks, 1126 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -429,7 +435,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 2587 ms
+== PASS: ShopFinder - 46 checks, 2506 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -479,7 +485,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 484 ms
+== PASS: RareFinder - 34 checks, 529 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -517,7 +523,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 1128 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 1103 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -534,7 +540,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 373 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 334 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -558,7 +564,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 2720 ms
+== PASS: QuestFinder - 48 checks, 2140 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -610,7 +616,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 439 ms
+== PASS: PortFinder - 49 checks, 422 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -663,7 +669,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 1246 ms
+== PASS: EventBoard - 43 checks, 1416 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -710,7 +716,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 106 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 162 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -746,9 +752,9 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 2324 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 1896 ms
    $ lua5.1 tests/style.lua
-   ok 1 all 24 share one style file
+   ok 1 all 30 share one style file
    ok 2 eight pages under Interface, AddOns
    ok 3 CraftFinder: stone border, title plate, close button, panels, search box, 1 red buttons
    ok 4 CraftFinder options page: 1 setting, open button
@@ -768,7 +774,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 84 ms
+== PASS: TempoBars channel ticks - 19 checks, 61 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -791,7 +797,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 19 ms
+== PASS: ReadyWatch look and options page - 14 checks, 112 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -809,7 +815,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 24 checks, 5871 ms
+== PASS: GearGuide - 24 checks, 4924 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -837,7 +843,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 24 looks ahead
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 1061 ms
+== PASS: ItemGiver - 27 checks, 813 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -868,7 +874,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 106 ms
+== PASS: PlayerCard - 20 checks, 93 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -892,7 +898,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 248 ms
+== PASS: EventHost - 23 checks, 254 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -919,7 +925,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 80 ms
+== PASS: AltTracker - 16 checks, 68 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -939,7 +945,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 83 ms
+== PASS: KickWatch - 24 checks, 92 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -967,7 +973,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 20 checks, 78 ms
+== PASS: PullCheck - 20 checks, 106 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -991,7 +997,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 20 not for ordinary enemies
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 259 ms
+== PASS: RepPlanner - 18 checks, 130 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1013,7 +1019,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 459 ms
+== PASS: DungeonGuide - 18 checks, 440 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1035,7 +1041,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 18 all 74 places are complete
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 2965 ms
+== PASS: FightMeter - 57 checks, 2536 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1096,7 +1102,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 291 ms
+== PASS: FightMeter, more measurements - 35 checks, 258 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1135,7 +1141,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 38 checks, 519 ms
+== PASS: MapLayers with the other map addons - 38 checks, 307 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1177,7 +1183,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 38 options page
    ALL PASS
 
-== PASS: QuestFinder, shaded quest areas - 20 checks, 5184 ms
+== PASS: QuestFinder, shaded quest areas - 20 checks, 4780 ms
    $ lua5.1 tests/questfinder_areas.lua
    ok 1 nothing without quests
    ok 2 an area is filled: the bars cover 100.1% of its true size
@@ -1201,7 +1207,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 20 full logs of 25 quests on all 72 maps draw, with at most 1876 pieces
    ALL PASS
 
-== PASS: PartyPins between four clients - 53 checks, 823 ms
+== PASS: PartyPins between four clients - 53 checks, 797 ms
    $ lua5.1 tests/partypins.lua
    ok 1 every account has its own tag, even with equal random numbers
    ok 2 starts empty
@@ -1258,7 +1264,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 53 options page
    ALL PASS
 
-== PASS: BestInSlot - 49 checks, 15756 ms
+== PASS: BestInSlot - 49 checks, 15539 ms
    $ lua5.1 tests/bestinslot.lua
    ok 1 starts closed, with the spec of your talents
    ok 2 opens at once and works in the background
@@ -1269,13 +1275,13 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 7 then wearing 11 pieces of the set
    ok 8 drag to turn
    ok 9 buttons
-   ok 10 score and caps: Best set 4925, yours 125: 3%
+   ok 10 score and caps: Best set 4932, yours 125: 3%
    ok 11 asks the client about items it does not know
    ok 12 no raid loot before you raid
    ok 13 items for the slot, best first, others with what they cost
    ok 14 the chosen piece with its enchant
    ok 15 meta gem
-   ok 16 12 gems, a belt buckle and 27 enchants listed
+   ok 16 12 gems, a belt buckle and 30 enchants listed
    ok 17 gem stats in words: Precise Scarlet Ruby +16 expertise
    ok 18 right-click leaves a gem out
    ok 19 counts the gems you wear: 125 to 158
@@ -1311,7 +1317,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 49 options page
    ALL PASS
 
-== PASS: BestInSlot, sets for warrior, priest and druid - 9 checks, 85044 ms
+== PASS: BestInSlot, sets for warrior, priest and druid - 9 checks, 76268 ms
    $ BIS='WARRIOR PRIEST DRUID' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1324,7 +1330,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 9 every raid step is at least as good as the one before
    ALL PASS
 
-== PASS: BestInSlot, sets for paladin, rogue and mage - 7 checks, 69301 ms
+== PASS: BestInSlot, sets for paladin, rogue and mage - 7 checks, 70330 ms
    $ BIS='PALADIN ROGUE MAGE' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1335,7 +1341,7 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 7 assassination gets daggers
    ALL PASS
 
-== PASS: BestInSlot, sets for the other classes - 6 checks, 86857 ms
+== PASS: BestInSlot, sets for the other classes - 6 checks, 77389 ms
    $ BIS='HUNTER SHAMAN WARLOCK DEATHKNIGHT' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1345,4 +1351,148 @@ PASS  BestInSlot/BestInSlot.lua    sha256 ec861f11e4f9f226
    ok 6 restoration a shield
    ALL PASS
 
-RESULT: PASS (1130 checks passed, 0 failed, 31 of 31 files parse)
+== PASS: StatSmith - 28 checks, 609 ms
+   $ lua5.1 tests/statsmith.lua
+   ok 1 opens with your level against a raid boss
+   ok 2 melee hit: 164 = 5%, 1% costs 32.79   needed: 263
+   ok 3 spell hit 446
+   ok 4 expertise 214 for 26
+   ok 5 armor penetration 1400
+   ok 6 defense 689
+   ok 7 crit
+   ok 8 haste of a warrior
+   ok 9 formula, gain and what is missing
+   ok 10 your own amount
+   ok 11 dodge 8.4% becomes 7.99% after diminishing returns
+   ok 12 strength
+   ok 13 agility: 62.5 for 1% melee crit
+   ok 14 intellect for a warrior
+   ok 15 armor against a level 83 boss: 64.33% less physical damage
+   ok 16 attack power
+   ok 17 from behind with hit and expertise: 24% glancing, 35.2% crit, 100% in all
+   ok 18 two weapons miss 19% more, special attacks do not
+   ok 19 from the front a boss parries 14%
+   ok 20 540 defense: no critical hits
+   ok 21 500 defense: 1.6%
+   ok 22 and what is missing
+   ok 23 same level enemy
+   ok 24 level 70: 15.77 for 1%
+   ok 25 plan for 80
+   ok 26 defense counts from level 34
+   ok 27 mage spirit regeneration
+   ok 28 all classes, every page; paladins need less haste rating
+   ALL PASS
+
+== PASS: TalentPlanner - 27 checks, 8781 ms
+   $ lua5.1 tests/talentplanner.lua
+   ok 1 opens with your own talents and glyphs: warrior/-3/43420
+   ok 2 clear
+   ok 3 three trees
+   ok 4 a second row talent needs 5 points above
+   ok 5 and is not added
+   ok 6 points go in
+   ok 7 not more than a talent has
+   ok 8 then the second row opens
+   ok 9 points that hold up others cannot be taken away
+   ok 10 others can
+   ok 11 talent 10 needs talent 9
+   ok 12 reads a Wowhead address: warrior/30202300233-305053000500310153120511351 Warrior  18/53/0   71 of 71 points, needs level 80
+   ok 13 refuses impossible codes
+   ok 14 and skipped rows
+   ok 15 and nonsense
+   ok 16 all 10 classes and 3 kinds of pets take exactly 71 or 20 points, and their codes load again
+   ok 17 save
+   ok 18 open
+   ok 19 three major glyphs, not four: warrior/32/43420,43425,45790
+   ok 20 glyphs are part of the code
+   ok 21 deleting asks first
+   ok 22 then deletes
+   ok 23 needs a group
+   ok 24 shows it to the group: /planner warrior/32/43420,43425,45790:PARTY
+   ok 25 fills the game's preview, in the game's own order, top rows first
+   ok 26 says so if other talents are in the way
+   ok 27 or it is another class
+   ALL PASS
+
+== PASS: PetFinder - 12 checks, 84 ms
+   $ lua5.1 tests/petfinder.lua
+   ok 1 869 beasts up to level 80
+   ok 2 search
+   ok 3 picture, after asking the server for it
+   ok 4 details, food and abilities
+   ok 5 its places on the map
+   ok 6 only on its own map
+   ok 7 /pets pins turns them off
+   ok 8 beasts of this zone
+   ok 9 by talents
+   ok 10 by family
+   ok 11 up to your level
+   ok 12 or any, with a warning
+   ALL PASS
+
+== PASS: TrainerPlan - 20 checks, 669 ms
+   $ lua5.1 tests/trainerplan.lua
+   ok 1 what a level 10 warrior can learn now: Now: 9 spells, 19s 10c
+   ok 2 with level and price
+   ok 3 nearest trainer first: Lyria Du Lac, 18 yd
+   ok 4 click shows it on the map
+   ok 5 known spells leave the list
+   ok 6 the next 10 levels
+   ok 7 ranks of a talent you do not have are left out
+   ok 8 and come in when you have it
+   ok 9 the highest rank covers all lower ones
+   ok 10 all, with the known ones in gray
+   ok 11 cost for each coming level
+   ok 12 professions too
+   ok 13 asks to open the profession window
+   ok 14 then knows your recipes
+   ok 15 riding at level 20 for 4 gold
+   ok 16 your class
+   ok 17 tells you at a new level: TrainerPlan: level 12: your class trainer has 3 new spells for 30s 0c.
+   ok 18 unless you turn it off
+   ok 19 3583 lessons, none twice
+   ok 20 every class has lessons and trainers
+   ALL PASS
+
+== PASS: SetTracker - 13 checks, 735 ms
+   $ lua5.1 tests/settracker.lua
+   ok 1 your class's sets, highest first: Shadowblade's Battlegear
+   ok 2 only sets for rogues
+   ok 3 search, with its 8 pieces
+   ok 4 bonus names until the game knows the item
+   ok 5 then their real words
+   ok 6 where it drops: Head, Nefarian (Blackwing Lair)
+   ok 7 what you wear and own
+   ok 8 active bonuses are green
+   ok 9 shift-click links
+   ok 10 sets you have started
+   ok 11 most complete first
+   ok 12 other sets are there too
+   ok 13 all three versions of a set, counted as 5 pieces
+   ALL PASS
+
+== PASS: MorphBox - 20 checks, 1143 ms
+   $ lua5.1 tests/morphbox.lua
+   ok 1 opens
+   ok 2 20975 looks
+   ok 3 needs a look first
+   ok 4 finds words in any order
+   ok 5 picture
+   ok 6 changes the look: .morph target 17890:SAY
+   ok 7 mount
+   ok 8 back
+   ok 9 get off
+   ok 10 size
+   ok 11 within the server's limits
+   ok 12 without a target it changes you
+   ok 13 or your target
+   ok 14 favorites
+   ok 15 and away again
+   ok 16 recent
+   ok 17 by kind
+   ok 18 surprise
+   ok 19 by number
+   ok 20 /morph reset
+   ALL PASS
+
+RESULT: PASS (1250 checks passed, 0 failed, 37 of 37 files parse)

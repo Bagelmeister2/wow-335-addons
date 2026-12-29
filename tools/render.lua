@@ -400,6 +400,37 @@ local function bestinslot()
 end
 function S.bestinslot() bestinslot(); press(function(f) return f.slot == 5 and f.kind == "Button" and vis(f) end) end
 function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
+local function extras()
+  for _, m in ipairs{"SetOwner","SetHyperlink","ClearModel","SetCreature","SetRotation","HighlightText","SetTexCoord"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
+  function GetSpellInfo(i) return "Spell " .. i, "", "spell" .. i end; CreateFrame("Frame", "WorldMapTooltip", UIParent):Hide()
+  local names, files, n = { "Elwynn Forest", "Sholazar Basin", "Zul'Drak", "The Storm Peaks" }, { "Elwynn", "SholazarBasin", "ZulDrak", "TheStormPeaks" }, 1
+  function GetMapContinents() return "a" end; function GetMapZones() return unpack(names) end; function SetMapZoom(_, z) n = z end; function SetMapToCurrentZone() n = 1 end; function GetCurrentMapZone() return n end; function GetMapInfo() return files[n] end; function GetRealZoneText() return names[1] end; function GetPlayerMapPosition() return .42, .65 end
+end
+function S.statsmith()
+  extras(); local rate = { [6] = 198, [9] = 742, [18] = 210, [24] = 131, [25] = 456, [2] = 0, [3] = 0 }
+  function GetCombatRating(i) return rate[i] or 0 end; function GetCombatRatingBonus(i) return (rate[i] or 0) / 32.79 end; function UnitStat(_, i) return ({ 1650, 420, 1900, 60, 80 })[i], 0, 0, 0 end; function UnitAttackPower() return 5200, 900, 0 end; function UnitArmor() return 14000, 14000 end; function UnitDefense() return 400, 0 end
+  function OffhandHasWeapon() return true end; function GetHitModifier() return 3 end; function GetSpellHitModifier() return 0 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
+  world("StatSmith", "WARRIOR", 80); units.player.ptype = 1; crop = {216, 68, 848, 594}
+end
+function S.talentplanner()
+  extras(); function GetNumTalents() return 0 end; function GetGlyphSocketInfo() end; world("TalentPlanner", "WARRIOR", 80); SlashCmdList.TALENTPLANNER("warrior/30202300233-305053000500310153120511351/43418,43423,43432"); TalentPlannerDB.builds["Fury raid"] = "warrior/30202300233-305053000500310153120511351"; TalentPlannerDB.builds["Prot, dungeons"] = "warrior/2500030023-302-053351225000210521030113321"; TalentPlannerDB.builds["Cat for Tom"] = "druid/-553202032322010053100030310511"; TalentPlannerWindow:Hide(); TalentPlannerWindow:Show(); crop = {182, 14, 916, 700}
+end
+function S.petfinder()
+  extras(); world("PetFinder", "HUNTER", 80); SlashCmdList.PETFINDER("spirit beast"); tick(.5); rowOf("Loque"); tick(.2); crop = {186, 60, 908, 606}
+end
+function S.trainerplan()
+  extras(); function GetNumSpellTabs() return 1 end; function GetSpellTabInfo() return "", "", 0, 3 end; function GetSpellLink(i) return "|Hspell:" .. ({ 6673, 100, 772 })[i] .. "|h" end; function GetNumSkillLines() return 1 end; function GetSkillLineInfo() return "Mining", nil, nil, 60 end; function GetMoney() return 14250 end
+  world("TrainerPlan", "WARRIOR", 18); press(function(f) return f.label and f.label.text_ == "Show: Now" and vis(f) end); crop = {216, 60, 848, 610}
+end
+function S.settracker()
+  extras(); function GetItemCount(i) return i == 16905 and 1 or 0 end; M.NumLines = function() return 0 end; world("SetTracker", "ROGUE", 60)
+  function GetInventoryItemLink(_, s) local w = ({ [1] = 16908, [3] = 16832, [10] = 16907, [9] = 16911 })[s]; return w and "|Hitem:" .. w .. ":0|h" end
+  M.NumLines = function() return 3 end; for i, t in ipairs{ "(3) Set: (the game's own words)", "(5) Set: (the game's own words)", "(8) Set: (the game's own words)" } do local f = UIParent:CreateFontString(nil, "ARTWORK", "GameFontNormal"); f:SetText(t); f:Hide(); _G["SetTrackerScanTextLeft" .. i] = f end
+  SlashCmdList.SETTRACKER("bloodfang"); tick(.5); crop = {196, 60, 888, 606}
+end
+function S.morphbox()
+  extras(); world("MorphBox", "MAGE", 80); SlashCmdList.MORPHBOX("murloc"); tick(.5); press(function(f) return f.entry and vis(f) and f.entry.name == "Murloc Warrior" end); tick(.2); units.target = { name = "Bob" }; crop = {236, 70, 808, 586}
+end
 function S.dungeonguide()
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
   world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
@@ -733,6 +764,8 @@ for _, o in ipairs(list) do
     local part = w * math.max(0, math.min(1, o.value/(o.max or 1)))
     if o.st and o.st:find("Art") then tinted("Fill", o.color, l, T, part, h, shownAll(o), w)
     else io.write('<div style="', st, "width:", part, "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n') end
+  elseif o.kind == "PlayerModel" then
+    io.write('<div class="t" style="', st, 'justify-content:center;background:linear-gradient(#33404e,#4a4034 75%,#241f19);color:#d8d0c0;font:12px sans-serif">the game draws the creature here</div>\n')
   elseif o.kind == "DressUpModel" then
     io.write('<div class="t" style="', st, 'justify-content:center;align-items:flex-end;background:linear-gradient(#3c4a5c,#55483a 70%,#2b241c)"><svg viewBox="0 0 100 120" style="height:96%"><g fill="#8d8375" stroke="#1c1712" stroke-width="1.5"><circle cx="50" cy="17" r="10"/><path d="M30 34q20-9 40 0l9 28-8 4-7-17-2 24 5 41H55l-5-34-5 34H33l5-41-2-24-7 17-8-4z"/></g><text x="50" y="66" text-anchor="middle" font-size="7" fill="#fff" font-family="sans-serif">your character,</text><text x="50" y="74" text-anchor="middle" font-size="7" fill="#fff" font-family="sans-serif">wearing the set</text></svg></div>\n')
   elseif o.kind == "Cooldown" and o.cdv then

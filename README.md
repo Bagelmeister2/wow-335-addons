@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Thirty-one independent addons for the 3.3.5a client (build 12340, interface 30300).
+Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -25,6 +25,12 @@ Thirty-one independent addons for the 3.3.5a client (build 12340, interface 3030
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
 | BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, shown on your character | `/bis` |
+| StatSmith | What every stat is worth to you, with the formulas | `/stats` |
+| TalentPlanner | Plan talents and glyphs for any class and for pets | `/planner` |
+| PetFinder | Every beast a hunter can tame, and where it is | `/pets` |
+| TrainerPlan | What trainers can teach you now and later, and the cost | `/train` |
+| SetTracker | Every armor set, its bonuses, and what you have of it | `/sets` |
+| MorphBox | Find a creature's look by name and wear it (GM) | `/morph` |
 | GearGuide | Better gear for every slot, and where to get it | `/gear` |
 | DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
 | AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
@@ -39,7 +45,7 @@ Thirty-one independent addons for the 3.3.5a client (build 12340, interface 3030
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-33 of 33 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+39 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 <table>
 <tr>
@@ -77,6 +83,18 @@ Thirty-one independent addons for the 3.3.5a client (build 12340, interface 3030
 <tr>
 <td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/partypins_map.png" alt="PartyPins: Notes for your group"></td>
 <td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/statsmith.png" alt="StatSmith: Stats and formulas"></td>
+<td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+<td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/settracker.png" alt="SetTracker: An armor set"></td>
+<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
@@ -125,6 +143,9 @@ Type a command with no arguments to open its window or options, or to list what 
   with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
 - **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
   after GearGuide's. `BestInSlot/Solver.lua` explains how it finds the set.
+- The data of **StatSmith**, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
+  **MorphBox** comes from `tools/planners/make_addon_data.py`; its first lines say what it needs.
+  The `dbc` folder it reads is the one of your server's data directory. None of its files are in this repository.
 - **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
   path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
 - **DungeonPin** shows an exact position where the client has a map for the
@@ -145,7 +166,7 @@ Type a command with no arguments to open its window or options, or to list what 
   Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
 - **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
   `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
-- The thirteen newest addons also share `tools/ui/Window.lua`.
+- The nineteen newest addons also share `tools/ui/Window.lua`.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).

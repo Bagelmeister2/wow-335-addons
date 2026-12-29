@@ -38,7 +38,7 @@ WEAPONS = {"Shadowmourne": ("R", 3, 4, 3), "Val'anyr, Hammer of Ancient Kings": 
 MODES = (("10-player Heroic", 2), ("10-player", 1), ("25-player Heroic", 4), ("25-player", 3))
 
 # Spell.dbc names a duration by number (SpellDuration.dbc). These are the ones gear uses, in seconds.
-SECONDS = {1: 10, 3: 60, 4: 120, 5: 300, 6: 600, 7: 5, 8: 15, 9: 30, 18: 20, 21: math.inf, 22: 45, 23: 90, 27: 3, 28: 5, 29: 12, 31: 8, 32: 6, 35: 4, 36: 1, 39: 2, 85: 18}
+SECONDS = {1: 10, 3: 60, 4: 120, 5: 300, 6: 600, 7: 5000, 8: 15, 9: 30, 18: 20, 21: math.inf, 22: 45, 23: 90, 27: 3, 28: 5, 29: 12, 31: 8, 32: 6, 35: 4, 36: 1, 39: 2, 85: 18}
 RATE = 1 / 1.5          # hits or spells each second, for effects that happen by chance
 # Effects that a server script picks: spell -> stats, seconds, seconds between two, chance.
 # = goes to strength or agility, ^ to the highest of all main stats, whichever the character has more of.

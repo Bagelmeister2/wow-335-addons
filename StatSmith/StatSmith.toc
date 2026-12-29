@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: StatSmith
+## Notes: What every stat is worth to you, and the formulas behind it. /stats
+## Version: 1.0.0
+## SavedVariables: StatSmithDB
+
+Style.lua
+Window.lua
+Growth.lua
+StatSmith.lua

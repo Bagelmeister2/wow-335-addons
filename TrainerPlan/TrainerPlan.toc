@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: TrainerPlan
+## Notes: What your trainers can teach you now and later, and what it costs. /train
+## Version: 1.0.0
+## SavedVariables: TrainerPlanDB
+## SavedVariablesPerCharacter: TrainerPlanCharDB
+
+Style.lua
+Window.lua
+Extra.lua
+Lessons.lua
+TrainerPlan.lua
