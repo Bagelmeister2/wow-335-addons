@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Fourteen independent addons for the 3.3.5a client (build 12340, interface 30300).
+Fifteen independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -18,10 +18,11 @@ Fourteen independent addons for the 3.3.5a client (build 12340, interface 30300)
 | LootLedger | What every boss drops, with chances | `/bossloot` |
 | ShopFinder | What every vendor sells, where and for how much | `/shop` |
 | RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
+| QuestFinder | Where every quest starts, what it needs and where it ends | `/quests` |
 
 ## Install
 
-Copy the fourteen addon folders into
+Copy the fifteen addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -54,12 +55,15 @@ Type a command with no arguments to list its options.
   `python tools/vendors/make_addon_data.py`. It records honor, emblem and token
   prices from the vendors you visit.
 
-- **RareFinder** pins every spawn point on the world map once you give it the zone
-  map edges from your own server's `WorldMapArea.dbc`:
+- **RareFinder** and **QuestFinder** mark exact places on the world map once you give
+  them the zone map edges from your own server's `WorldMapArea.dbc`:
 
       python tools/rares/make_map_data.py path/to/dbc/WorldMapArea.dbc
 
-  Without that file it pins only the places where you saw rares. Its rare list
+  Without that file, RareFinder pins only the places where you saw rares, and
+  QuestFinder learns each zone's map as you talk to quest givers. The quest list
+  is rebuilt with `python tools/quests/make_addon_data.py path/to/db_world`, using
+  the `data/sql/base/db_world` folder of your AzerothCore source. The rare list
   is rebuilt with `python tools/rares/make_addon_data.py`.
 
 ## Tests
@@ -81,6 +85,7 @@ testing in the game.
     lua5.1 tests/shopfinder.lua "$PWD"
     lua5.1 tests/rarefinder.lua "$PWD"
     python tests/test_rare_maps.py
+    lua5.1 tests/questfinder.lua "$PWD"
     lua5.1 tests/readywatch_bars.lua "$PWD"
     CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"

@@ -335,6 +335,34 @@ function S.rarefinder_map()
   file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
   rarefinder(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
 end
+local function questfinder()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  CreateFrame("Frame", "WorldMapTooltip", UIParent)
+  function UnitRace() return "Human", "Human" end
+  function UnitClass() return "Warrior", "WARRIOR" end
+  function UnitLevel() return 8 end
+  function UnitGUID() end
+  function GetQuestGreenRange() return 6 end
+  function GetQuestDifficultyColor(l) if l >= 11 then return {r=1,g=.5,b=.25} elseif l >= 6 then return {r=1,g=1,b=0} elseif l >= 3 then return {r=.25,g=.75,b=.25} end return {r=.5,g=.5,b=.5} end
+  function GetNumQuestLogEntries() return 2 end
+  function GetQuestLogTitle(i) return "x", 1, nil, nil, nil, nil, i == 2 and 1 or nil, nil, ({ 11, 40 })[i] end
+  function QueryQuestsCompleted() end
+  function GetQuestsCompleted(t) for _, q in ipairs{783,7,15,21,54,62,5261,33,18,6,60,47,61,106} do t[q] = true end return t end
+  function GetRealZoneText() return "Elwynn Forest" end
+  assert(loadfile(root .. "/QuestFinder/Quests.lua"))(); QuestFinderMaps = {}
+  if scene == "questfinder_map" then QuestFinderMaps.Sample = { 0, 1500, -1950, -7950, -10250 } end
+  load_("QuestFinder"); fire("QUEST_QUERY_COMPLETE")
+end
+function S.questfinder_list()
+  questfinder(); SlashCmdList.QUESTFINDER(""); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); QuestFinderWindow.scripts.OnMouseWheel(QuestFinderWindow, -1); press(function(f) return f.quest and vis(f) and f.quest.id == 11 end); crop = {205, 100, 870, 520}
+end
+function S.questfinder_map()
+  -- Real quest givers of one region, drawn on a placeholder map with sample edges.
+  file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
+  questfinder(); SlashCmdList.QUESTFINDER("|Hquest:11:1|h"); QuestFinderWindow:Hide(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
@@ -382,6 +410,8 @@ for _, o in ipairs(list) do
   elseif o.kind == "Texture" and o.tex and o.tex[1] then
     local a = o.tex[1]
     if type(a) == "number" then io.write('<div style="', st, "background:", css(unpack(o.tex)), '"></div>\n')
+    elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
+    elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
     elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
     elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
     elseif a:find("Atlas") then io.write('<div style="', st, 'background:url(dungeon.svg) center/100% 100%"></div>\n')

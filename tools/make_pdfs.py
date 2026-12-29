@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -293,6 +293,28 @@ DOCS = {
     "Zones come from the nearest landmark, so a rare near a border may be listed next door.",
     "Names are in English. On other clients, nameplate alerts and opening on your zone may not work."],
   tests=pick(rare, *range(1, 35)) + pick(rare_map, *range(13))),
+"QuestFinder": dict(
+  lead="Where every quest starts, what it needs and where to turn it in.",
+  shots=[("questfinder_list", "The quests of one zone, with one picked."), ("questfinder_map", "Marks on the world map. The map and its edges are placeholders.")],
+  features=[
+    ("8,775 quests", "Sorted by zone and level, with who starts and ends each one."),
+    ("Objectives", "What to kill, use or collect, and where."),
+    ("Map marks", "! where you can start a quest, ? where you can turn one in, and stars for the picked quest's objectives."),
+    ("Knows your progress", "Uses your level, race, class, quest log and finished quests to show what you can do now."),
+    ("Quest chains", "Shows which quest comes first and what it leads to. Click one to open it."),
+    ("Search", "By quest, quest giver or ID, or Shift-click a quest link."),
+    ("Filters", "All quests, can do now, or not done yet."),
+    ("Learns your maps", "Talk to quest givers in a few different places in a zone, and its map marks turn on."),
+    ("GM shortcut", "Right-click a quest giver's place to type the .go command into chat.")],
+  how="The lists come from AzerothCore's database. To place marks, the addon compares where you stand with where the quest giver is known to be. With a few of them it can work out the edges of the zone map. A file made from WorldMapArea.dbc, as for RareFinder, gives exact edges for every zone at once.",
+  commands=[("/quests", "Open or close the window"), ("/quests WORDS", "Search, for example /quests hogger"), ("/quests QUEST LINK", "Open a quest. Shift-click it to add the link"),
+    ("/quests pins", "Turn the map marks on or off"), ("/quests low", "Also mark low-level quests"), ("/quests forget", "Clear the maps it has learned"), ("/quests center", "Move the window back to the middle")],
+  limits=["Learned maps are close, not exact. Expect marks to be off by about 1% of the map.",
+    "1,098 quests have no known starting place, for example those started by an item or a script. They can still be searched.",
+    "Objective places are the middle of the area, up to four for each objective.",
+    "Reputation, profession and unusual conditions are not checked, so a few quests may be marked too early.",
+    "Quests in a collapsed section of your quest log are not seen as active.", "Names are in English. Custom quests on your server are not included."],
+  tests=pick(quest, *range(1, 49))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

@@ -310,6 +310,15 @@ local function Status(rare)
     return db.killed[rare.npc] and Color(GREEN, "could be back") or ""
 end
 
+-- Zone maps overlap, so a position can be on two of them. The map file's name tells
+-- which one belongs to the zone. A few files are misspelled by the game.
+local FILE_NAMES = { Hilsbrad = "HillsbradFoothills", Aszhara = "Azshara", Ogrimmar = "Orgrimmar", Darnassis = "Darnassus", Sunwell = "IsleofQuelDanas" }
+local function FileFits(file, zoneName)
+    local short = string.lower((string.gsub(zoneName, "[^%a]", "")))
+    file = string.lower(FILE_NAMES[file] or file)
+    return string.find(short, file, 1, true) or string.find(file, short, 1, true)
+end
+
 local function ShowDetails()
     local rare = selected
     local points = {}
@@ -325,7 +334,10 @@ local function ShowDetails()
         for _, place in ipairs(rare.places) do
             lines[#lines + 1] = Color(GOLD, RareFinderZones[place.zone][1]) .. (place.spot ~= "" and ", near " .. place.spot or "")
                 .. (#place > 1 and Color(GRAY, "  (" .. #place .. " spawn points)") or "")
-            for _, point in ipairs(place) do points[#points + 1] = point end
+            for _, point in ipairs(place) do
+                points[#points + 1] = point
+                point.zone = place.zone
+            end
         end
         local seen, killed = db.seen[rare.npc], db.killed[rare.npc]
         if seen then lines[#lines + 1] = Color(GOLD, "You last saw it: ") .. Duration(time() - seen.time) .. " ago" end
@@ -345,9 +357,9 @@ local function ShowDetails()
         row.point = point
         if point then
             local text
-            for _, map in pairs(RareFinderMaps) do
+            for file, map in pairs(RareFinderMaps) do
                 local x, y = OnMap(map, point)
-                if x and not text then text = string.format("%.1f, %.1f", x * 100, y * 100) end
+                if x and FileFits(file, RareFinderZones[point.zone][1]) then text = string.format("%.1f, %.1f", x * 100, y * 100) end
             end
             row.label:SetText("Point " .. i .. (text and ":  " .. text or "") .. Color(GRAY, "   GM: go there"))
         end
