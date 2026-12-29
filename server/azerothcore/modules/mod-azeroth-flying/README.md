@@ -25,10 +25,10 @@ Then build and install as you normally do. Run `cmake` again before building, or
 new module is not picked up. Keep the folder name, because AzerothCore derives the
 name of the startup function from it.
 
-At its next start the world server applies the four files in `data/sql/db-world`: one for the
-eight special mounts, one that adds the trainers below, one that adds the mount vendors, and
-one that lets level 60 characters use fast flying mounts. If you have turned automatic
-updates off, run all four yourself.
+At its next start the world server applies the five files in `data/sql/db-world`: one for the
+eight special mounts, one that adds the trainers below, one that adds the mount vendors,
+one that lets level 60 characters use fast flying mounts, and one for druids. If you have
+turned automatic updates off, run all five yourself.
 
 The log then shows:
 
@@ -75,12 +75,14 @@ They teach what the Outland trainers teach, at the same prices, but fast flying 
 
 All 59 mounts that need Artisan Riding can be used from level 60 as well, on every continent
 that allows flying. **After this change every player should delete the `Cache` folder in the game folder
-once**, because the game remembers the old "Requires Level 70". Swift Flight Form of druids
-stays as it was. The trainers in Outland and Northrend still ask for level 70.
+once**, because the game remembers the old "Requires Level 70". Every druid
+trainer teaches Swift Flight Form from level 60 as well, for 20 gold. It needs Artisan Riding
+and Flight Form. The riding trainers in Outland and Northrend still ask for level 70.
 
-To go back to level 70, set `@ARTISAN_LEVEL` to 70 in the trainers file, and run this:
+To go back, set `@ARTISAN_LEVEL` to 70 in the trainers file, and run this:
 
 ```sql
+UPDATE `trainer_spell` SET `ReqLevel` = 71 WHERE `SpellId` = 40120;
 UPDATE `item_template` SET `RequiredLevel` = 70
 WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
 ```
@@ -142,6 +144,7 @@ DELETE FROM `trainer_spell` WHERE `TrainerId` = 910001;
 DELETE FROM `trainer` WHERE `Id` = 910001;
 DELETE FROM `creature_template_model` WHERE `CreatureID` BETWEEN 910001 AND 910004;
 DELETE FROM `creature_template` WHERE `entry` BETWEEN 910001 AND 910004;
+UPDATE `trainer_spell` SET `ReqLevel` = 71 WHERE `SpellId` = 40120;
 UPDATE `item_template` SET `RequiredLevel` = 70
 WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
 ```
