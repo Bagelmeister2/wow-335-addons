@@ -18,9 +18,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from common import lua, sheet, spells, table, write
 
-_spec = importlib.util.spec_from_file_location("gear", ROOT / "tools/gear/make_addon_data.py")
-gear = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(gear)
+
+def builder(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / name / "make_addon_data.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+gear, reputation = builder("gear"), builder("reputation")
 
 # Raid -> expansion and step. The steps of an expansion are its raids in the order they were released.
 RAIDS = {"Molten Core": (1, 1), "Blackwing Lair": (1, 2), "Zul'Gurub": (1, 3), "Ruins of Ahn'Qiraj": (1, 4), "Temple of Ahn'Qiraj": (1, 4),
@@ -346,6 +352,102 @@ def raid_needed(row, era, phase, letter, where):
     return 0, 0
 
 
+def quest_rules(db, rows):
+    """What the quests that give an item ask for: item -> (level, classes, side), 0 for no limit. Where Alliance and
+    Horde get it from quests of different levels, the level is the later one.
+    And item -> the choice it belongs to, for items that cannot be had together.
+    And the items that no quest really gives: nobody starts it, or it takes the item back."""
+    known = {q["Quest ID"]: q for q in sheet("WoW-335-Quest-List.xlsx", "Quests")}
+    classes, before = {}, {}
+    for q in table(db, "quest_template_addon"):
+        classes[q["ID"]], before[q["ID"]] = q["AllowableClasses"] or 0, q["PrevQuestID"] or 0
+    started = {r["quest"] for name in ("creature_queststarter", "gameobject_queststarter", "game_event_creature_quest", "game_event_gameobject_quest") for r in table(db, name)}
+    started |= {r["startquest"] for r in rows.values()}
+    asks, group, given, lent = defaultdict(list), {}, set(), set()
+
+    def opens(quest):
+        """The level at which a quest can be reached: the highest that it or a quest before it asks for."""
+        level, seen = 0, set()
+        while quest in known and quest not in seen and known[quest]["Min Level"] <= 80:
+            seen.add(quest)
+            level = max(level, known[quest]["Min Level"] or max(known[quest]["Quest Level"] - 5, 1))
+            quest = max(before.get(quest, 0), 0)        # below zero: the other quest only has to be in the log
+        return level
+
+    def find(item):
+        while group.setdefault(item, item) != item:
+            item = group[item]
+        return item
+
+    for q in table(db, "quest_template"):
+        choice = [q[f"RewardChoiceItemID{n}"] for n in range(1, 7) if q[f"RewardChoiceItemID{n}"] in rows]
+        fixed = [q[c] for c in ["StartItem"] + [f"RewardItem{n}" for n in range(1, 5)] if q[c] in rows]
+        info = known.get(q["ID"])
+        if info and info["Min Level"] <= 80:       # 255 is a quest that is switched off
+            races = q["AllowableRaces"]
+            side = 1 if races & reputation.ALLIANCE and not races & reputation.HORDE else 2 if races & reputation.HORDE and not races & reputation.ALLIANCE else 0
+            for item in {*choice, *fixed}:
+                if q["ID"] in started:
+                    asks[item].append((opens(q["ID"]), classes.get(q["ID"], 0), side))
+                if item in choice or item in [q[f"RewardItem{n}"] for n in range(1, 5)]:
+                    given.add(item)
+                elif item in [q[f"RequiredItemId{n}"] for n in range(1, 7)]:
+                    lent.add(item)
+        # Of the rewards you choose between, only one can be had. A quest that can be repeated gives the others too,
+        # but two for the same slot are of no use. An upgrade takes the old piece away, so both are one group as well.
+        old = [q[c] for c in [f"RequiredItemId{n}" for n in range(1, 7)] + ["StartItem"] + [f"RewardItem{n}" for n in range(1, 5)]
+               if q[c] in rows and rows[q[c]]["InventoryType"]]
+        once = info and info["Repeats"] == "Once"
+        for a in choice + old:
+            for b in choice + old:
+                if gear.SLOTS.get(rows[a]["InventoryType"]) == gear.SLOTS.get(rows[b]["InventoryType"]) or once and a in choice and b in choice \
+                        and gear.SLOTS.get(rows[a]["InventoryType"]) and gear.SLOTS.get(rows[b]["InventoryType"]):
+                    group[max(find(a), find(b))] = min(find(a), find(b))
+    rules = {}
+    for item, quests in asks.items():
+        level = max(min(q[0] for q in own) for own in ([q for q in quests if q[2] in (0, side)] for side in (1, 2)) if own)
+        masks, sides = [q[1] for q in quests], {q[2] for q in quests}
+        mask = 0
+        for m in masks:
+            mask |= m
+        rules[item] = level, mask if all(masks) else 0, sides.pop() if len(sides) == 1 else 0
+    sizes = Counter(find(i) for i in list(group))
+    return rules, {i: find(i) for i in list(group) if sizes[find(i)] > 1}, lent - given
+
+
+def unusable(r, info, rules, lent):
+    """Gear that nobody can have for good: it vanishes after a time, or its quests cannot be started or take it back."""
+    return r["duration"] > 0 or info["Main Source"] in ("Quest reward", "Given for a quest") and (r["entry"] not in rules or r["entry"] in lent)
+
+
+def craft_needed(r, info):
+    """Skill line and rank that are needed to have it, or nothing. Crafted gear that binds when it is made is only for
+    its crafter. Gear for one kind of smith, tailor or leatherworker asks for a spell. The addon cannot see which kind
+    you are, so it asks for the craft and the skill that makes it."""
+    if r["requiredspell"] or r["bonding"] == 1 and str(info["Main Source"]).startswith("Crafted"):
+        made = re.search(r"Crafted with (\w+) \(skill (\d+)\)", str(info["Where to Get It"]))
+        line = made and next((line for line, name in CRAFTS.items() if name == made[1]), None)
+        if line:
+            return f"{line}:{made[2]}"
+    return f'{r["RequiredSkill"]}:{r["RequiredSkillRank"]}' if r["RequiredSkill"] else ""
+
+
+def limits(r, info, letter, level, classes, team, rules, choices):
+    """Level, classes, side and choice of a piece of gear, with those of the quests or the reputation it needs."""
+    choice = ""
+    if info["Main Source"] in ("Quest reward", "Given for a quest") and r["entry"] in rules:
+        need, mask, side = rules[r["entry"]]
+        level = max(int(level or 0), need)
+        if mask:
+            classes = int(classes or 1535) & mask or mask
+            classes = classes if classes & 1535 != 1535 else ""
+        team = team or side
+    if letter in "QR" and r["entry"] in choices:
+        choice = f"q{choices[r['entry']]}"
+    team = team or reputation.SIDE.get(reputation.NAMES.get(r["RequiredReputationFaction"]), 0)
+    return level or "", classes or "", team or "", choice
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -377,24 +479,7 @@ def main():
         else:
             drops[r["Item ID"]].add(("D", 0, 0, 0))
 
-    # Of the rewards you choose between, only one can be had. Items for the same slot that share a choice are one group.
-    group = {}
-
-    def find(item):
-        while group.setdefault(item, item) != item:
-            item = group[item]
-        return item
-
-    for q in table(db, "quest_template"):
-        choice = [q[f"RewardChoiceItemID{n}"] for n in range(1, 7) if q[f"RewardChoiceItemID{n}"] in rows]
-        # An upgrade takes the old piece away, so both are one group too.
-        choice += [q[c] for c in [f"RequiredItemId{n}" for n in range(1, 7)] + ["StartItem"] + [f"RewardItem{n}" for n in range(1, 5)]
-                   if q[c] in rows and rows[q[c]]["InventoryType"]]
-        for a in choice:
-            for b in choice:
-                if gear.SLOTS.get(rows[a]["InventoryType"]) == gear.SLOTS.get(rows[b]["InventoryType"]):
-                    group[max(find(a), find(b))] = min(find(a), find(b))
-    sizes = Counter(find(i) for i in list(group))
+    rules, choices, lent = quest_rules(db, rows)
 
     def shorten(place):
         first = re.split(r"; | and more", place)[0]
@@ -420,18 +505,22 @@ def main():
         moving = effects(r, dbc, procs, text_of)
         averaged[slot] += bool(moving)
         limit = f'#{r["ItemLimitCategory"]}' if r["ItemLimitCategory"] else ""
-        if not limit and letter in "QR" and sizes.get(find(r["entry"]), 0) > 1:
-            limit = f"q{find(r['entry'])}"
+        own = classes
+        level, classes, team, choice = limits(r, listed[r["entry"]], letter, level, classes, team, rules, choices)
+        limit = limit or choice
+        tier = r["itemset"] or ""
+        if classes and not own:         # only its quest is for one class, so it is no tier piece
+            tier = ""
         only = "u" if r["maxcount"] == 1 or r["Flags"] & 0x80000 or letter == "Q" else ""
-        skill = f'{r["RequiredSkill"]}:{r["RequiredSkillRank"]}' if r["RequiredSkill"] else ""
+        skill = craft_needed(r, listed[r["entry"]])
         out[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level, classes, team, values,
-                                           moving, ",".join(f"{l}{e}{st}{m}{phase}" for l, e, st, m in sorted(from_)), era, r["itemset"] or "", limit, only,
+                                           moving, ",".join(f"{l}{e}{st}{m}{phase}" for l, e, st, m in sorted(from_)), era, tier, limit, only,
                                            "h" if r["Flags"] & 8 else "", skill, sockets, "" if "L" in bonus else bonus, places.setdefault(shorten(place), len(places) + 1)])))
         count.update({l + str(e) for l, e, _, _ in from_})
 
     for slot, items in base.items():
         for id_, _, _, kind, _, level, classes, team, values, source, place in items:
-            if re.search(r"L\d", values):
+            if re.search(r"L\d", values) or unusable(rows[int(id_)], listed[int(id_)], rules, lent):
                 continue
             entry(rows[int(id_)], slot, kind, level, classes, team, values, source, where[int(place) - 1])
     have = {int(l.split("~")[0]) for lines in out.values() for l in lines}
@@ -441,7 +530,7 @@ def main():
         if r["entry"] in have or not info or info["Main Source"] == "Not found" or r["class"] != 4 or slot not in ("Trinket", "Finger", "Neck", "Relic"):
             continue
         values = gear.stats(r, dbc)
-        if "L" in values or "Gladiator's" in r["name"] or not (slot == "Relic" or effects(r, dbc, procs, text_of)):
+        if "L" in values or unusable(r, info, rules, lent) or "Gladiator's" in r["name"] or not (slot == "Relic" or effects(r, dbc, procs, text_of)):
             continue
         kind_of = {"Crafted": "5", "Crafted or created": "5", "Quest reward": "6", "Given for a quest": "6", "Dungeon or raid drop": "1",
                    "Vendor": "4" if "special currency" in str(info["Where to Get It"]).split(";")[0] else "3"}.get(info["Main Source"], "7")

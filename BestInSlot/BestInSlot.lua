@@ -103,7 +103,7 @@ local SPECS = {
 local CAN = {
     WARRIOR = { "Plate", "Mail", "Axe Bow Gun Mace Polearm Sword Staff Fist Dagger Thrown Crossbow", nil, true, true },
     PALADIN = { "Plate", "Mail", "Axe Mace Polearm Sword", nil, false, true },
-    HUNTER = { "Mail", "Leather", "Axe Bow Gun Polearm Sword Staff Fist Dagger Crossbow Thrown", nil, true },
+    HUNTER = { "Mail", "Leather", "Axe Bow Gun Polearm Sword Staff Fist Dagger Crossbow", nil, true },      -- their shots do not work with thrown weapons
     ROGUE = { "Leather", "Leather", "Axe Bow Gun Mace Sword Fist Dagger Thrown Crossbow", "", true },
     PRIEST = { "Cloth", "Cloth", "Mace Staff Dagger Wand", "Staff" },
     DEATHKNIGHT = { "Plate", "Plate", "Axe Mace Polearm Sword", nil, true },
@@ -134,11 +134,15 @@ local METAS = {
     tank = { { 25896, { B = 3 } }, { 41380, { R = 1, B = 2 } } }, healing = { { 25901, { R = 2, Y = 2, B = 2 } }, { 41401, { R = 1, Y = 1, B = 1 } } },
     magic = { { 34220, { B = 2 } }, { 41285, { B = 2 } } }, weapon = { { 32409, { R = 2, Y = 2, B = 2 } }, { 41398, { R = 1, Y = 1, B = 1 } } },
 }
--- Death knights put runes on their weapons instead of enchants.
-local RUNES = { tank = { { 62158, "Rune of the Stoneskin Gargoyle" } }, damage = { { 53344, "Rune of the Fallen Crusader" }, { 53343, "Rune of Razorice" } } }
+-- Death knights put runes on their weapons instead of enchants: spell, name and the level that teaches it.
+local RUNES = { tank = { { 62158, "Rune of the Stoneskin Gargoyle", 72 }, { 53344, "Rune of the Fallen Crusader", 70 } },
+    damage = { { 53344, "Rune of the Fallen Crusader", 70 }, { 53343, "Rune of Razorice", 55 } } }
 local SIZES = { { "10-player", "1" }, { "10-player and heroic", "12" }, { "10 and 25-player", "13" }, { "10 and 25, and heroic", "1234" } }
 local ENCHANTED = { 1, 3, 15, 5, 9, 10, 7, 8, 11 }
 local TIER_SLOTS = { 1, 3, 5, 7, 10 }
+local PAIRS = { [11] = 12, [13] = 14, [16] = 17 }     -- slots that can hold each other's pieces
+local TOP = 3           -- with one of this many best pieces for a slot, a better one is optional
+local ROWS = 14         -- of the list on the right
 local SLOTS = { { 1, "Head", "Head" }, { 2, "Neck", "Neck" }, { 3, "Shoulders", "Shoulder" }, { 15, "Back", "Back" }, { 5, "Chest", "Chest" }, { 9, "Wrists", "Wrist" },
     { 10, "Hands", "Hands" }, { 6, "Waist", "Waist" }, { 7, "Legs", "Legs" }, { 8, "Feet", "Feet" }, { 11, "Ring", "Finger" }, { 12, "Ring", "Finger" },
     { 13, "Trinket", "Trinket" }, { 14, "Trinket", "Trinket" }, { 16, "Main hand" }, { 17, "Off hand" }, { 18, "Ranged" } }
@@ -178,6 +182,10 @@ local function Scale(level)
     return 82 / 52 * (131 / 63) ^ ((level - 70) / 10)
 end
 
+-- Defense is shown in points, as the character window has them. This much rating gives one.
+local function PointRating() return 1.5 * Scale(math.max(Level(), 34)) end
+local function Points(rating) return math.floor(rating / PointRating() + 0.001) end
+
 -- What is needed against a raid boss, 3 levels above you. While leveling, against enemies of your level.
 local function BuildWeights()
     local spec, level = Spec(), Level()
@@ -185,6 +193,7 @@ local function BuildWeights()
     local own = chardb.weights[spec[1]] or {}
     weights, caps, capCodes = {}, {}, {}
     for code in pairs(STATS) do weights[code] = own[code] or spec[code] or 0 end
+    if level <= 60 then weights.X = own.X or 0 end      -- hardly any gear of these levels has expertise
     local gem = 0
     for code, amount in pairs(SOCKET_STATS) do gem = math.max(gem, weights[code] * amount) end
     -- What the effect of a meta gem is worth, beside its stats.
@@ -214,7 +223,7 @@ local function BuildWeights()
     if weights.Z > 0 then Cap("Z", 100 * 4.26923 * scale, weights.Z, 0) end
     if spec[3] == "tank" and not spec.uncrittable then
         -- Below this, a boss can land critical hits. The death knight's gargoyle rune gives 25 of it.
-        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * 1.5 * Scale(math.max(level, 34)), weights.D * 8, weights.D)
+        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * PointRating(), weights.D * 8, weights.D)
     end
 end
 
@@ -321,6 +330,7 @@ local function Read(place, hand, own, pause, into, only)
                     part = { b = b, c = c }
                 end
                 into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, key = limit ~= "" and limit or name,
+                    choice = string.match(limit, "^q%d+$"),
                     only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where),
                     g = g, meta = string.find(sockets, "M", 1, true) and true, bonus = part, bonusKey = bonus, extra = place == "Waist" and level >= 70 and 1 or nil, kind = kind }
             end
@@ -458,8 +468,9 @@ end
 
 -- Which slots should hold a tier set, so that it costs the least. Returns up to three ways.
 local function TierWays(lists, prices, pieces, gems)
+    local fit = UI.Solver.Fitter(prices, gems, caps)
     local function Value(item)
-        local filled = UI.Solver.Fit(item, prices, gems, caps)
+        local filled = fit(item)
         local v = filled.b
         for k = 1, #prices do v = v + prices[k] * filled.c[k] end
         return v
@@ -497,7 +508,7 @@ end
 local function SolveAll(pause)
     BuildWeights()
     local problem, lists = BuildProblem(pause)
-    local state, worth, limit, prices = UI.Solver.Solve(problem, pause)
+    local state, worth, limit, prices = UI.Solver.SolveChoices(problem, pause)
     local tier
     if Steps() and chardb.pieces > 0 and Step() > 1 then
         local ways, bestTier = TierWays(lists, prices, chardb.pieces, problem.gems), -1
@@ -510,16 +521,23 @@ local function SolveAll(pause)
                     for _, item in ipairs(lists[group.slots[1]]) do
                         if item.set == way.set then only[#only + 1] = item end
                     end
-                    groups[g] = { slots = group.slots, items = UI.Solver.Prune(only, caps, 1) }
+                    groups[g] = { slots = group.slots, items = UI.Solver.Prune(only, caps, 1), must = true }
                 end
             end
-            local s, w = UI.Solver.Solve({ groups = groups, caps = caps, gems = problem.gems }, pause)
+            local s, w = UI.Solver.SolveChoices({ groups = groups, caps = caps, gems = problem.gems }, pause)
             if w > bestTier then bestTier, state, tier = w, s, way.set end
         end
         if tier then worth = bestTier end
     end
     local free = worth
     worth = UI.Solver.Finish(state, problem, problem.gems.own, pause)
+    if UI.Solver.Colors(state, problem.gems.need) > 0 then      -- too few sockets for the colors that the meta gem needs
+        problem.gems = { list = problem.gems.list, single = problem.gems.single, own = problem.gems.own }
+        for _, place in ipairs(state) do
+            if place.item and place.item.meta then place.item = UI.Solver.Filled(place.item.base, place.item.gems, caps) end
+        end
+        worth = UI.Solver.Finish(state, problem, problem.gems.own, pause)
+    end
     local result = { set = {}, lists = lists, worth = worth, free = free, prices = prices, gems = problem.gems, limit = limit, tier = tier, caps = caps, codes = capCodes, state = state }
     result.enchants = {}
     for _, place in ipairs(state) do
@@ -527,18 +545,19 @@ local function SolveAll(pause)
         if number then result.enchants[number] = place.item else result.set[place.slot] = place.item end
         result.meta = result.meta or place.item and place.item.meta and problem.gems.meta
     end
-    if class == "DEATHKNIGHT" and Level() >= 70 then
+    if class == "DEATHKNIGHT" then
+        -- The best rune that you can have at your level, and the next one in the other hand.
+        local known = {}
+        for _, rune in ipairs(RUNES[Spec()[3]]) do
+            if rune[3] <= Level() then known[#known + 1] = rune end
+        end
         for hand, number in ipairs({ 16, 17 }) do
-            local rune = result.set[number] and (RUNES[Spec()[3]][hand] or RUNES[Spec()[3]][1])
+            local rune = result.set[number] and (known[hand] or known[1])
             if rune then result.enchants[number] = { id = "r" .. rune[1], name = rune[2], source = -rune[1], place = "Runeforging", stats = "", quality = 1, rune = true } end
         end
     end
-    for _, group in ipairs(problem.groups) do
-        for _, form in ipairs(group.forms or {}) do
-            for _, place in ipairs(state) do
-                if place.slot == 16 and place.items == form[1] then lists[16], lists[17] = form.whole[1], form.whole[2] end
-            end
-        end
+    for _, place in ipairs(state) do
+        if place.form then lists[16], lists[17] = place.form.whole[1], place.form.whole[2] end
     end
     result.totals = select(2, UI.Solver.Worth(state, caps))
     return result
@@ -656,10 +675,13 @@ local function Describe(stats)
     return all and "+" .. all .. " all stats" or table.concat(parts, ", ")
 end
 
--- Where to go: "Boss (Dungeon, Heroic)" is the dungeon, everything else is itself.
+-- Where to go: "Boss (Dungeon, Heroic)" is the dungeon, everything else is itself. A profession's
+-- "(skill 300)", the "(levels 52-81)" of enemies and a bare "(Heroic)" are no places.
 local function Destination(where)
     local first = string.match(UI.places[where], "^[^;]+")
-    return string.match(first, "%(([^()]*)%)[^()]*$") or first
+    local name, inside = string.match(first, "^(.-)%s*%(([^()]*)%)[^()]*$")
+    if not inside then return first end
+    return (string.find(inside, "^skill %d") or string.find(inside, "^levels? %d") or inside == "Heroic") and name or inside
 end
 
 local function SlotName(number)
@@ -729,49 +751,29 @@ local function TotalEntries()
     return entries
 end
 
-local function SideEntries()
-    local entries = {}
-    if view == "extras" then return ExtraEntries() end
-    if view == "totals" then return TotalEntries() end
-    if view == "set" then
-        for _, entry in ipairs(SLOTS) do
-            if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
-        end
-        return entries
-    end
-    if view == "places" then
-        local found = {}
-        for _, entry in ipairs(SLOTS) do
-            local item = best.set[entry[1]]
-            if item and not Have(item.id) then
-                local name = Destination(item.where)
-                if not found[name] then
-                    found[name] = { place = name, items = {} }
-                    entries[#entries + 1] = found[name]
-                end
-                table.insert(found[name].items, item)
-            end
-        end
-        table.sort(entries, function(a, b)
-            if #a.items ~= #b.items then return #a.items > #b.items end
-            return a.place < b.place
-        end)
-        return entries
-    end
-    -- Everything for this slot, by what the whole set would be worth with it.
-    local place
+-- Everything for a slot, by what the whole set would be worth with it. It does not depend on what you
+-- have, so it is worked out once for each set.
+local function Ranked(number)
+    best.ranked = best.ranked or {}
+    if best.ranked[number] then return best.ranked[number] end
+    local entries, place = {}, nil
+    best.ranked[number] = entries
+    local chosen = {}       -- quest choices that are taken in other slots
     for _, p in ipairs(best.state) do
-        if p.slot == slot then place = p end
+        if p.slot == number then place = p elseif p.item and p.item.choice then chosen[p.item.choice] = true end
     end
     if not place then return entries end
-    local kept = place.item
-    for _, item in ipairs(best.lists[slot] or {}) do
-        local mate = place.mate and place.mate.item
+    local kept, mate = place.item, place.mate and place.mate.item
+    local fit = UI.Solver.Fitter(best.prices, best.gems, best.caps)
+    place.item = nil
+    local without = UI.Solver.Worth(best.state, best.caps)
+    for _, item in ipairs(best.lists[number] or {}) do
         if kept and item.id == kept.id then
             entries[#entries + 1] = { item = kept, worth = best.worth }
-        elseif not (mate and mate.key == item.key and (mate.only or item.only)) then
-            place.item = UI.Solver.Fit(item, best.prices, best.gems, best.caps)
-            entries[#entries + 1] = { item = item, worth = (UI.Solver.Worth(best.state, best.caps)) }
+        elseif not (mate and mate.key == item.key and (mate.only or item.only)) and not chosen[item.choice or ""] then
+            place.item = fit(item)
+            local worth = UI.Solver.Worth(best.state, best.caps)
+            entries[#entries + 1] = { item = item, worth = worth, useless = worth <= without }
         end
     end
     place.item = kept
@@ -782,6 +784,98 @@ local function SideEntries()
         return a.item.id < b.item.id
     end)
     for i = #entries, 101, -1 do entries[i] = nil end
+    return entries
+end
+
+-- The slots where you miss the best piece but have another of the top 3. A piece fills one slot only, so
+-- one good ring makes one of two missing rings optional: the one with less to gain.
+local function OptionalSlots()
+    local optional, spare = {}, {}
+    local function Spare(id)
+        if not spare[id] then
+            local worn = 0
+            for _, entry in ipairs(SLOTS) do
+                if LinkID(GetInventoryItemLink("player", entry[1])) == id then worn = worn + 1 end
+            end
+            spare[id] = math.max(worn, GetItemCount(id, true))
+            for _, item in pairs(best.set) do
+                if item.id == id then spare[id] = spare[id] - 1 end
+            end
+        end
+        return spare[id]
+    end
+    local function Owned(number)
+        local owned, item = {}, best.set[number]
+        if item and not Have(item.id) then
+            local ranked = Ranked(number)
+            for i = 1, math.min(TOP, #ranked) do
+                if not ranked[i].useless and Spare(ranked[i].item.id) > 0 then owned[#owned + 1] = ranked[i] end
+            end
+        end
+        return owned
+    end
+    local function Together(a, b)
+        if a.key == b.key and (a.only or b.only) then return false end
+        return a.id ~= b.id or Spare(a.id) > 1
+    end
+    for _, entry in ipairs(SLOTS) do
+        local number = entry[1]
+        local other = PAIRS[number]
+        local mine = Owned(number)
+        if #mine > 0 then optional[number] = true end
+        if other then
+            local theirs, both = Owned(other), false
+            if #theirs > 0 then optional[other] = true end
+            for _, a in ipairs(mine) do
+                for _, b in ipairs(theirs) do both = both or Together(a.item, b.item) end
+            end
+            if #mine > 0 and #theirs > 0 and not both then
+                optional[mine[1].worth < theirs[1].worth and number or other] = nil
+            end
+        end
+    end
+    return optional
+end
+
+-- The places with the pieces you miss, most pieces first: those to go to, then the optional ones.
+local function PlaceEntries()
+    local optional, parts, entries = OptionalSlots(), { {}, {} }, {}
+    local found = { {}, {} }
+    for _, entry in ipairs(SLOTS) do
+        local item = best.set[entry[1]]
+        if item and not Have(item.id) then
+            local part, name = optional[entry[1]] and 2 or 1, Destination(item.where)
+            if not found[part][name] then
+                found[part][name] = { place = name, items = {} }
+                table.insert(parts[part], found[part][name])
+            end
+            table.insert(found[part][name].items, item)
+        end
+    end
+    for part, places in ipairs(parts) do
+        table.sort(places, function(a, b)
+            if #a.items ~= #b.items then return #a.items > #b.items end
+            return a.place < b.place
+        end)
+        for i, place in ipairs(places) do
+            if part == 2 and i == 1 then entries[#entries + 1] = { heading = "Optional upgrades" } end
+            -- Also at the top of the next page, so that it is clear there too.
+            if part == 2 and #entries % ROWS == 0 then entries[#entries + 1] = { heading = "Optional upgrades, continued" } end
+            entries[#entries + 1] = place
+        end
+    end
+    return entries
+end
+
+local function SideEntries()
+    if view == "extras" then return ExtraEntries() end
+    if view == "totals" then return TotalEntries() end
+    if view == "places" then return PlaceEntries() end
+    if view == "items" then return Ranked(slot) end
+    local entries = {}
+    for _, entry in ipairs(SLOTS) do
+        if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
+    end
     return entries
 end
 
@@ -800,8 +894,12 @@ local function DrawStats()
     local worth, totals, level = Worn()
     local lines = { string.format("Best set %d, yours %d: %s", best.worth / 100, worth / 100, Color("ffd100", string.format("%.0f%%", best.worth > 0 and worth / best.worth * 100 or 0))) }
     for k, cap in ipairs(best.caps) do
-        local function Show(value) return Color(value >= cap.amount and GREEN or "ff6060", string.format("%d", value)) end
-        if cap.amount > 0 then lines[#lines + 1] = string.format("%s %s of %d, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k]), cap.amount, Show(totals[k])) end
+        local points = best.codes[k] == "D"
+        local function Show(value) return Color(value >= cap.amount and GREEN or "ff6060", string.format("%d", points and Points(value) or value)) end
+        if cap.amount > 0 then
+            lines[#lines + 1] = string.format("%s %s of %s, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k]),
+                points and Points(cap.amount) .. " (" .. cap.amount .. " rating)" or cap.amount, Show(totals[k]))
+        end
     end
     if Steps() then
         local sum, ready = 0, nil
@@ -1035,10 +1133,18 @@ end
 local function DrawRow(row, entry)
     if entry.stat then
         local name = CAP_NAMES[entry.stat] or string.gsub(STAT_NAMES[entry.stat], "^%l", string.upper)
+        local amount, cap, rating = entry.amount, entry.cap, ""
+        if entry.stat == "D" then
+            amount, cap, rating = Points(amount), cap and Points(cap), " (" .. string.format("%d", cap or amount) .. " rating)"
+        end
         row.icon:SetTexture("Interface\\Icons\\" .. (entry.cap and "Ability_Marksmanship" or "INV_Misc_Note_01"))
         row.name:SetText(name)
-        row.text:SetText(not entry.cap and "" or entry.amount >= entry.cap and "Cap of " .. entry.cap .. " reached" or string.format("%d below the cap of %d", math.ceil(entry.cap - entry.amount), entry.cap))
-        row.right:SetText(Color(not entry.cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", entry.amount)))
+        row.text:SetText((not cap and "" or entry.amount >= entry.cap and "Cap of " .. cap .. " reached" or string.format("%d below the cap of %d", math.ceil(cap - amount), cap)) .. rating)
+        row.right:SetText(Color(not cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", amount)))
+    elseif entry.heading then
+        row.icon:SetTexture(nil)
+        row.name:SetText(Color("ffd100", entry.heading))
+        row.text:SetText("You already have a top " .. TOP .. " piece for these slots")
     elseif entry.place then
         local names = {}
         for i, item in ipairs(entry.items) do names[i] = item.name end
@@ -1204,7 +1310,7 @@ local function CreateWindow()
         x = x + tab[3] + 4
     end
     sideTitle = UI.Text(window, "GameFontNormal", 362, -112, 440)
-    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = 14, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
+    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = ROWS, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
         click = function(entry, mouse)
             local part = entry.gem or entry.enchant
             if part and mouse == "RightButton" and not part.rune then
@@ -1219,12 +1325,35 @@ local function CreateWindow()
             end
         end,
         tip = function(entry)
+            if entry.stat == "D" then
+                GameTooltip:SetText("Defense", 1, 0.82, 0)
+                GameTooltip:AddLine("Points on top of the " .. Level() * 5 .. " that your level gives. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
+            end
             if entry.stat then return end
             if entry.item then return Tip(entry.item) end
+            if entry.heading then
+                GameTooltip:SetText("Optional upgrades", 1, 0.82, 0)
+                GameTooltip:AddLine("For these slots you wear, carry or have in the bank one of the first " .. TOP .. " pieces of \"This slot\", so these can wait.", 1, 1, 1, true)
+                return
+            end
             if not entry.place then return ExtraTip(entry) end
             GameTooltip:SetText(entry.place, 1, 0.82, 0, 1, true)
             for _, item in ipairs(entry.items) do GameTooltip:AddLine(ItemText(item) .. "  " .. UI.places[item.where], 1, 1, 1, true) end
         end })
+    -- The heading in "Where to go" is a row too, but not one of the places to count.
+    local drawList = sideList.Draw
+    function sideList.Draw()
+        drawList()
+        if view ~= "places" or #sideList.entries == 0 then return end
+        local before, shown, total = 0, 0, 0
+        for i, entry in ipairs(sideList.entries) do
+            if entry.place then
+                total = total + 1
+                if i <= sideList.offset then before = before + 1 elseif i <= sideList.offset + ROWS then shown = shown + 1 end
+            end
+        end
+        sideList.page:SetText(string.format("%d-%d of %d", before + 1, before + shown, total))
+    end
     local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
     note:SetPoint("BOTTOMRIGHT", -14, 14)
     note:SetText("Set bonuses and damage effects are not counted.")
