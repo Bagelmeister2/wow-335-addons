@@ -77,7 +77,8 @@ input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--lake); mar
 .off .name, .off .desc { opacity: .62; }
 .ver { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ver small { display: block; color: var(--dim); font-size: 13px; }
-.state { font-weight: 600; min-width: 150px; }
+.state { font-weight: 600; min-width: 190px; }
+.noroot :is(th, td):nth-child(n+4) { display: none; }
 .state small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; }
 .state.ok { color: var(--moss); } .state.new { color: var(--gold); } .state.odd { color: var(--rust); } .state.none { color: var(--dim); font-weight: 400; }
 .do { text-align: right; white-space: nowrap; }
@@ -150,7 +151,7 @@ dialog label { display: flex; gap: 10px; padding: 6px 0; }
     <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
     <div class="bulk" id="bulk"></div>
   </div>
-  <table>
+  <table id="list">
     <thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Addon</th><th>Version</th><th>Status</th><th>In game</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
@@ -926,7 +927,7 @@ const MM = (() => {
       app.source = s;
       note("source", "warn", s.note || null);
       note("refused", "warn", s.refused.length ? `Left out because a file name in them is not safe to write: ${s.refused.join(", ")}.` : null);
-      log(`Found ${count(s.addons.size, "addon")} in ${s.label}${s.commit ? ", commit " + s.commit.slice(0, 7) : ""}.`);
+      log(`Found ${count(s.addons.size, "addon")} ${s.kind === "github" ? "on" : "in"} ${s.label}${s.commit ? ", commit " + s.commit.slice(0, 7) : ""}.`);
       if (app.root) await scan();
       else blankRows();
     });
@@ -999,6 +1000,8 @@ const MM = (() => {
   async function practice() {
     await work("Making a practice folder", async () => {
       const top = await navigator.storage.getDirectory();
+      const last = !app.practice && await MM.walk(top, ["practice", "Interface"]);
+      if (last && await MM.find(last, "AddOns", "directory")) return openFolder(last, "Practice folder", true);
       try { await top.removeEntry("practice", { recursive: true }); } catch (e) { if (e.name !== "NotFoundError") throw e; }
       const root = await MM.walk(top, ["practice", "Interface"], true);
       const put = async (name, files) => MM.writeFolder(await MM.walk(root, ["AddOns", name], true), files);
@@ -1142,7 +1145,7 @@ const MM = (() => {
     $("check").disabled = app.busy; $("zipin").disabled = app.busy; $("dirin").disabled = app.busy;
 
     $("dirfact").textContent = app.root ? app.label : "No folder open";
-    $("dirhelp").textContent = app.practice ? "Kept in the browser, apart from your game. Starting practice again resets it."
+    $("dirhelp").textContent = app.practice ? "Kept in the browser, apart from your game."
       : app.root ? "Close the game before you change addons, and start it again afterwards."
         : CAN_PICK ? "Choose the game's Interface folder. The browser asks you to allow editing." : "This browser cannot edit a folder. Use Chrome or Edge on a computer, or download the addons as a ZIP.";
     $("pick").hidden = !CAN_PICK; $("pick").disabled = app.busy; $("pick").className = app.root || app.saved ? "" : "main";
@@ -1150,6 +1153,8 @@ const MM = (() => {
     $("reopen").hidden = !(app.saved && !app.root); $("reopen").disabled = app.busy;
     if (app.saved) $("reopen").textContent = `Open ${clean(app.saved.name)} again`;
     $("reread").hidden = !app.root; $("reread").disabled = app.busy;
+    $("practice").textContent = app.practice ? "Reset the practice folder" : "Try it on a practice folder";
+    $("list").classList.toggle("noroot", !app.root);
     $("practice").hidden = !(navigator.storage && navigator.storage.getDirectory) || (app.root && !app.practice); $("practice").disabled = app.busy || !s;
 
     if (app.pending) {
