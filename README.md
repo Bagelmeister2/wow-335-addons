@@ -171,8 +171,8 @@ See [docs/mod-manager.md](docs/mod-manager.md).
   `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
-  error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
-  and module below). `/dpin reset` restarts the trail.
+  error builds up, unless the server runs `mod-dungeon-pin` (see Server mods
+  below). `/dpin reset` restarts the trail.
 - **DungeonPin** can also use the detailed maps of the Atlas addon in instances
   without a client map. Atlas is not included; install it separately. See
   [Dungeon maps from Atlas](docs/dungeon-maps.md).
@@ -189,7 +189,7 @@ See [docs/mod-manager.md](docs/mod-manager.md).
 - **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
   path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
 - **ObjectCode** ships without object names. Export them from your own server
-  with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
+  with [these steps](docs/object-names.md).
 - **RareFinder** and **QuestFinder** mark exact places on the world map. The edges of the
   zone maps are in `tools/maps/zone_edges.txt`; its first lines say where they come from
   and how they were checked. The quest list is rebuilt with
@@ -253,20 +253,12 @@ testing in the game.
 
 `tests/run_all.sh` runs everything but the last one and writes `docs/test-log.txt`.
 
-## Server SQL and module
+## Server mods
 
-**Flying in the old world:** `server/azerothcore/modules/mod-azeroth-flying` opens Kalimdor and the
-Eastern Kingdoms to flying mounts, from level 60 with Expert Riding, and adds riding trainers to Stormwind and Orgrimmar that teach fast flying from level 60 too, with mount vendors beside them. Players also need a small client
-patch, made by `tools/flying/make_client_patch.py`. The module's README explains both.
-
-`server/azerothcore/` has SQL for an AzerothCore server that turns bind on
-pickup into bind on equip. See [the guide](docs/azerothcore-sql-guide.md).
-
-`server/azerothcore/modules/mod-dungeon-pin/` is a server module that gives
-DungeonPin exact positions. See [its guide](server/azerothcore/modules/mod-dungeon-pin/README.md).
-
-`server/azerothcore/install/` has a script that installs five community modules
-for a small group. See [its guide](server/azerothcore/install/README.md).
+The mods for an AzerothCore server, such as flying in the old world and exact dungeon
+positions, moved from here to a private repository on 29 December 2026. No addon needs them.
+DungeonPin is the only addon that uses one of them: on a server with `mod-dungeon-pin` its
+positions are exact in every instance. Ask whoever runs your server whether it has the module.
 
 ## Documentation
 
