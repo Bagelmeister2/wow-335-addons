@@ -2,130 +2,144 @@
 
 Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30300).
 
+## Player addons
+
 | Addon | Purpose | Command |
 |---|---|---|
-| TempoBars | Themed cast bars with latency time, global cooldown bar, cooldown timer bars | `/tempo` |
-| MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
-| ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
-| LodeMap | Every ore location on the world map | `/lode` |
-| MapLayers | Services, trainers, dungeon entrances and more on the world map, and one menu for all map addons | `/layers` |
-| PartyPins | Notes on the world map that your group or guild sees too | `/pins` |
-| BloomMap | Every herb location on the world map | `/bloom` |
-| DungeonPin | Movable dungeon map with your position | `/dpin` |
-| ItemCode | Item ID in item tooltips | `/itemcode` |
-| IDLens | NPC and quest IDs | `/idlens` |
-| SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
-| ObjectCode | Game object IDs in tooltips | `/objectcode` |
-| StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
-| CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
-| LootLedger | What every boss drops, with chances | `/bossloot` |
-| ShopFinder | What every vendor sells, where and for how much | `/shop` |
-| RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
-| QuestFinder | Where every quest starts, what it needs and where it ends, with the areas for your quests shaded on the map | `/quests` |
-| PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
-| EventBoard | World events: what is on, what is next and what it brings | `/events` |
+| AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
 | BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, shown on your character | `/bis` |
+| BloomMap | Every herb location on the world map | `/bloom` |
+| CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
+| DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
+| DungeonPin | Movable dungeon map with your position | `/dpin` |
+| EventBoard | World events: what is on, what is next and what it brings | `/events` |
+| FightMeter | Damage, healing and damage taken per fight and instance, with a graph and reports | `/meter` |
+| GearGuide | Better gear for every slot, and where to get it | `/gear` |
+| IDLens | NPC and quest IDs | `/idlens` |
+| ItemCode | Item ID in item tooltips | `/itemcode` |
+| KickWatch | When to interrupt your focus or target | `/kw` |
+| LodeMap | Every ore location on the world map | `/lode` |
+| LootLedger | What every boss drops, with chances | `/bossloot` |
+| MapLayers | Services, trainers, dungeon entrances and more on the world map, and one menu for all map addons | `/layers` |
+| MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
+| ObjectCode | Game object IDs in tooltips | `/objectcode` |
+| PartyPins | Notes on the world map that your group or guild sees too | `/pins` |
+| PetFinder | Every beast a hunter can tame, and where it is | `/pets` |
+| PullCheck | Missing buffs, food, durability and range before a boss | `/pullcheck` |
+| QuestFinder | Where every quest starts, what it needs and where it ends, with the areas for your quests shaded on the map | `/quests` |
+| RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
+| ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
+| RepPlanner | What gives reputation with each faction, and how much is left | `/rep` |
+| SetTracker | Every armor set, its bonuses, and what you have of it | `/sets` |
+| ShopFinder | What every vendor sells, where and for how much | `/shop` |
+| SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
 | StatSmith | What every stat is worth to you, with the formulas | `/stats` |
 | TalentPlanner | Plan talents and glyphs for any class and for pets | `/planner` |
-| PetFinder | Every beast a hunter can tame, and where it is | `/pets` |
+| TempoBars | Themed cast bars with latency time, global cooldown bar, cooldown timer bars | `/tempo` |
 | TrainerPlan | What trainers can teach you now and later, and the cost | `/train` |
-| SetTracker | Every armor set, its bonuses, and what you have of it | `/sets` |
-| MorphBox | Find a creature's look by name and wear it (GM) | `/morph` |
-| GearGuide | Better gear for every slot, and where to get it | `/gear` |
-| DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
-| AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
-| RepPlanner | What gives reputation with each faction, and how much is left | `/rep` |
-| PullCheck | Missing buffs, food, durability and range before a boss | `/pullcheck` |
-| FightMeter | Damage, healing and damage taken per fight and instance, with a graph and reports | `/meter` |
-| KickWatch | When to interrupt your focus or target | `/kw` |
-| ItemGiver | Find any item and give it to a player (GM) | `/give` |
-| PlayerCard | One player's details, with buttons to help them (GM) | `/card` |
+
+## GM addons
+
+| Addon | Purpose | Command |
+|---|---|---|
 | EventHost | Gather, announce, roll and hand out prizes (GM) | `/host` |
+| ItemGiver | Find any item and give it to a player (GM) | `/give` |
+| MorphBox | Find a creature's look by name and wear it (GM) | `/morph` |
+| PlayerCard | One player's details, with buttons to help them (GM) | `/card` |
+| PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
+| StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
 
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
 39 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
+### Player addon pictures
+
 <table>
 <tr>
-<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars_options.png" alt="TempoBars: Options page"></td>
+<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
+<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
-<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemcode.png" alt="ItemCode: Item ID"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/spellcode_spell.png" alt="SpellCode: Spell ID"></td>
+<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
 <td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/craftfinder_recipe.png" alt="CraftFinder: Recipes and materials"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lootledger_boss.png" alt="LootLedger: Boss loot"></td>
-<td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
 <td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
+<td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
-<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/repplanner.png" alt="RepPlanner: Reputation"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
+<td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter_group.png" alt="FightMeter: Damage over time"></td>
+<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
+<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemcode.png" alt="ItemCode: Item ID"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
+<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lootledger_boss.png" alt="LootLedger: Boss loot"></td>
 <td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/maplayers.png" alt="MapLayers: Map menu and services"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
+<td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/partypins_map.png" alt="PartyPins: Notes for your group"></td>
-<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
+<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
+<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
+<td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/repplanner.png" alt="RepPlanner: Reputation"></td>
+<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/settracker.png" alt="SetTracker: An armor set"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
+<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/spellcode_spell.png" alt="SpellCode: Spell ID"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/statsmith.png" alt="StatSmith: Stats and formulas"></td>
 <td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars_options.png" alt="TempoBars: Options page"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
+</table>
+
+### GM addon pictures
+
+<table>
 <tr>
-<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/settracker.png" alt="SetTracker: An armor set"></td>
-<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
-<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
-<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
-<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
-<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
-<td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
-</tr>
-<tr>
+<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
 <td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemgiver.png" alt="ItemGiver: Give items"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
 <td width="50%" valign="top"><b>PlayerCard</b>: One player<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/playercard.png" alt="PlayerCard: One player"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
-<td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
+<td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
+<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
 </tr>
 </table>
 <!-- screenshots end -->
@@ -138,57 +152,38 @@ Type a command with no arguments to open its window or options, or to list what 
 
 ## Notes
 
-- **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
-  included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
-  with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
+### Player addon notes
+
 - **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
   after GearGuide's. Release phases in `tools/bis/phases.txt` come from the WoWSims databases (MIT License).
   `BestInSlot/Solver.lua` explains how it finds the set.
   [Changes, tests and how it differs from GearGuide](docs/bestinslot-and-gearguide.md)
-- The data of **StatSmith**, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
-  **MorphBox** comes from `tools/planners/make_addon_data.py`; its first lines say what it needs.
-  The `dbc` folder it reads is the one of your server's data directory. None of its files are in this repository.
-- **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
-  path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
+- **CraftFinder** marks the recipes you know after you open each profession window
+  once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
+  `python tools/recipes/make_addon_data.py`.
+- **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
+  `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
   error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
   and module below). `/dpin reset` restarts the trail.
-
-- **TempoBars** has an options page under Interface, AddOns (or `/tempo`), with six
-  themes. Its textures are drawn by `python tools/tempobars/make_art.py`, and the
-  ticks of channeled spells come from `python tools/tempobars/make_ticks.py`.
-- **ReadyWatch** has an options page too (`/rwatch`).
-- StaffPanel and the seven finder windows (CraftFinder, LootLedger, ShopFinder, RareFinder,
-  QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
-  fonts, and each has a page under Interface, AddOns. Their shared look is
-  `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.
-
-- **GearGuide**'s stat weights are approximate; `/gear weight STAT NUMBER` changes them.
-  Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
-- **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
-  `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
-- The nineteen newest addons also share `tools/ui/Window.lua`.
-
-- **ObjectCode** ships without object names. Export them from your own server
-  with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
-
 - **DungeonPin** can also use the detailed maps of the Atlas addon in instances
   without a client map. Atlas is not included; install it separately. See
   [Dungeon maps from Atlas](docs/dungeon-maps.md).
-
-- **CraftFinder** marks the recipes you know after you open each profession window
-  once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
-  `python tools/recipes/make_addon_data.py`.
-
+- **EventBoard** gets its schedule from your AzerothCore source; rebuild it with
+  `python tools/events/make_addon_data.py path/to/db_world`. The holiday dates in
+  `tools/events/holiday_starts.txt` run through 2030.
+- **GearGuide**'s stat weights are approximate; `/gear weight STAT NUMBER` changes them.
+  Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
+- **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
+  included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
+  with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
 - **LootLedger** gets its data from `docs/WoW-335-Boss-Loot.xlsx`; rebuild it with
   `python tools/bossloot/make_addon_data.py`.
-
-- **ShopFinder** gets its data from the Vendors sheet in
-  `docs/AzerothCore-Voted-Lists.xlsx`; rebuild it with
-  `python tools/vendors/make_addon_data.py`. It records honor, emblem and token
-  prices from the vendors you visit.
-
+- **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
+  path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
+- **ObjectCode** ships without object names. Export them from your own server
+  with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).
 - **RareFinder** and **QuestFinder** mark exact places on the world map. The edges of the
   zone maps are in `tools/maps/zone_edges.txt`; its first lines say where they come from
   and how they were checked. The quest list is rebuilt with
@@ -196,13 +191,30 @@ Type a command with no arguments to open its window or options, or to list what 
   `data/sql/base/db_world` folder of your AzerothCore source, and the rare list with
   `python tools/rares/make_addon_data.py` and then `tools/rares/make_pins.py`. RareFinder's
   meow is a CC0 recording; `RareFinder/README.txt` names its source.
+- **ReadyWatch** has an options page (`/rwatch`).
+- **ShopFinder** gets its data from the Vendors sheet in
+  `docs/AzerothCore-Voted-Lists.xlsx`; rebuild it with
+  `python tools/vendors/make_addon_data.py`. It records honor, emblem and token
+  prices from the vendors you visit.
+- **TempoBars** has an options page under Interface, AddOns (or `/tempo`), with six
+  themes. Its textures are drawn by `python tools/tempobars/make_art.py`, and the
+  ticks of channeled spells come from `python tools/tempobars/make_ticks.py`.
+
+### GM addon notes
 
 - **PortFinder** gets its places from `docs/WoW-335-Teleport-List.xlsx`; rebuild it
   with `python tools/ports/make_addon_data.py`.
 
-- **EventBoard** gets its schedule from your AzerothCore source; rebuild it with
-  `python tools/events/make_addon_data.py path/to/db_world`. The holiday dates in
-  `tools/events/holiday_starts.txt` run through 2030.
+### Shared by several addons
+
+- StaffPanel and the seven finder windows (CraftFinder, LootLedger, ShopFinder, RareFinder,
+  QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
+  fonts, and each has a page under Interface, AddOns. Their shared look is
+  `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.
+- The data of **StatSmith**, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
+  **MorphBox** comes from `tools/planners/make_addon_data.py`; its first lines say what it needs.
+  The `dbc` folder it reads is the one of your server's data directory. None of its files are in this repository.
+- The nineteen newest addons also share `tools/ui/Window.lua`.
 
 ## Tests
 
