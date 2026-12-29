@@ -14,6 +14,7 @@ local STEPS = { 1, 2, 3, 5, 10, 15, 20, 30, 60, 120, 300 }      -- seconds one b
 local TOP = 5                   -- players or spells with their own color, the rest is gray
 -- Colors that stay apart for color-blind players too.
 local PALETTE = { { 0.90, 0.62, 0 }, { 0.34, 0.71, 0.91 }, { 0, 0.62, 0.45 }, { 0.94, 0.89, 0.26 }, { 0.80, 0.47, 0.65 }, { 0.55, 0.55, 0.55 } }
+local DONE_COLOR, TAKEN_COLOR = { 0.34, 0.71, 0.91 }, { 0.84, 0.37, 0 }
 local GROUP, PET = 7, 0x3000    -- combat log flags: mine, party or raid; pet or guardian
 local REACTION_HOSTILE = 0x60   -- neutral or hostile
 
@@ -462,6 +463,7 @@ local function CreateMeter()
     meter.kind = Button(function(_, mouse)
         local now = 1
         for i, kind in ipairs(KINDS) do if kind == db.kind then now = i end end
+        db.both = false
         db.kind = KINDS[(now - 1 + (mouse == "RightButton" and 2 or 1)) % 3 + 1]
         Refresh()
     end)
@@ -483,7 +485,7 @@ end
 
 local GRAPH = { left = 252, top = -64, width = 574, height = 150 }
 local shownSet, shownName       -- what the window shows; no name means everyone
-local fightList, playerList, spellList, graph, kindButtons, viewButton, barsButton
+local fightList, playerList, spellList, graph, kindButtons, viewButton, barsButton, bothButton
 
 -- The names that get a color, the most first. Everything else is added up as "Others".
 local function TopNames(totals)
@@ -566,7 +568,84 @@ local function Slab(number)
     return slab
 end
 
+-- Puts a colored piece of a bar on the graph. y is its lower edge.
+local function PutSlab(number, color, x, y, wide, height)
+    local slab = Slab(number)
+    slab:SetTexture(color[1], color[2], color[3], 1)
+    slab:ClearAllPoints()
+    slab:SetPoint("BOTTOMLEFT", x + 0.5, y)
+    slab:SetWidth(math.max(1, wide - 1))
+    slab:SetHeight(height)
+    slab:Show()
+end
+
+local function PlaceColumns(bars, wide)
+    for i, column in ipairs(graph.columns) do
+        local bar = bars[i]
+        column.bar = bar
+        UI.SetShown(column, bar)
+        UI.SetShown(column.death, bar and (#bar.deaths > 0 or (bar.count or 0) > 0))
+        if bar then
+            column:ClearAllPoints()
+            column:SetPoint("BOTTOMLEFT", (i - 1) * wide, 0)
+            column:SetWidth(wide)
+        end
+    end
+end
+
+-- Texts below the graph, and the colors' names.
+local function DrawLabels(bars, wide, whole, step, names, what)
+    graph.from:SetText(whole and "First fight" or "0:00")
+    graph.to:SetText(#bars == 0 and "" or whole and "Fight " .. #bars or Clock(math.max(#bars, 20) * step))
+    graph.to:SetPoint("TOPRIGHT", graph, "BOTTOMLEFT", whole and math.max(#bars * wide, 130) or GRAPH.width, -3)
+    graph.caption:SetText(what .. " per second" .. (whole and ". One bar for each fight" or step > 1 and ". One bar is " .. step .. " seconds" or ""))
+    for i = 1, TOP + 1 do
+        UI.SetShown(graph.keys[i], names[i])
+        if names[i] then graph.keys[i].text:SetText(names[i]) end
+        local color = db.both and (i == 1 and DONE_COLOR or TAKEN_COLOR) or PALETTE[i]
+        graph.keys[i].square:SetTexture(color[1], color[2], color[3], 1)
+    end
+end
+
+-- Damage done goes up from the middle, damage taken goes down, on the same scale.
+local function DrawBoth()
+    local whole = shownSet.bars ~= nil
+    local Bars = whole and InstanceBars or FightBars
+    local bars, _, step = Bars(shownSet, "damage", shownName)
+    local taken, most = Bars(shownSet, "taken", shownName), 0
+    for i, bar in ipairs(bars) do
+        bar.taken = taken[i]
+        most = math.max(most, bar.total / math.max(1, bar.seconds), taken[i].total / math.max(1, bar.seconds))
+    end
+    local top, half, used = NiceTop(most), GRAPH.height / 2, 0
+    local wide = GRAPH.width / math.max(#bars, whole and 8 or 20)
+    PlaceColumns(bars, wide)
+    for i, bar in ipairs(bars) do
+        local seconds, x = math.max(1, bar.seconds), (i - 1) * wide
+        local up, down = bar.total / seconds / top * half, bar.taken.total / seconds / top * half
+        if up >= 0.5 then
+            used = used + 1
+            PutSlab(used, DONE_COLOR, x, half, wide, up)
+        end
+        if down >= 0.5 then
+            used = used + 1
+            PutSlab(used, TAKEN_COLOR, x, half - down, wide, down)
+        end
+    end
+    for i = used + 1, #graph.slabs do graph.slabs[i]:Hide() end
+    graph.high:SetText(most > 0 and Short(top) .. "/s" or "")
+    graph.middle:SetText(most > 0 and "0" or "")
+    graph.low:SetText(most > 0 and Short(top) .. "/s" or "")
+    graph.none:SetText(most > 0 and "" or "Nothing here yet")
+    DrawLabels(bars, wide, whole, step, { "Damage done", "Damage taken" }, (shownName or "Everyone") .. ", damage done and taken")
+end
+
 local function DrawGraph()
+    if db.both then
+        DrawBoth()
+        return
+    end
+    graph.low:SetText("")
     local whole = shownSet.bars ~= nil
     local bars, totals, step = (whole and InstanceBars or FightBars)(shownSet, db.kind, shownName)
     local names, colored = TopNames(totals)
@@ -574,65 +653,59 @@ local function DrawGraph()
     for _, bar in ipairs(bars) do most = math.max(most, bar.total / math.max(1, bar.seconds)) end
     local top = NiceTop(most)
     local wide = GRAPH.width / math.max(#bars, whole and 8 or 20)
-    for i, column in ipairs(graph.columns) do
-        local bar = bars[i]
-        column.bar = bar
-        UI.SetShown(column, bar)
-        UI.SetShown(column.death, bar and (#bar.deaths > 0 or (bar.count or 0) > 0))
-        if bar then
-            local x, y = (i - 1) * wide, 0
-            column:ClearAllPoints()
-            column:SetPoint("BOTTOMLEFT", x, 0)
-            column:SetWidth(wide)
-            local rest = bar.total
-            for rank = 1, TOP + 1 do
-                local name = names[rank]
-                local amount = rank <= TOP and (name and bar.parts[name] or 0) or rest
-                if rank <= TOP then rest = rest - amount end
-                local height = amount / math.max(1, bar.seconds) / top * GRAPH.height
-                if height >= 0.5 then
-                    used = used + 1
-                    local slab, color = Slab(used), PALETTE[rank]
-                    slab:SetTexture(color[1], color[2], color[3], 1)
-                    slab:ClearAllPoints()
-                    slab:SetPoint("BOTTOMLEFT", x + 0.5, y)
-                    slab:SetWidth(math.max(1, wide - 1))
-                    slab:SetHeight(height)
-                    slab:Show()
-                end
-                y = y + height
+    PlaceColumns(bars, wide)
+    for i, bar in ipairs(bars) do
+        local x, y = (i - 1) * wide, 0
+        local rest = bar.total
+        for rank = 1, TOP + 1 do
+            local name = names[rank]
+            local amount = rank <= TOP and (name and bar.parts[name] or 0) or rest
+            if rank <= TOP then rest = rest - amount end
+            local height = amount / math.max(1, bar.seconds) / top * GRAPH.height
+            if height >= 0.5 then
+                used = used + 1
+                PutSlab(used, PALETTE[rank], x, y, wide, height)
             end
+            y = y + height
         end
     end
     for i = used + 1, #graph.slabs do graph.slabs[i]:Hide() end
     graph.high:SetText(most > 0 and Short(top) .. "/s" or "")
     graph.middle:SetText(most > 0 and Short(top / 2) or "")
-    graph.from:SetText(whole and "First fight" or "0:00")
-    graph.to:SetText(#bars == 0 and "" or whole and "Fight " .. #bars or Clock(math.max(#bars, 20) * step))
     graph.none:SetText(most > 0 and "" or "Nothing here yet")
-    for i = 1, TOP + 1 do
-        local key, name = graph.keys[i], i <= TOP and names[i] or i > TOP and #names > TOP and "Others"
-        UI.SetShown(key, name)
-        if name then key.text:SetText(name) end
-    end
-    graph.to:SetPoint("TOPRIGHT", graph, "BOTTOMLEFT", whole and math.max(#bars * wide, 130) or GRAPH.width, -3)
-    graph.caption:SetText((shownName and shownName .. (whole and "" or ", by spell") or "Everyone") .. ", " .. string.lower(TITLES[db.kind]) .. " per second"
-        .. (whole and ". One bar for each fight" or step > 1 and ". One bar is " .. step .. " seconds" or ""))
+    local keys = {}
+    for rank = 1, math.min(TOP, #names) do keys[rank] = names[rank] end
+    if #names > TOP then keys[TOP + 1] = "Others" end
+    DrawLabels(bars, wide, whole, step, keys, (shownName and shownName .. (whole and "" or ", by spell") or "Everyone") .. ", " .. string.lower(TITLES[db.kind]))
     graph.names, graph.colored = names, colored
 end
 
-local function BarTip(bar)
-    GameTooltip:SetText(bar.name and bar.name .. (bar.killed and " (killed)" or "") or Clock(bar.from) .. " to " .. Clock(bar.to))
-    GameTooltip:AddDoubleLine(TITLES[db.kind], Short(bar.total) .. "  (" .. Short(bar.total / math.max(1, bar.seconds)) .. "/s)", 1, 0.82, 0, 1, 0.82, 0)
+local function PartsTip(bar, count, plain)
     local names = {}
     for name, amount in pairs(bar.parts) do if amount > 0 then names[#names + 1] = name end end
     table.sort(names, function(a, b)
         if bar.parts[a] ~= bar.parts[b] then return bar.parts[a] > bar.parts[b] end
         return a < b
     end)
-    for i = 1, math.min(8, #names) do
-        local color = PALETTE[graph.colored[names[i]] or TOP + 1]
+    for i = 1, math.min(count, #names) do
+        local color = plain or PALETTE[graph.colored[names[i]] or TOP + 1]
         GameTooltip:AddDoubleLine(names[i], string.format("%s  %.0f%%", Short(bar.parts[names[i]]), bar.parts[names[i]] / bar.total * 100), color[1], color[2], color[3], 1, 1, 1)
+    end
+end
+
+local function BarTip(bar)
+    GameTooltip:SetText(bar.name and bar.name .. (bar.killed and " (killed)" or "") or Clock(bar.from) .. " to " .. Clock(bar.to))
+    local function Total(title, total, color)
+        GameTooltip:AddDoubleLine(title, Short(total) .. "  (" .. Short(total / math.max(1, bar.seconds)) .. "/s)", color[1], color[2], color[3], color[1], color[2], color[3])
+    end
+    if db.both and bar.taken then
+        Total("Damage done", bar.total, DONE_COLOR)
+        PartsTip(bar, 4, { 1, 1, 1 })
+        Total("Damage taken", bar.taken.total, TAKEN_COLOR)
+        PartsTip(bar.taken, 4, { 1, 1, 1 })
+    else
+        Total(TITLES[db.kind], bar.total, { 1, 0.82, 0 })
+        PartsTip(bar, 8)
     end
     if bar.name then GameTooltip:AddLine("Lasted " .. Clock(bar.seconds), 0.6, 0.6, 0.6) end
     for _, name in ipairs(bar.deaths) do GameTooltip:AddLine(name .. " died", 1, 0.4, 0.4) end
@@ -650,7 +723,8 @@ local function DrawWindow(keep)
     for _, set in ipairs(sets) do known = known or set == shownSet end
     if not known then shownSet = fight or db.fights[1] or sets[1] or NewSet("No fight yet") end
     if shownName and not shownSet.players[shownName] then shownName = nil end
-    for kind, button in pairs(kindButtons) do UI.Mark(button, kind == db.kind) end
+    for kind, button in pairs(kindButtons) do UI.Mark(button, kind == db.kind and not db.both) end
+    UI.Mark(bothButton, db.both)
     fightList.Set(sets, true)
     playerList.Set((Ranking(shownSet, db.kind)), keep)
     local name = shownName or playerList.entries[1] and playerList.entries[1].name
@@ -677,20 +751,24 @@ local function CreateWindow()
     window = UI.Window(840, 508, db)
     kindButtons = {}
     for i, kind in ipairs(KINDS) do
-        kindButtons[kind] = UI.PutButton(window, TITLES[kind], GRAPH.left - 40 + (i - 1) * 92, -30, 88, function()
-            db.kind = kind
+        kindButtons[kind] = UI.PutButton(window, kind == "taken" and "Taken" or TITLES[kind], GRAPH.left - 40 + (i - 1) * 72, -30, 70, function()
+            db.kind, db.both = kind, false
             Refresh()
         end)
     end
-    viewButton = UI.PutButton(window, "Show everyone", 498, -30, 110, function()
+    bothButton = UI.PutButton(window, "Done + taken", GRAPH.left - 40 + 216, -30, 96, function()
+        db.kind, db.both = "damage", true
+        Refresh()
+    end)
+    viewButton = UI.PutButton(window, "Show everyone", 530, -30, 102, function()
         shownName = nil
         DrawWindow()
     end)
-    barsButton = UI.PutButton(window, "", 612, -30, 90, function()
+    barsButton = UI.PutButton(window, "", 636, -30, 82, function()
         db.fine = not db.fine
         DrawWindow(true)
     end)
-    UI.PutButton(window, "Report", 706, -30, 90, function()
+    UI.PutButton(window, "Report", 722, -30, 76, function()
         if shownName then ReportPlayer(shownSet, db.kind, shownName) else Report(shownSet, db.kind) end
     end)
     UI.Text(window, "GameFontNormalSmall", 12, -36):SetText("Fights")
@@ -719,7 +797,7 @@ local function CreateWindow()
     graph.slabs, graph.columns, graph.keys = {}, {}, {}
     for _, part in ipairs({ 0, 0.5, 1 }) do
         local line = graph:CreateTexture(nil, "BACKGROUND")
-        line:SetTexture(1, 1, 1, part == 0 and 0.4 or 0.12)
+        line:SetTexture(1, 1, 1, part == 0.5 and 0.25 or part == 0 and 0.4 or 0.12)
         line:SetHeight(1)
         line:SetPoint("BOTTOMLEFT", 0, part * GRAPH.height)
         line:SetPoint("BOTTOMRIGHT", 0, part * GRAPH.height)
@@ -748,6 +826,7 @@ local function CreateWindow()
         return label
     end
     graph.high, graph.middle = Mark("RIGHT", -3, GRAPH.height - 3, "RIGHT"), Mark("RIGHT", -3, GRAPH.height / 2, "RIGHT")
+    graph.low = Mark("RIGHT", -3, 3, "RIGHT")
     graph.from, graph.to = Mark("TOPLEFT", 0, -3), Mark("TOPRIGHT", GRAPH.width, -3, "RIGHT")
     graph.caption = UI.Label(graph, "GameFontNormalSmall", "CENTER")
     graph.caption:SetPoint("TOP", graph, "BOTTOM", 0, -3)
@@ -759,7 +838,7 @@ local function CreateWindow()
         key:SetHeight(12)
         key:SetPoint("TOPLEFT", graph, "BOTTOMLEFT", (i - 1) * 101 - 30, -20)
         local square = key:CreateTexture(nil, "ARTWORK")
-        square:SetTexture(PALETTE[i][1], PALETTE[i][2], PALETTE[i][3], 1)
+        key.square = square
         square:SetWidth(9)
         square:SetHeight(9)
         square:SetPoint("LEFT")
@@ -923,8 +1002,11 @@ SlashCmdList["FIGHTMETER"] = function(msg)
     elseif msg == "report" then
         Report(MeterSet(), db.kind)
     elseif msg == "damage" or msg == "healing" or msg == "taken" then
-        db.kind = msg
+        db.kind, db.both = msg, false
         Refresh()
+    elseif msg == "both" then
+        db.kind, db.both = "damage", true
+        OpenWindow(MeterSet())
     elseif msg == "fight" or msg == "instance" then
         db.view = msg
         Refresh()
@@ -941,6 +1023,6 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         LayoutMeter()
         window.Center()
     else
-        Print("/meter  (show or hide) | graph | report | damage | healing | taken | fight | instance | lock | center | reset")
+        Print("/meter  (show or hide) | graph | report | damage | healing | taken | both | fight | instance | lock | center | reset")
     end
 end

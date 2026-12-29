@@ -546,7 +546,7 @@ DOCS['DungeonGuide'] = dict(
 DOCS["FightMeter"] = dict(
   lead="Damage, healing and damage taken for each fight and the whole instance, with a graph over time.",
   shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
-         ("fightmeter_player", "One player, colored by spell."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
+         ("fightmeter_player", "One player, colored by spell."), ("fightmeter_both", "Damage done above the line and damage taken below it, here for the tank."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
   features=[
     ("Small meter", "Everyone in your group, the most first, with total, per second and share."),
     ("Spells", "Point at a name to see which spells did it, with critical hits. Pets and totems count for their owner."),
@@ -555,10 +555,11 @@ DOCS["FightMeter"] = dict(
     ("Damage taken", "Which enemy and attack hit each player."),
     ("Report", "To party or raid chat. Shift-click a name to report that player's spells."),
     ("Graph", "Stacked bars over time, by player or by spell. Point at a bar for the details."),
+    ("Done and taken", "Damage done goes up and damage taken goes down, on the same scale."),
     ("History", "The last 20 fights. Bosses are kept the longest.")],
   how="Per second = total &divide; length of the fight, from the first hit to the last, the same length for everyone. A fight ends 3 seconds after nobody in the group is fighting.",
   commands=[("/meter", "Show or hide the small meter"), ("/meter graph", "Open the graph"), ("/meter report", "Report what the meter shows"),
-    ("/meter damage, healing, taken", "Choose what to show"), ("/meter fight, instance", "Last fight or the whole instance"), ("/meter lock, center", "Lock it, or bring it back"), ("/meter reset", "Clear all numbers")],
+    ("/meter damage, healing, taken", "Choose what to show"), ("/meter both", "Graph of damage done and taken"), ("/meter fight, instance", "Last fight or the whole instance"), ("/meter lock, center", "Lock it, or bring it back"), ("/meter reset", "Clear all numbers")],
   limits=["Shields such as Power Word: Shield are not counted as healing: the 3.3.5a combat log does not say whose shield took the damage.",
     "Damage includes the part beyond an enemy's last health.", "Only what happens near you is in the combat log, so far-away group members can be too low.",
     "Recount measures time differently, so its rates can be higher. Totals should be close."],

@@ -400,6 +400,7 @@ function S.fightmeter()
 end
 function S.fightmeter_group() battle(); FightMeterDB.shown = false; SlashCmdList.FIGHTMETER("graph"); FightMeterFrame:Hide(); crop = {176, 60, 928, 606} end
 function S.fightmeter_player() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.name == "You" and f.entry.rate end) end
+function S.fightmeter_both() S.fightmeter_group(); SlashCmdList.FIGHTMETER("both"); FightMeterFrame:Hide(); press(function(f) return f.entry and vis(f) and f.entry.name == "Bob" and f.entry.rate end) end
 function S.fightmeter_instance() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.bars end) end
 local function staffpanel()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
