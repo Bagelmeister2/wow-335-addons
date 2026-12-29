@@ -157,7 +157,8 @@ Type a command with no arguments to open its window or options, or to list what 
   and how they were checked. The quest list is rebuilt with
   `python tools/quests/make_addon_data.py path/to/db_world`, using the
   `data/sql/base/db_world` folder of your AzerothCore source, and the rare list with
-  `python tools/rares/make_addon_data.py`.
+  `python tools/rares/make_addon_data.py` and then `tools/rares/make_pins.py`. RareFinder's
+  meow is a CC0 recording; `RareFinder/README.txt` names its source.
 
 - **PortFinder** gets its places from `docs/WoW-335-Teleport-List.xlsx`; rebuild it
   with `python tools/ports/make_addon_data.py`.

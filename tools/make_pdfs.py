@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -296,24 +296,26 @@ DOCS = {
   tests=pick(shop, *range(1, 47))),
 "RareFinder": dict(
   lead="Rare spawns by zone, with alerts, respawn timers and map pins.",
-  shots=[("rarefinder_list", "The rares of one zone. Two have a timer or a recent sighting."), ("rarefinder_map", "Spawn points on the world map. The map and its edges are placeholders.")],
+  shots=[("rarefinder_list", "The rares of one zone. Two have a timer or a recent sighting."), ("rarefinder_map", "The Storm Peaks. The positions are real, the map art is a placeholder.")],
   features=[
     ("479 rares", "1,101 spawn points, sorted by zone and level. A gold name and a + mean elite."),
     ("Nearby alert", "A message in the middle of the screen and a sound when a rare is close."),
     ("What it watches", "Your target, your mouse, your group's targets and enemy nameplates."),
     ("Respawn timer", "Starts when a rare dies near you and shows when it can be back, across all your characters."),
     ("Details", "Level, respawn time, nearest landmark, and when you last saw or killed it."),
-    ("Map pins", "Green skulls where you have seen rares. White skulls for every spawn point, once the map file is added."),
+    ("On the map from the start", "A white skull at every place a rare can appear, 391 rares in all. Point at one to pick out the same rare's other places. Green skulls are your own sightings."),
+    ("Map button", "Hide rares or Show rares, at the bottom left of the world map, with the number in the zone."),
+    ("Meow", "The alert is a cat's meow. A switch brings back the raid warning horn."),
     ("Search and filters", "By name or zone, near your level, or not on a timer."),
     ("GM shortcut", "Clicking a spawn point types the .go command into chat. You press Enter to use it.")],
   how="The list comes from AzerothCore's creature table. To place spawn points on the map, the addon uses the edges of each zone map, which are included.",
-  commands=[("/rares", "Open or close the window"), ("/rares WORDS", "Search, for example /rares proto"), ("/rares alert, sound, pins", "Turn each on or off"),
+  commands=[("/rares", "Open or close the window"), ("/rares WORDS", "Search, for example /rares proto"), ("/rares alert, sound, pins, meow", "Turn each on or off"), ("/rares test", "Hear the alert"),
     ("/rares forget", "Clear sightings and timers"), ("/rares center", "Move the window back to the middle")],
   limits=["Press V to show enemy nameplates. Without them, a rare is noticed only when someone in your group targets it or you point at it.",
     "It does not scan beyond nameplate range.", "Timers count only kills you were close enough to see. Changed respawn rates on your server are not included.",
-    "Zones come from the nearest landmark, so a rare near a border may be listed next door.",
+    "The other 88 rares have no place on a zone map: they are in dungeons, or appear only through events or scripts.", "In the window, zones come from the nearest landmark, so a rare near a border may be listed next door. The map is right.",
     "Names are in English. On other clients, nameplate alerts and opening on your zone may not work."],
-  tests=pick(rare, *range(1, 35)) + pick(rare_map, *range(13))),
+  tests=pick(rare, *range(1, 35)) + pick(rare_map, *range(13)) + list(rare_pins.values())),
 "QuestFinder": dict(
   lead="Where every quest starts, what it needs and where to turn it in.",
   shots=[("questfinder_list", "The quests of one zone, with one picked."), ("questfinder_map", "Marks on the world map. The map and its edges are placeholders.")],

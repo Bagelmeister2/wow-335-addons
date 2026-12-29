@@ -13,6 +13,7 @@ local FILTERS = { "All", "Near my level", "Not on a timer" }
 local LEVEL_RANGE = 5
 local ALERT_AGAIN = 300             -- seconds before the same rare alerts again
 local PIN_SIZE = 14
+local MEOW = "Interface\\AddOns\\RareFinder\\Meow.wav"
 local SKULL = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull"
 local GOLD, GREEN, RED, GRAY, BLUE = "ffd100", "40ff40", "ff5050", "9d9d9d", "60c0ff"
 
@@ -25,7 +26,7 @@ local zoneList, results = {}, {}
 local offset, filter = 0, 1
 local lastZone
 local refreshAt, plateAt = nil, 0
-local pins, pinLayer = {}, nil
+local pins, pinLayer, pinButton = {}, nil, nil
 local core = CreateFrame("Frame")
 
 local function Print(msg)
@@ -69,11 +70,32 @@ local function Load()
             byZone[place.zone] = byZone[place.zone] or {}
             table.insert(byZone[place.zone], { rare = rare, place = place })
         end
+        -- Pins.lua says which zone's map each spawn point belongs to, and where on it.
+        local spots = rawget(_G, "RareFinderPins") and RareFinderPins[rare.npc]
+        if spots then
+            local nextSpot = string.gmatch(spots, "[^;]+")
+            for _, place in ipairs(rare.places) do
+                for _, point in ipairs(place) do
+                    local file, x, y = string.match(nextSpot() or "", "^(%w+):(%d+):(%d+)$")
+                    if file then point.file, point.x, point.y = file, x / 1000, y / 1000 end
+                    point.sorted = true
+                end
+            end
+        end
         rares[number] = rare
         byNPC[rare.npc] = rare
         byName[rare.name] = rare
     end
-    RareFinderRares = nil       -- the packed copy is no longer needed
+    RareFinderRares, RareFinderPins = nil, nil      -- the packed copies are no longer needed
+end
+
+-- A spawn point's position on a zone's map, or nil if it is not in that zone.
+local function Position(file, point)
+    if point.sorted then
+        if point.file == file then return point.x, point.y end
+        return nil
+    end
+    return OnMap(RareFinderMaps[file], point)
 end
 
 local function Level(rare)
@@ -104,6 +126,11 @@ end
 -- Alerts and sightings
 ---------------------------------------------------------------------------
 
+local function AlertSound()
+    if not db.sound then return end
+    if db.meow then PlaySoundFile(MEOW) else PlaySound("RaidWarning") end
+end
+
 local function Sighted(rare)
     local now = time()
     local old = db.seen[rare.npc]
@@ -124,7 +151,7 @@ local function Sighted(rare)
     local text = rare.name .. " is nearby!"
     Print(Color(GOLD, rare.name) .. " (level " .. Level(rare) .. ") is nearby.")
     RaidNotice_AddMessage(RaidWarningFrame, text, ChatTypeInfo["RAID_WARNING"])
-    if db.sound then PlaySound("RaidWarning") end
+    AlertSound()
 end
 
 local function CheckUnit(unit)
@@ -169,9 +196,16 @@ local function GetPin(i)
             if self.seen then WorldMapTooltip:AddLine("You saw it here " .. Duration(time() - self.seen) .. " ago", 0.25, 1, 0.25) end
             local left = TimeLeft(self.rare)
             if left then WorldMapTooltip:AddLine("You killed it. Back in " .. Duration(left), 1, 0.3, 0.3) end
+            if self.places > 1 then WorldMapTooltip:AddLine("One of " .. self.places .. " places on this map", 0.6, 0.6, 0.6) end
             WorldMapTooltip:Show()
+            for _, other in ipairs(pins) do     -- the same rare's other places stand out
+                if other.rare ~= self.rare then other:SetAlpha(0.2) end
+            end
         end)
-        pin:SetScript("OnLeave", function() WorldMapTooltip:Hide() end)
+        pin:SetScript("OnLeave", function()
+            WorldMapTooltip:Hide()
+            for _, other in ipairs(pins) do other:SetAlpha(other.alpha or 1) end
+        end)
         pins[i] = pin
     end
     return pin
@@ -190,24 +224,33 @@ local function DrawPins()
         if rare == selected then pin.icon:SetVertexColor(1, 0.82, 0)
         elseif seen then pin.icon:SetVertexColor(0.3, 1, 0.3)
         else pin.icon:SetVertexColor(1, 1, 1) end
-        pin:SetAlpha(waiting and 0.4 or 1)
+        pin.alpha, pin.places = waiting and 0.4 or 1, 1
+        pin:SetAlpha(pin.alpha)
         pin:Show()
     end
-    if db.pins and file and GetCurrentMapZone() > 0 then
-        local map = RareFinderMaps[file]
-        for _, rare in ipairs(map and rares or {}) do
+    local here = 0          -- rares in this zone, also counted while the pins are off
+    if file and GetCurrentMapZone() > 0 then
+        for _, rare in ipairs(rares) do
+            local first = count
+            local found = 0
             for _, place in ipairs(rare.places) do
                 for _, point in ipairs(place) do
-                    local x, y = OnMap(map, point)
-                    if x then Add(rare, x, y) end
+                    local x, y = Position(file, point)
+                    if x then
+                        found = found + 1
+                        if db.pins then Add(rare, x, y) end
+                    end
                 end
             end
-        end
-        for npc, seen in pairs(db.seen) do
-            if seen.file == file and byNPC[npc] then Add(byNPC[npc], seen.x, seen.y, seen.time) end
+            local seen = db.seen[rare.npc]
+            if found > 0 or seen and seen.file == file then here = here + 1 end
+            for i = first + 1, count do pins[i].places = found end
+            if db.pins and seen and seen.file == file then Add(rare, seen.x, seen.y, seen.time) end
         end
     end
     for i = count + 1, #pins do pins[i]:Hide() end
+    SetShown(pinButton, here > 0)
+    pinButton.label:SetText((db.pins and "Hide rares (" or "Show rares (") .. here .. ")")
 end
 
 -- The map of a rare's zone: found by trying each zone until a spawn point fits.
@@ -221,10 +264,8 @@ local function ShowOnMap(rare)
             if file and file == wanted then return true end
             local name = select(number, GetMapZones(continent))
             for _, place in ipairs(rare.places) do
-                if RareFinderMaps[file] and name == RareFinderZones[place.zone][1] then
-                    for _, point in ipairs(place) do
-                        if OnMap(RareFinderMaps[file], point) then return true end
-                    end
+                for _, point in ipairs(place) do
+                    if (point.sorted or name == RareFinderZones[place.zone][1]) and Position(file, point) then return true end
                 end
             end
         end
@@ -327,7 +368,8 @@ local function ShowDetails()
         row.point = point
         if point then
             local text
-            for file, map in pairs(RareFinderMaps) do
+            if point.file then text = string.format("%.1f, %.1f", point.x * 100, point.y * 100) end
+            for file, map in pairs(point.sorted and {} or RareFinderMaps) do
                 local x, y = OnMap(map, point)
                 if x and FileFits(file, RareFinderZones[point.zone][1]) then text = string.format("%.1f, %.1f", x * 100, y * 100) end
             end
@@ -515,6 +557,14 @@ local function CreatePinLayer()
     pinLayer = CreateFrame("Frame", "RareFinderPins", WorldMapDetailFrame)
     pinLayer:SetAllPoints(WorldMapDetailFrame)
     pinLayer:SetFrameLevel(WorldMapPOIFrame:GetFrameLevel() + 3)
+    -- Above MapReadout's line, away from LodeMap's and BloomMap's lists.
+    pinButton = MakeButton(WorldMapDetailFrame, 120, 20, "", function()
+        db.pins = not db.pins
+        DrawPins()
+    end)
+    pinButton:SetPoint("BOTTOMLEFT", WorldMapDetailFrame, "BOTTOMLEFT", 6, 26)
+    pinButton:SetFrameLevel(WorldMapPOIFrame:GetFrameLevel() + 6)
+    pinButton:Hide()
     WorldMapFrame:HookScript("OnShow", DrawPins)
 end
 
@@ -529,7 +579,7 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2, _, _, _, destGUID)
         if arg1 ~= ADDON then return end
         if type(RareFinderDB) ~= "table" then RareFinderDB = {} end
         db = RareFinderDB
-        for _, key in ipairs({ "alert", "sound", "pins" }) do
+        for _, key in ipairs({ "alert", "sound", "meow", "pins" }) do
             if db[key] == nil then db[key] = true end
         end
         db.seen, db.killed = db.seen or {}, db.killed or {}
@@ -537,7 +587,7 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2, _, _, _, destGUID)
     elseif event == "PLAYER_LOGIN" then
         Load()
         CreateWindow()
-        UI.Options(ADDON, "Rare spawns, with alerts, timers and map pins.", "/rares", db, { { "Tell me when a rare is nearby", "alert", "alert" }, { "Play a sound with the alert", "sound", "sound" }, { "Show rares on the world map", "pins", "pins" } })
+        UI.Options(ADDON, "Rare spawns, with alerts, timers and map pins.", "/rares", db, { { "Tell me when a rare is nearby", "alert", "alert" }, { "Play a sound with the alert", "sound", "sound" }, { "Make that sound a meow", "meow", "meow" }, { "Show rares on the world map", "pins", "pins" } })
         CreatePinLayer()
         for _, name in ipairs({ "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "UNIT_TARGET", "COMBAT_LOG_EVENT_UNFILTERED", "WORLD_MAP_UPDATE" }) do
             core:RegisterEvent(name)
@@ -575,9 +625,13 @@ SLASH_RAREFINDER1 = "/rares"
 SlashCmdList["RAREFINDER"] = function(msg)
     msg = Trim(msg)
     local command = string.lower(msg)
-    if command == "alert" or command == "sound" or command == "pins" then
+    if command == "test" then
+        AlertSound()
+        if not db.sound then Print("the sound is off. /rares sound turns it on.") end
+    elseif command == "alert" or command == "sound" or command == "pins" or command == "meow" then
         db[command] = not db[command]
         Print((command == "pins" and "map pins" or command) .. " " .. (db[command] and "on." or "off."))
+        if command == "meow" then AlertSound() end
         if WorldMapFrame:IsShown() then DrawPins() end
     elseif command == "forget" then
         wipe(db.seen)

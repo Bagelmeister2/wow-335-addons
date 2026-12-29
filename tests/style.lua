@@ -1,6 +1,6 @@
 -- The shared WoW look and the options pages, for every addon with a window.
 local root=...; root_=root
-local list={{"CraftFinder","tips"},{"LootLedger","tips"},{"ShopFinder","tips"},{"RareFinder","alert","sound","pins"},{"QuestFinder","pins","low"},{"PortFinder","pins"},{"EventBoard","greet"},{"StaffPanel"}}
+local list={{"CraftFinder","tips"},{"LootLedger","tips"},{"ShopFinder","tips"},{"RareFinder","alert","sound","meow","pins"},{"QuestFinder","pins","low"},{"PortFinder","pins"},{"EventBoard","greet"},{"StaffPanel"}}
 local function read(p) local f=assert(io.open(p,"rb")); local t=f:read("*a"); f:close(); return t end
 dofile(root.."/tests/mock.lua"); local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus","SetJustifyV","SetOwner","AddLine"} do M[m]=function() end end

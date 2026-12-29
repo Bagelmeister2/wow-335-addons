@@ -528,9 +528,10 @@ function S.rarefinder_list()
   rarefinder(); SlashCmdList.RAREFINDER(""); press(function(f) return f.entry and vis(f) and f.entry.rare.npc == 32491 end); crop = {201, 74, 878, 558}
 end
 function S.rarefinder_map()
-  -- Real spawn points of one region, drawn on a placeholder map with sample edges.
-  file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
-  rarefinder(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
+  -- Real spawn points of the Storm Peaks on placeholder map art.
+  file, zone = "TheStormPeaks", 1; function GetCurrentMapZone() return 1 end
+  assert(loadfile(root .. "/RareFinder/Pins.lua"))()
+  rarefinder(); back = "map"; RareFinderWindow:Hide(); WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
 end
 local function questfinder()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","ClearFocus","RegisterForClicks"} do M[m] = function() end end

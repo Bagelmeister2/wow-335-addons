@@ -47,7 +47,7 @@ function GetInventoryItemCooldown(_,s) if s==13 and rawget(_G,"trinket") then re
 function GetInventoryItemTexture() return "ttex" end
 function GetItemInfo(x) if x==777 or x=="Potion" then return "Potion","|Hitem:777|h",1,1,1,"","",1,"","ptex" elseif type(x)=="string" and x:find("555") then return "Trinket",x,1,1,1,"","",1,"","ttex" end end
 function GetItemCooldown() return 0,0,1 end; function GetSpellInfo(i) return i==1953 and "Blink" or nil end
-function PlaySound(s) sounds[#sounds+1]=s end; function GetCursorInfo() local c=rawget(_G,"cur"); if c then return unpack(c) end end; function ClearCursor() cur=nil end
+function PlaySound(s) sounds[#sounds+1]=s end; function PlaySoundFile(s) sounds[#sounds+1]=s end; function GetCursorInfo() local c=rawget(_G,"cur"); if c then return unpack(c) end end; function ClearCursor() cur=nil end
 cast,chan={}, {}; function UnitCastingInfo(u) if cast[u] then return unpack(cast[u],1,9) end end; function UnitChannelInfo(u) if chan[u] then return unpack(chan[u],1,8) end end
 zone,pos=5,{0.4523,0.601}; shownZone=0
 function SetMapToCurrentZone() shownZone=zone end; function GetCurrentMapZone() return shownZone end; function GetCurrentMapContinent() return 1 end; function GetCurrentMapDungeonLevel() return 0 end
