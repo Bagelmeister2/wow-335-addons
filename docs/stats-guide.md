@@ -9,7 +9,9 @@ and has no hit cap. You may still see some hit on a healer:
 
 - **It comes along with good healing gear.** Many caster items carry hit next to spell power and
   intellect, such as Neltharion's Tear with 16 hit. If the item is still the best choice, its hit
-  shows up in the **Totals** tab. In 95 healer sets, 38 had at least one item like that.
+  shows up in the **Totals** tab. In 85 healer sets, 35 had at least one item like that.
+  Those are the best sets of all five healing specs at every raid step of level 60, 70 and 80, with the
+  default settings. `tests/bis_healers.lua` counts them again.
 - **The spec isn't a healing one.** Shadow, Balance, Elemental and Retribution do use hit. If there
   is a line like "Hit 80 of 80" under the character, check that the button says **Role: Healing**.
 
@@ -58,9 +60,17 @@ haste, `gtOCTClassCombatRatingScalar.dbc`.
 |---|---|---|
 | Melee and ranged hit | 8% | 80 / 127 / 263 |
 | Spell hit | 17% | 136 / 215 / 446 |
-| Expertise, so bosses can't dodge | 26 points | 65 / 103 / 214 |
+| Expertise, so bosses can't dodge | 26 points | not used / 103 / 214 |
 | Defense, so bosses can't crit a tank (not needed by bears) | 140 points above the normal maximum | 210 / 332 / 689 |
 | Armor penetration, more has no effect | 100% | 427 / 674 / 1400 |
+
+**Defense** is shown in points, with the rating in brackets: "Defense 140 of 140 (210 rating)" at level
+60. Both are the same cap. Items carry rating, and at level 60 a point takes 1.5 rating: 140 × 1.5 = 210.
+
+**Expertise** has no target and no score up to level 60. That is a choice, not a rule of the game: bosses
+of that level can dodge too, and the cap would be 26 × 2.5 = 65 rating. But only 19 items in the list for
+those levels have any, such as Edgemaster's Handguards and Maladath. `/bis weight expertise 100` counts
+it again, with that weight at every level, until `/bis weights reset`.
 
 The addon takes off what each spec usually gets from talents, so its numbers can be lower. With
 **Caps first** it goes for defense, then hit, then expertise. Tanks put survival before hit, and
@@ -71,7 +81,7 @@ penetration isn't part of **Caps first**: it only stops counting at its cap.
 
 ## What each spec wants
 
-In the order the addon ranks the stats, for one point of each. The weights are approximate. Stats
+In the order the addon ranks the stats, for one point of each. Up to level 60, leave out expertise. The weights are approximate. Stats
 joined by "=" count the same, and stats worth less than a tenth of the spec's best one are left out.
 `/bis weights` prints the numbers for the spec you have chosen.
 
@@ -143,6 +153,16 @@ For hunters, attack power includes ranged attack power.
   tanks, and slightly for damage warriors and death knights.
 - **Attack power:** an item holds about twice as much of it as of strength or agility, so it matters
   more than its place suggests.
+
+## Which gear counts
+
+- **Bound gear stays bound.** Crafted gear that binds to its maker is offered only if your character has
+  the profession and the skill. The lists assume that the server does not use
+  `server/azerothcore/apply/bop_to_boe.sql`, which makes such gear tradeable.
+- **Quest rewards** count from the level at which the whole quest chain can be done, for the classes and
+  the side that can take the quest. Of the rewards that one quest lets you choose from, a set has one.
+- **Specialties can't be seen.** Gear for one kind of blacksmith, tailor or leatherworker is offered to
+  everyone with the profession and the skill. Right-click a piece to leave it out.
 
 ## If something looks wrong
 

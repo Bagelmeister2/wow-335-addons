@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 21:25:32
+Date (UTC):   2026-12-29 22:03:15
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -34,7 +34,7 @@ PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
 PASS  FightMeter/FightMeter.lua    sha256 84bfe530a5d24514
 PASS  MapLayers/MapLayers.lua      sha256 dab74f43c597bc4f
 PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
-PASS  BestInSlot/BestInSlot.lua    sha256 8951f2f72e76d31a
+PASS  BestInSlot/BestInSlot.lua    sha256 57df2ae6192474f8
 PASS  StatSmith/StatSmith.lua      sha256 a1c657ece7cf8527
 PASS  TalentPlanner/TalentPlanner.lua sha256 a31c1de6b83759e0
 PASS  PetFinder/PetFinder.lua      sha256 149e492b602c3cff
@@ -42,7 +42,7 @@ PASS  TrainerPlan/TrainerPlan.lua  sha256 a1a649b109a7a4da
 PASS  SetTracker/SetTracker.lua    sha256 e84b12c8a626fe7a
 PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 200 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 223 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -76,13 +76,13 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 63 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 151 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 123 ms
+== PASS: LodeMap and BloomMap - 26 checks, 199 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -112,7 +112,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 26 so does ore
    ALL PASS
 
-== PASS: DungeonPin - 16 checks, 56 ms
+== PASS: DungeonPin - 16 checks, 187 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -132,7 +132,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 31 ms
+== PASS: ItemCode - 10 checks, 60 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -146,7 +146,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 33 ms
+== PASS: IDLens - 16 checks, 57 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -166,7 +166,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 37 ms
+== PASS: SpellCode - 18 checks, 114 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -188,7 +188,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 57 ms
+== PASS: ObjectCode - 19 checks, 104 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -211,7 +211,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 75 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 92 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -242,13 +242,13 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 38 ms
+== PASS: DungeonPin without Atlas - 2 checks, 72 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 63 ms
+== PASS: DungeonPin with server positions - 25 checks, 169 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -277,7 +277,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 164 ms
+== PASS: StaffPanel - 34 checks, 202 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -315,7 +315,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 7033 ms
+== PASS: CraftFinder - 37 checks, 11267 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -356,7 +356,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 100 ms
+== PASS: ReadyWatch on action bars - 26 checks, 171 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -386,13 +386,13 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 51 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 88 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 1638 ms
+== PASS: LootLedger - 39 checks, 1495 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -435,7 +435,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 2384 ms
+== PASS: ShopFinder - 46 checks, 3089 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -485,7 +485,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 472 ms
+== PASS: RareFinder - 34 checks, 580 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -523,7 +523,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 14 checks, 1560 ms
+== PASS: RareFinder map pins (made-up map file) - 14 checks, 1662 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -541,7 +541,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 309 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 501 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -565,7 +565,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 2599 ms
+== PASS: QuestFinder - 48 checks, 3651 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -617,7 +617,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 509 ms
+== PASS: PortFinder - 49 checks, 588 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -670,7 +670,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 1531 ms
+== PASS: EventBoard - 43 checks, 2079 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -717,7 +717,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 178 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 170 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -753,7 +753,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 2294 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 2816 ms
    $ lua5.1 tests/style.lua
    ok 1 all 30 share one style file
    ok 2 eight pages under Interface, AddOns
@@ -775,7 +775,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 88 ms
+== PASS: TempoBars channel ticks - 19 checks, 106 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -798,7 +798,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 38 ms
+== PASS: ReadyWatch look and options page - 14 checks, 102 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -816,7 +816,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 24 checks, 5551 ms
+== PASS: GearGuide - 24 checks, 8682 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -844,7 +844,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 24 looks ahead
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 1177 ms
+== PASS: ItemGiver - 27 checks, 1304 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -875,7 +875,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 138 ms
+== PASS: PlayerCard - 20 checks, 151 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -899,7 +899,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 220 ms
+== PASS: EventHost - 23 checks, 381 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -926,7 +926,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 95 ms
+== PASS: AltTracker - 16 checks, 64 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -946,7 +946,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 71 ms
+== PASS: KickWatch - 24 checks, 129 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -974,7 +974,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 20 checks, 106 ms
+== PASS: PullCheck - 20 checks, 128 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -998,7 +998,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 20 not for ordinary enemies
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 289 ms
+== PASS: RepPlanner - 18 checks, 233 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1020,7 +1020,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 440 ms
+== PASS: DungeonGuide - 18 checks, 641 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1042,7 +1042,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 18 all 74 places are complete
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 2918 ms
+== PASS: FightMeter - 57 checks, 4110 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1103,7 +1103,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 268 ms
+== PASS: FightMeter, more measurements - 35 checks, 354 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1142,7 +1142,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 38 checks, 676 ms
+== PASS: MapLayers with the other map addons - 38 checks, 721 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1184,7 +1184,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 38 options page
    ALL PASS
 
-== PASS: QuestFinder, shaded quest areas - 23 checks, 6649 ms
+== PASS: QuestFinder, shaded quest areas - 23 checks, 7206 ms
    $ lua5.1 tests/questfinder_areas.lua
    ok 1 nothing without quests
    ok 2 an area is filled: the bars cover 100.1% of its true size
@@ -1211,7 +1211,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 23 full logs of 25 quests on all 73 maps draw, with at most 1876 pieces
    ALL PASS
 
-== PASS: PartyPins between four clients - 53 checks, 764 ms
+== PASS: PartyPins between four clients - 53 checks, 1188 ms
    $ lua5.1 tests/partypins.lua
    ok 1 every account has its own tag, even with equal random numbers
    ok 2 starts empty
@@ -1268,7 +1268,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 53 options page
    ALL PASS
 
-== PASS: BestInSlot - 81 checks, 20168 ms
+== PASS: BestInSlot - 86 checks, 38230 ms
    $ lua5.1 tests/bestinslot.lua
    ok 1 starts closed, with the spec of your talents
    ok 2 opens at once and works in the background
@@ -1309,7 +1309,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 37 and /bis unskip brings it back
    ok 38 click a slot to see its items
    ok 39 specs of the role
-   ok 40 role: tank needs 689 defense
+   ok 40 role: tank, defense in points: Defense 209 of 140 (689 rating), you 0
    ok 41 a warrior has no healing role
    ok 42 weights
    ok 43 own weight
@@ -1348,16 +1348,21 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 76 with a good piece everywhere, only the optional part
    ok 77 with the best everywhere, neither
    ok 78 no levels as a place with world drops
-   ok 79 a second page repeats the heading: 14-14 of 14
+   ok 79 a second page repeats the heading: 14-15 of 15
    ok 80 with the heading on the last line of a page
    ok 81 the next page has it too
+   ok 82 level 60: Defense 104 of 140 (210 rating), you 0
+   ok 83 no expertise target at level 60
+   ok 84 totals: 104, 36 below the cap of 140 (210 rating)
+   ok 85 the tooltip says what the points add to
+   ok 86 level 80: Expertise 96 of 164, you 0
    ALL PASS
 
-== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 75516 ms
+== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 105223 ms
    $ BIS='WARRIOR PRIEST DRUID' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
-   ok 3 60 sets for WARRIOR PRIEST DRUID: on average 0.06%, at most 0.60% below the limit nothing can pass
+   ok 3 60 sets for WARRIOR PRIEST DRUID: on average 0.06%, at most 0.61% below the limit nothing can pass
    ok 4 getting ready for Molten Core: nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul
    ok 5 right level, side, class and expansion, nothing worn twice, every socket filled and every meta gem active
    ok 6 tank at 80: 691 of the 689 defense rating (540) needed
@@ -1365,15 +1370,15 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 8 10-player only leaves out 25-player loot
    ok 9 four pieces of a tier set, for 0.0% of the score
    ok 10 every raid step is at least as good as the one before
-   ok 11 level 60 tank after Molten Core: 211 of 210 defense rating
+   ok 11 level 60 tank after Molten Core: 210 of 210 defense rating
    ok 12 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 61013 ms
+== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 93786 ms
    $ BIS='PALADIN ROGUE MAGE' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
-   ok 3 54 sets for PALADIN ROGUE MAGE: on average 0.11%, at most 0.76% below the limit nothing can pass
+   ok 3 54 sets for PALADIN ROGUE MAGE: on average 0.11%, at most 0.77% below the limit nothing can pass
    ok 4 getting ready for Molten Core: nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul
    ok 5 right level, side, class and expansion, nothing worn twice, every socket filled and every meta gem active
    ok 6 spell hit cap 368 with talents
@@ -1382,11 +1387,11 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 9 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for the other classes - 8 checks, 71933 ms
+== PASS: BestInSlot, sets for the other classes - 8 checks, 99911 ms
    $ BIS='HUNTER SHAMAN WARLOCK DEATHKNIGHT' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
-   ok 3 74 sets for HUNTER SHAMAN WARLOCK DEATHKNIGHT: on average 0.11%, at most 0.55% below the limit nothing can pass
+   ok 3 74 sets for HUNTER SHAMAN WARLOCK DEATHKNIGHT: on average 0.12%, at most 0.52% below the limit nothing can pass
    ok 4 getting ready for Molten Core: nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul
    ok 5 right level, side, class and expansion, nothing worn twice, every socket filled and every meta gem active
    ok 6 enhancement gets two weapons
@@ -1394,7 +1399,51 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 8 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: StatSmith - 28 checks, 750 ms
+== PASS: BestInSlot, every healing set - 6 checks, 41416 ms
+   $ lua5.1 tests/bis_healers.lua
+   ok 1 85 sets: 5 healing specs, 5 steps at level 60 and 6 at 70 and 80
+   ok 2 every slot filled, except a relic in 24 sets where the addon has no score for one
+   ok 3 only armor and weapons the class can use, nothing twice, weapons and off hands fit together
+   ok 4 every meta gem active, every enchant on a piece, and the score is the sum of the pieces
+   ok 5 290550 single swaps tried: the best gains 0.04%
+   ok 6 35 of 85 sets have a piece with hit, as docs/stats-guide.md says
+   ALL PASS
+
+== PASS: BestInSlot, gear rules for warrior, paladin, hunter and rogue - 13 checks, 91055 ms
+   $ CLASSES='WARRIOR PALADIN HUNTER ROGUE' lua5.1 tests/bis_sets.lua
+   ok 1 no quest reward before its quest, and the ones before that, can be done
+   ok 2 none for another class
+   ok 3 none for the Horde, and no gear of a Horde reputation
+   ok 4 at most one of the rewards that a quest lets you choose from
+   ok 5 no gear that only its crafter can have or wear
+   ok 6 none that no quest gives, that is only lent, or that vanishes after a time
+   ok 7 no thrown weapon for hunters
+   ok 8 no enchant on an empty slot
+   ok 9 no rune before a trainer teaches it
+   ok 10 no empty slot in place of a tier piece
+   ok 11 every meta gem active
+   ok 12 no expertise target up to level 60, and one above
+   ok 13 204 sets looked at
+   ALL PASS
+
+== PASS: BestInSlot, gear rules for the other classes - 13 checks, 103872 ms
+   $ CLASSES='PRIEST DEATHKNIGHT SHAMAN MAGE WARLOCK DRUID' lua5.1 tests/bis_sets.lua
+   ok 1 no quest reward before its quest, and the ones before that, can be done
+   ok 2 none for another class
+   ok 3 none for the Horde, and no gear of a Horde reputation
+   ok 4 at most one of the rewards that a quest lets you choose from
+   ok 5 no gear that only its crafter can have or wear
+   ok 6 none that no quest gives, that is only lent, or that vanishes after a time
+   ok 7 no thrown weapon for hunters
+   ok 8 no enchant on an empty slot
+   ok 9 no rune before a trainer teaches it
+   ok 10 no empty slot in place of a tier piece
+   ok 11 every meta gem active
+   ok 12 no expertise target up to level 60, and one above
+   ok 13 316 sets looked at
+   ALL PASS
+
+== PASS: StatSmith - 28 checks, 851 ms
    $ lua5.1 tests/statsmith.lua
    ok 1 opens with your level against a raid boss
    ok 2 melee hit: 164 = 5%, 1% costs 32.79   needed: 263
@@ -1426,7 +1475,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 28 all classes, every page; paladins need less haste rating
    ALL PASS
 
-== PASS: TalentPlanner - 27 checks, 10040 ms
+== PASS: TalentPlanner - 27 checks, 14483 ms
    $ lua5.1 tests/talentplanner.lua
    ok 1 opens with your own talents and glyphs: warrior/-3/43420
    ok 2 clear
@@ -1457,7 +1506,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 27 or it is another class
    ALL PASS
 
-== PASS: PetFinder - 12 checks, 295 ms
+== PASS: PetFinder - 12 checks, 238 ms
    $ lua5.1 tests/petfinder.lua
    ok 1 869 beasts up to level 80
    ok 2 search
@@ -1473,7 +1522,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 12 or any, with a warning
    ALL PASS
 
-== PASS: TrainerPlan - 20 checks, 822 ms
+== PASS: TrainerPlan - 20 checks, 886 ms
    $ lua5.1 tests/trainerplan.lua
    ok 1 what a level 10 warrior can learn now: Now: 9 spells, 19s 10c
    ok 2 with level and price
@@ -1497,7 +1546,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 20 every class has lessons and trainers
    ALL PASS
 
-== PASS: SetTracker - 13 checks, 914 ms
+== PASS: SetTracker - 13 checks, 1126 ms
    $ lua5.1 tests/settracker.lua
    ok 1 your class's sets, highest first: Shadowblade's Battlegear
    ok 2 only sets for rogues
@@ -1514,7 +1563,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 13 all three versions of a set, counted as 5 pieces
    ALL PASS
 
-== PASS: MorphBox - 20 checks, 1421 ms
+== PASS: MorphBox - 20 checks, 1689 ms
    $ lua5.1 tests/morphbox.lua
    ok 1 opens
    ok 2 20975 looks
@@ -1538,7 +1587,7 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 20 /morph reset
    ALL PASS
 
-== PASS: Client patch for flying (made-up area table) - 8 checks, 1026 ms
+== PASS: Client patch for flying (made-up area table) - 8 checks, 1216 ms
    $ python3 tests/test_flying_patch.py
    ok 1 scrambling matches the known keys of the format
    ok 2 makes the patch: 3 areas opened to flying, 1 KB
@@ -1550,4 +1599,4 @@ PASS  MorphBox/MorphBox.lua        sha256 201ac327574f09ec
    ok 8 refuses another file
    ALL PASS
 
-RESULT: PASS (1301 checks passed, 0 failed, 37 of 37 files parse)
+RESULT: PASS (1338 checks passed, 0 failed, 37 of 37 files parse)
