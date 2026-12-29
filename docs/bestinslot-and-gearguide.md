@@ -1,4 +1,4 @@
-# BestInSlot 1.4.0: changes, tests, and how it differs from GearGuide
+# BestInSlot 1.5.0: changes, tests, and how it differs from GearGuide
 
 ## What changed
 
@@ -14,6 +14,7 @@
 | The defense cap reads 210 at level 60, not 140 | It was shown in rating, as on items | Points first: "Defense 140 of 140 (210 rating)" (1.4.0). The cap is the same |
 | Expertise is asked for at level 60 | The level 80 rules were scaled down | No target and no score up to level 60 (1.4.0) |
 | Pieces in the sets that the character can't have | See "Gear that did not belong" below | All of them corrected (1.4.0) |
+| Level 80 talents counted for a level 60 character | Each spec had one fixed number for hit and expertise from talents, and one set of weights | Read from the character's own talents, for the targets and for the worth of every stat (1.5.0). See "Your talents" in the [stats guide](stats-guide.md) |
 
 Quests, tokens and recipes that need a raid now count as loot of that raid. "Caps by value" switches
 back to the old weighing.
@@ -76,6 +77,8 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Window, buttons, commands | 86 of 86 checks |
 | Set building, all ten classes | 29 of 29 checks, 188 sets |
 | Preparing for Molten Core, every spec | Nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul |
+| Your own talents | 27 of 27 checks: places of all talents, targets of 32 real builds at 60 and 80 worked out by hand, weights, fallbacks, and changes while the window is open |
+| Sets for 32 real builds, 1.4.0 against 1.5.0 | Other pieces for 12 specs before Molten Core, 8 before Ahn'Qiraj and 5 before the Ruby Sanctum, 1 to 5 pieces each |
 | Best sets of the healing specs, every raid step | 85 of 85: slots, armor, weapons, gems and enchants fit, and no swap of one piece gains more than 0.04% |
 | Leveling sets, every spec at levels 1 to 79 | 2,248 sets compared with the database: 1,644 had a piece with a problem before, none now |
 | Raid sets, every spec and step | 544 sets, none with a problem |
@@ -84,7 +87,7 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Hit, damage specs at 70 and 80 | At least 93% of the cap in every tested set |
 | Stockade Pauldrons, level 60 protection paladin | Not listed with world drops off. With them on, the best shoulders before every raid, and second (0.7% behind) after the last one |
 | Where to go, level 60 protection paladin preparing for Molten Core | With the third best helm, Enchanted Thorium Helm is optional. With the fourth best, it is not |
-| Quality of the sets | 0.06 to 0.12% below the limit on average, 0.77% at worst |
+| Quality of the sets | 0.06 to 0.12% below the limit on average, 1.01% at worst |
 
 "The limit" is a score that no set can pass, so the real best set lies between the two.
 
@@ -97,6 +100,7 @@ or paladin tank gets 104 of 140 defense (157 of 210 rating).
 |---|---|---|
 | Question it answers | What is an upgrade for this slot? | What is the best whole set I can wear? |
 | Works on | One slot at a time | All 17 slots together |
+| Your own talents | Not counted | Counted, for the caps and the weights |
 | Compared with | The piece you wear | The best possible set |
 | Hit, expertise and defense caps | Not counted | Counted, and reached first |
 | Gems, enchants, socket bonuses | A socket counts as a typical gem | Chosen for you |

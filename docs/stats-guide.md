@@ -1,6 +1,6 @@
 # WoW 3.3.5a stats, and how Best in Slot uses them
 
-A short guide for testing the BestInSlot addon (`/bis`), version 1.4.0.
+A short guide for testing the BestInSlot addon (`/bis`), version 1.5.0.
 
 ## Do healers need hit?
 
@@ -61,7 +61,7 @@ haste, `gtOCTClassCombatRatingScalar.dbc`.
 | Melee and ranged hit | 8% | 80 / 127 / 263 |
 | Spell hit | 17% | 136 / 215 / 446 |
 | Expertise, so bosses can't dodge | 26 points | not used / 103 / 214 |
-| Defense, so bosses can't crit a tank (not needed by bears) | 140 points above the normal maximum | 210 / 332 / 689 |
+| Defense, so bosses can't crit a tank (bears: see "Your talents") | 140 points above the normal maximum | 210 / 332 / 689 |
 | Armor penetration, more has no effect | 100% | 427 / 674 / 1400 |
 
 **Defense** is shown in points, with the rating in brackets: "Defense 140 of 140 (210 rating)" at level
@@ -72,18 +72,168 @@ of that level can dodge too, and the cap would be 26 × 2.5 = 65 rating. But onl
 those levels have any, such as Edgemaster's Handguards and Maladath. `/bis weight expertise 100` counts
 it again, with that weight at every level, until `/bis weights reset`.
 
-The addon takes off what each spec usually gets from talents, so its numbers can be lower. With
+The addon takes off what your talents give, so its numbers can be lower: see "Your talents". With
 **Caps first** it goes for defense, then hit, then expertise. Tanks put survival before hit, and
 before Molten Core there isn't enough gear for every cap.
 
-Bears have no defense cap in the addon, because their talents already stop boss crits. Armor
-penetration isn't part of **Caps first**: it only stops counting at its cap.
+Bears with 3 of 3 ranks of Survival of the Fittest have no defense cap in the addon, because that talent
+already stops boss crits. Armor penetration isn't part of **Caps first**: it only stops counting at its cap.
+
+## Your talents
+
+Since 1.5.0 the addon reads your character's talents. They change two things: how much hit, expertise,
+armor penetration and defense you still need from gear, and what a point of each stat is worth to you.
+
+**Whose talents count.** The last line under the character says it.
+
+| Case | Talents used |
+|---|---|
+| Your own level, and a spec of the tree that has most of your points | Your own, of the active talent group |
+| Another spec, no points spent, or planning for level 60, 70 or 80 ahead | The usual level 80 build of the spec, without talents that the points of that level can't reach |
+
+Cat and bear share a tree, and so do the two Blood specs, so your own talents count for both. A change of
+talents or of the talent group counts at once, also while the window is open. In **Totals**, point at a stat
+to see its target, the talents taken off, and its weight.
+
+### Targets
+
+Needed from gear = the cap in the table above, less your talents. These count, for each rank:
+
+| Talent | Effect |
+|---|---|
+| Precision (Fury), Focused Aim, Precision (mage), Suppression, Shadow Focus, Misery, Elemental Precision, Improved Faerie Fire, Precision (rogue) | 1% hit |
+| Balance of Power | 2% hit |
+| Arcane Focus, for Arcane only, because it helps arcane spells alone | 1% hit |
+| Nerves of Cold Steel, for Frost with two one-hand weapons | 1% hit |
+| Strength of Arms, Vitality (warrior), Combat Expertise, Veteran of the Third War | 2 expertise |
+| Weapon Mastery (Arms): 1% fewer dodges, which is what 4 expertise do | 4 expertise |
+| Weapon Expertise, Primal Precision | 5 expertise |
+| Unleashed Rage | 3 expertise |
+| Tundra Stalker, Rage of Rivendare | 1 expertise |
+| Serrated Blades / Blood Gorged | 3% / 2% armor penetration |
+| Survival of the Fittest, for bears | 50 points of defense, because it takes 2% off the boss's crit chance and a point takes 0.04% |
+
+- **Raid effects of others don't count**, for any spec. The addon can't see who will be in the raid. Misery and
+  Improved Faerie Fire are counted only if they are your own. Before 1.5.0 the Enhancement target had 3% of
+  that kind in it. If your raid has one of the two, a spec with the spell hit cap needs 3% less.
+- **`/bis hit N` wins.** It sets the percent from talents and group together, for the spec you have chosen.
+  An Enhancement shaman with a shadow priest in the raid types `/bis hit 3`, an arcane mage with 6% from
+  talents types `/bis hit 9`.
+
+### What a point is worth
+
+Most talents don't add hit. They raise a stat by a percentage, such as Divine Strength, or turn one stat into
+another, such as Careful Aim (intellect into ranged attack power). A point of gear is then worth more.
+
+The addon's weights were made for a full level 80 build, so these talents are already in them. Adding yours on
+top would count them twice. So the addon first takes the usual build out of a weight, then puts yours in:
+
+    yours = f x (w / F - sum(C x t) + sum(c x T))
+
+| Symbol | Meaning |
+|---|---|
+| w | The weight for a full level 80 build, as in the lists below |
+| F, f | The factor on the stat: usual build, and yours. 5 ranks of Divine Strength are 1.15 |
+| C, c | How much of another stat a point gives: usual build, and yours. 3 ranks of Careful Aim are 1.00 |
+| t, T | The weight of that other stat: usual build, and yours |
+
+- **Retribution without Divine Strength:** 1 x 80 / 1.15 = 69.6 for strength, instead of 80.
+- **Survival without Careful Aim:** 1 x (35 / 1 - 1.00 x 29 + 0) = 6 for intellect, instead of 35.
+
+**Why the weights must hold a full build.** They are the numbers of Wowhead's scales in the Pawn addon for
+3.3.5. For ten specs all of them were compared, and they are the same. Pawn does not say which level or build
+they are for, but the numbers do: a point of strength gives 2 attack power, times the talents.
+
+| Spec | Weight of attack power | x 2 x talents | Weight of strength |
+|---|---|---|---|
+| Retribution | 34 | x 1.15 = 78.2 | 80 |
+| Arms | 45 | x 1.04 = 93.6 | 100 |
+| Fury | 31 | x 1.20 = 74.4 | 82 |
+
+Without the talents that would be 68, 90 and 62. Shadow priests fit too: Twisted Faith turns 20% of spirit into
+spell power, 0.20 x 76 = 15.2, and the weight of spirit is 16.
+
+**Counted:**
+
+| Stat | Talents |
+|---|---|
+| Strength | Strength of Arms, Improved Berserker Stance (Fury), Vitality, Divine Strength, Veteran of the Third War, Abomination's Might, Endless Winter, Ravenous Dead, Survival of the Fittest, Improved Mark of the Wild |
+| Agility | Combat Experience, Lightning Reflexes (hunter), Hunting Party, Sinister Calling, Survival of the Fittest, Improved Mark of the Wild |
+| Intellect | Divine Intellect, Holy Guidance, Combat Experience, Careful Aim, Mental Strength, Ancestral Knowledge, Mental Dexterity, Nature's Blessing, Unrelenting Storm, Arcane Mind, Mind Mastery, Lunar Guidance, Dreamstate, Furor (Balance), Heart of the Wild, Survival of the Fittest, Improved Mark of the Wild |
+| Spirit | Meditation, Enlightenment, Spirit of Redemption, Spiritual Guidance, Twisted Faith, Student of the Mind, Demonic Aegis, Improved Moonkin Form, Intensity, Living Spirit, Improved Tree of Life, Survival of the Fittest, Improved Mark of the Wild |
+| Stamina, tanks only | Strength of Arms, Vitality, Sacred Duty, Combat Expertise, Veteran of the Third War, Heart of the Wild (bear), Survival of the Fittest, Improved Mark of the Wild |
+| Attack power | Sheath of Light, Trueshot Aura, Savage Combat, Deadliness, Abomination's Might, Unleashed Rage, Mental Quickness, Heart of the Wild (cat), Protector of the Pack |
+| Armor | Armored to the Teeth, Bladed Armor, Toughness, Thick Hide (druid), Survival of the Fittest (bear) |
+| Block value | Shield Mastery, Redoubt |
+
+**Not counted:**
+
+- **Procs and cooldowns**, such as Improved Spirit Tap or Unbreakable Armor. They have no fixed amount.
+- **More damage or crit for single spells**, and more damage in general. They change how good you are, not
+  which stat a talent raises. They do shift the order of the stats a little, which only a simulation can tell.
+- **Flat crit, haste, dodge, parry and block**, such as 5% crit from Malice. A point of crit rating gives the
+  same with and without it.
+- **Weapon specialties**, such as Mace Specialization, because the best weapon is what the addon looks for.
+- **Stamina** for anyone but tanks. The weights give it no value there.
+
+**Assumptions:**
+
+- A weight you set with `/bis weight` stays as you set it.
+- Factors multiply. Where the usual conversions alone would be worth more than the weight, they are scaled down
+  to it, so that a full level 80 build always gives exactly the weights below.
+- Meditation and Intensity turn spirit into mana while casting. The game's formula depends on intellect:
+  5 x 0.003345 x sqrt(intellect) mana per 5 sec for a point of spirit at level 80. It is worked out once, at
+  1,200 intellect: 0.58, and half of that with 3 ranks.
+- The usual builds are the presets of the WoWSims simulator. Hit and expertise talents that it leaves to
+  others in the raid are filled up to what 1.4.0 counted, except for the two changes below.
+
+### Before and after
+
+Real builds: the WoWSims presets for level 80. For level 60 and 70 they are cut to 51 and 61 points, all from
+the main tree first and from the top down. Your own character can differ, and that is the point of the change.
+
+| Target from gear, level 60 / 70 / 80 | 1.4.0 | 1.5.0, own talents | Why |
+|---|---|---|---|
+| Beast Mastery, hit | 50 / 79 / 164 | 80 / 95 / 197 | Focused Aim is in another tree. This build has 2 of 3 ranks |
+| Survival, hit | 50 / 79 / 164 | 80 / 127 / 263 | No Focused Aim in this build |
+| Assassination, hit | 96 / 152 / 315 | 136 / 152 / 315 | No Precision yet at 60 |
+| Subtlety, hit | 96 / 152 / 315 | 136 / 215 / 446 | No Precision in this build |
+| Arcane, hit | 112 / 177 / 368 | 112 / 177 / 289 | Arcane Focus at 60, and Precision too at 80 |
+| Fire, hit | 112 / 177 / 368 | 136 / 215 / 446 | This build has Arcane Focus, which does not help fire spells |
+| Enhancement, hit | 112 / 177 / 368 | 136 / 215 / 446 | The 3% came from others in the raid |
+| Arms, expertise | none / 87 / 181 | none / 71 / 148 | One rank of Weapon Mastery |
+| Subtlety, armor penetration | 427 / 674 / 1400 | 389 / 613 / 1274 | Serrated Blades |
+| Blood (damage), armor penetration | 427 / 674 / 1400 | 385 / 606 / 1260 | Blood Gorged |
+| Bear with 0, 1, 2 or 3 ranks of Survival of the Fittest at 60, defense | none | 210, 135, 60, none | Each rank takes off 75 rating |
+
+| Weight, level 60 / 70 / 80 | 1.4.0 | 1.5.0, own talents | Missing below 80 |
+|---|---|---|---|
+| Retribution, strength | 80 | 69.6 / 69.6 / 80 | Divine Strength |
+| Survival, intellect | 35 | 6 / 6 / 35 | Careful Aim |
+| Survival, agility | 76 | 73.8 / 76 / 76 | Hunting Party |
+| Beast Mastery, intellect | 37 | 7 / 7 / 37 | Careful Aim |
+| Holy priest, spirit | 52 | 21.6 / 21.6 / 52 | Meditation |
+| Shadow priest, spirit | 16 | 0.8 / 16 / 16 | Twisted Faith |
+| Restoration shaman, intellect | 85 | 81.7 / 85 / 85 | Ancestral Knowledge |
+| Unholy, strength | 100 | 96.2 / 96.2 / 100 | Endless Winter |
+| Bear, stamina | 75 | 73.5 / 74.3 / 75 | Improved Mark of the Wild |
+
+With the usual talents, five targets differ from 1.4.0 at level 80: the four of Enhancement, Arms, Subtlety and
+Blood (damage) above, and Arcane, which now counts 6% hit (Arcane Focus and Precision): 289 instead of 368.
+
+Sources: [talent texts, effects and builds](https://github.com/wowsims/wotlk) (WoWSims, MIT License),
+[the weights](https://github.com/Road-block/Pawn/blob/master/Wowhead.lua) (Pawn for 3.3.5),
+[Weapon Mastery as 8 expertise](https://www.icy-veins.com/wotlk-classic/arms-warrior-dps-pve-stat-priority),
+[289 hit rating for arcane mages](https://www.icy-veins.com/wotlk-classic/arcane-mage-dps-pve-stat-priority),
+[Misery and Improved Faerie Fire for Enhancement](https://www.icy-veins.com/wotlk-classic/enhancement-shaman-dps-pve-stat-priority),
+[bears and Survival of the Fittest](https://www.icy-veins.com/wotlk-classic/feral-druid-tank-pve-stat-priority).
 
 ## What each spec wants
 
-In the order the addon ranks the stats, for one point of each. Up to level 60, leave out expertise. The weights are approximate. Stats
+In the order the addon ranks the stats with a full level 80 build, for one point of each. Your own talents can
+change it, as above. Up to level 60, leave out expertise. The weights are approximate. Stats
 joined by "=" count the same, and stats worth less than a tenth of the spec's best one are left out.
-`/bis weights` prints the numbers for the spec you have chosen.
+`/bis weights` prints the numbers for the spec you have chosen, with your talents.
 
 ### Healing
 
@@ -166,8 +316,8 @@ For hunters, attack power includes ranged attack power.
 
 ## If something looks wrong
 
-First check that the AddOns list shows BestInSlot **1.4.0**. Then send:
+First check that the AddOns list shows BestInSlot **1.5.0**. Then send:
 
-1. Class, level, and the **Role**, **Spec** and **Getting ready for** buttons
+1. Class, level, talents, and the **Role**, **Spec** and **Getting ready for** buttons
 2. The name of the item, and what you expected instead
 3. A screenshot of the window, with the **Totals** tab if it is about stats

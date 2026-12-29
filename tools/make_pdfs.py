@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_flying = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_heal, t_bis_rules1, t_bis_rules2, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_flying = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -641,6 +641,7 @@ DOCS["BestInSlot"] = dict(
     ("Role and spec", "Damage, healing or tank, with the stats and weapons of every spec."),
     ("Getting ready for a raid", "At level 60, 70 and 80 you choose the raid you want to enter. The set uses only what you can have before it: loot of earlier raids, and other gear that was released by then. At level 80 you also choose raid sizes."),
     ("Caps first", "Sets are built for raid bosses. Defense comes first for tanks, then hit, then expertise, and each stops counting that much at its cap. Expertise counts only above level 60. Switch to Caps by value to weigh them like other stats."),
+    ("Your talents", "The hit, expertise and defense you still need, and what each stat is worth, follow the talents your character has. For another spec, or a plan for a later level, it takes the usual ones."),
     ("World drops", "Rare drops from anywhere in the world are left out at first, because you cannot plan for them. The World drops button counts them too, and shows whether they are on."),
     ("Totals", "Every stat of the whole set together, with gems, socket bonuses and enchants, and how far each cap is reached."),
     ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
@@ -651,7 +652,7 @@ DOCS["BestInSlot"] = dict(
     ("Leave out", "Right-click a piece you do not want or cannot get, and the set is built again.")],
   how="Each stat has a weight for each spec, after the guides of the time. A set's score is the sum. The addon proves a limit that no set can pass and then improves its own set toward it. In tests the result was on average within 0.1% of that limit, and at worst 1.1%.",
   commands=[("/bis", "Open or close the window"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis caps", "Defense, hit and expertise caps first, or by value"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
-    ("/bis unskip", "Bring back pieces you left out"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group"),
+    ("/bis unskip", "Bring back pieces you left out"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group, in place of what the addon reads"),
     ("/bis weights reset", "Back to the original weights"), ("/bis center", "Move the window back to the middle")],
   limits=["The weights are approximate and made for level 80. A simulation of your own character can give a somewhat different order.",
     "Early at level 60 there is not enough gear for some caps. A tank gets 104 of the 140 defense (157 of 210 rating) before Molten Core, and some casters stay below the hit cap.",
@@ -660,12 +661,13 @@ DOCS["BestInSlot"] = dict(
     "Set bonuses, damage effects and weapon speed are not counted.",
     "The meta gem is the usual one for damage, healing or tanking. The other gems include the colors it needs.",
     "Death knight runes are shown but have no score. Blacksmiths\' extra sockets are not used.",
-    "Caps assume the usual talents of each spec. Change that with /bis hit.",
+    "Effects of others in the raid, such as Misery, are not counted. Add them with /bis hit.",
+    "Talents that only work at times, or for single spells, do not change the weights.",
     "Many relics change a single spell and have no score. They are listed, but not picked.",
     "Gear with resilience, random stats or no known source is left out.",
     "Naxxramas and Onyxia at level 60 no longer exist in 3.3.5, so their gear is not listed.",
     "Release phases are those of the re-released Classic servers, from the WoWSims databases (MIT License). A few items that they do not list go by their item number."],
-  tests=list(t_bis.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:])
+  tests=list(t_bis.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values()))
 DOCS["StatSmith"] = dict(
   lead="What every stat is worth to you, and the formulas behind it.",
   shots=[("statsmith", "The ratings of a level 80 warrior against a raid boss, with made-up gear.")],
