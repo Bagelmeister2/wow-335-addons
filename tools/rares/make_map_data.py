@@ -12,6 +12,8 @@ import sys
 from pathlib import Path
 
 ADDONS = ("RareFinder", "QuestFinder")
+# Dalaran has two floors, so WorldMapArea.dbc leaves its edges empty. These are the first floor in DungeonMap.dbc.
+FLOORS = {"Dalaran": (1052.51, 222.49, 6066.67, 5513.33)}
 DEFAULT = Path(__file__).resolve().parents[2]
 
 
@@ -37,6 +39,8 @@ def main():
         _, area, zone, name = struct.unpack_from("<4i", data, 20 + n * size)
         left, right, top, bottom = struct.unpack_from("<4f", data, 36 + n * size)
         name = strings[name:strings.index(b"\0", name)].decode("utf-8")
+        if name in FLOORS and not (left or right or top or bottom):
+            left, right, top, bottom = FLOORS[name]
         if zone and left > right and top > bottom:      # zone 0 is a whole continent
             out.append(f'["{name}"] = {{ {area}, {left:.2f}, {right:.2f}, {top:.2f}, {bottom:.2f} }},')
             zones += 1
