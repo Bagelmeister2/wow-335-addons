@@ -151,6 +151,7 @@ local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetr
 local db, chardb, class, side
 local window, doll, model, sideList, sideTitle, statText, pieceText
 local buttons, tabs, slotButtons = {}, {}, {}
+local options                                       -- the page in the game's options
 local weights, caps, capCodes
 local byID, gemByID, enchantByID
 local best                                          -- the set on screen
@@ -890,6 +891,7 @@ local function Draw(keep)
     local steps = Steps()
     buttons.step.label:SetText(not steps and "Leveling, without raids" or steps[Step()] and "Getting ready for: " .. steps[Step()][1] or "After every raid")
     buttons.caps.label:SetText(db.caps and "Caps first" or "Caps by value")
+    buttons.world.label:SetText(db.world and "World drops: on" or "World drops: off")
     buttons.size.label:SetText(Level() == 80 and SIZES[chardb.size][1] or "Any raid size")
     buttons.pieces.label:SetText(chardb.pieces == 0 and "Tier set: any" or "Tier set: " .. chardb.pieces .. " pieces")
     for _, tab in ipairs(tabs) do UI.Mark(tab, tab.view == view) end
@@ -1177,6 +1179,7 @@ local function CreateWindow()
     local function Button(name, x, y, width, change)
         buttons[name] = UI.PutButton(window, "", x, y, width, function()
             change()
+            options.Sync()
             Start()
         end)
     end
@@ -1187,6 +1190,7 @@ local function CreateWindow()
         if Steps() then chardb.raid[Level()] = Step() % (#Steps() + 1) + 1 end
     end)
     Button("caps", 464, -32, 130, function() db.caps = not db.caps end)
+    Button("world", 598, -32, 130, function() db.world = not db.world end)
     Button("size", 320, -56, 140, function() chardb.size = chardb.size % #SIZES + 1 end)
     Button("pieces", 464, -56, 130, function() chardb.pieces = chardb.pieces == 0 and 2 or chardb.pieces == 2 and 4 or 0 end)
     CreateDoll()
@@ -1252,7 +1256,7 @@ core:SetScript("OnEvent", function(_, event, name)
         side = UnitFactionGroup("player") == "Horde" and 2 or 1
         chardb.spec = SPECS[class][chardb.spec or 0] and chardb.spec or DetectSpec()
         CreateWindow()
-        UI.Options(ADDON, "The best whole set of gear for your class, role and level.", "/bis", db,
+        options = UI.Options(ADDON, "The best whole set of gear for your class, role and level.", "/bis", db,
             { { "Use crafted gear", "crafted", "crafted" }, { "Use gear bought with emblems and tokens", "tokens", "tokens" }, { "Use rare world drops", "world", "world" },
                 { "At level 60 and 70, only gear of that expansion", "era", "era" },
                 { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
@@ -1300,6 +1304,7 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif TOGGLES[msg] then
         db[msg] = not db[msg]
         Print(TOGGLES[msg] .. (db[msg] and "on." or "off."))
+        options.Sync()
         Forget()
     elseif msg == "weights" then
         ListWeights()
