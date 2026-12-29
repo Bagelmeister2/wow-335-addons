@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 31 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 32 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -79,6 +79,9 @@ quickest way to get it fixed.
 - [ ] **MapLayers**, save as `maplayers.jpg`
   - Do: Open the map in a city and click **Map layers**.
   - Show: The menu, and icons where the NPCs really stand.
+- [ ] **PartyPins**, save as `partypins.jpg`
+  - Do: Leave a few notes with Ctrl-click, then click one of yours.
+  - Show: Icons on the map and the note box.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.

@@ -24,6 +24,7 @@ local OTHERS = {
     { "Rares", "RareFinderDB", "pins", "RAREFINDER", "pins" }, { "Quests", "QuestFinderDB", "pins", "QUESTFINDER", "pins" },
     { "Quest areas", "QuestFinderDB", "areas", "QUESTFINDER", "areas", "QUESTAREAS" },
    
+    { "Group notes", "PartyPinsDB", "shown", "PARTYPINS", "shown" },
     { "Teleports (GM)", "PortFinderDB", "pins", "PORTFINDER", "pins" }, { "Coordinates", "MapReadoutDB", "worldmap", "MAPREADOUT", "worldmap" },
 }
 local CLASS_NAMES = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest", DEATHKNIGHT = "Death Knight",

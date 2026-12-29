@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -612,6 +612,24 @@ DOCS["MapLayers"] = dict(
     "Blackwing Lair has no entrance marked, because its door is inside Blackrock Spire.", "The Ruins of Ahn'Qiraj are just past the edge of the Silithus map, so they are marked at its edge.", "Services that only exist during an event are left out.",
     "Marks appear on zone and city maps, not on continent maps."],
   tests=list(t_maplayers.values()))
+DOCS["PartyPins"] = dict(
+  lead="Notes on the world map that your group or guild sees too.",
+  shots=[("partypins_map", "Westfall with four notes, one of them being changed. Map art and icons are placeholders."), ("partypins_list", "The list of all notes.")],
+  features=[
+    ("Add a note", "Ctrl-click the world map, type a few words and pick one of eight icons. Or type /pins here and your text to pin where you stand."),
+    ("Your group sees it", "At once, with a message and a sound. Friends who were offline get it when you next group up."),
+    ("Choose who", "Your group, your guild, or only you."),
+    ("Yours stay yours", "Only you can change or remove your notes. When you do, it happens on everybody's map."),
+    ("Hide", "Right-click another player's note to hide it on your own map."),
+    ("All your characters", "Your other characters on the account have your notes too."),
+    ("List", "Search all notes, filter them by zone or writer, and click one to see it on the map.")],
+  how="The addon sends short hidden messages over the party, raid and guild channels. When you meet, both sides send their notes, so everybody ends up with the same ones.",
+  commands=[("/pins", "Open or close the list"), ("/pins here TEXT", "Pin where you stand"), ("/pins sync", "Ask everybody for their notes"), ("/pins unhide", "Bring hidden notes back"),
+    ("/pins clear", "Remove all notes from other players on your side"), ("/pins shown, alert, guild", "Switch notes on the map, messages, or guild notes"), ("/pins center", "Move the window back to the middle")],
+  limits=["Everybody who should see notes needs the addon.", "A note for your group goes to everybody you group with who has the addon, also later on. Remove it or set it to Only me if that is not wanted.",
+    "Notes only travel while both players are online together.", "Up to 60 notes for each player, with up to 120 letters each.", "Nothing is sent in battlegrounds.",
+    "The server must allow addon messages. AzerothCore does, unless AddonChannel is set to 0."],
+  tests=list(t_pins.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

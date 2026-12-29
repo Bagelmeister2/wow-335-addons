@@ -368,6 +368,24 @@ function S.repplanner()
   function GetNumFactions() return #list end; function GetFactionInfo(i) local f = list[i]; return f[1], "", f[2], 0, 0, f[3] end; function GetQuestsCompleted() return {} end
   world("RepPlanner"); fire("QUEST_QUERY_COMPLETE"); rowOf("Timbermaw"); crop = {206, 78, 868, 566}
 end
+local function partypins()
+  CreateFrame("Frame", "WorldMapTooltip", UIParent):Hide()
+  file, zone = "Elwynn", 2; function GetCurrentMapDungeonLevel() return 0 end; function GetRealZoneText() return "Westfall" end; function GetRealmName() return "x" end; function UnitGUID() return "0x1" end
+  local names, num = { { "Tanaris", "Winterspring" }, { "Elwynn Forest", "Westfall" } }, 2; local files, c_ = { { "Tanaris", "Winterspring" }, { "Elwynn", "Westfall" } }, 2
+  function GetMapContinents() return "a", "b" end; function GetMapZones(c) return unpack(names[c]) end; function SetMapZoom(c, z) c_, num, file = c, z, files[c][z] end; function GetCurrentMapZone() return num end; function SetMapToCurrentZone() SetMapZoom(2, 2) end
+  function IsInGuild() end; function GetNumIgnores() return 0 end; function date(_, t) return ({ "27 Dec", "28 Dec", "29 Dec" })[t] or "29 Dec" end; function SendAddonMessage() end; function M:GetChildren() end; function M:IsVisible() return vis(self) end
+  world("PartyPins"); function GetNumPartyMembers() return 2 end
+  local list = { { "Bob", 8, "Westfall", 4250, 7180, "Deadmines run at 8, meet here", 1 }, { "Me", 1, "Westfall", 5630, 4750, "Free mailbox and inn", 1 }, { "Ann", 3, "Westfall", 6120, 6700, "Good spot for linen cloth", 2 }, { "Bob", 7, "Westfall", 3050, 4480, "Careful, elite patrol", 2 }, { "Me", 4, "Tanaris", 3870, 2010, "Zul'Farrak door", 2 }, { "Ann", 6, "Winterspring", 6120, 3700, "Leather farm", 3 } }
+  local notes = PartyPinsDB.realms.x.notes
+  for i, n in ipairs(list) do local o = n[1] == "Me" and PartyPinsDB.owner or n[1]; notes[o .. ":" .. i] = { owner = o, id = i, rev = 1, by = n[1], icon = n[2], file = n[3], level = 0, x = n[4], y = n[5], text = n[6], at = n[7], to = i == 5 and "me" or "group" } end
+end
+function S.partypins_list()
+  partypins(); PartyPinsWindow:Hide(); PartyPinsWindow:Show(); crop = {390, 105, 500, 490}
+end
+function S.partypins_map()
+  partypins(); PartyPinsWindow:Hide(); WorldMapFrame:Show(); SetMapToCurrentZone(); fire("WORLD_MAP_UPDATE"); tick(.2); back = "map"
+  for _, f in ipairs(frames) do if f.note and f.note.text == "Free mailbox and inn" then f.scripts.OnClick(f, "LeftButton") end end
+end
 function S.dungeonguide()
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
   world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
@@ -720,6 +738,9 @@ for _, o in ipairs(list) do
     elseif a:find("UI%-CheckBox%-Check") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 14px sans-serif;color:#ffd100">&#10003;</div>\n')
     elseif a:find("ReadyCheck") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 18px sans-serif;color:#40ff40">&#10003;</div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
+    elseif a:find("RaidTargetingIcon_[2-8]") or scene:find("partypins") and a:find("RaidTargetingIcon_1") then
+      local I = ({ {"&#9733;","#ffe640"}, {"&#9679;","#ff9a2e"}, {"&#9670;","#c060ff"}, {"&#9650;","#40e040"}, {"&#9790;","#b8d8ff"}, {"&#9632;","#40a0ff"}, {"&#10006;","#ff4040"}, {"&#9760;","#fff"} })[tonumber(a:match("_(%d)$"))]
+      io.write('<div class="t" style="', st, 'justify-content:center;font-size:', math.floor(w), 'px;color:', I[2], ';-webkit-text-stroke:3px #000;paint-order:stroke fill">', I[1], '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
     elseif a:find("TargetingFrame%-Skull") or a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')
     elseif a:find("Arrow") then io.write('<div style="', st, "transform:rotate(", -(o.rot or 0), 'rad)"><svg viewBox="0 0 28 28" width="100%" height="100%"><path d="M14 4 L20 22 L14 18 L8 22Z" fill="#ffd84a" stroke="#000" stroke-width="1.5"/></svg></div>\n')
