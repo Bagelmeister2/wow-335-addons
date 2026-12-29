@@ -36,6 +36,7 @@ GROUPS = [
         ("fightmeter_graph", "FightMeter", "Damage over time", "After a longer fight, type `/meter graph`", "The graph. Check that the bars line up with the colors below", "fightmeter_group"),
         ("maplayers", "MapLayers", "Map menu and services", "Open the map in a city and click **Map layers**", "The menu, and icons where the NPCs really stand", "maplayers"),
         ("partypins", "PartyPins", "Notes for your group", "Leave a few notes with Ctrl-click, then click one of yours", "Icons on the map and the note box", "partypins_map"),
+        ("bestinslot", "BestInSlot", "Best set for your spec", "Type `/bis` and choose your raid step", "The set, caps and choices for one slot", "bestinslot"),
         ("mapreadout", "MapReadout", "Coordinates", "Open the map with M and put the mouse on it", "Both coordinates along the bottom of the map", "mapreadout"),
         ("lodemap", "LodeMap", "Ore locations", "Open the map of a zone with ore. Best: stand on a vein you can see", "Your arrow on a dot, and the list on the left", "lodemap"),
         ("bloommap", "BloomMap", "Herb locations", "The same, standing on a herb", "Your arrow on a herb icon, and the list on the right", "bloommap"),

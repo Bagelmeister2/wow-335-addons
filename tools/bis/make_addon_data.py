@@ -1,0 +1,272 @@
+"""Writes BestInSlot/Items.lua: every piece of gear with its stats, its average effects, and the raid it comes from.
+
+    python tools/bis/make_addon_data.py path/to/data/sql/base/db_world path/to/Spell.dbc
+
+The first folder is in your AzerothCore source, Spell.dbc comes from your client. Needs openpyxl.
+"""
+import importlib.util
+import math
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from common import lua, sheet, spells, table, write
+
+_spec = importlib.util.spec_from_file_location("gear", ROOT / "tools/gear/make_addon_data.py")
+gear = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gear)
+
+# Raid -> expansion and step. Steps are the raids of one patch, easiest first.
+RAIDS = {"Molten Core": (1, 1), "Zul'Gurub": (1, 1), "Blackwing Lair": (1, 2), "Ruins of Ahn'Qiraj": (1, 3), "Temple of Ahn'Qiraj": (1, 3),
+         "Karazhan": (2, 1), "Gruul's Lair": (2, 1), "Magtheridon's Lair": (2, 1), "Serpentshrine Cavern": (2, 2), "Tempest Keep (The Eye)": (2, 2),
+         "Zul'Aman": (2, 2), "Hyjal Summit": (2, 3), "Black Temple": (2, 3), "Sunwell Plateau": (2, 4),
+         "Naxxramas": (3, 1), "The Obsidian Sanctum": (3, 1), "The Eye of Eternity": (3, 1), "Ulduar": (3, 2), "Trial of the Crusader": (3, 3),
+         "Onyxia's Lair": (3, 3), "Icecrown Citadel": (3, 4), "The Ruby Sanctum": (3, 5)}
+VAULT = {"Archavon the Stone Watcher": 1, "Emalon the Storm Watcher": 2, "Koralon the Flame Watcher": 3, "Toravon the Ice Watcher": 4}
+WORLD = {"Azuregos": (1, 1), "Prince Thunderaan": (1, 1), "Doom Lord Kazzak": (2, 1), "Doomwalker": (2, 1)}       # the others: (1, 2)
+# Epics without a raid boss follow the raids by item level: the highest level of each step.
+LEVELS = {1: (65, 71, 77), 2: (115, 125, 138, 151), 3: (200, 213, 226, 258)}
+# Quest weapons that item level alone puts in the wrong place: name -> source, expansion, step, size.
+WEAPONS = {"Shadowmourne": ("R", 3, 4, 3), "Val'anyr, Hammer of Ancient Kings": ("R", 3, 2, 3), "Quel'Delar": ("Q", 3, 0, 0), "Lightborn Spire": ("Q", 3, 0, 0),
+           "Cudgel of Furious Justice": ("Q", 3, 0, 0), "Hammer of Purified Flame": ("Q", 3, 0, 0)}
+MODES = (("10-player Heroic", 2), ("10-player", 1), ("25-player Heroic", 4), ("25-player", 3))
+
+# Spell.dbc names a duration by number (SpellDuration.dbc). These are the ones gear uses, in seconds.
+SECONDS = {1: 10, 3: 60, 4: 120, 5: 300, 6: 600, 7: 5, 8: 15, 9: 30, 18: 20, 21: math.inf, 22: 45, 23: 90, 27: 3, 28: 5, 29: 12, 31: 8, 32: 6, 35: 4, 36: 1, 39: 2, 85: 18}
+RATE = 1 / 1.5          # hits or spells each second, for effects that happen by chance
+# Effects that a server script picks: spell -> stats, seconds, seconds between two, chance.
+# = goes to strength or agility, ^ to the highest of all main stats, whichever the character has more of.
+# The last two grow by one step every 2 seconds, up to 10, so they are worth 5.5 steps on average.
+SCRIPTED = {57345: ({"^": 300}, 15, 45, 0.35), 71602: ({"W": 577.5}, 20, 45, 0.1), 71645: ({"W": 665.5}, 20, 45, 0.1),
+            67702: ({"=": 450}, 15, 45, 0.35), 67771: ({"=": 510}, 15, 45, 0.35),
+            71519: ({"=": 600}, 30, 105, 0.35), 71562: ({"=": 700}, 30, 105, 0.35)}
+KILL, TAKEN, HARM, HELP = 0x2, 0x8 | 0x20 | 0x80 | 0x200 | 0x2000 | 0x8000 | 0x20000 | 0x80000 | 0x100000, 0x4 | 0x10 | 0x40 | 0x100 | 0x1000 | 0x10000 | 0x40000, 0x400 | 0x4000 | 0x40000
+
+
+def given(spell):
+    """The stats a buff gives while it lasts."""
+    total = Counter()
+    for e in range(3):
+        if spell[71 + e] != 6:
+            continue
+        aura, value, misc = spell[95 + e], spell[80 + e] + 1, spell[110 + e]
+        if aura == 99:
+            total["K"] += value
+        elif aura == 124 and not any(spell[95 + k] == 99 for k in range(3)):
+            total["R"] += value
+        elif aura == 13 and misc & 126 == 126 or aura == 135:
+            total["W"] = max(total["W"], value)
+        elif aura == 85 and misc == 0:
+            total["M"] += value
+        elif aura == 22 and misc & 1:
+            total["J"] += value
+        elif aura == 29:
+            for code in "SATIP" if misc == -1 else "SATIP"[misc:misc + 1]:
+                total[code] += value
+        elif aura == 189 and misc in gear.RATINGS:
+            total[gear.RATINGS[misc]] += value
+        elif aura == 189 and misc & 1792 and misc & 1792 == misc:
+            total["C"] += value
+    return total
+
+
+def effects(row, dbc, procs, text):
+    """Average stats of everything on an item that is not always on, and who can trigger it: D attacks, H heals, T being hit."""
+    total, who = Counter(), set()
+    for i in range(1, 6):
+        spell, trigger = dbc.get(row[f"spellid_{i}"]), row[f"spelltrigger_{i}"]
+        if not spell or trigger not in (0, 1):
+            continue
+        if spell[0] in SCRIPTED:
+            stats, seconds, pause, chance = SCRIPTED[spell[0]]
+            for code, value in stats.items():
+                total[code] += value * seconds / (pause + 1 / (RATE * chance))
+            who |= {"D"} if "=" in stats else {"D", "H"}
+            continue
+        chained = [(dbc[spell[116 + e]], spell) for e in range(3) if spell[71 + e] == 6 and spell[95 + e] == 42 and spell[116 + e] in dbc]
+        if trigger == 0:
+            pause = max(row[f"spellcooldown_{i}"], row[f"spellcategorycooldown_{i}"]) / 1000
+            seconds = SECONDS.get(spell[40], 0)
+            if pause < 30 or not 0 < seconds < math.inf:
+                continue
+            for code, value in given(spell).items():
+                total[code] += value * seconds / pause
+            for buff, _ in chained:         # it grows with every hit while it lasts
+                most = max(buff[49], 1)
+                stacks = sum(min(most, int(t * 0.5 * RATE) + 1) for t in range(int(seconds * 2))) / (seconds * 2)
+                for code, value in given(buff).items():
+                    total[code] += value * stacks * seconds / pause
+            continue
+        for buff, source in chained:
+            stats, seconds, rule = given(buff), SECONDS.get(buff[40], 0), procs.get(source[0]) or {}
+            if not stats or not seconds or source[34] & KILL:
+                continue
+            chance = min((rule.get("Chance") or source[35]), 100) / 100
+            says = text(source[170]) if source[170] > 0 else ""
+            if re.search(r"critical strikes? ", says):
+                chance *= 0.35
+            often = RATE / 3 if row["InventoryType"] == 28 else RATE        # a relic needs one certain ability
+            rate = rule["ProcsPerMinute"] / 60 if rule.get("ProcsPerMinute") else often * chance
+            pause = (rule.get("Cooldown") or 0) / 1000
+            if not rate:
+                continue
+            uptime = min(1, seconds / (pause + 1 / rate)) if pause else 1 - math.exp(-rate * seconds)
+            stacks = max(buff[49], 1)
+            if stacks > 1 and seconds * rate < 2:       # falls off before it can grow
+                stacks = 1
+            # Conditions that only the description tells.
+            if re.search(r"resisted|undead|demons", says, re.I):
+                continue
+            if "does not critically strike" in says:        # lost with every critical hit, so it stays small
+                stacks = min(stacks, 2)
+            if re.search(r"below .{0,8}% health", says):
+                uptime *= 0.25
+            for code, value in stats.items():
+                total[code] += value * uptime * stacks
+            harm, heal = re.search(r"damag|harmful", says, re.I), re.search(r"\bheal(?!th)|helpful|cast a spell", says, re.I)
+            if (harm is None) != (heal is None) and not re.search(r"struck|when hit", says, re.I):
+                who.add("D" if harm else "DH" if "cast a spell" in says else "H")
+                continue
+            flags = rule.get("ProcFlags") or source[34]
+            if flags & (HARM | HELP):
+                who |= ({"D"} if flags & HARM else set()) | ({"H"} if flags & HELP else set())
+            elif flags & TAKEN:
+                who.add("T")
+    text = "".join(f"{code}{value:.0f}" for code, value in sorted(total.items()) if abs(value) >= 1)
+    return ("".join(sorted(set("".join(who)))) if who else "") + ":" + text if text else ""
+
+
+def era_of(row):
+    level = row["RequiredLevel"]
+    if level > 70 or row["ItemLevel"] > 164:
+        return 3
+    epic = row["Quality"] >= 4
+    if level > 60 or row["ItemLevel"] > 92 or not epic and row["ItemLevel"] > 71 or epic and row["entry"] >= 24000 and level >= 58:
+        return 3 if (not epic and row["ItemLevel"] > 120 or epic and row["entry"] >= 36000) else 2
+    return 1
+
+
+def step_of(row, era):
+    if row["Quality"] < 4:
+        return 0
+    return sum(row["ItemLevel"] > top for top in LEVELS[era])
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    db, (dbc, text_of) = sys.argv[1], spells(sys.argv[2])
+    rows = {r["entry"]: r for r in table(db, "item_template")}
+    procs = {r["SpellId"]: r for r in table(db, "spell_proc")}
+    listed = {r["Item ID"]: r for r in sheet("WoW-335-Item-List.xlsx", "Items")}
+    # GearGuide's list already knows which gear can be had, for whom and where. PvP gear is left out.
+    text = (ROOT / "GearGuide/Gear.lua").read_text(encoding="utf-8")
+    where = [w.replace('\\"', '"') for w in re.findall(r'^"(.*)",?$', text[text.index("shared.places"):], re.M)]
+    base = defaultdict(list)
+    slot = None
+    for line in text[:text.index("shared.places")].splitlines():
+        head = re.match(r'\["([\w -]+)"\] = \{', line)
+        slot = head[1] if head else slot
+        if re.match(r'"\d+~', line):
+            base[slot].append(line.rstrip(",")[1:-1].replace('\\"', '"').split("~"))
+    drops = defaultdict(set)
+    for r in sheet("WoW-335-Boss-Loot.xlsx", "Boss loot"):
+        place, boss = r["Dungeon or Raid"], r["Boss"]
+        mode = next((m for name, m in MODES if str(r["Difficulty"]).startswith(name)), 0)
+        if r["Difficulty"] == "World boss":
+            drops[r["Item ID"]].add(("R", *WORLD.get(boss, (1, 2)), 0))
+        elif place == "Vault of Archavon":
+            drops[r["Item ID"]].add(("R", 3, VAULT.get(boss, 4), mode))
+        elif place in RAIDS:
+            drops[r["Item ID"]].add(("R", *RAIDS[place], mode))
+        else:
+            drops[r["Item ID"]].add(("D", 0, 0, 0))
+
+    # Of the rewards you choose between, only one can be had. Items for the same slot that share a choice are one group.
+    group = {}
+
+    def find(item):
+        while group.setdefault(item, item) != item:
+            item = group[item]
+        return item
+
+    for q in table(db, "quest_template"):
+        choice = [q[f"RewardChoiceItemID{n}"] for n in range(1, 7) if q[f"RewardChoiceItemID{n}"] in rows]
+        # An upgrade takes the old piece away, so both are one group too.
+        choice += [q[c] for c in [f"RequiredItemId{n}" for n in range(1, 7)] + ["StartItem"] + [f"RewardItem{n}" for n in range(1, 5)]
+                   if q[c] in rows and rows[q[c]]["InventoryType"]]
+        for a in choice:
+            for b in choice:
+                if gear.SLOTS.get(rows[a]["InventoryType"]) == gear.SLOTS.get(rows[b]["InventoryType"]):
+                    group[max(find(a), find(b))] = min(find(a), find(b))
+    sizes = Counter(find(i) for i in list(group))
+
+    def shorten(place):
+        first = re.split(r"; | and more", place)[0]
+        first = re.sub(r"^Sold by (.*) for special currency$", r"Emblems or tokens, \1", first)
+        return first if first.startswith("Emblems") else place
+
+    letters = {"1": "D", "2": "R", "3": "V", "4": "T", "5": "C", "6": "Q", "7": "W"}
+    places, out, count, averaged = {}, defaultdict(list), Counter(), Counter()
+
+    def entry(r, slot, kind, level, classes, team, values, source, place):
+        era = era_of(r)
+        from_ = {(l, e or era, s, m) for l, e, s, m in drops.get(r["entry"], ())}
+        letter = letters[source]
+        if not from_ or letter not in "DRW":
+            step, mode = step_of(r, era), 0
+            if era == 3 and letter == "T" and r["itemset"]:         # tier sets need a token from a raid
+                step = max(step, 1)
+                mode = {213: 3, 226: 3, 245: 3, 258: 4, 264: 3, 277: 4}.get(r["ItemLevel"], 0)
+            if letter == "R" and step == 0:
+                step = 1
+            from_.add((letter, era, 0 if letter == "D" else step, mode))
+        from_ = {w for name, w in WEAPONS.items() if r["name"].startswith(name)} or from_
+        moving = effects(r, dbc, procs, text_of)
+        averaged[slot] += bool(moving)
+        limit = f'#{r["ItemLimitCategory"]}' if r["ItemLimitCategory"] else ""
+        if not limit and letter in "QR" and sizes.get(find(r["entry"]), 0) > 1:
+            limit = f"q{find(r['entry'])}"
+        only = "u" if r["maxcount"] == 1 or r["Flags"] & 0x80000 or letter == "Q" else ""
+        skill = f'{r["RequiredSkill"]}:{r["RequiredSkillRank"]}' if r["RequiredSkill"] else ""
+        out[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level, classes, team, values,
+                                           moving, ",".join(f"{l}{e}{s}{m}" for l, e, s, m in sorted(from_)), era, r["itemset"] or "", limit, only,
+                                           "h" if r["Flags"] & 8 else "", skill, places.setdefault(shorten(place), len(places) + 1)])))
+        count.update({l + str(e) for l, e, _, _ in from_})
+
+    for slot, items in base.items():
+        for id_, _, _, kind, _, level, classes, team, values, source, place in items:
+            if re.search(r"L\d", values):
+                continue
+            entry(rows[int(id_)], slot, kind, level, classes, team, values, source, where[int(place) - 1])
+    have = {int(l.split("~")[0]) for lines in out.values() for l in lines}
+    # Gear whose only worth is its effect, and relics, are not in GearGuide's list.
+    for r in rows.values():
+        info, slot = listed.get(r["entry"]), gear.SLOTS.get(r["InventoryType"])
+        if r["entry"] in have or not info or info["Main Source"] == "Not found" or r["class"] != 4 or slot not in ("Trinket", "Finger", "Neck", "Relic"):
+            continue
+        values = gear.stats(r, dbc)
+        if "L" in values or "Gladiator's" in r["name"] or not (slot == "Relic" or effects(r, dbc, procs, text_of)):
+            continue
+        kind_of = {"Crafted": "5", "Crafted or created": "5", "Quest reward": "6", "Given for a quest": "6", "Dungeon or raid drop": "1",
+                   "Vendor": "4" if "special currency" in str(info["Where to Get It"]).split(";")[0] else "3"}.get(info["Main Source"], "7")
+        place = str(info["Where to Get It"]).split(" | ")[0]
+        if any(name in place for name in RAIDS) and kind_of in "17":
+            kind_of = "2"
+        entry(r, slot, gear.ARMOR.get(r["subclass"], "Other"), r["RequiredLevel"] or "",
+              r["AllowableClass"] if r["AllowableClass"] > 0 and r["AllowableClass"] & 1535 != 1535 else "", gear.side(r) or "", values, kind_of, "; ".join(place.split("; ")[:2]))
+    text = ("-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\n"
+            "-- id~name~quality~kind~item level~level needed~classes~side~stats~average effects~from~expansion~set~limit~only one~heroic~skill~place\n"
+            "-- from: D dungeon R raid V gold T token C crafted Q quest W world, then expansion, step and size (1 10, 2 10 heroic, 3 25, 4 25 heroic)\n"
+            "local _, shared = ...\nshared.items = {\n")
+    for slot, lines in out.items():
+        text += f"[{lua(slot)}] = {{\n" + ",\n".join(lua(l) for l in lines) + "\n},\n"
+    write("BestInSlot/Items.lua", text + "}\nshared.places = {\n" + ",\n".join(map(lua, places)) + "\n}\n")
+    print({s: len(l) for s, l in out.items()}, dict(count), "with average effects:", dict(averaged))
+
+
+if __name__ == "__main__":
+    main()

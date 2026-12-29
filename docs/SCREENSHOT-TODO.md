@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 32 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 33 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -82,6 +82,9 @@ quickest way to get it fixed.
 - [ ] **PartyPins**, save as `partypins.jpg`
   - Do: Leave a few notes with Ctrl-click, then click one of yours.
   - Show: Icons on the map and the note box.
+- [ ] **BestInSlot**, save as `bestinslot.jpg`
+  - Do: Type `/bis` and choose your raid step.
+  - Show: The set, caps and choices for one slot.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.

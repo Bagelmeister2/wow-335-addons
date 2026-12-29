@@ -86,9 +86,11 @@ def main():
     rows = list(table(sys.argv[1], "item_template"))
     listed = {r["Item ID"]: r for r in sheet("WoW-335-Item-List.xlsx", "Items")}
     raids = {r["Dungeon or Raid"] for r in sheet("AzerothCore-Voted-Lists.xlsx", "Dungeon access") if r["Kind"] == "Raid"}
-    quests = defaultdict(list)
-    for q in sheet("WoW-335-Quest-List.xlsx", "Quests"):
-        quests[q["Quest Name"]].append(q)
+    by_id, rewards = {q["Quest ID"]: q for q in sheet("WoW-335-Quest-List.xlsx", "Quests")}, defaultdict(set)
+    for q in table(sys.argv[1], "quest_template"):
+        for column in [f"RewardItem{n}" for n in range(1, 5)] + [f"RewardChoiceItemID{n}" for n in range(1, 7)]:
+            if q[column] and q["ID"] in by_id:
+                rewards[q[column]].add(q["ID"])
 
     # The boss loot list knows exactly which boss or chest has an item. World bosses count as raids.
     bosses = defaultdict(list)
@@ -123,14 +125,14 @@ def main():
             where = "; ".join(dict.fromkeys(d[2] for d in drops))
         elif kind_of_source == 7 and any(name in where for name in raids):
             kind_of_source = 2
-        if info["Main Source"] == "Quest reward":
-            named = [q for name in re.findall(r"Quest: (.+?)(?: \([^()]*\))?(?:;| \||$| \(\+)", where) for q in quests.get(name, ())]
-            if named and "(+" not in where:
-                teams = {q["Side"] for q in named}
-                team = team or (1 if teams == {"Alliance"} else 2 if teams == {"Horde"} else 0)
-                level = max(level, min(q["Min Level"] for q in named))
-                if all(str(q["Type"]).startswith("Raid") or q["Zone or Category"] in raids for q in named):
-                    kind_of_source = 2
+        if info["Main Source"] in ("Quest reward", "Given for a quest") and rewards.get(r["entry"]):
+            # By quest ID, because different quests can have the same name.
+            named = [by_id[q] for q in rewards[r["entry"]]]
+            teams = {q["Side"] for q in named}
+            team = team or (1 if teams == {"Alliance"} else 2 if teams == {"Horde"} else 0)
+            level = max(level, min(q["Min Level"] or max(q["Quest Level"] - 5, 1) for q in named))
+            if all(str(q["Type"]).startswith("Raid") or q["Zone or Category"] in raids for q in named):
+                kind_of_source = 2
         where = re.sub(r"\(near ([^()]*)\)", r"(\1)", where.split(" | ")[0])
         parts = where.split("; ")
         where = "; ".join(parts[:2]) + (" and more" if len(parts) > 2 and "more)" not in parts[1] else "")

@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3 = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -630,6 +630,31 @@ DOCS["PartyPins"] = dict(
     "Notes only travel while both players are online together.", "Up to 60 notes for each player, with up to 120 letters each.", "Nothing is sent in battlegrounds.",
     "The server must allow addon messages. AzerothCore does, unless AddonChannel is set to 0."],
   tests=list(t_pins.values()))
+DOCS["BestInSlot"] = dict(
+  lead="The best whole set of gear for your class, role and level, with the raids you choose.",
+  shots=[("bestinslot", "A Fury warrior planning for 10-player Icecrown Citadel. Icons are placeholders.")],
+  features=[
+    ("The whole set at once", "All 17 slots are chosen together, because the best helmet depends on what the other pieces already give."),
+    ("Role and spec", "Damage, healing or tank, with the stats and weapons of every spec."),
+    ("Raid steps", "At level 60, 70 and 80 you choose how far you raid, and whether 10-player, 25-player and heroic loot counts."),
+    ("Raid requirements", "Sets are built for raid bosses: hit and expertise count up to their caps, and tanks reach the defense they need first. Both are shown for the best set and for yours."),
+    ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
+    ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set."),
+    ("Where to go", "The dungeons, raids and vendors that have the pieces you miss, most pieces first."),
+    ("Tier sets", "Ask for 2 or 4 pieces of a tier set, placed where they cost the least."),
+    ("Trinkets", "Effects that come and go count with their average over time."),
+    ("Leave out", "Right-click a piece you do not want or cannot get, and the set is built again.")],
+  how="Each stat has a weight for each spec, after the guides of the time. A set's score is the sum. The addon proves a limit that no set can pass and then improves its own set toward it. In tests the result was on average within 0.1% of that limit, and at worst 0.7%.",
+  commands=[("/bis", "Open or close the window"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
+    ("/bis unskip", "Bring back pieces you left out"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group"),
+    ("/bis weights reset", "Back to the original weights"), ("/bis center", "Move the window back to the middle")],
+  limits=["The weights are approximate and made for level 80. A simulation of your own character can give a somewhat different order.",
+    "Enchants, set bonuses and damage effects are not counted, nor is weapon speed. Sockets count as an average gem.",
+    "Caps assume the usual talents of each spec. Change that with /bis hit.",
+    "Many relics change a single spell and have no score. They are listed, but not picked.",
+    "Gear with resilience, random stats or no known source is left out.",
+    "Naxxramas at level 60 no longer exists in 3.3.5, so its gear is not listed."],
+  tests=list(t_bis.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:])
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

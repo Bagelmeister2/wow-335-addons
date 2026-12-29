@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 17:19:55
+Date (UTC):   2026-12-29 18:25:19
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -34,8 +34,9 @@ PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
 PASS  FightMeter/FightMeter.lua    sha256 84bfe530a5d24514
 PASS  MapLayers/MapLayers.lua      sha256 dab74f43c597bc4f
 PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
+PASS  BestInSlot/BestInSlot.lua    sha256 16133fc8b3ea0604
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 147 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 74 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -69,13 +70,13 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 84 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 35 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 77 ms
+== PASS: LodeMap and BloomMap - 26 checks, 18 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -105,7 +106,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 26 so does ore
    ALL PASS
 
-== PASS: DungeonPin - 16 checks, 85 ms
+== PASS: DungeonPin - 16 checks, 50 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -125,7 +126,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 47 ms
+== PASS: ItemCode - 10 checks, 83 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -139,7 +140,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 40 ms
+== PASS: IDLens - 16 checks, 66 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -159,7 +160,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 33 ms
+== PASS: SpellCode - 18 checks, 77 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -181,7 +182,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 31 ms
+== PASS: ObjectCode - 19 checks, 46 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -204,7 +205,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 66 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 65 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -235,13 +236,13 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 20 ms
+== PASS: DungeonPin without Atlas - 2 checks, 110 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 100 ms
+== PASS: DungeonPin with server positions - 25 checks, 122 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -270,7 +271,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 135 ms
+== PASS: StaffPanel - 34 checks, 191 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -308,7 +309,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 4029 ms
+== PASS: CraftFinder - 37 checks, 6726 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -349,7 +350,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 50 ms
+== PASS: ReadyWatch on action bars - 26 checks, 61 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -379,13 +380,13 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 59 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 69 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 938 ms
+== PASS: LootLedger - 39 checks, 1316 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -428,7 +429,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 1764 ms
+== PASS: ShopFinder - 46 checks, 2301 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -478,7 +479,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 352 ms
+== PASS: RareFinder - 34 checks, 456 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -516,7 +517,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 641 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 872 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -533,7 +534,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 273 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 372 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -557,7 +558,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 1583 ms
+== PASS: QuestFinder - 48 checks, 2946 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -609,7 +610,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 310 ms
+== PASS: PortFinder - 49 checks, 492 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -662,7 +663,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 1052 ms
+== PASS: EventBoard - 43 checks, 1111 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -709,7 +710,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 133 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 132 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -745,9 +746,9 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 1598 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 2455 ms
    $ lua5.1 tests/style.lua
-   ok 1 all 23 share one style file
+   ok 1 all 24 share one style file
    ok 2 eight pages under Interface, AddOns
    ok 3 CraftFinder: stone border, title plate, close button, panels, search box, 1 red buttons
    ok 4 CraftFinder options page: 1 setting, open button
@@ -767,7 +768,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 81 ms
+== PASS: TempoBars channel ticks - 19 checks, 83 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -790,7 +791,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 45 ms
+== PASS: ReadyWatch look and options page - 14 checks, 95 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -808,7 +809,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 24 checks, 3393 ms
+== PASS: GearGuide - 24 checks, 7111 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -836,7 +837,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 24 looks ahead
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 863 ms
+== PASS: ItemGiver - 27 checks, 1130 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -867,7 +868,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 74 ms
+== PASS: PlayerCard - 20 checks, 130 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -891,7 +892,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 194 ms
+== PASS: EventHost - 23 checks, 172 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -918,7 +919,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 62 ms
+== PASS: AltTracker - 16 checks, 106 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -938,7 +939,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 70 ms
+== PASS: KickWatch - 24 checks, 40 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -966,7 +967,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 20 checks, 81 ms
+== PASS: PullCheck - 20 checks, 72 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -990,7 +991,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 20 not for ordinary enemies
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 206 ms
+== PASS: RepPlanner - 18 checks, 260 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1012,7 +1013,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 303 ms
+== PASS: DungeonGuide - 18 checks, 426 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1034,7 +1035,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 18 all 74 places are complete
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 1996 ms
+== PASS: FightMeter - 57 checks, 2252 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1095,7 +1096,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 221 ms
+== PASS: FightMeter, more measurements - 35 checks, 195 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1134,7 +1135,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 38 checks, 355 ms
+== PASS: MapLayers with the other map addons - 38 checks, 523 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1176,7 +1177,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 38 options page
    ALL PASS
 
-== PASS: QuestFinder, shaded quest areas - 20 checks, 2996 ms
+== PASS: QuestFinder, shaded quest areas - 20 checks, 5200 ms
    $ lua5.1 tests/questfinder_areas.lua
    ok 1 nothing without quests
    ok 2 an area is filled: the bars cover 100.1% of its true size
@@ -1200,7 +1201,7 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 20 full logs of 25 quests on all 72 maps draw, with at most 1876 pieces
    ALL PASS
 
-== PASS: PartyPins between four clients - 53 checks, 519 ms
+== PASS: PartyPins between four clients - 53 checks, 674 ms
    $ lua5.1 tests/partypins.lua
    ok 1 every account has its own tag, even with equal random numbers
    ok 2 starts empty
@@ -1257,4 +1258,76 @@ PASS  PartyPins/PartyPins.lua      sha256 a089dade71b5c37c
    ok 53 options page
    ALL PASS
 
-RESULT: PASS (1059 checks passed, 0 failed, 30 of 30 files parse)
+== PASS: BestInSlot - 37 checks, 7843 ms
+   $ lua5.1 tests/bestinslot.lua
+   ok 1 starts closed, with the spec of your talents
+   ok 2 opens at once and works in the background
+   ok 3 done in 134 frames, so the game does not stop
+   ok 4 17 slots
+   ok 5 buttons
+   ok 6 score, and how far you are: Best set scores 4676. Yours scores 125, which is 3%.
+   ok 7 caps for best and yours
+   ok 8 asks the client about items it does not know
+   ok 9 no raid loot before you raid
+   ok 10 items for the slot, best first
+   ok 11 others with what they cost: -0.5%
+   ok 12 raid steps
+   ok 13 raid sizes
+   ok 14 tier set pieces
+   ok 15 wears 4 of them
+   ok 16 where to go: Icecrown Citadel, 25-player Heroic, 9 pieces
+   ok 17 with the pieces
+   ok 18 tooltip
+   ok 19 marks what you have
+   ok 20 shift-click links it
+   ok 21 right-click leaves an item out
+   ok 22 and /bis unskip brings it back
+   ok 23 click a slot to see its items
+   ok 24 specs of the role
+   ok 25 role: tank needs 689 defense
+   ok 26 a warrior has no healing role
+   ok 27 weights
+   ok 28 own weight
+   ok 29 unknown stat
+   ok 30 /bis hit 8: no hit needed
+   ok 31 back
+   ok 32 /bis world
+   ok 33 help
+   ok 34 a level 35 gets gear for level 35
+   ok 35 plan ahead for 60
+   ok 36 and back
+   ok 37 options page
+   ALL PASS
+
+== PASS: BestInSlot, sets for warrior, priest and druid - 8 checks, 16598 ms
+   $ BIS='WARRIOR PRIEST DRUID' lua5.1 tests/bis_solver.lua
+   ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
+   ok 2 50 sets for WARRIOR PRIEST DRUID: on average 0.05%, at most 0.34% below the limit nothing can pass
+   ok 3 right level, side, class and expansion, nothing worn twice
+   ok 4 tank at 80: 695 of the 689 defense rating (540) needed
+   ok 5 hit cap 263, expertise less talents
+   ok 6 10-player only leaves out 25-player loot
+   ok 7 four pieces of a tier set, for 0.0% of the score
+   ok 8 every raid step is at least as good as the one before
+   ALL PASS
+
+== PASS: BestInSlot, sets for paladin, rogue and mage - 6 checks, 14289 ms
+   $ BIS='PALADIN ROGUE MAGE' lua5.1 tests/bis_solver.lua
+   ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
+   ok 2 45 sets for PALADIN ROGUE MAGE: on average 0.08%, at most 0.46% below the limit nothing can pass
+   ok 3 right level, side, class and expansion, nothing worn twice
+   ok 4 spell hit cap 368 with talents
+   ok 5 177 at level 70
+   ok 6 assassination gets daggers
+   ALL PASS
+
+== PASS: BestInSlot, sets for the other classes - 5 checks, 18387 ms
+   $ BIS='HUNTER SHAMAN WARLOCK DEATHKNIGHT' lua5.1 tests/bis_solver.lua
+   ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
+   ok 2 61 sets for HUNTER SHAMAN WARLOCK DEATHKNIGHT: on average 0.10%, at most 0.51% below the limit nothing can pass
+   ok 3 right level, side, class and expansion, nothing worn twice
+   ok 4 enhancement gets two weapons
+   ok 5 restoration a shield
+   ALL PASS
+
+RESULT: PASS (1115 checks passed, 0 failed, 31 of 31 files parse)

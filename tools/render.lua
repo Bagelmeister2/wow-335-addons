@@ -386,6 +386,16 @@ function S.partypins_map()
   partypins(); PartyPinsWindow:Hide(); WorldMapFrame:Show(); SetMapToCurrentZone(); fire("WORLD_MAP_UPDATE"); tick(.2); back = "map"
   for _, f in ipairs(frames) do if f.note and f.note.text == "Free mailbox and inn" then f.scripts.OnClick(f, "LeftButton") end end
 end
+function S.bestinslot()
+  function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
+  BestInSlotCharDB = { step = { [80] = 4 }, size = 2 }
+  local worn = { [1] = 47717, [2] = 47607, [3] = 46037, [5] = 45712, [6] = 47614, [7] = 47830, [8] = 45330, [9] = 47680, [10] = 47609, [11] = 47703, [12] = 47578, [13] = 47726, [14] = 46312, [15] = 46032, [16] = 49299, [17] = 46067, [18] = 49305 }
+  world("BestInSlot", "WARRIOR", 80)
+  function GetItemInfo() return "x", "|Hitem:1|h", 4, 238, 80, "", "", 1, "" end
+  function GetInventoryItemLink(_, s) return worn[s] and "|cffa335ee|Hitem:" .. worn[s] .. ":0|h[x]|h|r" end
+  tick(12); fire("UNIT_INVENTORY_CHANGED", "player")
+  crop = {190, 34, 900, 656}
+end
 function S.dungeonguide()
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
   world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
