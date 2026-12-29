@@ -150,6 +150,10 @@ Copy the addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to open its window or options, or to list what it can do.
 
+Or use the mod manager: download [mod-manager.html](mod-manager.html) and open it in Chrome or Edge.
+It installs, updates, turns off and rolls back the addons in your game folder, with nothing to install.
+See [docs/mod-manager.md](docs/mod-manager.md).
+
 ## Notes
 
 ### Player addon notes
@@ -243,8 +247,9 @@ testing in the game.
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"
     lua5.1 tests/objectcode.lua "$PWD"
+    node tests/test_mod_manager.mjs
 
-`tests/run_all.sh` runs everything and writes `docs/test-log.txt`.
+`tests/run_all.sh` runs everything but the last one and writes `docs/test-log.txt`.
 
 ## Server SQL and module
 

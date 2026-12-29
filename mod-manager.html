@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com; img-src data:; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Mod manager for WoW 3.3.5a</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --ice: #e8eef2; --sheet: #f8fafb; --ink: #13273a; --dim: #4c6275; --line: #c3d0d9;
+  --lake: #17608c; --lake-ink: #ffffff; --lake-wash: #d6e6ef; --gold: #7d5300; --gold-wash: #f5e6c4; --rust: #96301f; --rust-wash: #f6dcd6; --moss: #24664a;
+  --head: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Arial Narrow", sans-serif;
+  --body: "Segoe UI", "Helvetica Neue", "Noto Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ice: #0f1e2c; --sheet: #172a3b; --ink: #e3ecf2; --dim: #9db2c2; --line: #2f475b;
+    --lake: #7cc0e4; --lake-ink: #0b1a26; --lake-wash: #1f3f55; --gold: #edc36b; --gold-wash: #43361a; --rust: #f3a08f; --rust-wash: #4b2620; --moss: #86cfae;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 15px/1.5 var(--body); }
+main, .top { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.top { padding-top: 32px; padding-bottom: 20px; }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 34px; }
+h2 { font-size: 20px; }
+.top p { margin: 6px 0 0; color: var(--dim); max-width: 70ch; }
+p { margin: 0; }
+
+button, .filebtn { font: 600 14px/1.2 var(--body); color: var(--lake); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled), .filebtn:hover { border-color: var(--lake); }
+button.main { background: var(--lake); border-color: var(--lake); color: var(--lake-ink); }
+button.plain { border-color: transparent; padding-left: 6px; padding-right: 6px; }
+button.plain:hover:not(:disabled) { text-decoration: underline; border-color: transparent; }
+button.risk { color: var(--rust); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--lake); outline-offset: 2px; }
+.filebtn { display: inline-block; position: relative; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 0; }
+.filebtn:focus-within { outline: 3px solid var(--lake); outline-offset: 2px; }
+
+/* the two ends of the pipe: repository on the left, game folder on the right */
+.ends { display: grid; grid-template-columns: 1fr 1fr; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.end { padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.end + .end { border-left: 1px solid var(--line); }
+.end p { color: var(--dim); overflow-wrap: anywhere; }
+.end .fact { color: var(--ink); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+.note { margin-top: 16px; padding: 14px 18px; border-radius: 6px; background: var(--lake-wash); display: grid; gap: 8px; }
+.note.warn { background: var(--gold-wash); }
+.note.bad { background: var(--rust-wash); }
+.note p { max-width: 85ch; }
+.note .acts { margin: 0; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 26px 0 10px; }
+.tools input[type=search] { font: inherit; color: inherit; background: var(--sheet); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; width: 210px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button { border-color: transparent; color: var(--dim); font-weight: 400; }
+.tabs button[aria-pressed=true] { background: var(--lake-wash); color: var(--ink); font-weight: 600; }
+.bulk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+
+table { width: 100%; border-collapse: collapse; background: var(--sheet); border: 1px solid var(--line); }
+th { text-align: left; font: 600 14px/1.2 var(--head); color: var(--dim); padding: 10px 12px; border-bottom: 1px solid var(--line); }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tbody tr.sel { background: var(--lake-wash); }
+td.pick, th.pick { width: 40px; padding-right: 0; }
+input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--lake); margin: 3px 0 0; }
+.name { font: 600 17px/1.25 var(--head); }
+.desc { color: var(--dim); font-size: 14px; max-width: 56ch; }
+.off .name, .off .desc { opacity: .62; }
+.ver { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ver small { display: block; color: var(--dim); font-size: 13px; }
+.state { font-weight: 600; min-width: 190px; }
+.noroot :is(th, td):nth-child(n+4) { display: none; }
+.state small { display: block; font-weight: 400; color: var(--dim); font-size: 13px; }
+.state.ok { color: var(--moss); } .state.new { color: var(--gold); } .state.odd { color: var(--rust); } .state.none { color: var(--dim); font-weight: 400; }
+.do { text-align: right; white-space: nowrap; }
+.do button { margin: 0 0 4px 4px; }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 2px; color: var(--ink); font-weight: 400; }
+.switch::before { content: ""; width: 34px; height: 18px; border-radius: 9px; border: 1px solid var(--dim); background: radial-gradient(circle at 8px 8px, var(--dim) 5.5px, transparent 6px); }
+.switch[aria-checked=true]::before { border-color: var(--lake); background: radial-gradient(circle at 24px 8px, var(--lake-ink) 5.5px, transparent 6px) var(--lake); }
+
+.empty { padding: 26px 20px; background: var(--sheet); border: 1px solid var(--line); border-top: 0; color: var(--dim); }
+section.rest { margin: 28px 0; display: grid; gap: 8px; }
+section.rest p, section.rest li { color: var(--dim); max-width: 85ch; }
+#log { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li.bad { color: var(--rust); }
+#busy { position: sticky; bottom: 0; background: var(--ink); color: var(--ice); padding: 12px 24px; font-weight: 600; }
+dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); color: var(--ink); max-width: 560px; width: calc(100% - 32px); padding: 22px 24px; }
+dialog::backdrop { background: rgb(9 24 38 / .55); }
+dialog .body { display: grid; gap: 10px; margin: 12px 0 18px; }
+dialog ul { margin: 0; padding-left: 20px; max-height: 40vh; overflow: auto; }
+dialog .acts { justify-content: flex-end; }
+dialog label { display: flex; gap: 10px; padding: 6px 0; }
+@media (max-width: 820px) {
+  .ends { grid-template-columns: 1fr; }
+  .end + .end { border-left: 0; border-top: 1px solid var(--line); }
+  .bulk { margin-left: 0; }
+  main, .top { padding-left: 14px; padding-right: 14px; }
+  thead { display: none; }
+  table, tbody { display: block; }
+  tbody tr { display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 6px; padding: 12px; border-bottom: 1px solid var(--line); }
+  td { border: 0; padding: 0; }
+  td.who { grid-column: 2 / 4; } td.pick { grid-row: 1; }
+  td.ver { grid-column: 2; } td.onoff { grid-column: 3; } td.state { grid-column: 2 / 4; } td.do { grid-column: 2 / 4; text-align: left; white-space: normal; }
+  .do button { margin: 4px 4px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Mod manager for WoW 3.3.5a</h1>
+  <p>Installs, updates, turns off and rolls back the addons of the wow-335-addons repository in your game folder. Everything runs in this page.</p>
+</header>
+<main>
+  <div class="ends">
+    <section class="end" aria-labelledby="srch">
+      <h2 id="srch">Repository</h2>
+      <p class="fact" id="srcfact"></p>
+      <p>Read from GitHub. Without a connection, use a ZIP file or a copy of the repository.</p>
+      <div class="acts">
+        <button type="button" id="check">Check for updates</button>
+        <label class="filebtn">Use a ZIP file<input type="file" id="zipin" accept=".zip"></label>
+        <label class="filebtn">Use a copy<input type="file" id="dirin" webkitdirectory></label>
+      </div>
+    </section>
+    <section class="end" aria-labelledby="dirh">
+      <h2 id="dirh">Game folder</h2>
+      <p class="fact" id="dirfact"></p>
+      <p id="dirhelp"></p>
+      <div class="acts">
+        <button type="button" class="main" id="reopen" hidden></button>
+        <button type="button" id="pick">Choose folder</button>
+        <button type="button" id="reread" hidden>Read again</button>
+        <button type="button" class="plain" id="practice">Try it on a practice folder</button>
+      </div>
+    </section>
+  </div>
+  <div id="notes"></div>
+  <div class="tools">
+    <input type="search" id="search" placeholder="Find an addon" aria-label="Find an addon">
+    <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+    <div class="bulk" id="bulk"></div>
+  </div>
+  <table id="list">
+    <thead><tr><th class="pick"><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Addon</th><th>Version</th><th>Status</th><th>In game</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty"></p>
+  <section class="rest" id="others" hidden><h2>Other folders in AddOns</h2><p id="othertext"></p></section>
+  <section class="rest" id="activity" hidden><h2>Activity</h2><ul id="log" aria-live="polite"></ul></section>
+  <section class="rest">
+    <h2>How it treats your files</h2>
+    <p>Before an addon is replaced or removed, its whole folder is copied to Interface\ModManager\backups and read back. Addons that are turned off wait in Interface\ModManager\off, for all characters. Your settings (SavedVariables) are in the WTF folder, which this page never opens.</p>
+  </section>
+</main>
+<div id="busy" role="status" hidden></div>
+<dialog id="ask"></dialog>
+<script id="engine">
+"use strict";
+/* Engine: reads the repository, reads the game folder, and changes one addon at a time.
+   It has no page code, so tests/test_mod_manager.mjs can run it on a real folder. */
+const MM = (() => {
+  const REPO = { owner: "Bagelmeister2", name: "wow-335-addons", branch: "main" };
+  const STORE = "ModManager";           // Interface\ModManager, beside AddOns
+  const KEEP_BACKUPS = 3;               // newest ordinary backups kept for each addon
+  const MAX_FILE = 64 * 1024 * 1024;
+
+  class MMError extends Error {}
+  const fail = msg => { throw new MMError(msg); };
+
+  /* ---------- names and text ---------- */
+
+  // Repository paths become file names on disk, so anything Windows or a path could misread is refused.
+  function safeName(s) {
+    return typeof s === "string" && s.length > 0 && s.length <= 120 &&
+      !/[\u0000-\u001f\u007f<>:"\/\\|?*\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/.test(s) &&
+      !/[. ]$/.test(s) && !/^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i.test(s) &&
+      s !== "__proto__";
+  }
+  const safePath = p => p.split("/").every(safeName);
+  const low = s => s.toLowerCase();
+  const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+
+  function parseToc(text) {
+    const out = {};
+    for (const line of text.replace(/^\ufeff/, "").split(/\r?\n/)) {
+      const m = /^##\s*([\w-]+)\s*:\s*(.*?)\s*$/.exec(line);
+      if (m && !(low(m[1]) in out)) {
+        out[low(m[1])] = m[2].replace(/\|c[0-9a-f]{8}|\|r|\|T.*?\|t/gi, "").slice(0, 300);
+      }
+    }
+    return { title: out.title || "", notes: out.notes || "", version: out.version || "", iface: out.interface || "" };
+  }
+
+  function cmpVersion(a, b) {
+    const x = (a.match(/\d+/g) || []).map(Number), y = (b.match(/\d+/g) || []).map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      const d = (x[i] || 0) - (y[i] || 0);
+      if (d) return Math.sign(d);
+    }
+    return 0;
+  }
+
+  /* ---------- checksums: the same SHA-1 that git stores for each file ---------- */
+
+  async function gitSha(bytes) {
+    const head = new TextEncoder().encode("blob " + bytes.length + "\0");
+    const all = new Uint8Array(head.length + bytes.length);
+    all.set(head); all.set(bytes, head.length);
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-1", all));
+    return Array.from(d, b => b.toString(16).padStart(2, "0")).join("");
+  }
+  // A git checkout on Windows can turn LF into CRLF. That is not a changed addon.
+  function toLF(bytes) {
+    let crlf = 0;
+    for (let i = 1; i < bytes.length; i++) if (bytes[i] === 10 && bytes[i - 1] === 13) crlf++;
+    if (!crlf) return null;
+    const out = new Uint8Array(bytes.length - crlf);
+    let j = 0;
+    for (let i = 0; i < bytes.length; i++) if (!(bytes[i] === 13 && bytes[i + 1] === 10)) out[j++] = bytes[i];
+    return out;
+  }
+
+  /* ---------- folders ---------- */
+
+  const notFound = e => e && e.name === "NotFoundError";
+
+  async function find(dir, name, kind) {
+    for await (const [n, h] of dir.entries()) {
+      if (low(n) === low(name) && (!kind || h.kind === kind)) return h;
+    }
+    return null;
+  }
+  // Follows existing folders whatever their letter case; creates missing ones only when asked.
+  async function walk(dir, parts, create) {
+    for (const p of parts) {
+      let next = await find(dir, p, "directory");
+      if (!next) {
+        if (!create) return null;
+        next = await dir.getDirectoryHandle(p, { create: true });
+      }
+      dir = next;
+    }
+    return dir;
+  }
+  async function readBytes(fh) {
+    return new Uint8Array(await (await fh.getFile()).arrayBuffer());
+  }
+  async function writeBytes(dir, name, bytes) {
+    const fh = await dir.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    try { await w.write(bytes); } catch (e) { try { await w.abort(); } catch (_) {} throw e; }
+    await w.close();
+  }
+  async function listFiles(dir, prefix = "", out = new Map()) {
+    for await (const [n, h] of dir.entries()) {
+      if (h.kind === "directory") await listFiles(h, prefix + n + "/", out);
+      else out.set(prefix + n, h);
+    }
+    return out;
+  }
+  async function readFolder(dir) {
+    const out = new Map();
+    for (const [p, h] of await listFiles(dir)) out.set(p, await readBytes(h));
+    return out;
+  }
+  async function manifest(files) {
+    const m = {};
+    for (const [p, b] of files) m[p] = await gitSha(b);
+    return m;
+  }
+  const isToc = p => !p.includes("/") && /\.toc$/i.test(p);
+
+  // Writes a whole folder and reads it back. The .toc goes last: until it exists, the game skips the folder.
+  async function writeFolder(dir, files) {
+    const paths = [...files.keys()].sort((a, b) => isToc(a) - isToc(b));
+    for (const p of paths) {
+      const parts = p.split("/"), name = parts.pop();
+      await writeBytes(await walk(dir, parts, true), name, files.get(p));
+    }
+    const back = await listFiles(dir);
+    for (const p of paths) {
+      const h = back.get(p);
+      if (!h || await gitSha(await readBytes(h)) !== await gitSha(files.get(p))) fail(`"${p}" did not read back as it was written.`);
+    }
+  }
+  // Takes the .toc away first, so an interrupted removal leaves nothing the game would load.
+  async function dropFolder(parent, name) {
+    const h = await find(parent, name, "directory");
+    if (!h) return;
+    const tocs = [];
+    for await (const [n, f] of h.entries()) if (f.kind === "file" && isToc(n)) tocs.push(n);
+    for (const n of tocs) await h.removeEntry(n);
+    await parent.removeEntry(h.name, { recursive: true });
+  }
+  async function dropQuietly(parent, name) {
+    try { if (parent) await parent.removeEntry(name, { recursive: true }); } catch (e) { if (!notFound(e)) return false; }
+    return true;
+  }
+
+  /* ---------- the game folder ---------- */
+
+  async function resolveInterface(picked) {
+    const inner = await find(picked, "Interface", "directory");
+    if (inner) return inner;
+    if (await find(picked, "AddOns", "directory")) return picked;
+    if (low(picked.name) === "addons") fail("This is the AddOns folder. Choose the folder above it, named Interface, so backups can be kept beside AddOns.");
+    if (low(picked.name) === "interface") return picked;
+    for await (const [n, h] of picked.entries()) {
+      if (h.kind === "file" && /^wow.*\.exe$/i.test(n)) return picked.getDirectoryHandle("Interface", { create: true });
+    }
+    fail(`"${picked.name}" does not look like a World of Warcraft folder. Choose the game's Interface folder.`);
+  }
+
+  // place: "on" = Interface\AddOns, "off" = Interface\ModManager\off
+  const placeDir = (root, place, create) => walk(root, place === "on" ? ["AddOns"] : [STORE, "off"], create);
+  const store = (root, sub = [], create = false) => walk(root, [STORE, ...sub], create);
+
+  async function readJson(root, name) {
+    const dir = await store(root);
+    const h = dir && await find(dir, name, "file");
+    if (!h) return { missing: true };
+    const bytes = await readBytes(h);
+    // A browser creates the file empty and fills it on close, so an empty one was never written.
+    if (!bytes.length) return { missing: true };
+    try {
+      const value = JSON.parse(new TextDecoder().decode(bytes));
+      return isObj(value) ? { value } : { damaged: true };
+    } catch (e) {
+      if (e instanceof SyntaxError) return { damaged: true };
+      throw e;
+    }
+  }
+  async function writeJson(root, name, value) {
+    await writeBytes(await store(root, [], true), name, new TextEncoder().encode(JSON.stringify(value, null, 1) + "\n"));
+  }
+
+  function cleanEntry(e) {
+    if (!isObj(e) || !isObj(e.files)) return null;
+    const files = {};
+    for (const [p, s] of Object.entries(e.files)) if (safePath(p) && /^[0-9a-f]{40}$/.test(s)) files[p] = s;
+    return { version: String(e.version || "").slice(0, 60), commit: /^[0-9a-f]{40}$/.test(e.commit) ? e.commit : "", at: String(e.at || "").slice(0, 40), files };
+  }
+  async function loadState(root) {
+    const r = await readJson(root, "state.json");
+    const addons = new Map();
+    if (r.value && isObj(r.value.addons)) {
+      for (const [n, e] of Object.entries(r.value.addons)) {
+        const c = safeName(n) && cleanEntry(e);
+        if (c) addons.set(n, c);
+      }
+    }
+    return { addons, damaged: !!r.damaged };
+  }
+  async function saveEntry(root, name, entry) {
+    const { addons } = await loadState(root);
+    if (entry) addons.set(name, entry); else addons.delete(name);
+    await writeJson(root, "state.json", { v: 1, addons: Object.fromEntries([...addons].sort()) });
+  }
+
+  /* ---------- one change ----------
+     1 prepare  the new copy goes to ModManager\staging, the current one to ModManager\backups, both read back
+     2 commit   journal.json says "commit", then the folder is replaced and state.json is updated
+     3 done     journal.json is deleted
+     Stopping in 1 has changed nothing. Stopping in 2 leaves both full copies, so it can be finished or undone. */
+
+  const ID = /^\d{8}-\d{6}-[0-9a-z]{4}$/;
+  function newId(now = new Date()) {
+    const s = now.toISOString().replace(/[-:]/g, "").replace("T", "-").slice(0, 15);
+    return s + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => (b % 36).toString(36)).join("");
+  }
+
+  async function clearJournal(root) {
+    const dir = await store(root);
+    const h = dir && await find(dir, "journal.json", "file");
+    if (h) await dir.removeEntry(h.name);
+  }
+
+  async function discard(root, j) {
+    await dropQuietly(await store(root, ["staging"]), j.id);
+    await dropQuietly(await store(root, ["backups", j.name]), j.id);
+    await dropQuietly(await store(root, ["backups", j.name]), j.id2);
+    await clearJournal(root);
+  }
+
+  async function settle(root, j, which) {
+    const want = j[which];
+    let files = null;
+    if (want.place) {
+      const src = await store(root, want.from);
+      files = src && await readFolder(src);
+      const got = files && await manifest(files);
+      const keys = Object.keys(want.files);
+      if (!files || keys.length !== files.size || keys.some(p => got[p] !== want.files[p])) {
+        fail(`The saved copy of ${j.name} in ${STORE} is not complete, so nothing was changed. Look in Interface\\${STORE}\\backups\\${j.name}.`);
+      }
+    }
+    for (const place of ["on", "off"]) {
+      const dir = await placeDir(root, place, false);
+      if (dir) await dropFolder(dir, j.name);
+    }
+    if (want.place) {
+      const dir = await placeDir(root, want.place, true);
+      await writeFolder(await dir.getDirectoryHandle(j.name, { create: true }), files);
+    }
+    await saveEntry(root, j.name, want.entry);
+    await clearJournal(root);
+    await dropQuietly(await store(root, ["staging"]), j.id);
+    if (which === "undo") {
+      // The restored folder is that backup, so the second copy is not needed.
+      await dropQuietly(await store(root, ["backups", j.name]), j.id);
+    }
+  }
+
+  async function saveBackup(root, name, id, files, meta) {
+    const dir = await store(root, ["backups", name, id], true);
+    await writeFolder(await dir.getDirectoryHandle("files", { create: true }), files);
+    // Written last: a backup without this file is an unfinished one and is never offered.
+    await writeBytes(dir, "backup.json", new TextEncoder().encode(JSON.stringify(meta, null, 1) + "\n"));
+  }
+
+  /* spec: { name, op, place: "on" | "off" | null, files: Map | "keep" | null, entry, why } */
+  async function change(root, spec) {
+    const { name, op } = spec;
+    if (!safeName(name) || low(name).startsWith("blizzard_")) fail(`"${name}" is not a usable addon name.`);
+    if (!(await readJson(root, "journal.json")).missing) fail("An earlier change has not been finished or undone yet.");
+
+    const j = { v: 1, id: newId(), id2: newId(), name, op, phase: "prepare", at: new Date().toISOString() };
+    const { addons } = await loadState(root);
+    const entry = addons.get(name) || null;
+    const have = {};
+    for (const place of ["on", "off"]) {
+      const dir = await placeDir(root, place, false);
+      const h = dir && await find(dir, name, "directory");
+      if (h) have[place] = await readFolder(h);
+    }
+    const cur = have.on ? "on" : have.off ? "off" : null;
+    const keep = spec.files === "keep";
+    if (keep && !cur) fail(`${name} is no longer in the folder.`);
+    const files = keep ? have[cur] : spec.files;
+    if (spec.place) {
+      if (![...files.keys()].some(p => low(p) === low(name + ".toc"))) fail(`${name} has no ${name}.toc, so the game would not load it.`);
+      for (const p of files.keys()) if (!safePath(p)) fail(`${name} holds a file name that cannot be handled safely.`);
+    }
+
+    try {
+      await writeJson(root, "journal.json", j);
+      const staged = ["staging", j.id, name];
+      if (spec.place) await writeFolder(await store(root, staged, true), files);
+      const toFiles = spec.place ? await manifest(files) : null;
+      for (const place of ["on", "off"]) {
+        if (!have[place] || (keep && place === cur)) continue;
+        const sums = await manifest(have[place]);
+        const toc = [...have[place]].find(([p]) => low(p) === low(name + ".toc"));
+        const edited = !!entry && Object.entries(entry.files).some(([p, s]) => sums[p] !== s);
+        await saveBackup(root, name, place === cur ? j.id : j.id2, have[place], {
+          v: 1, name, op, at: j.at, place, files: sums, entry: place === cur ? entry : null,
+          version: toc ? parseToc(new TextDecoder().decode(toc[1])).version : "",
+          keep: !entry || edited || place !== cur
+        });
+      }
+      j.redo = { place: spec.place, from: staged, files: toFiles, entry: spec.entry === undefined ? entry : spec.entry };
+      j.undo = { place: cur, from: keep ? staged : ["backups", name, j.id, "files"], files: cur ? await manifest(have[cur]) : null, entry };
+      j.phase = "commit";
+      await writeJson(root, "journal.json", j);
+    } catch (e) {
+      try { await discard(root, j); } catch (_) { /* picked up the next time the folder is opened */ }
+      throw e;
+    }
+
+    try {
+      await settle(root, j, "redo");
+    } catch (e) {
+      try { await settle(root, j, "undo"); e.undone = true; } catch (_) { e.pending = true; }
+      throw e;
+    }
+    await prune(root, name);
+  }
+
+  function checkJournal(j) {
+    const okSide = (s, places) => isObj(s) && places.includes(s.place) &&
+      (s.place === null || (Array.isArray(s.from) && s.from.every(safeName) && ["staging", "backups"].includes(s.from[0]) && isObj(s.files) && Object.keys(s.files).every(safePath)));
+    return ID.test(j.id) && ID.test(j.id2) && safeName(j.name) && !low(j.name).startsWith("blizzard_") &&
+      (j.phase === "prepare" || (j.phase === "commit" && okSide(j.redo, ["on", "off", null]) && okSide(j.undo, ["on", "off", null])));
+  }
+
+  // Called when a folder is opened. Returns null, or what an earlier session left behind.
+  async function leftover(root) {
+    const r = await readJson(root, "journal.json");
+    if (r.missing) {
+      const dir = await store(root);
+      if (dir) { await clearJournal(root); await dropQuietly(dir, "staging"); } // of no use without a journal
+      return null;
+    }
+    if (r.damaged || !checkJournal(r.value)) return { damaged: true };
+    if (r.value.phase === "prepare") { await discard(root, r.value); return { cleared: r.value }; }
+    return { pending: r.value };
+  }
+  async function resume(root, which) {
+    const r = await readJson(root, "journal.json");
+    if (!r.value || !checkJournal(r.value) || r.value.phase !== "commit") fail("There is no unfinished change to settle.");
+    const j = r.value;
+    for (const s of [j.redo, j.undo]) s.entry = s.entry ? cleanEntry(s.entry) : null;
+    await settle(root, j, which);
+    if (which === "redo") await prune(root, j.name);
+    return j;
+  }
+  async function setAsideJournal(root) {
+    const dir = await store(root);
+    const h = dir && await find(dir, "journal.json", "file");
+    if (!h) return;
+    await writeBytes(dir, "journal-unreadable.json", await readBytes(h));
+    await dir.removeEntry(h.name);
+  }
+
+  async function backups(root, name) {
+    const dir = await store(root, ["backups", name]);
+    const out = [];
+    if (!dir) return out;
+    for await (const [id, h] of dir.entries()) {
+      if (h.kind !== "directory" || !ID.test(id)) continue;
+      const f = await find(h, "backup.json", "file");
+      if (!f) continue;
+      try {
+        const m = JSON.parse(new TextDecoder().decode(await readBytes(f)));
+        if (isObj(m) && isObj(m.files)) out.push({ id, at: String(m.at || ""), version: String(m.version || ""), keep: !!m.keep, files: m.files, entry: m.entry ? cleanEntry(m.entry) : null });
+      } catch (e) { if (!(e instanceof SyntaxError)) throw e; }
+    }
+    return out.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  }
+  async function prune(root, name) {
+    try {
+      const old = (await backups(root, name)).filter(b => !b.keep).slice(KEEP_BACKUPS);
+      const dir = await store(root, ["backups", name]);
+      for (const b of old) await dropQuietly(dir, b.id);
+    } catch (_) { /* an extra backup does no harm */ }
+  }
+
+  /* ---------- what an addon's folder looks like against the repository ---------- */
+
+  async function look(root, name, repo, entry) {
+    const r = { name, repo: repo || null, entry: entry || null, place: null, both: false, version: "", title: "", status: "none", edited: [], extra: [], backups: await backups(root, name) };
+    let h = null;
+    for (const place of ["on", "off"]) {
+      const dir = await placeDir(root, place, false);
+      const f = dir && await find(dir, name, "directory");
+      if (f) { if (h) r.both = true; else { h = f; r.place = place; } }
+    }
+    if (!h) { if (!repo) r.status = "gone"; return r; }
+    const have = new Map();
+    for (const [p, fh] of await listFiles(h)) {
+      const b = await readBytes(fh), lf = toLF(b);
+      have.set(low(p), { path: p, sha: await gitSha(b), lf: lf && await gitSha(lf) });
+      if (low(p) === low(name + ".toc")) { const t = parseToc(new TextDecoder().decode(b)); r.version = t.version; r.title = t.title; }
+    }
+    const same = (p, sha) => { const f = have.get(low(p)); return !!f && (f.sha === sha || f.lf === sha); };
+    const known = new Set([...Object.keys(entry ? entry.files : {}), ...(repo ? repo.files.keys() : [])].map(low));
+    r.extra = [...have.values()].filter(f => !known.has(low(f.path))).map(f => f.path);
+    if (entry) r.edited = Object.entries(entry.files).filter(([p, s]) => !same(p, s)).map(([p]) => p);
+    if (!repo) { r.status = "gone"; return r; }
+    const stale = entry ? Object.keys(entry.files).filter(p => have.has(low(p)) && ![...repo.files.keys()].some(q => low(q) === low(p))) : [];
+    const match = [...repo.files].every(([p, f]) => same(p, f.sha)) && !stale.length;
+    if (match) r.edited = [];
+    if (!entry) r.status = match && !r.extra.length ? "adopt" : "foreign";
+    else if (match) r.status = "current";
+    else {
+      const repoMoved = repo.files.size !== Object.keys(entry.files).length || [...repo.files].some(([p, f]) => entry.files[p] !== f.sha);
+      r.status = repoMoved ? "update" : "edited";
+    }
+    return r;
+  }
+
+  async function strangers(root, known) {
+    const dir = await placeDir(root, "on", false);
+    const out = { others: [], game: 0 };
+    if (!dir) return out;
+    const names = new Set([...known].map(low));
+    for await (const [n, h] of dir.entries()) {
+      if (h.kind !== "directory" || names.has(low(n))) continue;
+      if (/^blizzard_/i.test(n)) out.game++; else out.others.push(n);
+    }
+    out.others.sort((a, b) => a.localeCompare(b));
+    return out;
+  }
+
+  /* ---------- actions ---------- */
+
+  async function fetchAddon(source, repo) {
+    const files = new Map();
+    await pool([...repo.files], 6, async ([p, f]) => {
+      const b = await source.read(repo.name + "/" + p, f);
+      if (await gitSha(b) !== f.sha) fail(`${repo.name}/${p} does not match its checksum in the repository. Nothing was changed.`);
+      files.set(p, b);
+    });
+    return files;
+  }
+  const entryFor = (source, repo) => ({
+    version: repo.toc.version, commit: source.commit, at: new Date().toISOString(),
+    files: Object.fromEntries([...repo.files].map(([p, f]) => [p, f.sha]))
+  });
+
+  async function install(root, source, row) {
+    if (row.status === "adopt") { await saveEntry(root, row.name, entryFor(source, row.repo)); return "adopted"; }
+    const files = await fetchAddon(source, row.repo);
+    // Files you added to an addon this page installed move along with it.
+    if (row.entry && row.extra.length) {
+      const dir = await find(await placeDir(root, row.place, false), row.name, "directory");
+      const have = await listFiles(dir);
+      for (const p of row.extra) if (have.has(p)) files.set(p, await readBytes(have.get(p)));
+    }
+    await change(root, { name: row.name, op: row.place ? "update" : "install", place: row.place || "on", files, entry: entryFor(source, row.repo) });
+    return row.place ? "updated" : "installed";
+  }
+  const turn = (root, row, on) => change(root, { name: row.name, op: on ? "on" : "off", place: on ? "on" : "off", files: "keep" });
+  const remove = (root, row) => change(root, { name: row.name, op: "remove", place: null, files: null, entry: null });
+  async function rollback(root, row, id) {
+    const b = (await backups(root, row.name)).find(x => x.id === id);
+    const dir = b && await store(root, ["backups", row.name, id, "files"]);
+    if (!dir) fail("That backup is no longer there.");
+    const files = await readFolder(dir), sums = await manifest(files);
+    const keys = Object.keys(b.files);
+    if (keys.length !== files.size || keys.some(p => sums[p] !== b.files[p])) fail("That backup was changed after it was made, so it was not used.");
+    const entry = b.entry || { version: b.version, commit: "", at: new Date().toISOString(), files: sums };
+    await change(root, { name: row.name, op: "rollback", place: row.place || "on", files, entry });
+  }
+
+  /* ---------- where the addons come from ---------- */
+
+  async function pool(items, n, fn) {
+    let i = 0;
+    const next = async () => { while (i < items.length) await fn(items[i++]); };
+    await Promise.all(Array.from({ length: Math.min(n, items.length) }, next));
+  }
+
+  // files: iterable of [path, { sha, ... }]. An addon is a top-level folder holding a .toc of the same name.
+  function group(files) {
+    const dirs = new Map(), refused = new Set();
+    for (const [path, f] of files) {
+      const cut = path.indexOf("/");
+      if (cut < 1) continue;
+      const name = path.slice(0, cut), rest = path.slice(cut + 1);
+      if (!safePath(path) || f.odd || low(name).startsWith("blizzard_")) { refused.add(name); continue; }
+      if (!dirs.has(name)) dirs.set(name, new Map());
+      dirs.get(name).set(rest, f);
+    }
+    const addons = new Map();
+    for (const [name, m] of dirs) {
+      if (!m.has(name + ".toc")) { refused.delete(name); continue; }
+      if (new Set([...m.keys()].map(low)).size !== m.size) refused.add(name);
+      if (!refused.has(name)) addons.set(name, { name, files: m, toc: null });
+    }
+    return { addons, refused: [...refused].filter(n => dirs.has(n) && dirs.get(n).has(n + ".toc")) };
+  }
+  async function readTocs(source, cache) {
+    await pool([...source.addons.values()], 6, async a => {
+      const f = a.files.get(a.name + ".toc"), key = "toc:" + f.sha;
+      let text = cache && await cache.get(key);
+      if (typeof text !== "string") {
+        const b = await source.read(a.name + "/" + a.name + ".toc", f);
+        if (await gitSha(b) !== f.sha) fail(`${a.name}.toc does not match its checksum in the repository.`);
+        text = new TextDecoder().decode(b);
+        if (cache) await cache.set(key, text);
+      }
+      a.toc = parseToc(text);
+    });
+    source.addons = new Map([...source.addons].sort((x, y) => x[0].localeCompare(y[0])));
+    return source;
+  }
+
+  async function get(url, accept, cache = "no-cache") {
+    let r;
+    try { r = await fetch(url, { headers: accept ? { Accept: accept } : {}, cache, credentials: "omit", referrerPolicy: "no-referrer" }); }
+    catch (e) { fail("GitHub could not be reached. Check the connection, or use a ZIP file or a copy of the repository."); }
+    if (r.ok) return r;
+    if (r.status === 403 || r.status === 429) {
+      const reset = Number(r.headers.get("x-ratelimit-reset"));
+      const e = new MMError("GitHub's hourly limit for this connection is used up" + (reset ? `. It resets at ${new Date(reset * 1000).toLocaleTimeString()}.` : ". Try again later."));
+      e.limited = true;
+      throw e;
+    }
+    if (r.status === 404) fail("GitHub did not find the repository or file. If the repository is private now, use a ZIP file or a copy of it.");
+    fail(`GitHub answered with error ${r.status}.`);
+  }
+
+  // Two API requests at most: one for the newest commit, one for its file list. Files come from raw.githubusercontent.com.
+  async function fromGitHub(cache) {
+    const api = `https://api.github.com/repos/${REPO.owner}/${REPO.name}`;
+    let list = cache && await cache.get("tree"), note = "";
+    try {
+      const commit = (await (await get(`${api}/commits/${REPO.branch}`, "application/vnd.github.sha")).text()).trim();
+      if (!/^[0-9a-f]{40}$/.test(commit)) fail("GitHub's answer was not a commit number.");
+      if (!list || list.commit !== commit) {
+        const t = await (await get(`${api}/git/trees/${commit}?recursive=1`, "application/vnd.github+json")).json();
+        if (t.truncated || !Array.isArray(t.tree)) fail("GitHub sent an incomplete file list. Use a ZIP file instead.");
+        list = { commit, at: Date.now(), tree: t.tree.filter(e => e.type !== "tree").map(e => [String(e.path), String(e.sha), e.size | 0, e.type === "blob" && e.mode !== "120000"]) };
+        if (cache) await cache.set("tree", list);
+      }
+    } catch (e) {
+      if (!list) throw e;
+      note = e.message + ` Showing the list saved on ${new Date(list.at).toLocaleString()}.`;
+    }
+    const { addons, refused } = group(list.tree.map(([p, sha, size, plain]) => [p, { sha, size, odd: !plain }]));
+    const source = {
+      kind: "github", label: "GitHub", commit: list.commit, note, addons, refused,
+      async read(path) {
+        const url = `https://raw.githubusercontent.com/${REPO.owner}/${REPO.name}/${list.commit}/` + path.split("/").map(encodeURIComponent).join("/");
+        return new Uint8Array(await (await get(url, "", "default")).arrayBuffer());
+      }
+    };
+    return readTocs(source, cache);
+  }
+
+  async function fromBlobs(entries, label, commit, kind) {
+    // entries: [path, () => bytes]. Only folders that hold an addon are read.
+    const { addons, refused } = group(entries.map(([p, read]) => [p, { read }]));
+    for (const a of addons.values()) for (const f of a.files.values()) f.sha = await gitSha(await f.read());
+    if (!addons.size) fail(`No addons were found in ${label}.`);
+    return readTocs({ kind, label, commit, note: "", addons, refused, read: (_, f) => f.read() });
+  }
+
+  async function fromZip(blob, label) {
+    const tail = new Uint8Array(await blob.slice(Math.max(0, blob.size - 65557)).arrayBuffer());
+    const tv = new DataView(tail.buffer);
+    let e = tail.length - 22;
+    while (e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) fail("This file is not a complete ZIP file.");
+    const count = tv.getUint16(e + 10, true), size = tv.getUint32(e + 12, true), start = tv.getUint32(e + 16, true);
+    if (count === 0xffff || start === 0xffffffff) fail("This ZIP file is too large to read here.");
+    const comment = new TextDecoder().decode(tail.subarray(e + 22, e + 22 + tv.getUint16(e + 20, true)));
+    const cd = new Uint8Array(await blob.slice(start, start + size).arrayBuffer()), cv = new DataView(cd.buffer);
+    let entries = [], o = 0;
+    for (let i = 0; i < count; i++) {
+      if (o + 46 > cd.length || cv.getUint32(o, true) !== 0x02014b50) fail("This ZIP file is damaged.");
+      const flags = cv.getUint16(o + 8, true), method = cv.getUint16(o + 10, true), packed = cv.getUint32(o + 20, true), full = cv.getUint32(o + 24, true);
+      const nl = cv.getUint16(o + 28, true), xl = cv.getUint16(o + 30, true), cl = cv.getUint16(o + 32, true), at = cv.getUint32(o + 42, true);
+      const path = new TextDecoder().decode(cd.subarray(o + 46, o + 46 + nl));
+      o += 46 + nl + xl + cl;
+      if (path.endsWith("/")) continue;
+      entries.push([path, async () => {
+        if (flags & 1) fail("This ZIP file is encrypted.");
+        if (full > MAX_FILE) fail(`${path} is too large.`);
+        const head = new DataView(await blob.slice(at, at + 30).arrayBuffer());
+        if (head.byteLength < 30 || head.getUint32(0, true) !== 0x04034b50) fail("This ZIP file is damaged.");
+        const from = at + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+        const body = blob.slice(from, from + packed);
+        let bytes;
+        if (method === 0) bytes = new Uint8Array(await body.arrayBuffer());
+        else if (method === 8) bytes = await inflate(body, full, path);
+        else fail(`${path} is packed in a way this page cannot read.`);
+        if (bytes.length !== full) fail(`${path} is damaged in this ZIP file.`);
+        return bytes;
+      }]);
+    }
+    // GitHub puts everything in one top folder and the commit number in the comment.
+    const tops = new Set(entries.map(([p]) => p.split("/")[0]));
+    if (tops.size === 1 && !entries.some(([p]) => !p.includes("/"))) {
+      const top = [...tops][0];
+      if (!entries.some(([p]) => p === `${top}/${top}.toc`)) entries = entries.map(([p, r]) => [p.slice(top.length + 1), r]);
+    }
+    return fromBlobs(entries, label, /^[0-9a-f]{40}$/.test(comment) ? comment : "", "zip");
+  }
+  async function inflate(body, limit, path) {
+    const reader = body.stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader();
+    const out = new Uint8Array(limit);
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (n + value.length > limit) { reader.cancel(); fail(`${path} is damaged in this ZIP file.`); }
+      out.set(value, n); n += value.length;
+    }
+    return out.subarray(0, n);
+  }
+  // list: the files of an <input webkitdirectory>, each with the picked folder as its first path part
+  function fromFolder(list) {
+    const entries = [];
+    for (const f of list) {
+      const path = f.webkitRelativePath.split("/").slice(1).join("/");
+      if (path && !path.startsWith(".git/")) entries.push([path, async () => new Uint8Array(await f.arrayBuffer())]);
+    }
+    return fromBlobs(entries, "the chosen folder", "", "folder");
+  }
+
+  /* ---------- a ZIP for browsers that cannot write to a folder ---------- */
+
+  const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  async function makeZip(source, names) {
+    const parts = [], dir = [], d = new Date();
+    const time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, date = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+    let at = 0, n = 0, dirSize = 0;
+    for (const name of names) {
+      for (const [p, b] of await fetchAddon(source, source.addons.get(name))) {
+        const fn = new TextEncoder().encode(name + "/" + p), crc = crc32(b);
+        const common = v => { v.setUint16(2, 0x800, true); v.setUint16(6, time, true); v.setUint16(8, date, true); v.setUint32(10, crc, true); v.setUint32(14, b.length, true); v.setUint32(18, b.length, true); v.setUint16(22, fn.length, true); };
+        const lh = new Uint8Array(30), ch = new Uint8Array(46);
+        const l = new DataView(lh.buffer), c = new DataView(ch.buffer);
+        l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); common(new DataView(lh.buffer, 4));
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); common(new DataView(ch.buffer, 6)); c.setUint32(42, at, true);
+        parts.push(lh, fn, b); dir.push(ch, fn);
+        at += 30 + fn.length + b.length; dirSize += 46 + fn.length; n++;
+      }
+    }
+    const end = new Uint8Array(22), v = new DataView(end.buffer);
+    v.setUint32(0, 0x06054b50, true); v.setUint16(8, n, true); v.setUint16(10, n, true); v.setUint32(12, dirSize, true); v.setUint32(16, at, true);
+    return new Blob([...parts, ...dir, end], { type: "application/zip" });
+  }
+
+  return {
+    REPO, STORE, MMError, safeName, parseToc, cmpVersion, gitSha, find, walk, readBytes, writeBytes, writeFolder, readFolder, listFiles,
+    resolveInterface, loadState, saveEntry, leftover, resume, setAsideJournal, backups, look, strangers,
+    install, turn, remove, rollback, change, entryFor, fetchAddon, fromGitHub, fromZip, fromFolder, makeZip
+  };
+})();
+</script>
+<script id="page">
+"use strict";
+/* Page: draws the list and calls the engine. Text from the repository or the folder is only ever set as text, never as HTML. */
+(() => {
+  const $ = id => document.getElementById(id);
+  function h(tag, props = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === false) continue;
+      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "class") el.className = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c);
+    return el;
+  }
+  const clean = s => String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "");
+  const count = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+  const when = iso => { const d = new Date(iso); return isNaN(d) ? "unknown date" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
+
+  const CAN_PICK = typeof window.showDirectoryPicker === "function" && window.isSecureContext;
+  const app = { source: null, root: null, label: "", practice: false, rows: new Map(), others: { others: [], game: 0 }, pending: null, picked: new Set(), tab: "all", find: "", busy: false, saved: null };
+
+  /* ---------- small storage: the folder choice and what GitHub already sent ---------- */
+
+  const db = (() => {
+    let open;
+    const mem = new Map();
+    const base = () => open || (open = new Promise((ok, no) => {
+      const r = indexedDB.open("mod-manager", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    }));
+    const run = async (mode, fn) => {
+      const d = await base();
+      return new Promise((ok, no) => { const t = d.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); });
+    };
+    return {
+      async get(k) { try { return await run("readonly", s => s.get(k)); } catch (_) { return mem.get(k); } },
+      async set(k, v) { try { await run("readwrite", s => s.put(v, k)); } catch (_) { mem.set(k, v); } }
+    };
+  })();
+
+  /* ---------- messages ---------- */
+
+  function log(text, bad) {
+    $("log").prepend(h("li", { class: bad ? "bad" : "" }, new Date().toLocaleTimeString() + "  " + clean(text)));
+    $("activity").hidden = false;
+  }
+  const notes = new Map();
+  function note(key, kind, lines, acts = []) {
+    if (!lines) notes.delete(key);
+    else notes.set(key, h("div", { class: "note " + kind, role: kind === "bad" ? "alert" : "status" }, [].concat(lines).map(t => h("p", {}, clean(t))), acts.length ? h("div", { class: "acts" }, acts) : null));
+    $("notes").replaceChildren(...notes.values());
+  }
+  function explain(e) {
+    if (e instanceof MM.MMError) return e.message;
+    const n = e && e.name;
+    if (n === "NotAllowedError") return "The browser no longer has permission to change this folder. Open the folder again and allow editing.";
+    if (n === "NoModificationAllowedError" || n === "InvalidModificationError") return "A file is in use or write-protected. Close the game, then try again.";
+    if (n === "QuotaExceededError") return "The disk is full.";
+    if (n === "NotFoundError") return "A file or folder disappeared while it was being read. Read the folder again.";
+    return (e && e.message) || "Something went wrong.";
+  }
+  function ask(title, body, yes, risk) {
+    return new Promise(done => {
+      const d = $("ask");
+      let ok = false;
+      const go = h("button", { class: "main", type: "button", onclick: () => { ok = true; d.close(); } }, yes);
+      d.replaceChildren(h("h2", {}, clean(title)), h("div", { class: "body" }, body),
+        h("div", { class: "acts" }, h("button", { type: "button", onclick: () => d.close() }, "Cancel"), go));
+      d.onclose = () => done(ok ? d : null);
+      d.showModal();
+      if (risk) d.querySelector("button").focus(); else go.focus();
+    });
+  }
+
+  // One change at a time, also across tabs.
+  async function work(text, fn) {
+    if (app.busy) return;
+    const body = async () => {
+      app.busy = true; progress(text); draw();
+      try { return await fn(); }
+      catch (e) { console.error(e); log(explain(e), true); note("error", "bad", explain(e), [closeNote("error")]); }
+      finally { app.busy = false; progress(""); draw(); }
+    };
+    if (!navigator.locks) return body();
+    return navigator.locks.request("mod-manager", { ifAvailable: true }, l => {
+      if (l) return body();
+      note("error", "warn", "Another tab with the mod manager is busy. Wait for it to finish, then try again.", [closeNote("error")]);
+    });
+  }
+  const closeNote = key => h("button", { type: "button", onclick: () => note(key) }, "Dismiss");
+  function progress(t) { $("busy").textContent = t; $("busy").hidden = !t; }
+  window.addEventListener("beforeunload", e => { if (app.busy) e.preventDefault(); });
+
+  /* ---------- the two ends ---------- */
+
+  async function useSource(load) {
+    await work("Reading the repository", async () => {
+      const s = await load();
+      app.source = s;
+      note("source", "warn", s.note || null);
+      note("refused", "warn", s.refused.length ? `Left out because a file name in them is not safe to write: ${s.refused.join(", ")}.` : null);
+      log(`Found ${count(s.addons.size, "addon")} ${s.kind === "github" ? "on" : "in"} ${s.label}${s.commit ? ", commit " + s.commit.slice(0, 7) : ""}.`);
+      if (app.root) await scan();
+      else blankRows();
+    });
+  }
+  const check = () => useSource(() => MM.fromGitHub(db));
+
+  function blankRows() {
+    app.rows = new Map([...(app.source ? app.source.addons.values() : [])].map(a => [a.name, { name: a.name, repo: a, entry: null, place: null, version: "", status: "none", edited: [], extra: [], backups: [] }]));
+  }
+
+  async function openFolder(handle, label, practice) {
+    const root = await MM.resolveInterface(handle);
+    app.root = root; app.practice = !!practice;
+    app.label = label || (handle === root ? handle.name : handle.name + "\\" + root.name);
+    app.picked.clear();
+    const left = await MM.leftover(root);
+    app.pending = left && left.pending ? left.pending : null;
+    note("damaged", "bad", left && left.damaged ? "The record of an unfinished change cannot be read. Check the addon you changed last, then put the record aside to go on." : null,
+      [h("button", { type: "button", onclick: () => work("Putting the record aside", async () => { await MM.setAsideJournal(app.root); note("damaged"); await scan(); }) }, "Put it aside")]);
+    app.stuck = !!(left && left.damaged);
+    if (left && left.cleared) log(`An earlier change to ${left.cleared.name} stopped before it touched the addon. Its leftovers were removed.`);
+    await scan();
+    log(`Opened ${app.label}.`);
+  }
+
+  async function pick() {
+    let handle;
+    try { handle = await window.showDirectoryPicker({ id: "wow-interface", mode: "readwrite" }); }
+    catch (e) {
+      note("picker", "warn", e.name === "AbortError"
+        ? ["No folder was opened.", "If you did choose one, the browser refused it. Chrome and Edge do not open anything under Program Files, Windows or AppData to a page. Move the game to a folder such as C:\\Games, try Microsoft Edge, or download a ZIP."]
+        : ["The browser would not show the folder window: " + (e.message || e.name)], [closeNote("picker")]);
+      return;
+    }
+    note("picker");
+    await work("Reading the game folder", async () => { await openFolder(handle); app.saved = handle; await db.set("folder", handle); });
+  }
+  async function reopen() {
+    const handle = app.saved;
+    if (await handle.requestPermission({ mode: "readwrite" }) !== "granted") { note("picker", "warn", "The folder stays closed until the browser may edit it.", [closeNote("picker")]); return; }
+    note("picker");
+    await work("Reading the game folder", () => openFolder(handle));
+  }
+
+  async function scan() {
+    const { addons: entries, damaged } = await MM.loadState(app.root);
+    note("state", "warn", damaged ? "The list of installed addons (ModManager\\state.json) cannot be read. Every addon is treated as not installed by this page until you take it over again." : null);
+    const repo = app.source ? app.source.addons : new Map();
+    const names = [...new Set([...repo.keys(), ...entries.keys()])].sort((a, b) => a.localeCompare(b));
+    const rows = new Map();
+    for (const n of names) { progress(`Reading ${n}`); rows.set(n, await MM.look(app.root, n, repo.get(n), entries.get(n))); }
+    app.rows = rows;
+    app.others = await MM.strangers(app.root, names);
+  }
+  async function rescan(name) {
+    const { addons } = await MM.loadState(app.root);
+    app.rows.set(name, await MM.look(app.root, name, app.source && app.source.addons.get(name), addons.get(name)));
+  }
+
+  async function settle(which) {
+    await work(which === "undo" ? "Putting the previous version back" : "Finishing the change", async () => {
+      const j = await MM.resume(app.root, which);
+      app.pending = null;
+      log(which === "undo" ? `${j.name} is back as it was before the interrupted change.` : `The interrupted change to ${j.name} is finished.`);
+      await scan();
+    });
+  }
+
+  /* A made-up game folder in the browser's own storage, for trying the page without touching the game. */
+  async function practice() {
+    await work("Making a practice folder", async () => {
+      const top = await navigator.storage.getDirectory();
+      const last = !app.practice && await MM.walk(top, ["practice", "Interface"]);
+      if (last && await MM.find(last, "AddOns", "directory")) return openFolder(last, "Practice folder", true);
+      try { await top.removeEntry("practice", { recursive: true }); } catch (e) { if (e.name !== "NotFoundError") throw e; }
+      const root = await MM.walk(top, ["practice", "Interface"], true);
+      const put = async (name, files) => MM.writeFolder(await MM.walk(root, ["AddOns", name], true), files);
+      const text = s => new TextEncoder().encode(s);
+      await put("SomeOtherAddon", new Map([["SomeOtherAddon.toc", text("## Interface: 30300\n## Title: Some other addon\n## Version: 4.2\nmain.lua\n")], ["main.lua", text("-- not from the repository\n")]]));
+      if (app.source) {
+        const list = [...app.source.addons.values()];
+        const [a, b, c] = ["TempoBars", "ItemCode", "MapReadout"].map((n, i) => app.source.addons.get(n) || list[i]);
+        const old = async addon => {
+          const f = await MM.fetchAddon(app.source, addon), toc = addon.name + ".toc";
+          f.set(toc, text(new TextDecoder().decode(f.get(toc)).replace(/(## Version:).*/, "$1 0.9.0")));
+          return f;
+        };
+        if (a) {
+          const f = await old(a), files = {};
+          for (const [p, d] of f) files[p] = await MM.gitSha(d);
+          await put(a.name, f);
+          await MM.saveEntry(root, a.name, { version: "0.9.0", commit: "", at: new Date().toISOString(), files });
+        }
+        if (b) await put(b.name, await MM.fetchAddon(app.source, b));
+        if (c) await put(c.name, await old(c));
+      }
+      await openFolder(root, "Practice folder", true);
+    });
+  }
+
+  /* ---------- changes ---------- */
+
+  const VERB = { none: "Install", update: "Update", edited: "Restore", adopt: "Take over", foreign: "Replace" };
+  const needs = r => !!r.repo && r.status in VERB;
+  const blocked = () => app.busy || !!app.pending || !!app.stuck;
+
+  async function each(rows, label, fn) {
+    let done = 0;
+    await work(label, async () => {
+      for (const row of rows) {
+        progress(`${label}: ${row.name} (${done + 1} of ${rows.length})`);
+        try {
+          // The folder may have changed since it was drawn.
+          await rescan(row.name);
+          await fn(app.rows.get(row.name));
+          done++;
+        } catch (e) {
+          if (e.pending) { const l = await MM.leftover(app.root).catch(() => null); app.pending = l && l.pending; }
+          if (e.undone) { const w = new MM.MMError(`${row.name} was not changed: ${explain(e)} The version you had is back in place.`); await rescan(row.name).catch(() => {}); throw w; }
+          throw e;
+        }
+        app.picked.delete(row.name);
+        await rescan(row.name);
+      }
+    });
+    return done;
+  }
+
+  async function install(rows) {
+    rows = rows.filter(needs);
+    if (!rows.length) return;
+    const foreign = rows.filter(r => r.status === "foreign"), edited = rows.filter(r => r.entry && r.edited.length);
+    if (foreign.length || edited.length) {
+      const line = r => h("li", {}, clean(r.name + (r.status === "foreign" ? `: ${r.version || "no version"} in your folder, ${r.repo.toc.version || "no version"} in the repository` + (r.version && MM.cmpVersion(r.version, r.repo.toc.version) > 0 ? ". Yours is newer" : "") : `: ${count(r.edited.length, "file")} changed or missing`)));
+      const ok = await ask(foreign.length + edited.length === 1 ? `Replace ${(foreign[0] || edited[0]).name}?` : `Replace ${foreign.length + edited.length} addons?`, [
+        foreign.length ? h("p", {}, "This page did not install these copies:") : null, foreign.length ? h("ul", {}, foreign.map(line)) : null,
+        edited.length ? h("p", {}, "These were changed after they were installed:") : null, edited.length ? h("ul", {}, edited.map(line)) : null,
+        h("p", {}, "The whole current folder is kept as a backup, so you can roll back.")], "Replace", true);
+      if (!ok) return;
+    }
+    await each(rows, "Installing", async r => {
+      if (!needs(r)) return;
+      const did = await MM.install(app.root, app.source, r);
+      log(did === "adopted" ? `Took over ${r.name} ${r.version}. No file was changed.` : `${did === "installed" ? "Installed" : "Updated"} ${r.name}${did === "updated" && r.version ? " from " + r.version : ""} to ${r.repo.toc.version || "the repository version"}.`);
+    });
+  }
+  const turn = (rows, on) => each(rows.filter(r => r.entry && r.place && (r.place === "on") !== on), on ? "Turning on" : "Turning off", async r => {
+    if (!r.entry || !r.place || (r.place === "on") === on) return;
+    await MM.turn(app.root, r, on); log(`Turned ${on ? "on" : "off"} ${r.name}.`);
+  });
+  async function remove(row) {
+    if (!await ask(`Remove ${row.name}?`, h("p", {}, "The folder is kept as a backup, and its settings in the WTF folder stay. You can bring it back with Roll back."), "Remove", true)) return;
+    await each([row], "Removing", async r => { await MM.remove(app.root, r); log(`Removed ${r.name}.`); });
+  }
+  async function rollback(row) {
+    const list = row.backups.map((b, i) => h("label", {}, h("input", { type: "radio", name: "backup", value: b.id, checked: i === 0 }),
+      h("span", {}, clean(`Version ${b.version || "unknown"}, replaced ${when(b.at)}` + (b.entry ? "" : ". Not installed by this page")))));
+    const d = await ask(`Roll back ${row.name}`, [h("p", {}, row.place ? `Version ${clean(row.version) || "unknown"} is in place now. It is kept as a backup too.` : "It is not installed now."), h("div", {}, list)], "Roll back");
+    const id = d && d.querySelector("input:checked").value;
+    if (!id) return;
+    const b = row.backups.find(x => x.id === id);
+    await each([row], "Rolling back", async r => { await MM.rollback(app.root, r, id); log(`Rolled ${r.name} back to ${b.version || "the backup"}.`); });
+  }
+  async function saveZip(names) {
+    await work("Packing the ZIP", async () => {
+      const url = URL.createObjectURL(await MM.makeZip(app.source, names));
+      const a = h("a", { href: url, download: "wow-335-addons-selected.zip" });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      log(`Packed ${count(names.length, "addon")} into a ZIP. Extract it into Interface\\AddOns.`);
+    });
+  }
+
+  /* ---------- drawing ---------- */
+
+  const TEXT = {
+    none: ["none", "Not installed"], current: ["ok", "Up to date"], update: ["new", "Update available"], edited: ["odd", "Changed on this computer"],
+    adopt: ["none", "Same as the repository"], foreign: ["odd", "A different copy"], gone: ["none", "Not in the repository"]
+  };
+  function stateCell(r) {
+    const [cls, text] = TEXT[r.status];
+    const small = [];
+    if (r.status === "update" && r.repo.toc.version === r.version) small.push("Same version number, different files");
+    if (r.status === "update" && r.edited.length) small.push(`${count(r.edited.length, "file")} changed on this computer`);
+    if (r.status === "edited") small.push(count(r.edited.length, "file") + " changed or missing");
+    if (r.status === "foreign" || r.status === "adopt") small.push("Not installed by this page");
+    if (r.entry && r.extra.length) small.push(`${count(r.extra.length, "extra file")}, kept on update`);
+    if (r.both) small.push("Also found among the addons turned off");
+    return h("td", { class: "state " + cls }, text, small.map(s => h("small", {}, s)));
+  }
+  function rowEl(r) {
+    const t = r.repo ? r.repo.toc : null, no = blocked();
+    const key = k => `${k}:${r.name}`;
+    const act = needs(r) && app.root;
+    return h("tr", { class: (app.picked.has(r.name) ? "sel " : "") + (r.place === "off" ? "off" : "") },
+      h("td", { class: "pick" }, r.repo || r.entry ? h("input", { type: "checkbox", "data-key": key("pick"), "aria-label": "Select " + r.name, checked: app.picked.has(r.name), disabled: app.busy, onchange: e => { e.target.checked ? app.picked.add(r.name) : app.picked.delete(r.name); draw(); } }) : null),
+      h("td", { class: "who" }, h("div", { class: "name" }, r.name), t && t.notes ? h("div", { class: "desc" }, clean(t.notes)) : null),
+      h("td", { class: "ver" }, r.place ? clean(r.version) || "No version" : t ? clean(t.version) : "", r.place && t && t.version !== r.version ? h("small", {}, "Repository: " + clean(t.version)) : null),
+      app.root ? stateCell(r) : h("td", { class: "state none" }, ""),
+      h("td", { class: "onoff" }, r.place && r.entry ? h("button", { type: "button", class: "switch", role: "switch", "data-key": key("switch"), "aria-checked": String(r.place === "on"), "aria-label": r.name, disabled: no, onclick: () => turn([r], r.place !== "on") }, r.place === "on" ? "On" : "Off") : null),
+      h("td", { class: "do" },
+        act ? h("button", { type: "button", class: r.status === "update" || r.status === "none" ? "main" : "", "data-key": key("go"), disabled: no, onclick: () => install([r]) }, VERB[r.status]) : null,
+        r.backups.length ? h("button", { type: "button", class: "plain", "data-key": key("back"), disabled: no, onclick: () => rollback(r) }, "Roll back") : null,
+        r.place && r.entry ? h("button", { type: "button", class: "plain risk", "data-key": key("rm"), disabled: no, onclick: () => remove(r) }, "Remove") : null));
+  }
+  const TABS = {
+    all: ["All", () => true], update: ["Updates", r => r.status === "update"], installed: ["In the folder", r => !!r.place], off: ["Turned off", r => r.place === "off"], none: ["Not installed", r => !r.place]
+  };
+
+  function draw() {
+    const focus = document.activeElement && document.activeElement.getAttribute("data-key");
+    const s = app.source, rows = [...app.rows.values()], no = blocked();
+
+    $("srcfact").textContent = s ? `${count(s.addons.size, "addon")} from ${clean(s.label)}${s.commit ? ", commit " + s.commit.slice(0, 7) : ""}` : "Not read yet";
+    $("check").disabled = app.busy; $("zipin").disabled = app.busy; $("dirin").disabled = app.busy;
+
+    $("dirfact").textContent = app.root ? app.label : "No folder open";
+    $("dirhelp").textContent = app.practice ? "Kept in the browser, apart from your game."
+      : app.root ? "Close the game before you change addons, and start it again afterwards."
+        : CAN_PICK ? "Choose the game's Interface folder. The browser asks you to allow editing." : "This browser cannot edit a folder. Use Chrome or Edge on a computer, or download the addons as a ZIP.";
+    $("pick").hidden = !CAN_PICK; $("pick").disabled = app.busy; $("pick").className = app.root || app.saved ? "" : "main";
+    $("pick").textContent = app.root && !app.practice ? "Open another folder" : "Choose folder";
+    $("reopen").hidden = !(app.saved && !app.root); $("reopen").disabled = app.busy;
+    if (app.saved) $("reopen").textContent = `Open ${clean(app.saved.name)} again`;
+    $("reread").hidden = !app.root; $("reread").disabled = app.busy;
+    $("practice").textContent = app.practice ? "Reset the practice folder" : "Try it on a practice folder";
+    $("list").classList.toggle("noroot", !app.root);
+    $("practice").hidden = !(navigator.storage && navigator.storage.getDirectory) || (app.root && !app.practice); $("practice").disabled = app.busy || !s;
+
+    if (app.pending) {
+      const j = app.pending;
+      note("pending", "bad", [`A change to ${j.name} was interrupted on ${when(j.at)}.`, "Both versions are saved. Settle this before you start the game or change anything else."], [
+        h("button", { type: "button", class: "main", disabled: app.busy, onclick: () => settle("undo") }, "Put the previous version back"),
+        h("button", { type: "button", disabled: app.busy, onclick: () => settle("redo") }, "Finish the change")]);
+    } else note("pending");
+
+    $("tabs").replaceChildren(...Object.entries(TABS).filter(([k]) => app.root || k === "all").map(([k, [t, f]]) =>
+      h("button", { type: "button", "data-key": "tab:" + k, "aria-pressed": String(app.tab === k), onclick: () => { app.tab = k; draw(); } }, `${t} ${rows.filter(f).length}`)));
+
+    const q = app.find.toLowerCase();
+    const shown = rows.filter(TABS[app.root ? app.tab : "all"][1]).filter(r => !q || (r.name + " " + (r.repo ? r.repo.toc.notes : "")).toLowerCase().includes(q));
+    const chosen = rows.filter(r => app.picked.has(r.name)), todo = chosen.filter(needs), ups = rows.filter(r => r.status === "update");
+    const zipable = chosen.filter(r => r.repo);
+    $("bulk").replaceChildren(...[
+      app.root && !chosen.length && ups.length ? h("button", { type: "button", class: "main", "data-key": "ups", disabled: no, onclick: () => install(ups) }, ups.length === 1 ? "Install 1 update" : `Install all ${ups.length} updates`) : null,
+      app.root && todo.length ? h("button", { type: "button", class: "main", "data-key": "todo", disabled: no, onclick: () => install(todo) }, `Install or update ${todo.length}`) : null,
+      app.root && chosen.some(r => r.entry && r.place === "off") ? h("button", { type: "button", "data-key": "on", disabled: no, onclick: () => turn(chosen, true) }, "Turn on") : null,
+      app.root && chosen.some(r => r.entry && r.place === "on") ? h("button", { type: "button", "data-key": "offb", disabled: no, onclick: () => turn(chosen, false) }, "Turn off") : null,
+      zipable.length ? h("button", { type: "button", "data-key": "zip", disabled: app.busy, onclick: () => saveZip(zipable.map(r => r.name)) }, `Download ${zipable.length} as ZIP`) : null
+    ].filter(Boolean));
+
+    const all = $("all");
+    all.checked = shown.length > 0 && shown.every(r => app.picked.has(r.name));
+    all.indeterminate = !all.checked && shown.some(r => app.picked.has(r.name));
+    all.disabled = app.busy || !shown.length;
+    all.onchange = () => { for (const r of shown) all.checked ? app.picked.add(r.name) : app.picked.delete(r.name); draw(); };
+    $("rows").replaceChildren(...shown.map(rowEl));
+    $("empty").hidden = shown.length > 0;
+    $("empty").textContent = !s && !rows.length ? (app.busy ? "Reading the list of addons." : "The list of addons has not been read. Press Check for updates, or use a ZIP file or a copy of the repository.") : "No addon matches.";
+
+    const o = app.others;
+    $("others").hidden = !(app.root && (o.others.length || o.game));
+    $("othertext").textContent = [o.others.length ? `${count(o.others.length, "folder")} not from this repository: ${o.others.map(clean).join(", ")}.` : "", o.game ? `${count(o.game, "folder")} of the game's own.` : "", "This page never changes these."].filter(Boolean).join(" ");
+
+    if (focus) for (const el of document.querySelectorAll("[data-key]")) if (el.getAttribute("data-key") === focus) { el.focus(); break; }
+  }
+
+  /* ---------- start ---------- */
+
+  $("check").addEventListener("click", check);
+  $("pick").addEventListener("click", pick);
+  $("reopen").addEventListener("click", reopen);
+  $("practice").addEventListener("click", practice);
+  $("reread").addEventListener("click", () => work("Reading the folder", async () => {
+    const l = await MM.leftover(app.root); app.pending = l && l.pending || null; await scan();
+  }));
+  $("zipin").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) useSource(() => MM.fromZip(f, "the ZIP file " + f.name)); });
+  $("dirin").addEventListener("change", e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) useSource(() => MM.fromFolder(l)); });
+  $("search").addEventListener("input", e => { app.find = e.target.value.trim(); draw(); });
+
+  (async () => {
+    draw();
+    if (CAN_PICK) app.saved = await db.get("folder") || null;
+    await check();
+  })();
+})();
+</script>
+</body>
+</html>
