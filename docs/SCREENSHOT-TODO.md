@@ -1,0 +1,93 @@
+# Screenshot to-do list
+
+0 of 18 done. This page is written by `python tools/screenshots.py`; it ticks a
+line once the picture is in the folder.
+
+## Before you start
+
+1. Install the newest addons and restart WoW.
+2. In the game, type `/console screenshotQuality 10` for the sharpest pictures.
+3. Take pictures with **Print Screen**. They land in `World of Warcraft\Screenshots\`.
+   Keep the interface visible (not Alt+Z).
+4. Check for things you do not want to share: character names, guild name and chat.
+   The README is private only as long as the repository is.
+
+## Add the pictures
+
+1. Crop each picture to the addon.
+2. Name it as in the list, for example `tempobars.jpg`. PNG works too.
+3. Put it in `docs/screenshots/in-game/`.
+4. Run `python tools/screenshots.py`, then commit and push:
+
+       git add README.md docs
+       git commit -m "Add in-game screenshots"
+       git push
+
+If a picture shows something wrong, take it anyway and keep a note. It is the
+quickest way to get it fixed.
+
+## Anywhere, a few minutes
+
+- [ ] **TempoBars**, save as `tempobars.jpg`
+  - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
+  - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.
+- [ ] **TempoBars**, save as `tempobars_options.jpg`
+  - Do: Type `/tempo`.
+  - Show: The whole page, and TempoBars in the list on the left.
+- [ ] **ReadyWatch**, save as `readywatch.jpg`
+  - Do: Use three or four abilities with cooldowns of 10 seconds or more.
+  - Show: Numbers on several buttons.
+- [ ] **ItemCode**, save as `itemcode.jpg`
+  - Do: Point at an item in your bag.
+  - Show: The Item ID line at the bottom of the tooltip.
+- [ ] **SpellCode**, save as `spellcode.jpg`
+  - Do: Open the spellbook with P and point at a spell.
+  - Show: The Spell ID line.
+- [ ] **CraftFinder**, save as `craftfinder.jpg`
+  - Do: Type `/craft arcanite reaper` and click the recipe.
+  - Show: The recipe's materials on the right.
+- [ ] **LootLedger**, save as `lootledger.jpg`
+  - Do: Type `/bossloot`, then click Wrath, Ulduar and Freya.
+  - Show: Item icons loaded. If some are blank, wait a moment.
+- [ ] **EventBoard**, save as `eventboard.jpg`
+  - Do: Type `/events` and click an event.
+  - Show: The event's details on the right.
+
+## In a city or out in the world
+
+- [ ] **MapReadout**, save as `mapreadout.jpg`
+  - Do: Open the map with M and put the mouse on it.
+  - Show: Both coordinates along the bottom of the map.
+- [ ] **IDLens**, save as `idlens.jpg`
+  - Do: Point at any NPC.
+  - Show: The NPC ID line.
+- [ ] **ShopFinder**, save as `shopfinder.jpg`
+  - Do: In a city, type `/shop` and click a vendor.
+  - Show: Items with prices.
+- [ ] **RareFinder**, save as `rarefinder.jpg`
+  - Do: Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake.
+  - Show: Details and spawn points on the right.
+- [ ] **QuestFinder**, save as `questfinder.jpg`
+  - Do: Type `/quests` in a questing zone and click a quest.
+  - Show: Start, objectives and turn-in on the right.
+
+## Needs a GM account
+
+- [ ] **StaffPanel**, save as `staffpanel.jpg`
+  - Do: Type `/staff`.
+  - Show: The My buttons page. Check that all button text fits.
+- [ ] **PortFinder**, save as `portfinder.jpg`
+  - Do: Type `/ports` and click a place.
+  - Show: The Go there button on the right.
+- [ ] **ObjectCode**, save as `objectcode.jpg`
+  - Do: Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute.
+  - Show: The Object ID line.
+
+## Needs some preparation
+
+- [ ] **LodeMap**, save as `lodemap.jpg`
+  - Do: Mine a few veins first, or install pfQuest. Then open the map of that zone.
+  - Show: Ore dots and the legend.
+- [ ] **DungeonPin**, save as `dungeonpin.jpg`
+  - Do: Enter a dungeon and walk through a few rooms. Type `/dpin` if the map is closed.
+  - Show: Your arrow, and the map or trail.

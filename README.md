@@ -22,11 +22,56 @@ Seventeen independent addons for the 3.3.5a client (build 12340, interface 30300
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
 
+## Screenshots
+
+<!-- screenshots start: written by tools/screenshots.py -->
+18 of 18 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars_options.png" alt="TempoBars: Options page"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
+<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemcode.png" alt="ItemCode: Item ID"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/spellcode_spell.png" alt="SpellCode: Spell ID"></td>
+<td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/craftfinder_recipe.png" alt="CraftFinder: Recipes and materials"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lootledger_boss.png" alt="LootLedger: Boss loot"></td>
+<td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
+<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
+<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
+<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
+<td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+<td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
+</tr>
+</table>
+<!-- screenshots end -->
+
 ## Install
 
 Copy the seventeen addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
-Type a command with no arguments to list its options.
+Type a command with no arguments to open its window or options, or to list what it can do.
 
 ## Notes
 
@@ -194,5 +239,5 @@ list, with AzerothCore's `spell_dbc` additions. Test the tool with `python tests
 lists 40 more AzerothCore spreadsheets that could be made, for others to vote on.
 
 `docs/pdf/` also has a feature sheet for each addon. The images in it and in
-`docs/screenshots/` are simulated renders with placeholder art, not in-game
-screenshots. Rebuild both with `tools/make_docs.sh`.
+`docs/screenshots/` are simulated renders with placeholder art. Only the ones in
+`docs/screenshots/in-game/` come from the game. Rebuild both with `tools/make_docs.sh`.
