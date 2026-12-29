@@ -85,7 +85,7 @@ function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiv
 local function load_(a)
   local shared = {}
   for l in io.lines(root .. "/" .. a .. "/" .. a .. ".toc") do
-    if l == "Style.lua" or l == "Window.lua" or l == "Ticks.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
+    if l == "Style.lua" or l == "NodeMap.lua" or l == "Window.lua" or l == "Ticks.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
   end
   fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2)
   return shared
@@ -143,16 +143,17 @@ function S.readywatch()
   for i, s in pairs(left) do cooldown[i]:SetCooldown(now - s * .5, s * 1.5) end
   tick(.12); crop = {370, 300, 540, 110}
 end
-function S.lodemap()
-  file, zone = "Sample", 1
-  local function pts(seed, n) local t, v = {}, seed; for i = 1, n do v = (v*73+41) % 997; local x = v/997; v = (v*73+41) % 997; t[i] = {18+x*68, 14+v/997*70, 12, 300} end return t end
-  pfDB = { meta={mines={}}, zones={loc={[12]="Sample Zone"}}, objects={ loc={[1731]="Copper Vein",[1732]="Tin Vein",[1733]="Silver Vein",[1735]="Iron Deposit"},
-    data={ [1731]={coords=pts(5,34)}, [1732]={coords=pts(77,21)}, [1733]={coords=pts(311,6)}, [1735]={coords=pts(600,12)} } } }
-  function GetRealZoneText() return "Sample Zone" end
-  load_("LodeMap"); SetMapToCurrentZone(); pos = {.56,.47}
-  for _ = 1, 3 do fire("UNIT_SPELLCAST_SENT","player","Mining","","Copper Vein"); fire("UNIT_SPELLCAST_SUCCEEDED","player","Mining","",1) end
-  WorldMapFrame:Show(); function GetCursorPosition() return 139+1002*.56+3, 694-668*.47-2 end; tick(.3); back = "map"
+local function nodemap(addon, spell, skill, rank)
+  file, zone, WITH_DATA = "SholazarBasin", 1, true
+  function GetRealZoneText() return "Sample Zone" end; function GetNumSkillLines() return 1 end; function GetItemInfo() end
+  function GetSpellInfo(i) return i == spell and "Gather" or "Skill" end; function GetSkillLineInfo() return "Skill", nil, nil, rank, 0, 0, 450 end
+  function GetItemIcon(id) return "herb" .. id * 37 end
+  load_(addon); SetMapToCurrentZone(); WorldMapFrame:Show()
+  function GetCursorPosition() return 139 + 1002 * .5, 694 - 668 * .5 end
+  tick(.3); back = "map"
 end
+function S.lodemap() nodemap("LodeMap", 0, 2575, 450) end
+function S.bloommap() nodemap("BloomMap", 0, 9134, 390) end
 function S.dungeonpin_exact()
   load_("DungeonPin"); kind, iname, file, level, party, facing = "party", "Sample Dungeon", "SampleDungeon", 1, 3, -0.9
   local P = { player={.47,.52}, party1={.44,.55}, party2={.45,.50}, party3={.43,.53} }; function GetPlayerMapPosition(u) return unpack(P[u]) end

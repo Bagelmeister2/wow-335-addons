@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 29 done. This page is written by `python tools/screenshots.py`; it ticks a
+0 of 30 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -79,6 +79,12 @@ quickest way to get it fixed.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.
+- [ ] **LodeMap**, save as `lodemap.jpg`
+  - Do: Open the map of a zone with ore. Best: stand on a vein you can see.
+  - Show: Your arrow on a dot, and the list on the left.
+- [ ] **BloomMap**, save as `bloommap.jpg`
+  - Do: The same, standing on a herb.
+  - Show: Your arrow on a herb icon, and the list on the right.
 - [ ] **IDLens**, save as `idlens.jpg`
   - Do: Point at any NPC.
   - Show: The NPC ID line.
@@ -118,9 +124,6 @@ quickest way to get it fixed.
 - [ ] **PullCheck**, save as `pullcheck.jpg`
   - Do: Join a group and type `/pullcheck`.
   - Show: Everyone with what they are missing.
-- [ ] **LodeMap**, save as `lodemap.jpg`
-  - Do: Mine a few veins first, or install pfQuest. Then open the map of that zone.
-  - Show: Ore dots and the legend.
 - [ ] **DungeonPin**, save as `dungeonpin.jpg`
   - Do: Enter a dungeon and walk through a few rooms. Type `/dpin` if the map is closed.
   - Show: Your arrow, and the map or trail.

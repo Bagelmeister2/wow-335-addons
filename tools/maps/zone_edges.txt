@@ -1,0 +1,75 @@
+# Edges of the 3.3.5a zone maps, in world coordinates: map file, zone, map number, left, right, top, bottom.
+# Sizes are from the Astrolabe library (LGPL-2.1). The positions were checked against AzerothCore's
+# spawns and the map coordinates in GatherMate's and pfQuest's data: they agree to about 0.2 yards.
+# Dalaran, Hrothgar's Landing and Stormwind City could not be checked that way.
+Alterac	Alterac Mountains	0	783.34	-2016.66	1499.96	-366.72
+Arathi	Arathi Highlands	0	-866.66	-4466.66	-133.38	-2533.39
+Ashenvale	Ashenvale	1	1699.83	-4066.90	4672.97	829.25
+Aszhara	Azshara	1	-3277.30	-8348.19	5341.72	1960.49
+AzuremystIsle	Azuremyst Isle	530	-10499.99	-14570.86	-2793.75	-5508.32
+Badlands	Badlands	0	-2079.16	-4566.66	-5889.65	-7547.99
+Barrens	The Barrens	1	2622.76	-7510.68	1612.58	-5143.62
+BladesEdgeMountains	Blade's Edge Mountains	530	8845.86	3420.88	4408.38	791.82
+BlastedLands	Blasted Lands	0	-1241.66	-4591.66	-10566.76	-12800.10
+BloodmystIsle	Bloodmyst Isle	530	-10075.00	-13337.53	-758.35	-2933.34
+BoreanTundra	Borean Tundra	571	8570.83	2806.25	4897.90	1054.13
+BurningSteppes	Burning Steppes	0	-266.66	-3195.83	-7031.33	-8983.42
+CrystalsongForest	Crystalsong Forest	571	1443.75	-1279.17	6502.07	4687.48
+Dalaran	Dalaran	571	1052.51	222.49	6066.66	5513.32
+Darkshore	Darkshore	1	2941.51	-3608.56	8333.36	3966.73
+Darnassis	Darnassus	1	2938.21	1879.87	10238.33	9532.61
+DeadwindPass	Deadwind Pass	0	-833.33	-3333.33	-9866.75	-11533.43
+Desolace	Desolace	1	4233.19	-262.69	452.17	-2545.72
+Dragonblight	Dragonblight	571	3627.08	-1981.25	5574.99	1835.39
+DunMorogh	Dun Morogh	0	1802.09	-3122.91	-3877.15	-7160.49
+Durotar	Durotar	1	-1962.71	-7250.26	1808.41	-1716.56
+Duskwood	Duskwood	0	833.34	-1866.66	-9716.75	-11516.76
+Dustwallow	Dustwallow Marsh	1	-975.20	-6225.25	-2033.23	-5533.20
+EasternPlaguelands	Eastern Plaguelands	0	-2287.50	-6318.75	3704.13	1016.62
+Elwynn	Elwynn Forest	0	1535.42	-1935.41	-7939.66	-10254.25
+EversongWoods	Eversong Woods	530	-4487.41	-9412.42	11041.67	7758.32
+Felwood	Felwood	1	1641.50	-4108.56	7133.37	3300.07
+Feralas	Feralas	1	5441.54	-1508.53	-2366.56	-6999.86
+Ghostlands	Ghostlands	530	-5283.33	-8583.33	8266.68	6066.68
+GrizzlyHills	Grizzly Hills	571	-1110.42	-6360.42	5516.65	2016.64
+Hellfire	Hellfire Peninsula	530	5539.62	375.07	1481.39	-1962.26
+Hilsbrad	Hillsbrad Foothills	0	1066.67	-2133.33	399.95	-1733.39
+Hinterlands	The Hinterlands	0	-1575.00	-5425.00	1466.62	-1100.05
+HowlingFjord	Howling Fjord	571	-1397.92	-7443.75	3116.64	-914.62
+HrothgarsLanding	Hrothgar's Landing	571	2797.92	-879.17	10781.26	8329.16
+IcecrownGlacier	Icecrown	571	5443.75	-827.08	9427.08	5245.82
+Ironforge	Ironforge	0	-713.59	-1504.21	-4569.31	-5096.91
+LakeWintergrasp	Wintergrasp	571	4329.16	1354.17	5716.65	3733.31
+LochModan	Loch Modan	0	-1993.75	-4752.08	-4487.57	-6327.16
+Moonglade	Moonglade	1	-1381.45	-3689.81	8491.70	6952.12
+Mulgore	Mulgore	1	2047.75	-3089.80	-272.82	-3697.80
+Nagrand	Nagrand	530	10295.85	4770.88	41.85	-3641.37
+Netherstorm	Netherstorm	530	5483.37	-91.60	5456.26	1739.71
+Ogrimmar	Orgrimmar	1	-3680.83	-5083.45	2273.95	1338.54
+Redridge	Redridge Mountains	0	-1570.83	-3741.66	-8575.08	-10023.00
+SearingGorge	Searing Gorge	0	-322.91	-2554.16	-6100.07	-7587.58
+ShadowmoonValley	Shadowmoon Valley	530	4225.05	-1274.92	-1947.67	-5614.23
+ShattrathCity	Shattrath City	530	6135.30	4829.05	-1473.73	-2344.53
+SholazarBasin	Sholazar Basin	571	6929.16	2572.91	7287.49	4383.31
+Silithus	Silithus	1	2537.34	-946.03	-5958.20	-8281.10
+Silverpine	Silverpine Forest	0	3450.00	-750.00	1666.63	-1133.39
+StonetalonMountains	Stonetalon Mountains	1	3245.68	-1637.70	2916.74	-339.49
+Stormwind	Stormwind City	0	1722.92	-14.58	-7995.91	-9154.25
+Stranglethorn	Stranglethorn Vale	0	2220.83	-4160.41	-11168.84	-15423.03
+Sunwell	Isle of Quel'Danas	530	-5302.08	-8629.16	13568.77	11350.01
+SwampOfSorrows	Swamp of Sorrows	0	-2222.91	-4516.66	-9620.92	-11150.09
+Tanaris	Tanaris	1	-218.94	-7119.01	-5874.87	-10474.83
+Teldrassil	Teldrassil	1	3814.44	-1277.28	11831.26	8437.53
+TerokkarForest	Terokkar Forest	530	7083.36	1683.39	-999.79	-4599.67
+TheStormPeaks	The Storm Peaks	571	1841.67	-5270.83	10197.92	5456.23
+ThousandNeedles	Thousand Needles	1	-433.52	-4833.57	-3966.55	-6899.86
+ThunderBluff	Thunder Bluff	1	516.49	-527.27	-849.90	-1545.73
+Tirisfal	Tirisfal Glades	0	3033.33	-1485.41	3837.47	824.95
+Undercity	Undercity	0	873.19	-86.18	1877.90	1237.80
+UngoroCrater	Un'Goro Crater	1	533.15	-3166.89	-5966.53	-8433.18
+WesternPlaguelands	Western Plaguelands	0	416.67	-3883.33	3366.63	499.95
+Westfall	Westfall	0	3016.67	-483.33	-9400.09	-11733.43
+Wetlands	Wetlands	0	-389.58	-4525.00	-2147.97	-4904.23
+Winterspring	Winterspring	1	-316.86	-7416.93	8533.36	3800.06
+Zangarmarsh	Zangarmarsh	530	9475.02	4447.96	1935.54	-1416.44
+ZulDrak	Zul'Drak	571	-600.00	-5593.75	7668.74	4339.56

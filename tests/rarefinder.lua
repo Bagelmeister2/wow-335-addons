@@ -13,7 +13,7 @@ local function rare(id,kind) return {guid=string.format("0xF1%s0%06X000001",kind
 local names={{"Durotar","The Barrens"},{"Elwynn Forest"}}; local files={{"Durotar","Barrens"},{"Elwynn"}}; local cont,znum=1,1; local file="Durotar"
 function GetMapInfo() return file end; function GetMapContinents() return "Kalimdor","Eastern Kingdoms" end; function GetMapZones(c) return unpack(names[c]) end; function SetMapZoom(c,z) cont,znum=c,z; file=files[c][z]; fire("WORLD_MAP_UPDATE") end; function GetCurrentMapZone() return znum end; function SetMapToCurrentZone() cont,znum,file=1,1,"Durotar" end
 local where="Durotar"; function GetRealZoneText() return where end
-assert(loadfile(root.."/RareFinder/Rares.lua"))(); assert(loadfile(root.."/RareFinder/Maps.lua"))(); if maps then dofile(maps) end
+assert(loadfile(root.."/RareFinder/Rares.lua"))(); assert(loadfile(root.."/RareFinder/Maps.lua"))(); assert(RareFinderMaps.Elwynn and RareFinderMaps.IcecrownGlacier); if not os.getenv("REALMAPS") then RareFinderMaps={} end; if maps then dofile(maps) end
 load_styled("RareFinder"); fire("ADDON_LOADED","RareFinder"); fire("PLAYER_LOGIN")
 local W,S=RareFinderWindow,SlashCmdList.RAREFINDER
 local function find(k) local r={} for _,f in ipairs(frames) do if f[k] and f.kind=="Button" and vis(f) then r[#r+1]=f end end return r end

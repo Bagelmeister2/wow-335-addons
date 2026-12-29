@@ -1,12 +1,7 @@
-RareFinder: showing every spawn point on the world map
-------------------------------------------------------
-Spawn points need one file from your own server, WorldMapArea.dbc. It is in the
-"dbc" folder inside the server's data folder (DataDir in worldserver.conf).
+RareFinder: spawn points on the world map
+-----------------------------------------
+Since version 1.2.0 the map edges are included, so every spawn point is shown at
+once. Nothing needs to be set up.
 
-1. Get tools/rares/make_map_data.py from the addon repository.
-2. Run:
-   python make_map_data.py PATH_TO/dbc/WorldMapArea.dbc --addons PATH_TO/Interface/AddOns
-   This also sets up QuestFinder, if you have it.
-3. Restart the game.
-
-Without it, everything else still works, and the map shows where you saw rares.
+If your server uses changed maps, tools/rares/make_map_data.py in the addon
+repository can still read the edges from your own WorldMapArea.dbc.

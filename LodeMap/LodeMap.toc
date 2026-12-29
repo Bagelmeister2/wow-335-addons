@@ -1,8 +1,10 @@
 ## Interface: 30300
 ## Title: LodeMap
-## Notes: Shows ore locations on the world map. Learns as you mine; also reads pfQuest if installed. /lode
-## Version: 1.0.0
-## OptionalDeps: pfQuest, pfQuest-wotlk
+## Notes: Every ore location on the world map. /lode
+## Version: 2.0.0
 ## SavedVariables: LodeMapDB
 
+Style.lua
+NodeMap.lua
+Nodes.lua
 LodeMap.lua

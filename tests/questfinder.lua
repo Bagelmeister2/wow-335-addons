@@ -14,7 +14,7 @@ local npc; function UnitGUID(u) return u=="npc" and npc and string.format("0xF13
 local names={{"Durotar"},{"Dun Morogh","Elwynn Forest","Westfall"}}; local files={{"Durotar"},{"DunMorogh","Elwynn","Westfall"}}; local home="Elwynn"; local file,znum=home,2
 function GetMapInfo() return file end; function GetMapContinents() return "Kalimdor","Eastern Kingdoms" end; function GetMapZones(c) return unpack(names[c]) end; function SetMapZoom(c,z) znum=z; file=files[c][z]; fire("WORLD_MAP_UPDATE") end; function GetCurrentMapZone() return znum end; function SetMapToCurrentZone() file,znum=home,2 end
 local where="Elwynn Forest"; function GetRealZoneText() return where end
-assert(loadfile(root.."/QuestFinder/Quests.lua"))(); assert(loadfile(root.."/QuestFinder/Maps.lua"))(); load_styled("QuestFinder")
+assert(loadfile(root.."/QuestFinder/Quests.lua"))(); assert(loadfile(root.."/QuestFinder/Maps.lua"))(); REALMAPS=QuestFinderMaps; assert(REALMAPS.Elwynn and REALMAPS.IcecrownGlacier); QuestFinderMaps={}; load_styled("QuestFinder")
 local count=0; for _ in pairs(QuestFinderQuests) do count=count+1 end
 fire("ADDON_LOADED","QuestFinder"); fire("PLAYER_LOGIN"); tick(4)
 local W,S=QuestFinderWindow,SlashCmdList.QUESTFINDER

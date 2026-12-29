@@ -55,8 +55,8 @@ local function ScanCharacter()
     me.resting = IsResting() and true or false
 end
 
--- One spell of each profession, which gives its name in your language.
-local PROFESSIONS = { 2259, 2018, 7411, 4036, 2366, 45357, 25229, 2108, 2575, 8613, 3908 }
+-- One spell named like each profession, which gives its name in your language. (2366 is "Herb Gathering", so 9134 stands for Herbalism.)
+local PROFESSIONS = { 2259, 2018, 7411, 4036, 9134, 45357, 25229, 2108, 2575, 8613, 3908 }
 local MINOR = { 2550, 3273, 7620 }
 
 local function ScanSkills()

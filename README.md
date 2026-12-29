@@ -1,13 +1,14 @@
 # WoW 3.3.5a addons
 
-Twenty-seven independent addons for the 3.3.5a client (build 12340, interface 30300).
+Twenty-eight independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
 | TempoBars | Themed cast bars with latency time, global cooldown bar, cooldown timer bars | `/tempo` |
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
 | ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
-| LodeMap | Ore locations on the world map | `/lode` |
+| LodeMap | Every ore location on the world map | `/lode` |
+| BloomMap | Every herb location on the world map | `/bloom` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
 | IDLens | NPC and quest IDs | `/idlens` |
@@ -35,7 +36,7 @@ Twenty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-29 of 29 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+30 of 30 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 <table>
 <tr>
@@ -71,6 +72,10 @@ Twenty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
 <td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
 </tr>
@@ -92,9 +97,6 @@ Twenty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
-<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 </table>
@@ -108,9 +110,9 @@ Type a command with no arguments to open its window or options, or to list what 
 
 ## Notes
 
-- **LodeMap** ships without ore data. It records each node you mine, and shows
-  ore locations from [pfQuest](https://github.com/shagu/pfQuest) if that addon
-  is installed and enabled.
+- **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
+  included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
+  with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
   error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
@@ -150,16 +152,12 @@ Type a command with no arguments to open its window or options, or to list what 
   `python tools/vendors/make_addon_data.py`. It records honor, emblem and token
   prices from the vendors you visit.
 
-- **RareFinder** and **QuestFinder** mark exact places on the world map once you give
-  them the zone map edges from your own server's `WorldMapArea.dbc`:
-
-      python tools/rares/make_map_data.py path/to/dbc/WorldMapArea.dbc
-
-  Without that file, RareFinder pins only the places where you saw rares, and
-  QuestFinder learns each zone's map as you talk to quest givers. The quest list
-  is rebuilt with `python tools/quests/make_addon_data.py path/to/db_world`, using
-  the `data/sql/base/db_world` folder of your AzerothCore source. The rare list
-  is rebuilt with `python tools/rares/make_addon_data.py`.
+- **RareFinder** and **QuestFinder** mark exact places on the world map. The edges of the
+  zone maps are in `tools/maps/zone_edges.txt`; its first lines say where they come from
+  and how they were checked. The quest list is rebuilt with
+  `python tools/quests/make_addon_data.py path/to/db_world`, using the
+  `data/sql/base/db_world` folder of your AzerothCore source, and the rare list with
+  `python tools/rares/make_addon_data.py`.
 
 - **PortFinder** gets its places from `docs/WoW-335-Teleport-List.xlsx`; rebuild it
   with `python tools/ports/make_addon_data.py`.
@@ -175,8 +173,7 @@ testing in the game.
 
     lua5.1 tests/run.lua "$PWD"
     CLASS=DEATHKNIGHT lua5.1 tests/run.lua "$PWD"
-    lua5.1 tests/lodemap.lua "$PWD"
-    PF=0 lua5.1 tests/lodemap.lua "$PWD"
+    lua5.1 tests/nodemap.lua "$PWD"
     lua5.1 tests/dungeonpin.lua "$PWD"
     lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua "$PWD"

@@ -35,6 +35,8 @@ GROUPS = [
         ("fightmeter", "FightMeter", "Damage by spell", "Fight something, then point at a name on the small meter", "The meter and the list of spells", "fightmeter"),
         ("fightmeter_graph", "FightMeter", "Damage over time", "After a longer fight, type `/meter graph`", "The graph. Check that the bars line up with the colors below", "fightmeter_group"),
         ("mapreadout", "MapReadout", "Coordinates", "Open the map with M and put the mouse on it", "Both coordinates along the bottom of the map", "mapreadout"),
+        ("lodemap", "LodeMap", "Ore locations", "Open the map of a zone with ore. Best: stand on a vein you can see", "Your arrow on a dot, and the list on the left", "lodemap"),
+        ("bloommap", "BloomMap", "Herb locations", "The same, standing on a herb", "Your arrow on a herb icon, and the list on the right", "bloommap"),
         ("idlens", "IDLens", "NPC ID", "Point at any NPC", "The NPC ID line", "idlens_npc"),
         ("shopfinder", "ShopFinder", "Vendor stock and prices", "In a city, type `/shop` and click a vendor", "Items with prices", "shopfinder_vendor"),
         ("rarefinder", "RareFinder", "Rare spawns", "Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake", "Details and spawn points on the right", "rarefinder_list"),
@@ -50,7 +52,6 @@ GROUPS = [
     ]),
     ("Needs some preparation", [
         ("pullcheck", "PullCheck", "Ready for the boss", "Join a group and type `/pullcheck`", "Everyone with what they are missing", "pullcheck"),
-        ("lodemap", "LodeMap", "Ore locations", "Mine a few veins first, or install pfQuest. Then open the map of that zone", "Ore dots and the legend", "lodemap"),
         ("dungeonpin", "DungeonPin", "Dungeon map", "Enter a dungeon and walk through a few rooms. Type `/dpin` if the map is closed", "Your arrow, and the map or trail", "dungeonpin_server"),
     ]),
 ]

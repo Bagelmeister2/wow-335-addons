@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: BloomMap
+## Notes: Every herb location on the world map. /bloom
+## Version: 1.0.0
+## SavedVariables: BloomMapDB
+
+Style.lua
+NodeMap.lua
+Nodes.lua
+BloomMap.lua
