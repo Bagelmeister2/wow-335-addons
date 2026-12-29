@@ -645,7 +645,7 @@ DOCS["BestInSlot"] = dict(
     ("Totals", "Every stat of the whole set together, with gems, socket bonuses and enchants, and how far each cap is reached."),
     ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
     ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set."),
-    ("Where to go", "The dungeons, raids and vendors that have the pieces you miss, most pieces first."),
+    ("Where to go", "The dungeons, raids and vendors that have the pieces you miss, most pieces first. Where you already have one of the top 3 pieces, the best one is listed below as an optional upgrade."),
     ("Tier sets", "Ask for 2 or 4 pieces of a tier set, placed where they cost the least."),
     ("Trinkets", "Effects that come and go count with their average over time."),
     ("Leave out", "Right-click a piece you do not want or cannot get, and the set is built again.")],

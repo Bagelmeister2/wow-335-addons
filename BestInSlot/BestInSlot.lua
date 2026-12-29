@@ -139,6 +139,9 @@ local RUNES = { tank = { { 62158, "Rune of the Stoneskin Gargoyle" } }, damage =
 local SIZES = { { "10-player", "1" }, { "10-player and heroic", "12" }, { "10 and 25-player", "13" }, { "10 and 25, and heroic", "1234" } }
 local ENCHANTED = { 1, 3, 15, 5, 9, 10, 7, 8, 11 }
 local TIER_SLOTS = { 1, 3, 5, 7, 10 }
+local PAIRS = { [11] = 12, [13] = 14, [16] = 17 }     -- slots that can hold each other's pieces
+local TOP = 3           -- with one of this many best pieces for a slot, a better one is optional
+local ROWS = 14         -- of the list on the right
 local SLOTS = { { 1, "Head", "Head" }, { 2, "Neck", "Neck" }, { 3, "Shoulders", "Shoulder" }, { 15, "Back", "Back" }, { 5, "Chest", "Chest" }, { 9, "Wrists", "Wrist" },
     { 10, "Hands", "Hands" }, { 6, "Waist", "Waist" }, { 7, "Legs", "Legs" }, { 8, "Feet", "Feet" }, { 11, "Ring", "Finger" }, { 12, "Ring", "Finger" },
     { 13, "Trinket", "Trinket" }, { 14, "Trinket", "Trinket" }, { 16, "Main hand" }, { 17, "Off hand" }, { 18, "Ranged" } }
@@ -458,8 +461,9 @@ end
 
 -- Which slots should hold a tier set, so that it costs the least. Returns up to three ways.
 local function TierWays(lists, prices, pieces, gems)
+    local fit = UI.Solver.Fitter(prices, gems, caps)
     local function Value(item)
-        local filled = UI.Solver.Fit(item, prices, gems, caps)
+        local filled = fit(item)
         local v = filled.b
         for k = 1, #prices do v = v + prices[k] * filled.c[k] end
         return v
@@ -656,10 +660,13 @@ local function Describe(stats)
     return all and "+" .. all .. " all stats" or table.concat(parts, ", ")
 end
 
--- Where to go: "Boss (Dungeon, Heroic)" is the dungeon, everything else is itself.
+-- Where to go: "Boss (Dungeon, Heroic)" is the dungeon, everything else is itself. A profession's
+-- "(skill 300)", the "(levels 52-81)" of enemies and a bare "(Heroic)" are no places.
 local function Destination(where)
     local first = string.match(UI.places[where], "^[^;]+")
-    return string.match(first, "%(([^()]*)%)[^()]*$") or first
+    local name, inside = string.match(first, "^(.-)%s*%(([^()]*)%)[^()]*$")
+    if not inside then return first end
+    return (string.find(inside, "^skill %d") or string.find(inside, "^levels? %d") or inside == "Heroic") and name or inside
 end
 
 local function SlotName(number)
@@ -729,49 +736,28 @@ local function TotalEntries()
     return entries
 end
 
-local function SideEntries()
-    local entries = {}
-    if view == "extras" then return ExtraEntries() end
-    if view == "totals" then return TotalEntries() end
-    if view == "set" then
-        for _, entry in ipairs(SLOTS) do
-            if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
-        end
-        return entries
-    end
-    if view == "places" then
-        local found = {}
-        for _, entry in ipairs(SLOTS) do
-            local item = best.set[entry[1]]
-            if item and not Have(item.id) then
-                local name = Destination(item.where)
-                if not found[name] then
-                    found[name] = { place = name, items = {} }
-                    entries[#entries + 1] = found[name]
-                end
-                table.insert(found[name].items, item)
-            end
-        end
-        table.sort(entries, function(a, b)
-            if #a.items ~= #b.items then return #a.items > #b.items end
-            return a.place < b.place
-        end)
-        return entries
-    end
-    -- Everything for this slot, by what the whole set would be worth with it.
-    local place
+-- Everything for a slot, by what the whole set would be worth with it. It does not depend on what you
+-- have, so it is worked out once for each set.
+local function Ranked(number)
+    best.ranked = best.ranked or {}
+    if best.ranked[number] then return best.ranked[number] end
+    local entries, place = {}, nil
+    best.ranked[number] = entries
     for _, p in ipairs(best.state) do
-        if p.slot == slot then place = p end
+        if p.slot == number then place = p end
     end
     if not place then return entries end
-    local kept = place.item
-    for _, item in ipairs(best.lists[slot] or {}) do
-        local mate = place.mate and place.mate.item
+    local kept, mate = place.item, place.mate and place.mate.item
+    local fit = UI.Solver.Fitter(best.prices, best.gems, best.caps)
+    place.item = nil
+    local without = UI.Solver.Worth(best.state, best.caps)
+    for _, item in ipairs(best.lists[number] or {}) do
         if kept and item.id == kept.id then
             entries[#entries + 1] = { item = kept, worth = best.worth }
         elseif not (mate and mate.key == item.key and (mate.only or item.only)) then
-            place.item = UI.Solver.Fit(item, best.prices, best.gems, best.caps)
-            entries[#entries + 1] = { item = item, worth = (UI.Solver.Worth(best.state, best.caps)) }
+            place.item = fit(item)
+            local worth = UI.Solver.Worth(best.state, best.caps)
+            entries[#entries + 1] = { item = item, worth = worth, useless = worth <= without }
         end
     end
     place.item = kept
@@ -782,6 +768,97 @@ local function SideEntries()
         return a.item.id < b.item.id
     end)
     for i = #entries, 101, -1 do entries[i] = nil end
+    return entries
+end
+
+-- The slots where you miss the best piece but have another of the top 3. A piece fills one slot only, so
+-- one good ring makes one of two missing rings optional: the one with less to gain.
+local function OptionalSlots()
+    local optional, spare = {}, {}
+    local function Spare(id)
+        if not spare[id] then
+            local worn = 0
+            for _, entry in ipairs(SLOTS) do
+                if LinkID(GetInventoryItemLink("player", entry[1])) == id then worn = worn + 1 end
+            end
+            spare[id] = math.max(worn, GetItemCount(id, true))
+            for _, item in pairs(best.set) do
+                if item.id == id then spare[id] = spare[id] - 1 end
+            end
+        end
+        return spare[id]
+    end
+    local function Owned(number)
+        local owned, item = {}, best.set[number]
+        if item and not Have(item.id) then
+            local ranked = Ranked(number)
+            for i = 1, math.min(TOP, #ranked) do
+                if not ranked[i].useless and Spare(ranked[i].item.id) > 0 then owned[#owned + 1] = ranked[i] end
+            end
+        end
+        return owned
+    end
+    local function Together(a, b)
+        if a.key == b.key and (a.only or b.only) then return false end
+        return a.id ~= b.id or Spare(a.id) > 1
+    end
+    for _, entry in ipairs(SLOTS) do
+        local number = entry[1]
+        local other = PAIRS[number]
+        local mine = Owned(number)
+        if #mine > 0 then optional[number] = true end
+        if other then
+            local theirs, both = Owned(other), false
+            if #theirs > 0 then optional[other] = true end
+            for _, a in ipairs(mine) do
+                for _, b in ipairs(theirs) do both = both or Together(a.item, b.item) end
+            end
+            if #mine > 0 and #theirs > 0 and not both then
+                optional[mine[1].worth < theirs[1].worth and number or other] = nil
+            end
+        end
+    end
+    return optional
+end
+
+-- The places with the pieces you miss, most pieces first: those to go to, then the optional ones.
+local function PlaceEntries()
+    local optional, parts, entries = OptionalSlots(), { {}, {} }, {}
+    local found = { {}, {} }
+    for _, entry in ipairs(SLOTS) do
+        local item = best.set[entry[1]]
+        if item and not Have(item.id) then
+            local part, name = optional[entry[1]] and 2 or 1, Destination(item.where)
+            if not found[part][name] then
+                found[part][name] = { place = name, items = {} }
+                table.insert(parts[part], found[part][name])
+            end
+            table.insert(found[part][name].items, item)
+        end
+    end
+    for part, places in ipairs(parts) do
+        table.sort(places, function(a, b)
+            if #a.items ~= #b.items then return #a.items > #b.items end
+            return a.place < b.place
+        end)
+        for i, place in ipairs(places) do
+            -- Also at the top of the next page, so that it is clear there too.
+            if part == 2 and (i == 1 or #entries % ROWS == 0) then entries[#entries + 1] = { heading = i == 1 and "Optional upgrades" or "Optional upgrades, continued" } end
+            entries[#entries + 1] = place
+        end
+    end
+    return entries
+end
+
+local function SideEntries()
+    if view == "extras" then return ExtraEntries() end
+    if view == "totals" then return TotalEntries() end
+    if view == "places" then return PlaceEntries() end
+    if view == "items" then return Ranked(slot) end
+    local entries = {}
+    for _, entry in ipairs(SLOTS) do
+        if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
+    end
     return entries
 end
 
@@ -1039,6 +1116,10 @@ local function DrawRow(row, entry)
         row.name:SetText(name)
         row.text:SetText(not entry.cap and "" or entry.amount >= entry.cap and "Cap of " .. entry.cap .. " reached" or string.format("%d below the cap of %d", math.ceil(entry.cap - entry.amount), entry.cap))
         row.right:SetText(Color(not entry.cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", entry.amount)))
+    elseif entry.heading then
+        row.icon:SetTexture(nil)
+        row.name:SetText(Color("ffd100", entry.heading))
+        row.text:SetText("You already have a top " .. TOP .. " piece for these slots")
     elseif entry.place then
         local names = {}
         for i, item in ipairs(entry.items) do names[i] = item.name end
@@ -1204,7 +1285,7 @@ local function CreateWindow()
         x = x + tab[3] + 4
     end
     sideTitle = UI.Text(window, "GameFontNormal", 362, -112, 440)
-    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = 14, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
+    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = ROWS, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
         click = function(entry, mouse)
             local part = entry.gem or entry.enchant
             if part and mouse == "RightButton" and not part.rune then
@@ -1221,10 +1302,29 @@ local function CreateWindow()
         tip = function(entry)
             if entry.stat then return end
             if entry.item then return Tip(entry.item) end
+            if entry.heading then
+                GameTooltip:SetText("Optional upgrades", 1, 0.82, 0)
+                GameTooltip:AddLine("For these slots you wear, carry or have in the bank one of the first " .. TOP .. " pieces of \"This slot\", so these can wait.", 1, 1, 1, true)
+                return
+            end
             if not entry.place then return ExtraTip(entry) end
             GameTooltip:SetText(entry.place, 1, 0.82, 0, 1, true)
             for _, item in ipairs(entry.items) do GameTooltip:AddLine(ItemText(item) .. "  " .. UI.places[item.where], 1, 1, 1, true) end
         end })
+    -- The heading in "Where to go" is a row too, but not one of the places to count.
+    local drawList = sideList.Draw
+    function sideList.Draw()
+        drawList()
+        if view ~= "places" or #sideList.entries == 0 then return end
+        local before, shown, total = 0, 0, 0
+        for i, entry in ipairs(sideList.entries) do
+            if entry.place then
+                total = total + 1
+                if i <= sideList.offset then before = before + 1 elseif i <= sideList.offset + ROWS then shown = shown + 1 end
+            end
+        end
+        sideList.page:SetText(string.format("%d-%d of %d", before + 1, before + shown, total))
+    end
     local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
     note:SetPoint("BOTTOMRIGHT", -14, 14)
     note:SetText("Set bonuses and damage effects are not counted.")

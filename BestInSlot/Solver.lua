@@ -99,7 +99,11 @@ local function Fit(item, prices, best, caps, meta)
     return Filled(item, gems, caps, meta)
 end
 
-function Solver.Fit(item, prices, gems, caps) return Fit(item, prices, BestGems(gems, prices), caps, gems and gems.meta) end
+-- For many items at the same prices: a function that gives an item its best gems.
+function Solver.Fitter(prices, gems, caps)
+    local best = BestGems(gems, prices)
+    return function(item) return Fit(item, prices, best, caps, gems and gems.meta) end
+end
 
 -- Drops items that others beat in everything. For pairs of slots, two different ones must beat it.
 -- Only items with the same sockets are compared, because gems can turn the tables.
