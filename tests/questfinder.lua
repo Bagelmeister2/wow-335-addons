@@ -8,7 +8,7 @@ local function plain(t) return (t or ""):gsub("|cff%x%x%x%x%x%x",""):gsub("|r","
 CreateFrame("Frame","WorldMapTooltip"); GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert; function ShowUIPanel(f) f:Show() end
 local raceName="Human"; class="WARRIOR"; function UnitRace() return raceName,raceName end; local level=1; function UnitLevel() return level end
 function GetQuestGreenRange() return 5 end; function GetQuestDifficultyColor() return {r=1,g=1,b=0} end
-local qlog={}; function GetNumQuestLogEntries() return #qlog end; function GetQuestLogTitle(i) local q=qlog[i]; if q.header then return q.header,nil,nil,nil,1 end return "x",1,nil,nil,nil,nil,q.done,nil,q.id end; local pick=0; function GetQuestLogSelection() return pick end
+local qlog={}; function GetNumQuestLogEntries() return #qlog end; function GetQuestLogTitle(i) local q=qlog[i]; if q.header then return q.header,nil,nil,nil,1 end return "x",1,nil,nil,nil,nil,q.done,nil,q.id end; function GetNumQuestLeaderBoards() return 0 end; local pick=0; function GetQuestLogSelection() return pick end
 local finished,asks={},0; function QueryQuestsCompleted() asks=asks+1 end; function GetQuestsCompleted(t) for _,q in ipairs(finished) do t[q]=true end return t end
 local npc; function UnitGUID(u) return u=="npc" and npc and string.format("0xF130%06X000001",npc) or nil end
 local names={{"Durotar"},{"Dun Morogh","Elwynn Forest","Westfall"}}; local files={{"Durotar"},{"DunMorogh","Elwynn","Westfall"}}; local home="Elwynn"; local file,znum=home,2

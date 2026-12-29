@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -318,26 +318,28 @@ DOCS = {
   tests=pick(rare, *range(1, 35)) + pick(rare_map, *range(13)) + list(rare_pins.values())),
 "QuestFinder": dict(
   lead="Where every quest starts, what it needs and where to turn it in.",
-  shots=[("questfinder_list", "The quests of one zone, with one picked."), ("questfinder_map", "Marks on the world map. The map and its edges are placeholders.")],
+  shots=[("questfinder_list", "The quests of one zone, with one picked."), ("questfinder_areas", "Elwynn Forest with eight quests in the log. The areas are real, the map art is a placeholder.")],
   features=[
     ("8,775 quests", "Sorted by zone and level, with who starts and ends each one."),
     ("Objectives", "What to kill, use or collect, and where."),
     ("Map marks", "! where you can start a quest, ? where you can turn one in, and stars for the picked quest's objectives."),
+    ("Quest areas", "Shades where to do every quest in your log, each in its own color, for 3,916 quests. A finished objective disappears. Point at an area for the quest and your progress."),
     ("Knows your progress", "Uses your level, race, class, quest log and finished quests to show what you can do now."),
     ("Quest chains", "Shows which quest comes first and what it leads to. Click one to open it."),
     ("Search", "By quest, quest giver or ID, or Shift-click a quest link."),
     ("Filters", "All quests, can do now, or not done yet."),
-    ("Every zone", "Marks work at once in every zone except Silvermoon City and the Exodar, which it learns as you talk to quest givers there."),
+    ("Every zone", "Marks work at once in every zone, Silvermoon City and the Exodar included."),
     ("GM shortcut", "Right-click a quest giver's place to type the .go command into chat.")],
   how="The lists come from AzerothCore's database. Marks are placed with the edges of each zone map, which are included. In a zone without them, the addon works them out as you talk to quest givers.",
   commands=[("/quests", "Open or close the window"), ("/quests WORDS", "Search, for example /quests hogger"), ("/quests QUEST LINK", "Open a quest. Shift-click it to add the link"),
-    ("/quests pins", "Turn the map marks on or off"), ("/quests low", "Also mark low-level quests"), ("/quests forget", "Clear the maps it has learned"), ("/quests center", "Move the window back to the middle")],
-  limits=["In Silvermoon City and the Exodar, marks can be off by about 1% of the map.",
+    ("/quests pins", "Turn the map marks on or off"), ("/quests areas", "Turn the shaded areas on or off"), ("/quests low", "Also mark low-level quests"), ("/quests forget", "Clear the maps it has learned"), ("/quests center", "Move the window back to the middle")],
+  limits=["Areas show outdoor zones and cities, not dungeons, battlegrounds or the death knight starting zone. Quests that only send you to someone have none.",
+    "A small circle is an objective in a single place.",
     "1,098 quests have no known starting place, for example those started by an item or a script. They can still be searched.",
     "Objective places are the middle of the area, up to four for each objective.",
     "Reputation, profession and unusual conditions are not checked, so a few quests may be marked too early.",
     "Quests in a collapsed section of your quest log are not seen as active.", "Names are in English. Custom quests on your server are not included."],
-  tests=pick(quest, *range(1, 49))),
+  tests=pick(quest, *range(1, 49)) + list(t_areas.values())),
 "PortFinder": dict(
   lead="Teleport to any place, doorway or graveyard. For GMs.",
   shots=[("portfinder_list", "The places of one zone, with one picked. The gold star marks a favorite.")],

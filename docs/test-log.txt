@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 17:05:25
+Date (UTC):   2026-12-29 17:13:04
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -19,7 +19,7 @@ PASS  CraftFinder/CraftFinder.lua  sha256 fdfd3fceca097a5f
 PASS  LootLedger/LootLedger.lua    sha256 77c456431a95b178
 PASS  ShopFinder/ShopFinder.lua    sha256 c869a7f4427456dd
 PASS  RareFinder/RareFinder.lua    sha256 5fcae7359e3466cf
-PASS  QuestFinder/QuestFinder.lua  sha256 8f209e1181a3c456
+PASS  QuestFinder/QuestFinder.lua  sha256 e5c2091f2c3f430b
 PASS  PortFinder/PortFinder.lua    sha256 a29a89888e48cd59
 PASS  EventBoard/EventBoard.lua    sha256 082693b7bea4b20a
 PASS  GearGuide/GearGuide.lua      sha256 c97912d800a399d6
@@ -32,9 +32,9 @@ PASS  PullCheck/PullCheck.lua      sha256 e43480823fca1408
 PASS  RepPlanner/RepPlanner.lua    sha256 02b157c3fcfd18e4
 PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
 PASS  FightMeter/FightMeter.lua    sha256 84bfe530a5d24514
-PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
+PASS  MapLayers/MapLayers.lua      sha256 c9e7240c560244ea
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 136 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 131 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -68,13 +68,13 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 63 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 68 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 80 ms
+== PASS: LodeMap and BloomMap - 26 checks, 56 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -124,7 +124,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 25 ms
+== PASS: ItemCode - 10 checks, 13 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -138,7 +138,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 35 ms
+== PASS: IDLens - 16 checks, 30 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -158,7 +158,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 24 ms
+== PASS: SpellCode - 18 checks, 54 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -180,7 +180,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 63 ms
+== PASS: ObjectCode - 19 checks, 79 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -203,7 +203,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 49 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 102 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -234,13 +234,13 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 20 ms
+== PASS: DungeonPin without Atlas - 2 checks, 53 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 81 ms
+== PASS: DungeonPin with server positions - 25 checks, 69 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -269,7 +269,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 96 ms
+== PASS: StaffPanel - 34 checks, 54 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -307,7 +307,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 3428 ms
+== PASS: CraftFinder - 37 checks, 2997 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -348,7 +348,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 70 ms
+== PASS: ReadyWatch on action bars - 26 checks, 104 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -378,13 +378,13 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 64 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 19 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 636 ms
+== PASS: LootLedger - 39 checks, 639 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -427,7 +427,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 1147 ms
+== PASS: ShopFinder - 46 checks, 1073 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -477,7 +477,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 352 ms
+== PASS: RareFinder - 34 checks, 285 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -515,7 +515,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 533 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 502 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -532,7 +532,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 284 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 194 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -556,7 +556,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 1091 ms
+== PASS: QuestFinder - 48 checks, 1121 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -608,7 +608,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 288 ms
+== PASS: PortFinder - 49 checks, 120 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -661,7 +661,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 623 ms
+== PASS: EventBoard - 43 checks, 760 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -708,7 +708,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 69 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 130 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -744,7 +744,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 1078 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 998 ms
    $ lua5.1 tests/style.lua
    ok 1 all 22 share one style file
    ok 2 eight pages under Interface, AddOns
@@ -757,7 +757,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 9 RareFinder: stone border, title plate, close button, panels, search box, 8 red buttons
    ok 10 RareFinder options page: 4 settings, open button
    ok 11 QuestFinder: stone border, title plate, close button, panels, search box, 7 red buttons
-   ok 12 QuestFinder options page: 2 settings, open button
+   ok 12 QuestFinder options page: 3 settings, open button
    ok 13 PortFinder: stone border, title plate, close button, panels, search box, 17 red buttons
    ok 14 PortFinder options page: 1 setting, open button
    ok 15 EventBoard: stone border, title plate, close button, panels, search box, 3 red buttons
@@ -766,7 +766,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 68 ms
+== PASS: TempoBars channel ticks - 19 checks, 76 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -789,7 +789,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 28 ms
+== PASS: ReadyWatch look and options page - 14 checks, 77 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -807,7 +807,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 24 checks, 2963 ms
+== PASS: GearGuide - 24 checks, 2127 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -835,7 +835,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 24 looks ahead
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 352 ms
+== PASS: ItemGiver - 27 checks, 571 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -866,7 +866,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 61 ms
+== PASS: PlayerCard - 20 checks, 60 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -890,7 +890,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 190 ms
+== PASS: EventHost - 23 checks, 172 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -917,7 +917,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 44 ms
+== PASS: AltTracker - 16 checks, 89 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -937,7 +937,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 55 ms
+== PASS: KickWatch - 24 checks, 53 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -965,7 +965,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 20 checks, 49 ms
+== PASS: PullCheck - 20 checks, 62 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -989,7 +989,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 20 not for ordinary enemies
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 189 ms
+== PASS: RepPlanner - 18 checks, 170 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1011,7 +1011,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 313 ms
+== PASS: DungeonGuide - 18 checks, 170 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1033,7 +1033,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 18 all 74 places are complete
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 1469 ms
+== PASS: FightMeter - 57 checks, 1347 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1094,7 +1094,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 172 ms
+== PASS: FightMeter, more measurements - 35 checks, 128 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1133,7 +1133,7 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 35 checks, 362 ms
+== PASS: MapLayers with the other map addons - 37 checks, 228 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1163,13 +1163,39 @@ PASS  MapLayers/MapLayers.lua      sha256 d75ccf78c4fdcdfe
    ok 26 no second button
    ok 27 ore off, with its list
    ok 28 and on
-   ok 29 quests
-   ok 30 Clear the map turns off everything, in every addon
-   ok 31 and brings back exactly what was on
-   ok 32 ready for the next time
-   ok 33 gone on the continent map
-   ok 34 5061 places are complete, with the doors of 73 dungeons and raids
-   ok 35 options page
+   ok 29 no row for areas with an older QuestFinder
+   ok 30 quest areas have their own switch
+   ok 31 quests
+   ok 32 Clear the map turns off everything, in every addon
+   ok 33 and brings back exactly what was on
+   ok 34 ready for the next time
+   ok 35 gone on the continent map
+   ok 36 5061 places are complete, with the doors of 73 dungeons and raids
+   ok 37 options page
    ALL PASS
 
-RESULT: PASS (983 checks passed, 0 failed, 29 of 29 files parse)
+== PASS: QuestFinder, shaded quest areas - 20 checks, 1786 ms
+   $ lua5.1 tests/questfinder_areas.lua
+   ok 1 nothing without quests
+   ok 2 an area is filled: the bars cover 100.1% of its true size
+   ok 3 exactly where it belongs
+   ok 4 pointing at it names the quest and its progress
+   ok 5 and lights it up
+   ok 6 nothing outside
+   ok 7 a quest giver's label comes first
+   ok 8 progress is kept up to date without painting again
+   ok 9 a finished objective is cleared
+   ok 10 with two, only the finished one goes
+   ok 11 nothing left when it is ready to turn in
+   ok 12 each quest has its own color
+   ok 13 /quests areas turns them off
+   ok 14 and on, even without the other marks
+   ok 15 not on a continent
+   ok 16 not on other zones
+   ok 17 empty log
+   ok 18 a quest picked in the window is shaded too
+   ok 19 3916 quests with 7977 areas are complete
+   ok 20 full logs of 25 quests on all 72 maps draw, with at most 1876 pieces
+   ALL PASS
+
+RESULT: PASS (1005 checks passed, 0 failed, 29 of 29 files parse)

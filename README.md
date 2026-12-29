@@ -20,7 +20,7 @@ Twenty-nine independent addons for the 3.3.5a client (build 12340, interface 303
 | LootLedger | What every boss drops, with chances | `/bossloot` |
 | ShopFinder | What every vendor sells, where and for how much | `/shop` |
 | RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
-| QuestFinder | Where every quest starts, what it needs and where it ends | `/quests` |
+| QuestFinder | Where every quest starts, what it needs and where it ends, with the areas for your quests shaded on the map | `/quests` |
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
 | GearGuide | Better gear for every slot, and where to get it | `/gear` |

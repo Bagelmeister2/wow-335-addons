@@ -18,9 +18,12 @@ local LAYERS = {
     { "chest", "Chests", ICONS .. "INV_Box_01", false },
 }
 -- The other map addons: name in the menu, its saved settings, the setting, its slash command, and what switches it.
+-- A name at the end means an older version of that addon can lack it.
 local OTHERS = {
     { "Ore", "LodeMapDB", "shown", "LODEMAP", "toggle" }, { "Herbs", "BloomMapDB", "shown", "BLOOMMAP", "toggle" },
     { "Rares", "RareFinderDB", "pins", "RAREFINDER", "pins" }, { "Quests", "QuestFinderDB", "pins", "QUESTFINDER", "pins" },
+    { "Quest areas", "QuestFinderDB", "areas", "QUESTFINDER", "areas", "QUESTAREAS" },
+   
     { "Teleports (GM)", "PortFinderDB", "pins", "PORTFINDER", "pins" }, { "Coordinates", "MapReadoutDB", "worldmap", "MAPREADOUT", "worldmap" },
 }
 local CLASS_NAMES = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest", DEATHKNIGHT = "Death Knight",
@@ -101,7 +104,10 @@ end
 -- The menu
 ---------------------------------------------------------------------------
 
-local function Installed(other) return rawget(_G, other[2]) and SlashCmdList[other[4]] end
+local function Installed(other)
+    local settings = rawget(_G, other[2])
+    return settings and SlashCmdList[other[4]] and (not other[6] or settings[other[3]] ~= nil)
+end
 local function IsOn(other) return _G[other[2]][other[3]] and true or false end
 local function Switch(other) SlashCmdList[other[4]](other[5]) end
 
@@ -114,7 +120,7 @@ local function ClearMap()
     end
     for _, other in ipairs(OTHERS) do
         if Installed(other) and IsOn(other) then
-            saved.others[other[4]] = true
+            saved.others[other[6] or other[4]] = true
             Switch(other)
         end
     end
@@ -124,7 +130,7 @@ end
 local function BringBack()
     for key, on in pairs(db.cleared.layers) do db.on[key] = on end
     for _, other in ipairs(OTHERS) do
-        if Installed(other) and db.cleared.others[other[4]] and not IsOn(other) then Switch(other) end
+        if Installed(other) and db.cleared.others[other[6] or other[4]] and not IsOn(other) then Switch(other) end
     end
     db.cleared = nil
 end

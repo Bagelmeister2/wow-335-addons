@@ -1,11 +1,12 @@
 ## Interface: 30300
 ## Title: QuestFinder
 ## Notes: Where every quest starts, what it needs and where to turn it in. /quests
-## Version: 1.2.1
+## Version: 1.3.0
 ## OptionalDeps: RareFinder
 ## SavedVariables: QuestFinderDB
 
 Quests.lua
 Maps.lua
+Areas.lua
 Style.lua
 QuestFinder.lua

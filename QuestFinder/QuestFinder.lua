@@ -21,6 +21,12 @@ local ALLIANCE, HORDE = 1101, 690
 local ASPECT = 1.5
 local MIN_SPREAD, MAX_ERROR, MAX_SAMPLES = 0.12, 25, 20
 
+-- Quest areas on the map: one color for each quest.
+local AREA_COLORS = { { 0.25, 0.65, 1 }, { 1, 0.55, 0.1 }, { 0.75, 0.4, 1 }, { 0.2, 0.9, 0.75 }, { 1, 0.35, 0.55 }, { 1, 0.9, 0.2 }, { 0.5, 0.95, 0.3 }, { 0.95, 0.75, 0.6 } }
+local FAINT, STRONG = 0.28, 0.5         -- how solid an area is, and when you point at it
+local PLACE_RADIUS = 8                  -- circle for an objective that is one place
+local MAX_STRIPS = 500
+
 local db
 local givers, byZone, byNPC, groups, after      -- filled the first time they are needed
 local quests = {}
@@ -33,6 +39,9 @@ local zoneOffset, offset, lineOffset, filter = 0, 0, 0, 1
 local lastZone
 local refreshAt, queryAt
 local pins, pinLayer = {}, nil
+local areaLayer, areaTip, DrawAreas
+local progress = {}                             -- progress[quest] = its objectives: { text, kind, finished }
+local shapes, strips, drawnAreas = {}, {}, nil  -- what is shaded, the textures for it, and what it was drawn for
 local onMap = {}                                -- map file -> the quest givers on it
 local race, class = 0, 0
 local core = CreateFrame("Frame")
@@ -152,10 +161,17 @@ end
 
 local function ReadLog()
     local old, lost = log, false
-    log = {}
+    log, progress = {}, {}
     for i = 1, GetNumQuestLogEntries() do
         local _, _, _, _, header, _, complete, _, id = GetQuestLogTitle(i)
-        if not header and id then log[id] = complete == 1 and "ready" or "active" end
+        if not header and id then
+            log[id] = complete == 1 and "ready" or "active"
+            progress[id] = {}
+            for j = 1, GetNumQuestLeaderBoards(i) do
+                local text, kind, finished = GetQuestLogLeaderBoard(j, i)
+                progress[id][j] = { text = text, kind = kind == "object" and "monster" or kind, finished = finished }
+            end
+        end
     end
     for id in pairs(old) do lost = lost or not log[id] end
     if lost then queryAt = GetTime() + 2 end    -- turned in or abandoned: ask the server which
@@ -338,6 +354,198 @@ local function DrawPins()
         end
     end
     for i = count + 1, #pins do pins[i]:Hide() end
+    DrawAreas()
+end
+
+---------------------------------------------------------------------------
+-- Quest areas
+---------------------------------------------------------------------------
+
+-- The line of your quest log that an area belongs to. "m2" is the second thing to kill
+-- or use, "i1" the first item to collect and "e" an event. Others belong to no line.
+local function Objective(id, code)
+    local kind, number = string.match(code, "^(%a)(%d*)$")
+    kind, number = kind == "m" and "monster" or kind == "i" and "item" or kind == "e" and "event", tonumber(number) or 1
+    for _, line in ipairs(progress[id] or {}) do
+        if line.kind == kind then
+            number = number - 1
+            if number == 0 then return line end
+        end
+    end
+end
+
+-- Adds a quest's unfinished areas on this map to the list.
+local function AddAreas(list, id, file)
+    if not UI.areas[id] or log[id] == "ready" then return end
+    local seen = {}
+    for name, code, corners in string.gmatch(UI.areas[id], "(%w+);(%w+);([%d:,]+)") do
+        local line = name == file and Objective(id, code)
+        if name == file and not (line and line.finished) then
+            local shape = seen[corners]
+            if not shape then       -- two objectives in the same place are one area
+                shape = { id = id, lines = {} }
+                for x, y in string.gmatch(corners, "(%d+):(%d+)") do shape[#shape + 1] = { tonumber(x) / 1000, tonumber(y) / 1000 } end
+                seen[corners] = shape
+                list[#list + 1] = shape
+            end
+            if line then shape.lines[#shape.lines + 1] = line end
+        end
+    end
+end
+
+-- Left and right end of a shape at a height.
+local function Across(shape, y)
+    local low, high
+    for i = 1, #shape do
+        local a, b = shape[i], shape[i % #shape + 1]
+        if a[2] ~= b[2] and y >= math.min(a[2], b[2]) and y <= math.max(a[2], b[2]) then
+            local x = a[1] + (b[1] - a[1]) * (y - a[2]) / (b[2] - a[2])
+            low, high = math.min(low or x, x), math.max(high or x, x)
+        end
+    end
+    return low, high
+end
+
+local function Paint()
+    local width, height = WorldMapDetailFrame:GetWidth(), WorldMapDetailFrame:GetHeight()
+    local total, used = 0, 0
+    for _, shape in ipairs(shapes) do
+        if #shape == 1 then         -- one place: a circle around it
+            local x, y = shape[1][1] * width, shape[1][2] * height
+            for i = 1, 16 do shape[i] = { x + PLACE_RADIUS * math.cos(i * math.pi / 8), y + PLACE_RADIUS * math.sin(i * math.pi / 8) } end
+        else
+            for _, corner in ipairs(shape) do corner[1], corner[2] = corner[1] * width, corner[2] * height end
+        end
+        shape.top, shape.bottom = height * 2, -height
+        for _, corner in ipairs(shape) do shape.top, shape.bottom = math.min(shape.top, corner[2]), math.max(shape.bottom, corner[2]) end
+        total = total + shape.bottom - shape.top
+    end
+    local function Bar(shape, left, top, wide, high, edge)
+        used = used + 1
+        local bar = strips[used]
+        if not bar then
+            bar = areaLayer:CreateTexture(nil, "ARTWORK")
+            strips[used] = bar
+        end
+        local color = shape.color
+        bar.id, bar.edge = shape.id, edge
+        bar:SetTexture(color[1], color[2], color[3], 1)
+        bar:SetAlpha(edge and 0.9 or FAINT)
+        bar:SetWidth(math.max(wide, 0.5))
+        bar:SetHeight(high)
+        bar:ClearAllPoints()
+        bar:SetPoint("TOPLEFT", areaLayer, "TOPLEFT", left, -top)
+        bar:Show()
+    end
+    -- This client cannot fill a shape, so it is made of thin bars, with a short piece of outline at each end.
+    local step = math.max(2, total / MAX_STRIPS)
+    for _, shape in ipairs(shapes) do
+        local count = math.max(1, math.ceil((shape.bottom - shape.top) / step))
+        local high = (shape.bottom - shape.top) / count
+        local left, right = Across(shape, shape.top)
+        Bar(shape, left, shape.top - 0.75, right - left, 1.5, true)
+        for i = 1, count do
+            local top = shape.top + (i - 1) * high
+            local middleLeft, middleRight = Across(shape, top + high / 2)
+            local nextLeft, nextRight = Across(shape, math.min(top + high, shape.bottom))
+            Bar(shape, middleLeft, top, middleRight - middleLeft, high)
+            Bar(shape, math.min(left, nextLeft) - 0.75, top, math.abs(left - nextLeft) + 1.5, high, true)
+            Bar(shape, math.min(right, nextRight) - 0.75, top, math.abs(right - nextRight) + 1.5, high, true)
+            left, right = nextLeft, nextRight
+        end
+        Bar(shape, left, shape.bottom - 0.75, right - left, 1.5, true)
+    end
+    for i = used + 1, #strips do strips[i]:Hide() end
+end
+
+function DrawAreas()
+    local file = db.areas and GetCurrentMapZone() > 0 and GetCurrentMapDungeonLevel() == 0 and GetMapInfo()
+    local list, ids = {}, {}
+    if file then
+        for id in pairs(log) do ids[#ids + 1] = id end
+        if selected and not log[selected.id] then ids[#ids + 1] = selected.id end
+        table.sort(ids)
+        for _, id in ipairs(ids) do AddAreas(list, id, file) end
+    end
+    -- The map tells about changes many times a second, so paint only if something is different.
+    local key, colors = tostring(file), {}
+    local number = 0
+    for _, shape in ipairs(list) do
+        if not colors[shape.id] then
+            colors[shape.id] = AREA_COLORS[number % #AREA_COLORS + 1]
+            number = number + 1
+        end
+        shape.color = colors[shape.id]
+        key = key .. ";" .. shape.id .. ":" .. shape[1][1] .. ":" .. shape[1][2] .. ":" .. #shape
+    end
+    if key == drawnAreas then
+        for i, shape in ipairs(shapes) do shape.lines = list[i].lines end      -- the numbers can have changed
+        return
+    end
+    drawnAreas, shapes = key, list
+    areaLayer.hovered = nil
+    Paint()
+end
+
+local function PointAtArea()
+    local left, top = WorldMapDetailFrame:GetLeft(), WorldMapDetailFrame:GetTop()
+    local found, first = {}, nil
+    if left and #shapes > 0 and not WorldMapTooltip:IsShown() then
+        local scale, cx, cy = WorldMapDetailFrame:GetEffectiveScale(), GetCursorPosition()
+        local x, y = cx / scale - left, top - cy / scale
+        for _, shape in ipairs(shapes) do
+            local low, high = Across(shape, y)
+            if low and x >= low and x <= high then
+                found[shape.id] = found[shape.id] or {}
+                first = first or shape.id
+                for _, line in ipairs(shape.lines) do found[shape.id][line] = true end
+            end
+        end
+        if first then
+            local rows = {}
+            for _, shape in ipairs(shapes) do
+                local lines = found[shape.id]
+                if lines and not lines.named then
+                    lines.named = true
+                    local c = shape.color
+                    rows[#rows + 1] = Color(string.format("%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255), Quest(shape.id) and Title(Quest(shape.id)) or "Quest " .. shape.id)
+                    if not log[shape.id] then rows[#rows + 1] = Color(GRAY, "  not in your quest log") end
+                    for _, line in ipairs(progress[shape.id] or {}) do
+                        if lines[line] and line.text then rows[#rows + 1] = "  " .. line.text end
+                    end
+                end
+            end
+            local wide = 0
+            for i = 1, math.max(#rows, #areaTip.lines) do
+                if not areaTip.lines[i] then
+                    areaTip.lines[i] = UI.Label(areaTip)
+                    areaTip.lines[i]:SetPoint("TOPLEFT", 8, -7 - (i - 1) * 13)
+                end
+                areaTip.lines[i]:SetText(rows[i] or "")
+                if rows[i] then wide = math.max(wide, areaTip.lines[i]:GetStringWidth()) end
+            end
+            areaTip:SetWidth(wide + 16)
+            areaTip:SetHeight(14 + #rows * 13)
+            -- MapLayers puts its names on one side of the mouse, so these go on the other.
+            local across, down = x / WorldMapDetailFrame:GetWidth(), y / WorldMapDetailFrame:GetHeight()
+            local onRight = across > 0.6 or across < 0.25
+            local below = down < 0.6
+            if across < 0.25 then below = not below end
+            areaTip:ClearAllPoints()
+            areaTip:SetPoint((below and "TOP" or "BOTTOM") .. (onRight and "LEFT" or "RIGHT"), areaLayer, "TOPLEFT", x + (onRight and 14 or -10), -y + (below and -8 or 8))
+        end
+    end
+    SetShown(areaTip, first)
+    local key = ""
+    for _, shape in ipairs(shapes) do
+        if found[shape.id] then key = key .. shape.id .. "," end
+    end
+    if key ~= areaLayer.hovered then
+        areaLayer.hovered = key
+        for _, bar in ipairs(strips) do
+            if bar:IsShown() and not bar.edge then bar:SetAlpha(found[bar.id] and STRONG or FAINT) end
+        end
+    end
 end
 
 local function ShowOnMap(spot)
@@ -711,6 +919,24 @@ local function CreatePinLayer()
     pinLayer = CreateFrame("Frame", "QuestFinderPins", WorldMapDetailFrame)
     pinLayer:SetAllPoints(WorldMapDetailFrame)
     pinLayer:SetFrameLevel(WorldMapPOIFrame:GetFrameLevel() + 1)
+    -- Areas lie on the map art, under everybody's marks.
+    areaLayer = CreateFrame("Frame", "QuestFinderAreaLayer", WorldMapDetailFrame)
+    areaLayer:SetAllPoints(WorldMapDetailFrame)
+    areaLayer:SetFrameLevel(WorldMapDetailFrame:GetFrameLevel() + 1)
+    areaTip = CreateFrame("Frame", nil, areaLayer)
+    areaTip.lines = {}
+    areaTip:SetFrameLevel(pinLayer:GetFrameLevel() + 20)
+    areaTip:SetBackdrop(UI.INSET)
+    areaTip:SetBackdropColor(0.03, 0.03, 0.03, 0.88)
+    areaTip:SetBackdropBorderColor(0.6, 0.55, 0.48)
+    areaTip:Hide()
+    local since = 0
+    areaLayer:SetScript("OnUpdate", function(_, elapsed)
+        since = since + elapsed
+        if since < 0.05 then return end
+        since = 0
+        PointAtArea()
+    end)
     WorldMapFrame:HookScript("OnShow", DrawPins)
 end
 
@@ -728,6 +954,7 @@ core:SetScript("OnEvent", function(_, event, name)
         if type(QuestFinderDB) ~= "table" then QuestFinderDB = {} end
         db = QuestFinderDB
         if db.pins == nil then db.pins = true end
+        if db.areas == nil then db.areas = true end
         db.samples, db.maps = db.samples or {}, db.maps or {}
         db.x, db.y = db.x or 0, db.y or 0
     elseif event == "PLAYER_LOGIN" then
@@ -735,7 +962,7 @@ core:SetScript("OnEvent", function(_, event, name)
         local _, className = UnitClass("player")
         race, class = RACES[raceName] or 1, CLASSES[className] or 1
         CreateWindow()
-        UI.Options(ADDON, "Where every quest starts, what it needs and where it ends.", "/quests", db, { { "Show quest marks on the world map", "pins", "pins" }, { "Also mark low-level quests", "low", "low" } })
+        UI.Options(ADDON, "Where every quest starts, what it needs and where it ends.", "/quests", db, { { "Show quest marks on the world map", "pins", "pins" }, { "Also mark low-level quests", "low", "low" }, { "Shade where to do the quests in your log", "areas", "areas" } })
         CreatePinLayer()
         ReadLog()
         queryAt = GetTime() + 3
@@ -772,9 +999,9 @@ SlashCmdList["QUESTFINDER"] = function(msg)
     msg = Trim(msg)
     local command = string.lower(msg)
     local id = tonumber(string.match(msg, "quest:(%d+)"))
-    if command == "pins" or command == "low" then
+    if command == "pins" or command == "low" or command == "areas" then
         db[command] = not db[command]
-        Print((command == "pins" and "map marks " or "marks for low-level quests ") .. (db[command] and "on." or "off."))
+        Print((command == "pins" and "map marks " or command == "areas" and "quest areas " or "marks for low-level quests ") .. (db[command] and "on." or "off."))
         if WorldMapFrame:IsShown() then DrawPins() end
     elseif command == "forget" then
         wipe(db.samples)

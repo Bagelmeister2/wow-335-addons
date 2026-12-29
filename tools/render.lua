@@ -85,7 +85,7 @@ function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiv
 local function load_(a)
   local shared = {}
   for l in io.lines(root .. "/" .. a .. "/" .. a .. ".toc") do
-    if l == "Style.lua" or l == "NodeMap.lua" or l == "Window.lua" or l == "Ticks.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
+    if l == "Style.lua" or l == "NodeMap.lua" or l == "Window.lua" or l == "Ticks.lua" or l == "Areas.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
   end
   fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2)
   return shared
@@ -557,6 +557,7 @@ local function questfinder()
   function GetQuestGreenRange() return 6 end
   function GetQuestDifficultyColor(l) if l >= 11 then return {r=1,g=.5,b=.25} elseif l >= 6 then return {r=1,g=1,b=0} elseif l >= 3 then return {r=.25,g=.75,b=.25} end return {r=.5,g=.5,b=.5} end
   function GetNumQuestLogEntries() return 2 end
+  function GetNumQuestLeaderBoards() return 0 end
   function GetQuestLogTitle(i) return "x", 1, nil, nil, nil, nil, i == 2 and 1 or nil, nil, ({ 11, 40 })[i] end
   function QueryQuestsCompleted() end
   function GetQuestsCompleted(t) for _, q in ipairs{783,7,15,21,54,62,5261,33,18,6,60,47,61,106} do t[q] = true end return t end
@@ -572,6 +573,20 @@ function S.questfinder_map()
   -- Real quest givers of one region, drawn on a placeholder map with sample edges.
   file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
   questfinder(); SlashCmdList.QUESTFINDER("|Hquest:11:1|h"); QuestFinderWindow:Hide(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
+end
+function S.questfinder_areas()
+  -- Real areas and quest givers of Elwynn Forest, on placeholder map art.
+  file, zone = "Elwynn", 1; function GetCurrentMapZone() return 1 end; function GetCurrentMapDungeonLevel() return 0 end
+  scene = "questfinder_map"; questfinder()
+  local log = { { 11 }, { 40, 1 }, { 60, nil, { "Gold Dust: 4/10", "item" } }, { 83, nil, { "Red Linen Bandana: 2/6", "item" } }, { 88 }, { 176 }, { 46 }, { 52 } }
+  function GetNumQuestLogEntries() return #log end
+  function GetQuestLogTitle(i) return "x", 1, nil, nil, nil, nil, log[i][2], nil, log[i][1] end
+  function GetNumQuestLeaderBoards(i) return log[i][3] and 1 or 0 end
+  function GetQuestLogLeaderBoard(_, i) return unpack(log[i][3]) end
+  assert(loadfile(root .. "/QuestFinder/Maps.lua"))(); back = "map"; WorldMapFrame:Show(); WorldMapTooltip:Hide()
+  fire("QUEST_LOG_UPDATE"); fire("WORLD_MAP_UPDATE"); tick(.5)
+  function GetCursorPosition() return 139 + 1002 * .39, 694 - 668 * .83 end
+  tick(.2)
 end
 function S.portfinder_list()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","SetFocus","ClearFocus","RegisterForClicks","SetMaxLetters"} do M[m] = function() end end

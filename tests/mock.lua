@@ -69,7 +69,7 @@ local n=0; function ok(c,m) n=n+1; if not c then error("FAIL: "..m,2) end print(
 CreateFrame("Frame","InterfaceOptionsFrame")
 
 -- Loads an addon that uses the shared window style, the way the game does: one table for all its files.
-function load_styled(name) local shared={}; for _,f in ipairs{"Style","Ticks",name} do local c=loadfile(root_.."/"..name.."/"..f..".lua"); assert(c or f~=name,name); if c then c(name,shared) end end end
+function load_styled(name) local shared={}; for _,f in ipairs{"Style","Ticks","Areas",name} do local c=loadfile(root_.."/"..name.."/"..f..".lua"); assert(c or f~=name,name); if c then c(name,shared) end end end
 function page_button(way) for _,f in ipairs(frames) do if f.way==way and vis(f) then return f end end end
 function GetNumGlyphSockets() return 6 end; glyphs={}; function GetGlyphSocketInfo(i) return 1,1,glyphs[i] end
 function UnitIsPlayer() return false end
