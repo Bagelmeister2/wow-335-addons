@@ -88,7 +88,7 @@ end
 function S.mapreadout() file = "Sample"; load_("MapReadout"); WorldMapFrame:Show(); function GetCursorPosition() return 760, 420 end; tick(.3); back = "map" end
 function IsAddOnLoaded() return false end
 STANDARD_TEXT_FONT = "standard"
-function M:SetFont(path, size) self.font = { size, "#fff" }; self.fantasy = path:find("SKURRI") or path:find("MORPHEUS"); return 1 end
+function M:SetFont(path, size) self.font = { size, "#fff" }; self.outlined = true; return 1 end
 function S.readywatch()
   local left = { [2] = 7, [3] = 42, [5] = 2.4, [6] = 95, [8] = 18, [11] = 240 }
   local cooldown, bar = {}, CreateFrame("Frame", nil, UIParent)
@@ -425,7 +425,7 @@ for _, o in ipairs(list) do
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
-    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", (o.pts.LEFT and o.pts.RIGHT or o.w > 0) and not o.top and "overflow:hidden;" or "", o.fantasy and "font-family:'DejaVu Serif',serif;font-weight:bold;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
+    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", (o.pts.LEFT and o.pts.RIGHT or o.w > 0) and not o.top and "overflow:hidden;" or "", o.outlined and "font-family:'Liberation Sans Narrow','Arial Narrow','Liberation Sans',Arial,sans-serif;font-weight:bold;letter-spacing:0;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then

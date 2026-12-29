@@ -47,10 +47,10 @@ DOCS = {
   tests=pick(main, *range(24, 31))),
 "ReadyWatch": dict(
   lead="Countdown numbers on your action bar buttons.",
-  shots=[("readywatch", "Numbers on the action bar. Icons and the font are placeholders; the game uses its own Skurri font.")],
+  shots=[("readywatch", "Numbers on the action bar. Icons are placeholders, and the font is a stand-in for the game's Arial.")],
   features=[
     ("Numbers on your buttons", "Every ability on cooldown shows its time left, right on its action button."),
-    ("Bold fantasy font", "Uses Skurri, the game's bold combat font, with a thick outline. Morpheus and Friz are one command away."),
+    ("Arial numbers", "Uses the game's own Arial with a thick black outline. Skurri, Morpheus and Friz are one command away."),
     ("Colors", "White above a minute, gold under a minute, red under 5 seconds with tenths under 3."),
     ("Fits the button", "Text size follows the button size, and longer times use smaller text."),
     ("All your bars", "The default bars, pet bar, stance bar and totem bar, plus Bartender4 and Dominos."),
@@ -58,11 +58,11 @@ DOCS = {
     ("No clutter", "The global cooldown and death knight rune recharges get no number."),
     ("Icon row (optional)", "The separate icons and pins from version 1 are still there, turned off.")],
   how="When the game starts the dark sweep on an action button, the addon adds a number to that button. Settings from version 1 switch to numbers only the first time you log in.",
-  commands=[("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
+  commands=[("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Arial, Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
     ("/rwatch sound", "Turn the ready sound on or off"), ("/rwatch alert", "Turn the ready pop-up on or off (default off)"), ("/rwatch min 2-3600", "Shortest cooldown that plays the sound, seconds (default 8)"),
     ("/rwatch icons", "Show or hide the separate icon row"), ("/rwatch pin, unpin, list", "Pins for the icon row"), ("/rwatch unlock, lock", "Move the icon row"), ("/rwatch size 16-96, row 1-24", "Icon size and icons per row")],
   limits=["If OmniCC is installed, ReadyWatch adds no numbers, so you do not see two.", "Bars from addons other than Bartender4 and Dominos may not be recognized.",
-    "Clients without the Skurri font file use the standard game font."],
+    "Clients without the Arial font file use the standard game font."],
   tests=pick(watch, *range(1, 27)) + pick(watch_dk, 1, 2)),
 "LodeMap": dict(
   lead="Ore locations on the world map, color-coded by ore.",

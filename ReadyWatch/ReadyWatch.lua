@@ -7,8 +7,8 @@ local GCD_MAX = 1.5
 local SPACING = 4
 local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cloak
 
--- Fonts that come with the game. Skurri is the bold one used for combat damage.
-local FONTS = { { "Skurri", "Fonts\\SKURRI.TTF" }, { "Morpheus", "Fonts\\MORPHEUS.TTF" }, { "Friz", "Fonts\\FRIZQT__.TTF" } }
+-- Fonts that come with the game. Its Arial is the narrow one.
+local FONTS = { { "Arial", "Fonts\\ARIALN.TTF" }, { "Skurri", "Fonts\\SKURRI.TTF" }, { "Morpheus", "Fonts\\MORPHEUS.TTF" }, { "Friz", "Fonts\\FRIZQT__.TTF" } }
 -- Action buttons of the default bars, Bartender4 and Dominos.
 local BUTTONS = {
     "^ActionButton%d+$", "^BonusActionButton%d+$", "^MultiBar%a+Button%d+$", "^PetActionButton%d+$",
@@ -16,7 +16,7 @@ local BUTTONS = {
 }
 
 local DEFAULTS = {
-    numbers = true, font = 1, textScale = 100, icons = false,
+    numbers = true, typeface = 1, textScale = 100, icons = false,
     size = 36, perRow = 8, minCooldown = 8,
     auto = true, alert = false, sound = true,
     x = 0, y = -240, alertX = 0, alertY = 120,
@@ -93,7 +93,7 @@ local function OnSetCooldown(cooldown, start, duration)
 end
 
 local function SetNumberFont(number, size)
-    local path = FONTS[db.font][2]
+    local path = FONTS[db.typeface][2]
     if number.size == size and number.path == path then return end
     number.size, number.path = size, path
     -- A client without that font file gets the standard one.
@@ -111,7 +111,7 @@ local function UpdateNumbers(now)
                 number:Hide()
             elseif db.numbers then
                 local text = FormatTime(left)
-                local share = #text <= 2 and 0.62 or #text == 3 and 0.5 or 0.38
+                local share = #text <= 2 and 0.66 or #text == 3 and 0.55 or 0.44
                 SetNumberFont(number, math.max(8, math.floor(number.button:GetWidth() * share * db.textScale / 100 + 0.5)))
                 number.text:SetText(text)
                 if left < 5 then number.text:SetTextColor(1, 0.2, 0.15)
@@ -505,6 +505,7 @@ core:SetScript("OnEvent", function(_, event, arg1)
         db = ReadyWatchDB
         -- Version 1 showed icons and a pop-up. Version 2 puts numbers on the bars instead.
         if db.numbers == nil then db.alert = nil end
+        db.font = nil   -- the 2.0 setting; 2.1 starts everyone on Arial
         for k, v in pairs(DEFAULTS) do
             if db[k] == nil then db[k] = v end
         end
@@ -549,8 +550,8 @@ SlashCmdList["READYWATCH"] = function(msg)
         if #db.pins == 0 then Print("nothing is pinned.") end
         for i, pin in ipairs(db.pins) do Print(i .. ". " .. pin.name) end
     elseif cmd == "font" then
-        db.font = db.font % #FONTS + 1
-        Print("font = " .. FONTS[db.font][1])
+        db.typeface = db.typeface % #FONTS + 1
+        Print("font = " .. FONTS[db.typeface][1])
     elseif cmd == "numbers" or cmd == "icons" or cmd == "auto" or cmd == "alert" or cmd == "sound" then
         db[cmd] = not db[cmd]
         scanAt = GetTime()

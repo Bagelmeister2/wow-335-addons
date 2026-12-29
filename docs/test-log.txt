@@ -1,12 +1,12 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 06:15:48
+Date (UTC):   2026-12-29 06:36:17
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
 == Syntax (luac5.1 -p) and file checksums
 PASS  TempoBars/TempoBars.lua      sha256 77006a7b08a5459e
 PASS  MapReadout/MapReadout.lua    sha256 9370d5d9dad5ed10
-PASS  ReadyWatch/ReadyWatch.lua    sha256 82c905c34d1ff670
+PASS  ReadyWatch/ReadyWatch.lua    sha256 0979fdd90172963f
 PASS  LodeMap/LodeMap.lua          sha256 dc8b45fd8eba058b
 PASS  DungeonPin/DungeonPin.lua    sha256 b0182a8a3fd13c21
 PASS  ItemCode/ItemCode.lua        sha256 bde14202d9711782
@@ -22,7 +22,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
 PASS  PortFinder/PortFinder.lua    sha256 146fb22290dbf65b
 PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 48 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 45 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -62,7 +62,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 11 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 33 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -76,13 +76,13 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 23 ms
+== PASS: LodeMap without pfQuest - 3 checks, 24 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 58 ms
+== PASS: DungeonPin - 16 checks, 32 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -102,7 +102,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 37 ms
+== PASS: ItemCode - 10 checks, 26 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -116,7 +116,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 35 ms
+== PASS: IDLens - 16 checks, 37 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -136,7 +136,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 33 ms
+== PASS: SpellCode - 18 checks, 24 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -158,7 +158,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 43 ms
+== PASS: ObjectCode - 19 checks, 14 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -181,7 +181,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 28 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 24 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -212,13 +212,13 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 16 ms
+== PASS: DungeonPin without Atlas - 2 checks, 35 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 56 ms
+== PASS: DungeonPin with server positions - 25 checks, 32 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -247,7 +247,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 72 ms
+== PASS: StaffPanel - 34 checks, 42 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -285,7 +285,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 2566 ms
+== PASS: CraftFinder - 37 checks, 2637 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -326,11 +326,11 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 48 ms
+== PASS: ReadyWatch on action bars - 26 checks, 34 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
-   ok 3 bold Skurri font, sized to the button
+   ok 3 Arial with a thick outline, sized to the button, whatever font was saved before
    ok 4 drawn above the dark sweep
    ok 5 global cooldown gets no number
    ok 6 minutes and seconds
@@ -356,13 +356,13 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 31 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 23 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 355 ms
+== PASS: LootLedger - 39 checks, 232 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -405,7 +405,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 711 ms
+== PASS: ShopFinder - 46 checks, 847 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -455,7 +455,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 139 ms
+== PASS: RareFinder - 34 checks, 291 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -493,7 +493,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 272 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 643 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -510,7 +510,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: QuestFinder - 48 checks, 776 ms
+== PASS: QuestFinder - 48 checks, 1049 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -562,7 +562,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 87 ms
+== PASS: PortFinder - 49 checks, 249 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -615,7 +615,7 @@ PASS  EventBoard/EventBoard.lua    sha256 20de8c2059635f52
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 276 ms
+== PASS: EventBoard - 43 checks, 361 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
