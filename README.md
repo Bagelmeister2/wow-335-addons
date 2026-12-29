@@ -144,6 +144,7 @@ Type a command with no arguments to open its window or options, or to list what 
 - **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
   after GearGuide's. Release phases in `tools/bis/phases.txt` come from the WoWSims databases (MIT License).
   `BestInSlot/Solver.lua` explains how it finds the set.
+  [Changes, tests and how it differs from GearGuide](docs/bestinslot-and-gearguide.md)
 - The data of **StatSmith**, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
   **MorphBox** comes from `tools/planners/make_addon_data.py`; its first lines say what it needs.
   The `dbc` folder it reads is the one of your server's data directory. None of its files are in this repository.
@@ -236,7 +237,7 @@ testing in the game.
 ## Server SQL and module
 
 **Flying in the old world:** `server/azerothcore/modules/mod-azeroth-flying` opens Kalimdor and the
-Eastern Kingdoms to flying mounts, from level 60 with Expert Riding, and adds riding trainers to Stormwind and Orgrimmar. Players also need a small client
+Eastern Kingdoms to flying mounts, from level 60 with Expert Riding, and adds riding trainers to Stormwind and Orgrimmar that teach fast flying from level 60 too. Players also need a small client
 patch, made by `tools/flying/make_client_patch.py`. The module's README explains both.
 
 `server/azerothcore/` has SQL for an AzerothCore server that turns bind on

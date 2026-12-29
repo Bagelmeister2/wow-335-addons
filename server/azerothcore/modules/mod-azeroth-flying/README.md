@@ -25,9 +25,9 @@ Then build and install as you normally do. Run `cmake` again before building, or
 new module is not picked up. Keep the folder name, because AzerothCore derives the
 name of the startup function from it.
 
-At its next start the world server applies the two files in `data/sql/db-world`: one for the
-eight special mounts, and one that adds the trainers below. If you have turned automatic
-updates off, run both yourself.
+At its next start the world server applies the three files in `data/sql/db-world`: one for the
+eight special mounts, one that adds the trainers below, and one that lets level 60 characters
+use fast flying mounts. If you have turned automatic updates off, run all three yourself.
 
 The log then shows:
 
@@ -63,16 +63,29 @@ made from the game's own table.
 | Torvin Cloudhammer | Stormwind, beside the flight master Dungar Longdrink | Alliance |
 | Wind Rider Krugha | Orgrimmar, beside the flight master Doras | Horde |
 
-They teach what the Outland trainers teach, at the same prices:
+They teach what the Outland trainers teach, at the same prices, but fast flying 10 levels earlier:
 
 | Riding | Level | Price |
 |---|---|---|
 | Apprentice | 20 | 4 gold |
 | Journeyman | 40 | 50 gold |
 | Expert (flying) | 60 | 250 gold |
-| Artisan (fast flying) | 70 | 5,000 gold |
+| Artisan (fast flying) | 60 | 5,000 gold |
 
-They use the creature numbers 910001 and 910002. If you use those already, change the two
+All 59 mounts that need Artisan Riding can be used from level 60 as well, on every continent
+that allows flying. Vendors at Honor Hold and Thrallmar in Hellfire Peninsula sell the basic
+ones. **After this change every player should delete the `Cache` folder in the game folder
+once**, because the game remembers the old "Requires Level 70". Swift Flight Form of druids
+stays as it was. The trainers in Outland and Northrend still ask for level 70.
+
+To go back to level 70, set `@ARTISAN_LEVEL` to 70 in the trainers file, and run this:
+
+```sql
+UPDATE `item_template` SET `RequiredLevel` = 70
+WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
+```
+
+The trainers use the creature numbers 910001 and 910002, and the trainer number 910001. If you use those already, change the two
 `SET` lines at the top of `mod_azeroth_flying_trainers.sql` first. To move a trainer, stand
 where you want it, type `.gps`, and put the numbers in the last lines of that file.
 
@@ -108,6 +121,10 @@ Delete the module folder, run `cmake` and build again. Then:
 DELETE FROM `spell_script_names` WHERE `ScriptName` = 'spell_azeroth_flying_mount';
 DELETE FROM `creature` WHERE `id` IN (910001, 910002);
 DELETE FROM `creature_default_trainer` WHERE `CreatureId` IN (910001, 910002);
+DELETE FROM `trainer_spell` WHERE `TrainerId` = 910001;
+DELETE FROM `trainer` WHERE `Id` = 910001;
 DELETE FROM `creature_template_model` WHERE `CreatureID` IN (910001, 910002);
 DELETE FROM `creature_template` WHERE `entry` IN (910001, 910002);
+UPDATE `item_template` SET `RequiredLevel` = 70
+WHERE `class` = 15 AND `subclass` = 5 AND `RequiredSkill` = 762 AND `RequiredSkillRank` = 300 AND `RequiredLevel` = 60;
 ```
