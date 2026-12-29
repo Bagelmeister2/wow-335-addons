@@ -641,6 +641,7 @@ DOCS["BestInSlot"] = dict(
     ("Role and spec", "Damage, healing or tank, with the stats and weapons of every spec."),
     ("Getting ready for a raid", "At level 60, 70 and 80 you choose the raid you want to enter. The set uses only what you can have before it: loot of earlier raids, and other gear that was released by then. At level 80 you also choose raid sizes."),
     ("Caps first", "Sets are built for raid bosses. Defense comes first for tanks, then hit, then expertise, and each stops counting that much at its cap. Switch to Caps by value to weigh them like other stats."),
+    ("World drops", "Rare drops from anywhere in the world are left out at first, because you cannot plan for them. The World drops button counts them too, and shows whether they are on."),
     ("Totals", "Every stat of the whole set together, with gems, socket bonuses and enchants, and how far each cap is reached."),
     ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
     ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set."),
