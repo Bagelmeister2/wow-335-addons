@@ -232,6 +232,14 @@ Boot("HUNTER", 3, 60, Preset("HUNTER", 3), { level = 80 })
 ok(Targets().H == Rating(80, 5, 10), "planning for another level: the usual talents")
 Boot("HUNTER", 1, 60, Preset("HUNTER", 3))
 ok(Targets().H == 50, "another spec than your own: the usual talents")
+for spec = 1, 3, 2 do           -- 25 points in the first tree and 25 in the third
+    Boot("HUNTER", spec, 60)
+    for _, t in ipairs({ 1, 3 }) do for i = 1, 5 do builds[1][t] = builds[1][t] or {}; builds[1][t][i] = 5 end end
+    assert(Targets().H == 80 and select(2, Weights()):find("your talents"), "spec " .. spec)
+end
+Boot("HUNTER", 2, 60)
+builds[1] = { { 5, 5 }, { 5 }, { 5, 5 } }
+ok(select(2, Weights()):find("usual talents"), "two trees with as many points: your own talents for the specs of both, not for the third")
 Boot("PRIEST", 3, 20)
 ok(Targets().H == math.ceil((4 - 3) * 8 * 12 / 52), "level 20 without points: Shadow Focus can be there, Misery cannot")
 Boot("DRUID", 3, 60, Preset("DRUID", 2))

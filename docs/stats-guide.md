@@ -88,7 +88,7 @@ armor penetration and defense you still need from gear, and what a point of each
 
 | Case | Talents used |
 |---|---|
-| Your own level, and a spec of the tree that has most of your points | Your own, of the active talent group |
+| Your own level, and a spec of the tree that has most of your points, or as many as another | Your own, of the active talent group |
 | Another spec, no points spent, or planning for level 60, 70 or 80 ahead | The usual level 80 build of the spec, without talents that the points of that level can't reach |
 
 Cat and bear share a tree, and so do the two Blood specs, so your own talents count for both. A change of

@@ -188,12 +188,13 @@ end
 local function PointRating() return 1.5 * Scale(math.max(Level(), 34)) end
 local function Points(rating) return math.floor(rating / PointRating() + 0.001) end
 
--- Your own talents count if you look at your own level and at a spec of the tree that has most of your points.
--- For everything else it is the usual build of the spec, as far as the points of that level reach.
+-- Your own talents count if you look at your own level and at a spec of the tree that has most of your points,
+-- or as many as another. For everything else it is the usual build of the spec, as far as the points of that level reach.
 local function CountTalents()
     local spec, level = Spec(), Level()
-    local ranks, names, tab = UI.Talents.Own()
-    local own = tab == spec[2] and level == UnitLevel("player")
+    local ranks, names, points = UI.Talents.Own()
+    local most = math.max(points[1], points[2], points[3])
+    local own = most > 0 and points[spec[2]] == most and level == UnitLevel("player")
     counted = UI.Talents.Sum(class, chardb.spec, level, own and ranks or nil)
     counted.own, counted.names, counted.whose = own, names, own and "your talents" or "the usual talents"
     return counted

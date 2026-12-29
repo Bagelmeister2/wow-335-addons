@@ -53,23 +53,21 @@ local ORDER = { "V", "K", "R", "S", "A", "I", "P", "T", "J" }       -- a stat co
 local Talents = {}
 UI.Talents = Talents
 
--- Your talents of the active group: rank and name by "tree.row.column", the tree with the most points, and all points.
+-- Your talents of the active group: rank and name by "tree.row.column", and the points in each tree.
 function Talents.Own()
-    local ranks, names, tab, most, total = {}, {}, nil, 0, 0
+    local ranks, names, points = {}, {}, {}
     for t = 1, 3 do
-        local sum = 0
+        points[t] = 0
         for i = 1, GetNumTalents(t) or 0 do
             local name, _, row, column, rank = GetTalentInfo(t, i, false, false, GetActiveTalentGroup())
             if row then
                 local key = t .. "." .. row .. "." .. column
                 ranks[key], names[key] = rank or 0, name
-                sum = sum + (rank or 0)
+                points[t] = points[t] + (rank or 0)
             end
         end
-        if sum > most then tab, most = t, sum end
-        total = total + sum
     end
-    return ranks, names, tab, total
+    return ranks, names, points
 end
 
 local function Amount(steps, rank)

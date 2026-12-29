@@ -77,7 +77,7 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Window, buttons, commands | 86 of 86 checks |
 | Set building, all ten classes | 29 of 29 checks, 188 sets |
 | Preparing for Molten Core, every spec | Nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul |
-| Your own talents | 27 of 27 checks: places of all talents, targets of 32 real builds at 60 and 80 worked out by hand, weights, fallbacks, and changes while the window is open |
+| Your own talents | 28 of 28 checks: places of all talents, targets of 32 real builds at 60 and 80 worked out by hand, weights, fallbacks, and changes while the window is open |
 | Sets for 32 real builds, 1.4.0 against 1.5.0 | Other pieces for 12 specs before Molten Core, 8 before Ahn'Qiraj and 5 before the Ruby Sanctum, 1 to 5 pieces each |
 | Best sets of the healing specs, every raid step | 85 of 85: slots, armor, weapons, gems and enchants fit, and no swap of one piece gains more than 0.04% |
 | Leveling sets, every spec at levels 1 to 79 | 2,248 sets compared with the database: 1,644 had a piece with a problem before, none now |
