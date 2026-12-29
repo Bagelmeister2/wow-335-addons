@@ -1,12 +1,15 @@
-"""Writes BestInSlot/Items.lua: every piece of gear with its stats, its average effects, and the raid it comes from.
+"""Writes BestInSlot/Items.lua, every piece of gear with its stats, average effects, sockets and raid,
+and BestInSlot/Extras.lua, every gem and enchant.
 
-    python tools/bis/make_addon_data.py path/to/data/sql/base/db_world path/to/Spell.dbc
+    python tools/bis/make_addon_data.py path/to/data/sql/base/db_world path/to/dbc
 
-The first folder is in your AzerothCore source, Spell.dbc comes from your client. Needs openpyxl.
+The first folder is in your AzerothCore source. The second holds Spell.dbc, SpellItemEnchantment.dbc and
+SkillLineAbility.dbc from your client. Needs openpyxl.
 """
 import importlib.util
 import math
 import re
+import struct
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -63,6 +66,8 @@ def given(spell):
             total["M"] += value
         elif aura == 22 and misc & 1:
             total["J"] += value
+        elif aura in (34, 230, 250):            # health, 10 for each stamina
+            total["T"] += value / 10
         elif aura == 29:
             for code in "SATIP" if misc == -1 else "SATIP"[misc:misc + 1]:
                 total[code] += value
@@ -139,6 +144,156 @@ def effects(row, dbc, procs, text):
     return ("".join(sorted(set("".join(who)))) if who else "") + ":" + text if text else ""
 
 
+def read_dbc(path, columns):
+    data = Path(path).read_bytes()
+    magic, count, found, size, _ = struct.unpack_from("<4s4I", data)
+    if magic != b"WDBC" or found != columns:
+        raise SystemExit(f"{path} is not the 3.3.5a file.")
+    strings = data[20 + count * size:]
+    return [struct.unpack_from(f"<{columns}i", data, 20 + i * size) for i in range(count)], lambda at: strings[at:strings.index(b"\0", at)].decode("utf-8", "replace")
+
+
+def packed(total):
+    return "".join(f"{code}{value:.0f}" for code, value in sorted(total.items()) if abs(value) >= 0.5)
+
+
+def worth_of(enchant, dbc, procs, ppm, text):
+    """Always-on stats and average effects of a line of SpellItemEnchantment.dbc."""
+    total, moving, who = Counter(), Counter(), ""
+    for kind, low, arg in zip(enchant[2:5], enchant[5:8], enchant[11:14]):
+        spell = dbc.get(arg)
+        if kind == 5 and arg in gear.STATS:
+            total[gear.STATS[arg]] += low
+        elif kind == 5 and arg == 1:
+            total["T"] += low / 10
+        elif kind == 2:             # damage of a weapon or scope, as damage per second of an average weapon
+            total["G"] += round(low / 2.8, 1)
+        elif kind == 4 and arg == 0:
+            total["J"] += low
+        elif kind == 3 and spell:
+            if any(spell[95 + e] == 42 for e in range(3)):
+                row = defaultdict(int, {"spellid_1": arg, "spelltrigger_1": 1})
+                who, _, more = effects(row, dbc, procs, text).partition(":")
+                for code, value in re.findall(r"([A-Z])(-?\d+)", more):
+                    moving[code] += int(value)
+            else:
+                total += given(spell)
+        elif kind == 1 and spell and SECONDS.get(spell[40]):        # a chance on every hit
+            rule = ppm.get(enchant[0]) or {}
+            rate = (rule.get("PPMChance") or 1) / 60 if not rule.get("customChance") else RATE * rule["customChance"] / 100
+            for code, value in given(spell).items():
+                moving[code] += value * (1 - math.exp(-rate * SECONDS[spell[40]]))
+            who = "D"
+        elif kind == 7 and spell and SECONDS.get(spell[40], 0) and SECONDS[spell[40]] < 60:       # engineering gadgets, once a minute
+            for code, value in given(spell).items():
+                moving[code] += value * SECONDS[spell[40]] / 60
+    return packed(total), (who + ":" + packed(moving)) if packed(moving) else ""
+
+
+FACTIONS = {932: "The Aldor", 934: "The Scryers", 989: "Keepers of Time", 946: "Honor Hold", 947: "Thrallmar", 935: "The Sha'tar", 942: "Cenarion Expedition",
+            1011: "Lower City", 967: "The Violet Eye", 1077: "Shattered Sun Offensive", 1119: "The Sons of Hodir", 1098: "Knights of the Ebon Blade",
+            1106: "Argent Crusade", 1091: "The Wyrmrest Accord", 1090: "Kirin Tor", 1037: "Alliance Vanguard", 1052: "Horde Expedition"}
+RANKS = {4: "friendly", 5: "honored", 6: "revered", 7: "exalted"}
+COLORS = {0: "R", 1: "B", 2: "Y", 3: "RB", 4: "YB", 5: "RY", 6: "M", 8: "RYB"}
+CRAFTS = {164: "Blacksmithing", 165: "Leatherworking", 197: "Tailoring", 202: "Engineering", 333: "Enchanting", 755: "Jewelcrafting", 773: "Inscription"}
+
+
+def extras(db, folder, rows, listed, dbc, text, procs):
+    enchants, name_of = read_dbc(Path(folder) / "SpellItemEnchantment.dbc", 38)
+    ppm = {r["entry"]: r for r in table(db, "spell_enchant_proc_data")}
+    found = lambda item: item in listed and listed[item]["Main Source"] != "Not found"
+    gems = []
+    for e in enchants:
+        r = rows.get(e[33])
+        if not r or r["class"] != 3 or not found(r["entry"]) or r["subclass"] not in COLORS:
+            continue
+        stats, moving = worth_of(e, dbc, procs, ppm, text)
+        if "L" in stats or not stats and r["subclass"] != 6:
+            continue
+        gems.append("~".join(map(str, [r["entry"], r["name"].strip(), r["Quality"], COLORS[r["subclass"]], stats, 3 if r["ItemLevel"] > 70 else 2,
+                                       "u" if r["maxcount"] == 1 or r["Flags"] & 0x80000 else "", f"{e[35]}:{e[36]}" if e[35] else ""])))
+
+    by_id = {e[0]: e for e in enchants}
+    skills = defaultdict(set)
+    for line in read_dbc(Path(folder) / "SkillLineAbility.dbc", 14)[0]:
+        skills[line[2]].add(line[1])
+    learned = {r["SpellId"] for r in table(db, "trainer_spell")}
+    for r in rows.values():
+        if r["class"] == 9 and found(r["entry"]):
+            learned |= {r[f"spellid_{k}"] for k in range(1, 6)}
+    crafted = {}
+    for spell in dbc.values():
+        for e in range(3):
+            if spell[71 + e] == 24 and spell[0] in learned:
+                for skill in skills.get(spell[0], set()) & set(CRAFTS):
+                    crafted[spell[107 + e]] = CRAFTS[skill]
+    names, sold = {r["entry"]: r["name"] for r in table(db, "creature_template")}, {}
+    for r in table(db, "npc_vendor"):
+        if r["entry"] in names:
+            sold.setdefault(abs(r["item"]), names[r["entry"]])
+    users = defaultdict(list)
+    for r in rows.values():
+        if not r["name"].startswith("QA"):
+            for k in range(1, 6):
+                if r[f"spellid_{k}"] and r[f"spelltrigger_{k}"] == 0:
+                    users[r[f"spellid_{k}"]].append(r)
+    best = {}
+    for spell in dbc.values():
+        for k in range(3):
+            e = by_id.get(spell[110 + k]) if spell[71 + k] == 53 else None
+            if not e:
+                continue
+            own, need, base, item, side = "", e[37], spell[38], 0, 0
+            if 333 in skills.get(spell[0], ()) and spell[0] in learned:
+                where, name = "Enchanting", text(spell[136])
+                era = 1 if spell[0] < 27800 else 2 if spell[0] < 43000 or spell[0] in (46578, 46594, 47051) else 3
+            elif e[35] in CRAFTS and 333 not in skills.get(spell[0], ()) and skills.get(spell[0], set()) & set(CRAFTS):
+                where, name, era = CRAFTS[e[35]] + ", only on your own gear", text(spell[136]), 3
+            else:
+                options = [r for r in users.get(spell[0], ()) if r["entry"] in sold or r["entry"] in crafted or found(r["entry"])]
+                if not options:
+                    continue
+                r = min(options, key=lambda r: (r["entry"] not in sold, r["entry"]))
+                name, item, need = r["name"].strip(), r["entry"], max(need, r["RequiredLevel"])
+                era = 1 if r["ItemLevel"] <= 62 and r["entry"] < 24000 else 2 if r["entry"] < 36000 else 3
+                side = gear.side(r)
+                if r["RequiredReputationFaction"] in FACTIONS:
+                    where = f'{FACTIONS[r["RequiredReputationFaction"]]}, {RANKS.get(r["RequiredReputationRank"], "")}'
+                elif r["entry"] in crafted:
+                    where = crafted[r["entry"]]
+                elif found(r["entry"]):
+                    where = str(listed[r["entry"]]["Where to Get It"]).split(";")[0].split(" | ")[0]
+                else:
+                    where = "Sold by " + sold[r["entry"]]
+            stats, moving = worth_of(e, dbc, procs, ppm, text)
+            if "L" in stats or not stats and not moving:
+                continue
+            slots = []
+            if spell[68] == 4 and spell[69] & 64 and not spell[69] & 30:
+                slots = ["SH"]
+            elif spell[68] == 4:
+                slots = [str(n) for inv, n in ((1, 1), (3, 3), (5, 5), (6, 6), (7, 7), (8, 8), (9, 9), (10, 10), (11, 11), (16, 15)) if spell[70] & 1 << inv]
+            elif spell[68] == 2:
+                if spell[69] & (1 << 2 | 1 << 3 | 1 << 18) and not spell[69] & (1 << 7 | 1 << 8):
+                    slots = ["RG"]
+                else:
+                    slots = [code for code, bit in (("1H", 7), ("2H", 8), ("ST", 10)) if spell[69] & 1 << bit]
+            if e[35]:
+                own = f"{e[35]}:{e[36]}"
+            if slots:
+                line = [e[0], name.replace("~", "-"), ",".join(slots), stats, moving, need or "", base or "", era, side or "", own, item or -spell[0], where]
+                key = (e[0], tuple(slots))
+                if key not in best or need < (best[key][5] or 0):
+                    best[key] = line
+    lines = ["~".join(map(str, l)) for _, l in sorted(best.items())]
+    write("BestInSlot/Extras.lua", "-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\nlocal _, shared = ...\n"
+          "-- item~name~quality~colors, M is meta~stats~expansion~only one~skill\nshared.gems = {\n" + ",\n".join(map(lua, gems)) + "\n}\n"
+          "-- enchant~name~slots, SH shield RG ranged ST staff~stats~average effects~level~item level~expansion~side~skill~item, or minus its spell~source\nshared.enchants = {\n"
+          + ",\n".join(map(lua, lines)) + "\n}\n")
+    print(len(gems), "gems,", len(lines), "enchants")
+    return {e[0]: packed(Counter({c: float(v) for c, v in re.findall(r"([A-Z])(-?[\d.]+)", worth_of(e, dbc, procs, ppm, text)[0])})) for e in enchants}
+
+
 def era_of(row):
     level = row["RequiredLevel"]
     if level > 70 or row["ItemLevel"] > 164:
@@ -158,10 +313,11 @@ def step_of(row, era):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    db, (dbc, text_of) = sys.argv[1], spells(sys.argv[2])
+    db, (dbc, text_of) = sys.argv[1], spells(Path(sys.argv[2]) / "Spell.dbc")
     rows = {r["entry"]: r for r in table(db, "item_template")}
     procs = {r["SpellId"]: r for r in table(db, "spell_proc")}
     listed = {r["Item ID"]: r for r in sheet("WoW-335-Item-List.xlsx", "Items")}
+    bonuses = extras(db, sys.argv[2], rows, listed, dbc, text_of, procs)
     # GearGuide's list already knows which gear can be had, for whom and where. PvP gear is left out.
     text = (ROOT / "GearGuide/Gear.lua").read_text(encoding="utf-8")
     where = [w.replace('\\"', '"') for w in re.findall(r'^"(.*)",?$', text[text.index("shared.places"):], re.M)]
@@ -225,6 +381,9 @@ def main():
                 step = 1
             from_.add((letter, era, 0 if letter == "D" else step, mode))
         from_ = {w for name, w in WEAPONS.items() if r["name"].startswith(name)} or from_
+        sockets = "".join({1: "M", 2: "R", 4: "Y", 8: "B"}.get(r[f"socketColor_{n}"], "") for n in range(1, 4))
+        bonus = bonuses.get(r["socketBonus"], "") if sockets else ""
+        values = re.sub(r"[QU]\d+", "", values)
         moving = effects(r, dbc, procs, text_of)
         averaged[slot] += bool(moving)
         limit = f'#{r["ItemLimitCategory"]}' if r["ItemLimitCategory"] else ""
@@ -234,7 +393,7 @@ def main():
         skill = f'{r["RequiredSkill"]}:{r["RequiredSkillRank"]}' if r["RequiredSkill"] else ""
         out[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level, classes, team, values,
                                            moving, ",".join(f"{l}{e}{s}{m}" for l, e, s, m in sorted(from_)), era, r["itemset"] or "", limit, only,
-                                           "h" if r["Flags"] & 8 else "", skill, places.setdefault(shorten(place), len(places) + 1)])))
+                                           "h" if r["Flags"] & 8 else "", skill, sockets, "" if "L" in bonus else bonus, places.setdefault(shorten(place), len(places) + 1)])))
         count.update({l + str(e) for l, e, _, _ in from_})
 
     for slot, items in base.items():
@@ -259,7 +418,7 @@ def main():
         entry(r, slot, gear.ARMOR.get(r["subclass"], "Other"), r["RequiredLevel"] or "",
               r["AllowableClass"] if r["AllowableClass"] > 0 and r["AllowableClass"] & 1535 != 1535 else "", gear.side(r) or "", values, kind_of, "; ".join(place.split("; ")[:2]))
     text = ("-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\n"
-            "-- id~name~quality~kind~item level~level needed~classes~side~stats~average effects~from~expansion~set~limit~only one~heroic~skill~place\n"
+            "-- id~name~quality~kind~item level~level needed~classes~side~stats~average effects~from~expansion~set~limit~only one~heroic~skill~sockets~socket bonus~place\n"
             "-- from: D dungeon R raid V gold T token C crafted Q quest W world, then expansion, step and size (1 10, 2 10 heroic, 3 25, 4 25 heroic)\n"
             "local _, shared = ...\nshared.items = {\n")
     for slot, lines in out.items():

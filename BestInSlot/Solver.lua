@@ -5,6 +5,11 @@
 -- With one price between "after" and "before" for each capped stat, every slot can be solved on
 -- its own, and the result is never less than the best possible worth. The prices are moved until
 -- that limit is as low as it gets. Then items are swapped, one and two at a time, until nothing helps.
+--
+-- Items with sockets also have g, the colors of their sockets, extra for sockets of any color, meta, and
+-- bonus for filling every socket with its color. At given prices the best gems of an item are easy to
+-- find: either the best gem everywhere, or the best of each color together with the bonus.
+-- Enchants are items of their own, in slots of their own.
 
 local _, UI = ...
 local Solver = {}
@@ -30,8 +35,92 @@ Solver.Worth = Worth
 -- Two items that cannot be worn together: the same one, or two of a group that allows one.
 local function Clash(a, b) return a and b and a.key == b.key and (a.only or b.only) end
 
+-- An item together with its gems. Everything else about it is read from the item.
+local function Filled(item, gems, caps, meta)
+    local made = setmetatable({ b = item.b, c = {}, gems = gems, base = item }, { __index = item })
+    for k = 1, #caps do made.c[k] = item.c[k] end
+    local function Add(part)
+        made.b = made.b + part.b
+        for k = 1, #caps do made.c[k] = made.c[k] + part.c[k] end
+    end
+    local fits = #item.g > 0 and #gems >= #item.g
+    for i, gem in ipairs(gems) do
+        Add(gem)
+        if i <= #item.g and not string.find(gem.colors, string.sub(item.g, i, i), 1, true) then fits = false end
+    end
+    if fits and item.bonus then Add(item.bonus) end
+    if item.meta and meta then Add(meta) end
+    made.fits = fits
+    return made
+end
+Solver.Filled = Filled
+
+local function Price(part, prices)
+    local v = part.b
+    for k = 1, #prices do v = v + prices[k] * part.c[k] end
+    return v
+end
+
+-- The best gem at these prices for any socket, and for each color.
+local function BestGems(gems, prices)
+    local best = { any = { v = 0 }, R = { v = 0 }, Y = { v = 0 }, B = { v = 0 } }
+    for _, gem in ipairs(gems and gems.list or {}) do
+        local v = Price(gem, prices)
+        if v > best.any.v then best.any = { v = v, gem = gem } end
+        for color in string.gmatch(gem.colors, "%u") do
+            if v > best[color].v then best[color] = { v = v, gem = gem } end
+        end
+    end
+    best.meta = gems and gems.meta and Price(gems.meta, prices) or 0
+    return best
+end
+
+-- What an item with its best gems is worth, and whether that means matching the colors.
+local function Rate(item, prices, best)
+    local v = Price(item, prices)
+    local g = item.g
+    if not g then return v end
+    if item.meta then v = v + best.meta end
+    v = v + (item.extra or 0) * best.any.v
+    if g == "" then return v end
+    local match = item.bonus and Price(item.bonus, prices) or 0
+    for i = 1, #g do match = match + best[string.sub(g, i, i)].v end
+    if match >= #g * best.any.v then return v + match, true end
+    return v + #g * best.any.v, false
+end
+
+-- The item with the gems that Rate counted on.
+local function Fit(item, prices, best, caps, meta)
+    if not item or not item.g then return item end
+    local _, match = Rate(item, prices, best)
+    local gems = {}
+    for i = 1, #item.g do gems[i] = (match and best[string.sub(item.g, i, i)] or best.any).gem end
+    for _ = 1, item.extra or 0 do gems[#gems + 1] = best.any.gem end
+    return Filled(item, gems, caps, meta)
+end
+
+function Solver.Fit(item, prices, gems, caps) return Fit(item, prices, BestGems(gems, prices), caps, gems and gems.meta) end
+
 -- Drops items that others beat in everything. For pairs of slots, two different ones must beat it.
+-- Only items with the same sockets are compared, because gems can turn the tables.
+local PruneAlike
 function Solver.Prune(items, caps, wanted)
+    local kinds, order, kept = {}, {}, {}
+    for _, item in ipairs(items) do
+        local kind = item.g and item.g .. (item.meta and "M" or "") .. (item.bonusKey or "") or ""
+        if not kinds[kind] then
+            kinds[kind] = {}
+            order[#order + 1] = kind
+        end
+        table.insert(kinds[kind], item)
+    end
+    for _, kind in ipairs(order) do
+        for _, item in ipairs(PruneAlike(kinds[kind], caps, wanted)) do kept[#kept + 1] = item end
+    end
+    return kept
+end
+
+function PruneAlike(items, caps, wanted)
     local sorted, kept = {}, {}
     for i, item in ipairs(items) do sorted[i] = item end
     table.sort(sorted, function(x, y)
@@ -61,11 +150,10 @@ function Solver.Prune(items, caps, wanted)
     return kept
 end
 
-local function Top(items, prices)
+local function Top(items, prices, gems)
     local best, value, second, secondValue = nil, 0, nil, 0
     for _, item in ipairs(items) do
-        local v = item.b
-        for k = 1, #prices do v = v + prices[k] * item.c[k] end
+        local v = Rate(item, prices, gems)
         if v > value then
             if best and best.key ~= item.key then second, secondValue = best, value end
             best, value = item, v
@@ -78,30 +166,38 @@ end
 
 -- The best set at these prices, and the limit on what any set can be worth.
 local function Priced(problem, prices)
-    local state, limit = {}, 0
+    local state, limit, caps, gems = {}, 0, problem.caps, BestGems(problem.gems, prices)
+    local meta = problem.gems and problem.gems.meta
+    local function Fitted(item) return Fit(item, prices, gems, caps, meta) end
     for _, group in ipairs(problem.groups) do
         if group.forms then             -- weapons: several ways to fill both hands
             local most, one, two, form = -1, nil, nil, nil
             for _, f in ipairs(group.forms) do
-                local a, av, a2, a2v = Top(f[1], prices)
-                local b, bv, b2, b2v = Top(f[2] or {}, prices)
+                local a, av, a2, a2v = Top(f[1], prices, gems)
+                local b, bv, b2, b2v = Top(f[2] or {}, prices, gems)
                 local value = av + bv
                 if Clash(a, b) then
                     if a2v + bv >= av + b2v then a, value = a2, a2v + bv else b, value = b2, av + b2v end
                 end
-                if value > most then most, one, two, form = value, a, b, f end
+                local e, ev = Top(f[3] or {}, prices, gems)     -- enchants for both hands
+                local h, hv = Top(f[4] or {}, prices, gems)
+                value = value + (a and ev or 0) + (b and hv or 0)
+                if value > most then most, one, two, form = value, a, b, { f, a and e, b and h } end
             end
             limit = limit + most
-            state[#state + 1] = { items = form[1], item = one, slot = group.slots[1] }
-            state[#state + 1] = { items = form[2] or {}, item = two, slot = group.slots[2] }
+            state[#state + 1] = { items = form[1][1], item = Fitted(one), slot = group.slots[1] }
+            state[#state + 1] = { items = form[1][2] or {}, item = Fitted(two), slot = group.slots[2] }
             state[#state - 1].mate, state[#state].mate = state[#state], state[#state - 1]
+            for hand = 1, 2 do
+                if form[1 + hand] then state[#state + 1] = { items = form[1][2 + hand], item = form[1 + hand], slot = "e" .. group.slots[hand] } end
+            end
         else
-            local a, av, b, bv = Top(group.items, prices)
+            local a, av, b, bv = Top(group.items, prices, gems)
             limit = limit + av
-            state[#state + 1] = { items = group.items, item = a, slot = group.slots[1] }
+            state[#state + 1] = { items = group.items, item = Fitted(a), slot = group.slots[1] }
             if group.slots[2] then
                 limit = limit + bv
-                state[#state + 1] = { items = group.items, item = b, slot = group.slots[2] }
+                state[#state + 1] = { items = group.items, item = Fitted(b), slot = group.slots[2] }
                 state[#state - 1].mate, state[#state].mate = state[#state], state[#state - 1]
             end
         end
@@ -133,14 +229,14 @@ local function Improve(state, caps, pause)
             local p = state[i]
             for j = i, #state do
                 local q, best, bestP, bestQ = state[j], 1e-6, nil, nil
-                for _, x in ipairs(p.items) do
+                for _, x in ipairs(p.try) do
                     local old, oldQ = p.item or none, q.item or none
                     if j == i then
                         for k = 1, n do try[k] = totals[k] - old.c[k] + x.c[k] end
                         local gain = x.b - old.b + Value(try) - now
                         if gain > best and Allowed(p, x) then best, bestP = gain, x end
                     elseif x ~= p.item then
-                        for _, y in ipairs(q.items) do
+                        for _, y in ipairs(q.try) do
                             for k = 1, n do try[k] = totals[k] - old.c[k] + x.c[k] - oldQ.c[k] + y.c[k] end
                             local gain = x.b - old.b + y.b - oldQ.b + Value(try) - now
                             if gain > best then
@@ -165,9 +261,47 @@ local function Improve(state, caps, pause)
     return state
 end
 
+-- The items worth trying in each slot: the best at these prices, with gems chosen at these prices and at the
+-- lowest and highest price of each capped stat. A full comparison of everything would take minutes.
+local function Shortlist(state, problem, prices)
+    local caps, meta = problem.caps, problem.gems and problem.gems.meta
+    local sets = { { prices, BestGems(problem.gems, prices) } }
+    if problem.gems then
+        for k, cap in ipairs(caps) do
+            for _, price in ipairs({ cap.before, cap.after }) do
+                local other = {}
+                for n = 1, #caps do other[n] = n == k and price or prices[n] end
+                sets[#sets + 1] = { other, BestGems(problem.gems, other) }
+            end
+        end
+    end
+    local done = {}
+    for _, place in ipairs(state) do
+        if not done[place.items] then
+            local sorted, try, seen = {}, {}, {}
+            for _, item in ipairs(place.items) do sorted[#sorted + 1] = { item, (Rate(item, prices, sets[1][2])) } end
+            table.sort(sorted, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1].id < b[1].id end)
+            for i = 1, math.min(#sorted, 14) do
+                local item = sorted[i][1]
+                for n = 1, item.g and #sets or 1 do
+                    local made = Fit(item, sets[n][1], sets[n][2], caps, meta)
+                    local key = item.id .. ":"
+                    for _, gem in ipairs(made and made.gems or {}) do key = key .. gem.id .. "," end
+                    if not seen[key] then
+                        seen[key] = true
+                        try[#try + 1] = made
+                    end
+                end
+            end
+            done[place.items] = try
+        end
+        place.try = done[place.items]
+    end
+end
+
 local function Copy(state)
     local new = {}
-    for i, place in ipairs(state) do new[i] = { items = place.items, item = place.item, slot = place.slot } end
+    for i, place in ipairs(state) do new[i] = { items = place.items, try = place.try, item = place.item, slot = place.slot } end
     for i, place in ipairs(state) do
         for j, other in ipairs(state) do
             if place.mate == other then new[i].mate = new[j] end
@@ -207,10 +341,91 @@ function Solver.Solve(problem, pause)
         end
     end
     -- From the best few starting points, not only the best one.
-    for i = #starts, math.max(1, #starts - 2), -1 do
+    for i = #starts, math.max(1, #starts - 1), -1 do
+        Shortlist(starts[i], problem, bestPrices)
         local state = Improve(Copy(starts[i]), caps, pause)
+        if problem.gems then Solver.Regem(state, problem, problem.gems.list, pause) end
         local value = Worth(state, caps)
         if value > worth then best, worth = state, value end
     end
     return best, worth, limit, bestPrices
+end
+
+---------------------------------------------------------------------------
+-- Gems one by one
+---------------------------------------------------------------------------
+
+local NEED = { R = 1, Y = 1, B = 2 }        -- colors that keep the usual meta gems active
+
+local function Colors(state)
+    local count, meta, used = { R = 0, Y = 0, B = 0 }, false, {}
+    for _, place in ipairs(state) do
+        local item = place.item
+        if item and item.gems then
+            meta = meta or item.meta
+            for _, gem in ipairs(item.gems) do
+                for color in string.gmatch(gem.colors, "%u") do count[color] = count[color] + 1 end
+                used[gem.id] = (used[gem.id] or 0) + 1
+            end
+        end
+    end
+    local missing = 0
+    for color, need in pairs(NEED) do missing = missing + math.max(need - count[color], 0) end
+    return meta and missing or 0, used
+end
+Solver.Colors = Colors
+
+-- The best change of one gem. accept(missing, gem, old) decides whether a change is allowed; price(gain, missing) ranks it.
+local function BestChange(state, problem, gems, accept, rank)
+    local caps, meta = problem.caps, problem.gems.meta
+    local before = Worth(state, caps)
+    local missing, used = Colors(state)
+    local best, change = nil, nil
+    for _, place in ipairs(state) do
+        local item = place.item
+        for i, old in ipairs(item and item.gems or {}) do
+            for _, gem in ipairs(gems) do
+                if gem ~= old and not (gem.only and used[gem.id]) then
+                    local list = {}
+                    for n, g in ipairs(item.gems) do list[n] = g end
+                    list[i] = gem
+                    place.item = Filled(item.base, list, caps, meta)
+                    local gain, now = Worth(state, caps) - before, (Colors(state))
+                    if accept(gain, now, missing, gem, old) then
+                        local value = rank(gain, now, missing)
+                        if not best or value > best then best, change = value, { place, place.item } end
+                    end
+                end
+            end
+        end
+        place.item = item
+    end
+    if change then change[1].item = change[2] end
+    return change ~= nil
+end
+
+function Solver.Regem(state, problem, gems, pause)
+    for _ = 1, 40 do
+        if not BestChange(state, problem, gems, function(gain, now, missing, _, old) return gain > 1e-6 and now <= missing and not old.own end, function(gain) return gain end) then break end
+        if pause then pause() end
+    end
+end
+
+-- Gives the meta gem the colors it needs at the lowest cost, then uses gems that only a jeweler can wear.
+function Solver.Finish(state, problem, own, pause)
+    local everything = {}
+    for _, gem in ipairs(problem.gems.list) do everything[#everything + 1] = gem end
+    for _, gem in ipairs(problem.gems.single or {}) do everything[#everything + 1] = gem end
+    for _ = 1, 4 do
+        if Colors(state) == 0 then break end
+        BestChange(state, problem, everything, function(_, now, missing) return now < missing end, function(gain, now, missing) return gain / (missing - now) end)
+        if pause then pause() end
+    end
+    Solver.Regem(state, problem, everything, pause)
+    for _ = 1, 3 do
+        if not own or #own == 0 then break end
+        BestChange(state, problem, own, function(gain, now, missing, _, old) return gain > 1e-6 and now <= missing and not old.own end, function(gain) return gain end)
+        if pause then pause() end
+    end
+    return (Worth(state, problem.caps))
 end

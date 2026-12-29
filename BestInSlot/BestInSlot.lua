@@ -2,11 +2,12 @@
 --
 -- A set's score is each stat times a weight for your spec, added up over all slots. Hit,
 -- expertise and armor penetration stop counting at their caps, and tanks reach the defense
--- they need first. Solver.lua finds the set; tools/bis/make_addon_data.py wrote Items.lua.
+-- they need first. Gems and enchants are chosen together with the gear. Solver.lua finds
+-- the set; tools/bis/make_addon_data.py wrote Items.lua.
 
 local ADDON, UI = ...
-local WIDTH, HEIGHT = 820, 584
-local Color, Print = UI.Color, UI.Print
+local WIDTH, HEIGHT = 832, 596
+local Color, Print, SetShown = UI.Color, UI.Print, UI.SetShown
 
 local STATS = {     -- code in Gear.lua -> name for /gear weight, the game's name in GetItemStats
     S = { "strength", "ITEM_MOD_STRENGTH_SHORT" }, A = { "agility", "ITEM_MOD_AGILITY_SHORT" }, T = { "stamina", "ITEM_MOD_STAMINA_SHORT" },
@@ -125,7 +126,13 @@ local STEPS = {
     [70] = { { "Karazhan, Gruul, Magtheridon", 105 }, { "Serpentshrine, Tempest Keep, Zul'Aman", 115 }, { "Hyjal, Black Temple", 128 }, { "Sunwell Plateau", 141 } },
     [80] = { { "Naxxramas", 187 }, { "Ulduar", 200 }, { "Trial of the Crusader", 219 }, { "Icecrown Citadel", 232 }, { "Ruby Sanctum", 251 } },
 }
+-- Meta gems by expansion (2, 3): their other half, such as 3% more critical damage, has no number in the
+-- score, so the usual one for each kind of character is used.
+local METAS = { tank = { 25896, 41380 }, healing = { 25901, 41401 }, magic = { 34220, 41285 }, weapon = { 32409, 41398 } }
+-- Death knights put runes on their weapons instead of enchants.
+local RUNES = { tank = { { 62158, "Rune of the Stoneskin Gargoyle" } }, damage = { { 53344, "Rune of the Fallen Crusader" }, { 53343, "Rune of Razorice" } } }
 local SIZES = { { "10-player", "1" }, { "10-player and heroic", "12" }, { "10 and 25-player", "13" }, { "10 and 25, and heroic", "1234" } }
+local ENCHANTED = { 1, 3, 15, 5, 9, 10, 7, 8, 11 }
 local TIER_SLOTS = { 1, 3, 5, 7, 10 }
 local SLOTS = { { 1, "Head", "Head" }, { 2, "Neck", "Neck" }, { 3, "Shoulders", "Shoulder" }, { 15, "Back", "Back" }, { 5, "Chest", "Chest" }, { 9, "Wrists", "Wrist" },
     { 10, "Hands", "Hands" }, { 6, "Waist", "Waist" }, { 7, "Legs", "Legs" }, { 8, "Feet", "Feet" }, { 11, "Ring", "Finger" }, { 12, "Ring", "Finger" },
@@ -134,12 +141,13 @@ local GREEN = "40ff40"
 local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration" }
 
 local db, chardb, class, side
-local window, setList, sideList, buttons, summary, sideTitle, viewButton = nil, nil, nil, {}, nil, nil, nil
+local window, doll, model, sideList, sideTitle, statText, pieceText
+local buttons, tabs, slotButtons = {}, {}, {}
 local weights, caps, capCodes
-local byID
+local byID, gemByID, enchantByID
 local best                                          -- the set on screen
 local solved = {}                                   -- finished sets by settings
-local slot, view = 1, "items"
+local slot, view = 1, "items"          -- view: items, set, extras or places
 local work, status
 local core = CreateFrame("Frame")
 
@@ -168,8 +176,8 @@ local function BuildWeights()
     for code in pairs(STATS) do weights[code] = own[code] or spec[code] or 0 end
     local gem = 0
     for code, amount in pairs(SOCKET_STATS) do gem = math.max(gem, weights[code] * amount) end
-    local size = level < 70 and 8 or level == 70 and 10 or level < 80 and 12 or Step() < 3 and 16 or 20
-    weights.Q, weights.U = gem * size, gem * size * 1.6
+    -- What the effect of a meta gem is worth, beside its stats.
+    weights.meta = gem * (level < 70 and 8 or level == 70 and 10 or level < 80 and 12 or Step() < 3 and 16 or 20)
     weights["="] = math.max(weights.S, weights.A)
     weights["^"] = math.max(weights.S, weights.A, weights.I, weights.P)
     local function Cap(code, amount, before, after)
@@ -190,7 +198,7 @@ local function BuildWeights()
     if weights.Z > 0 then Cap("Z", 100 * 4.26923 * scale, weights.Z, 0) end
     if spec[3] == "tank" and not spec.uncrittable then
         -- Below this, a boss can land critical hits. The death knight's gargoyle rune gives 25 of it.
-        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * 1.5 * scale, weights.D * 4, weights.D)
+        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * 1.5 * scale, weights.D * 8, weights.D)
     end
 end
 
@@ -273,29 +281,88 @@ end
 
 local function LinkID(link) return link and tonumber(string.match(link, "item:(%d+)")) end
 
+local function HasSkill(skill, own)
+    if skill == "" then return true end
+    local line, rank = string.match(skill, "(%d+):(%d+)")
+    return (own[SKILLS[tonumber(line)] or ""] or -1) >= tonumber(rank)
+end
+
 -- Reads the items of one kind that you could wear and get.
 local function Read(place, hand, own, pause, into, only)
     local bit_, level = CLASS_BIT[class], Level()
     for i, line in ipairs(UI.items[place] or {}) do
         if i % 250 == 0 and pause then pause() end
-        local id, name, quality, kind, itemLevel, need, classes, team, stats, moving, from, era, set, limit, single, heroic, skill, where = UI.Split(line)
+        local id, name, quality, kind, itemLevel, need, classes, team, stats, moving, from, era, set, limit, single, heroic, skill, sockets, bonus, where = UI.Split(line)
         id = tonumber(id)
         if (need == "" or tonumber(need) <= level) and not chardb.skip[id] and (team == "" or tonumber(team) == side)
             and (classes == "" or bit.band(tonumber(classes), bit_) ~= 0) and CanUse(kind, place) and (not only or string.find(only, kind, 1, true))
             and Obtainable(from, tonumber(era)) then
-            local fits = true
-            if skill ~= "" then
-                local line_, rank = string.match(skill, "(%d+):(%d+)")
-                fits = (own[SKILLS[tonumber(line_)] or ""] or -1) >= tonumber(rank)
-            end
-            if fits then
+            if HasSkill(skill, own) then
                 local value, amounts = Rate(stats, moving, hand)
+                local g, part = string.gsub(sockets, "M", ""), nil
+                if bonus ~= "" then
+                    local b, c = Rate(bonus, "", 0)
+                    part = { b = b, c = c }
+                end
                 into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, key = limit ~= "" and limit or name,
-                    only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where) }
+                    only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where),
+                    g = g, meta = string.find(sockets, "M", 1, true) and true, bonus = part, bonusKey = bonus, extra = place == "Waist" and level >= 70 and 1 or nil, kind = kind }
             end
         end
     end
     return into
+end
+
+-- Gems you could use: the list, those you can use once, those only a jeweler can wear, and the meta gem.
+local function ReadGems(own)
+    local mine, result, all = Level() <= 70 and 2 or 3, { list = {}, single = {}, own = {} }, {}
+    local role = Spec()[3]
+    local wanted = METAS[role == "damage" and (weights.W > weights.K and "magic" or "weapon") or role][mine - 1]
+    for _, line in ipairs(UI.gems) do
+        local id, name, quality, colors, stats, era, only, skill = UI.Split(line)
+        id, era = tonumber(id), tonumber(era)
+        -- Epic gems came with the third raid step of both expansions.
+        local fits = era <= mine and (quality ~= "4" or skill ~= "" or only ~= "" or era < mine or Steps() and Step() >= 3)
+        if fits and HasSkill(skill, own) and not chardb.skip[id] then
+            local b, c = Rate(stats, "", 0)
+            local gem = { id = id, name = name, quality = tonumber(quality), colors = colors, b = b, c = c, key = name, stats = stats }
+            if colors == "M" then
+                if id == wanted then
+                    gem.b = gem.b + weights.meta
+                    result.meta = gem
+                end
+            elseif skill ~= "" then
+                gem.own = true
+                table.insert(result.own, gem)
+            elseif only ~= "" then
+                gem.only = true
+                table.insert(result.single, gem)
+            else
+                all[colors] = all[colors] or {}
+                table.insert(all[colors], gem)
+            end
+        end
+    end
+    for _, gems in pairs(all) do
+        for _, gem in ipairs(UI.Solver.Prune(gems, caps, 1)) do table.insert(result.list, gem) end
+    end
+    table.sort(result.list, function(a, b) return a.id < b.id end)
+    return result
+end
+
+-- Enchants for a slot number, or for 1H, 2H, ST (staff), SH (shield) and RG (bow, gun, crossbow).
+local function ReadEnchants(slotCode, own, hand)
+    local level, found = Level(), {}
+    local mine = level <= 60 and 1 or level <= 70 and 2 or 3
+    for _, line in ipairs(UI.enchants) do
+        local id, name, slots, stats, moving, need, base, era, team, skill, source, where = UI.Split(line)
+        if string.find("," .. slots .. ",", "," .. slotCode .. ",", 1, true) and (need == "" or tonumber(need) <= level) and (base == "" or tonumber(base) <= level)
+            and (tonumber(era) <= mine or not (Steps() and db.era)) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
+            local b, c = Rate(stats, moving, hand or 0)
+            found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
+        end
+    end
+    return UI.Solver.Prune(found, caps, 1)
 end
 
 -- 2H two-hander, TG two two-handers, DW two weapons, DD two daggers, SH shield, HE held in the off hand
@@ -319,16 +386,27 @@ local function Forms(own, pause)
         cache[name] = list
         return list
     end
+    local runes = class == "DEATHKNIGHT"
+    local function Enchants(code, hand) return runes and {} or ReadEnchants(code, own, hand) end
+    -- Staffs have enchants of their own, so they are a form of their own.
+    local function AddTwoHanders(list)
+        local staffs, others = {}, {}
+        for _, item in ipairs(list) do table.insert(item.kind == "Staff" and staffs or others, item) end
+        if #staffs > 0 then forms[#forms + 1] = { staffs, {}, Enchants("ST", 1), {} } end
+        if #others > 0 or #staffs == 0 then forms[#forms + 1] = { others, {}, Enchants("2H", 1), {} } end
+    end
     for form in string.gmatch(Spec()[4], "%S+") do
-        if form == "DW" and level >= dual then forms[#forms + 1] = { List("main"), List("off") }
-        elseif form == "DD" then forms[#forms + 1] = { List("dagger"), level >= dual and List("offdagger") or {} }
-        elseif form == "TG" and level >= 60 then forms[#forms + 1] = { List("grip"), List("offgrip") }
-        elseif form == "SH" then forms[#forms + 1] = { List("main"), List("shield") }
-        elseif form == "HE" then forms[#forms + 1] = { List("main"), List("held") }
-        elseif form == "2H" then forms[#forms + 1] = { List("two"), {} } end
+        if form == "DW" and level >= dual then forms[#forms + 1] = { List("main"), List("off"), Enchants("1H", 1), Enchants("1H", 2) }
+        elseif form == "DD" then forms[#forms + 1] = { List("dagger"), level >= dual and List("offdagger") or {}, Enchants("1H", 1), Enchants("1H", 2) }
+        elseif form == "TG" and level >= 60 then forms[#forms + 1] = { List("grip"), List("offgrip"), Enchants("2H", 1), Enchants("2H", 2) }
+        elseif form == "SH" then forms[#forms + 1] = { List("main"), List("shield"), Enchants("1H", 1), Enchants("SH", 2) }
+        elseif form == "HE" then forms[#forms + 1] = { List("main"), List("held"), Enchants("1H", 1), {} }
+        elseif form == "2H" then AddTwoHanders(List("two")) end
     end
     -- Before dual wielding, or for a warrior before Titan's Grip.
-    if #forms == 0 or string.find(Spec()[4], "TG") and level < 60 then forms[#forms + 1] = { List(class == "ROGUE" and "main" or "two"), {} } end
+    if #forms == 0 or string.find(Spec()[4], "TG") and level < 60 then
+        if class == "ROGUE" then forms[#forms + 1] = { List("main"), {}, Enchants("1H", 1), {} } else AddTwoHanders(List("two")) end
+    end
     return forms
 end
 
@@ -348,18 +426,25 @@ local function BuildProblem(pause)
     groups[#groups + 1] = { slots = { 18 }, items = UI.Solver.Prune(lists[18], caps, 1) }
     local forms, pruned = Forms(own, pause), {}
     for i, form in ipairs(forms) do
-        pruned[i] = { UI.Solver.Prune(form[1], caps, 2), UI.Solver.Prune(form[2], caps, 2), whole = form }
+        pruned[i] = { UI.Solver.Prune(form[1], caps, 2), UI.Solver.Prune(form[2], caps, 2), form[3], form[4], whole = form }
         if pause then pause() end
     end
     groups[#groups + 1] = { slots = { 16, 17 }, forms = pruned }
-    return { groups = groups, caps = caps }, lists
+    for _, number in ipairs(ENCHANTED) do
+        local slots = { "e" .. number }
+        if number == 11 then slots = { "e11" }; groups[#groups + 1] = { slots = { "e12" }, items = ReadEnchants("11", own) } end
+        groups[#groups + 1] = { slots = slots, items = ReadEnchants(tostring(number), own) }
+    end
+    if class == "HUNTER" then groups[#groups + 1] = { slots = { "e18" }, items = ReadEnchants("RG", own, 3) } end
+    return { groups = groups, caps = caps, gems = ReadGems(own) }, lists
 end
 
 -- Which slots should hold a tier set, so that it costs the least. Returns up to three ways.
-local function TierWays(lists, prices, pieces)
+local function TierWays(lists, prices, pieces, gems)
     local function Value(item)
-        local v = item.b
-        for k = 1, #prices do v = v + prices[k] * item.c[k] end
+        local filled = UI.Solver.Fit(item, prices, gems, caps)
+        local v = filled.b
+        for k = 1, #prices do v = v + prices[k] * filled.c[k] end
         return v
     end
     local sets, top = {}, {}
@@ -398,7 +483,7 @@ local function SolveAll(pause)
     local state, worth, limit, prices = UI.Solver.Solve(problem, pause)
     local tier
     if Steps() and chardb.pieces > 0 and Step() > 0 then
-        local ways, bestTier = TierWays(lists, prices, chardb.pieces), -1
+        local ways, bestTier = TierWays(lists, prices, chardb.pieces, problem.gems), -1
         for i = 1, math.min(3, #ways) do
             local way, groups = ways[i], {}
             for g, group in ipairs(problem.groups) do
@@ -411,17 +496,30 @@ local function SolveAll(pause)
                     groups[g] = { slots = group.slots, items = UI.Solver.Prune(only, caps, 1) }
                 end
             end
-            local s, w = UI.Solver.Solve({ groups = groups, caps = caps }, pause)
+            local s, w = UI.Solver.Solve({ groups = groups, caps = caps, gems = problem.gems }, pause)
             if w > bestTier then bestTier, state, tier = w, s, way.set end
         end
         if tier then worth = bestTier end
     end
-    local result = { set = {}, lists = lists, worth = worth, limit = limit, tier = tier, caps = caps, codes = capCodes, state = state }
-    for _, place in ipairs(state) do result.set[place.slot] = place.item end
+    local free = worth
+    worth = UI.Solver.Finish(state, problem, problem.gems.own, pause)
+    local result = { set = {}, lists = lists, worth = worth, free = free, prices = prices, gems = problem.gems, limit = limit, tier = tier, caps = caps, codes = capCodes, state = state }
+    result.enchants = {}
+    for _, place in ipairs(state) do
+        local number = type(place.slot) == "string" and tonumber(string.sub(place.slot, 2))
+        if number then result.enchants[number] = place.item else result.set[place.slot] = place.item end
+        result.meta = result.meta or place.item and place.item.meta and problem.gems.meta
+    end
+    if class == "DEATHKNIGHT" and Level() >= 70 then
+        for hand, number in ipairs({ 16, 17 }) do
+            local rune = result.set[number] and (RUNES[Spec()[3]][hand] or RUNES[Spec()[3]][1])
+            if rune then result.enchants[number] = { id = "r" .. rune[1], name = rune[2], source = -rune[1], place = "Runeforging", stats = "", quality = 1, rune = true } end
+        end
+    end
     for _, group in ipairs(problem.groups) do
         for _, form in ipairs(group.forms or {}) do
             for _, place in ipairs(state) do
-                if place.slot == 16 and place.items == form[1] and place.mate.items == form[2] then lists[16], lists[17] = form.whole[1], form.whole[2] end
+                if place.slot == 16 and place.items == form[1] then lists[16], lists[17] = form.whole[1], form.whole[2] end
             end
         end
     end
@@ -440,6 +538,9 @@ local function Load()
     for _, lines in pairs(UI.items) do
         for _, line in ipairs(lines) do byID[tonumber(string.match(line, "^%d+"))] = line end
     end
+    gemByID, enchantByID = {}, {}
+    for _, line in ipairs(UI.gems) do gemByID[tonumber(string.match(line, "^%d+"))] = line end
+    for _, line in ipairs(UI.enchants) do enchantByID[tonumber(string.match(line, "^%d+"))] = line end
 end
 
 local function RateLink(link, number)
@@ -456,6 +557,35 @@ local function RateLink(link, number)
     return Rate(table.concat(parts), "", hand)
 end
 
+local function EnchantOf(link) return link and tonumber(string.match(link, "item:%d+:(%d+)")) end
+
+-- The gems and enchant that are really on an item you wear.
+local function RateExtras(link, number, state)
+    local function Add(b, c) state[#state + 1] = { item = { b = b, c = c } } end
+    local enchant = enchantByID[EnchantOf(link) or 0]
+    if enchant then
+        local _, _, _, stats, moving = UI.Split(enchant)
+        Add(Rate(stats, moving, number == 16 and 1 or number == 17 and 2 or number == 18 and 3 or 0))
+    end
+    local sockets, bonus = "", ""
+    if byID[LinkID(link)] then sockets, bonus = select(18, UI.Split(byID[LinkID(link)])) end
+    local match = #sockets > 0
+    for i = 1, math.max(#sockets, 4) do
+        local _, gemLink = GetItemGem(link, i)
+        local gem = gemByID[LinkID(gemLink) or 0]
+        local color = string.sub(sockets, i, i)
+        if gem then
+            local _, _, _, colors, stats = UI.Split(gem)
+            local b, c = Rate(stats, "", 0)
+            Add(b + (colors == "M" and weights.meta or 0), c)
+            match = match and (color == "" or string.find(colors, color, 1, true))
+        else
+            match = match and color == ""
+        end
+    end
+    if match and bonus ~= "" then Add(Rate(bonus, "", 0)) end
+end
+
 local function Worn()
     Load()
     local state, levels, count = {}, 0, 0
@@ -464,6 +594,7 @@ local function Worn()
         if link then
             local value, amounts = RateLink(link, entry[1])
             state[#state + 1] = { item = { b = value, c = amounts } }
+            RateExtras(link, entry[1], state)
             local _, _, _, level, _, _, _, _, place = GetItemInfo(link)
             if level then
                 levels = levels + level * (place == "INVTYPE_2HWEAPON" and entry[1] == 16 and not GetInventoryItemLink("player", 17) and 2 or 1)
@@ -491,14 +622,79 @@ local function Key()
     return table.concat(parts, ":")
 end
 
+local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power",
+    W = "spell power", N = "spell penetration", Z = "armor penetration", M = "mana per 5 sec", D = "defense", O = "dodge", Y = "parry", B = "block", V = "block value",
+    J = "armor", G = "damage per second" }
+local STAT_ORDER = "SAITPKWHCFXZDOYBVMNJG"
+
+-- "S20H10" as "+20 Strength, +10 hit"
+local function Describe(stats)
+    local parts, all = {}, nil
+    for i = 1, #STAT_ORDER do
+        local code = string.sub(STAT_ORDER, i, i)
+        local value = string.match(stats, code .. "(%-?[%d.]+)")
+        if value then parts[#parts + 1] = "+" .. value .. " " .. STAT_NAMES[code] end
+    end
+    all = string.match(stats, "A(%d+)I%1P%1S%1T%1$")
+    return all and "+" .. all .. " all stats" or table.concat(parts, ", ")
+end
+
 -- Where to go: "Boss (Dungeon, Heroic)" is the dungeon, everything else is itself.
 local function Destination(where)
     local first = string.match(UI.places[where], "^[^;]+")
     return string.match(first, "%(([^()]*)%)[^()]*$") or first
 end
 
+local function SlotName(number)
+    for _, entry in ipairs(SLOTS) do
+        if entry[1] == number then return number == 16 and best and not best.set[17] and "Two-hander" or entry[2] end
+    end
+end
+
+-- The gems of an item in words: "2 x Bold Cardinal Ruby, 1 x Nightmare Tear"
+local function GemCounts(gems)
+    local counts, order = {}, {}
+    for _, gem in ipairs(gems or {}) do
+        if not counts[gem.id] then order[#order + 1] = gem end
+        counts[gem.id] = (counts[gem.id] or 0) + 1
+    end
+    return order, counts
+end
+
+local function GemText(item)
+    local parts = {}
+    if item.meta and best.gems.meta then parts[1] = best.gems.meta.name end
+    local order, counts = GemCounts(item.gems)
+    for _, gem in ipairs(order) do parts[#parts + 1] = (counts[gem.id] > 1 and counts[gem.id] .. " x " or "") .. gem.name end
+    return #parts > 0 and table.concat(parts, ", ") or nil
+end
+
+local function ExtraEntries()
+    local entries, all = {}, {}
+    if best.meta then entries[1] = { gem = best.gems.meta, count = 1, note = "Meta gem" } end
+    for _, place in ipairs(best.state) do
+        for _, gem in ipairs(place.item and place.item.gems or {}) do all[#all + 1] = gem end
+    end
+    local order, counts = GemCounts(all)
+    table.sort(order, function(a, b) return counts[a.id] > counts[b.id] or counts[a.id] == counts[b.id] and a.id < b.id end)
+    for _, gem in ipairs(order) do entries[#entries + 1] = { gem = gem, count = counts[gem.id] } end
+    if best.set[6] and best.set[6].extra then entries[#entries + 1] = { buckle = true } end
+    for _, entry in ipairs(SLOTS) do
+        local enchant = best.enchants[entry[1]]
+        if enchant then entries[#entries + 1] = { enchant = enchant, slot = entry[1] } end
+    end
+    return entries
+end
+
 local function SideEntries()
     local entries = {}
+    if view == "extras" then return ExtraEntries() end
+    if view == "set" then
+        for _, entry in ipairs(SLOTS) do
+            if best.set[entry[1]] then entries[#entries + 1] = { item = best.set[entry[1]], slot = entry[1] } end
+        end
+        return entries
+    end
     if view == "places" then
         local found = {}
         for _, entry in ipairs(SLOTS) do
@@ -527,13 +723,16 @@ local function SideEntries()
     local kept = place.item
     for _, item in ipairs(best.lists[slot] or {}) do
         local mate = place.mate and place.mate.item
-        if not (mate and mate.key == item.key and (mate.only or item.only)) then
-            place.item = item
+        if kept and item.id == kept.id then
+            entries[#entries + 1] = { item = kept, worth = best.worth }
+        elseif not (mate and mate.key == item.key and (mate.only or item.only)) then
+            place.item = UI.Solver.Fit(item, best.prices, best.gems, best.caps)
             entries[#entries + 1] = { item = item, worth = (UI.Solver.Worth(best.state, best.caps)) }
         end
     end
     place.item = kept
     table.sort(entries, function(a, b)
+        if (a.item == kept) ~= (b.item == kept) then return a.item == kept end
         if a.worth ~= b.worth then return a.worth > b.worth end
         if a.item.level ~= b.item.level then return a.item.level > b.item.level end
         return a.item.id < b.item.id
@@ -548,34 +747,97 @@ local function Mark(id)
     return have == "worn" and Color(GREEN, "worn") or have and Color("ffd100", "in bags") or nil
 end
 
-local function Summary()
+-- The lines under the character: score, caps and item level, the best set's first and yours after it.
+local function DrawStats()
     if not best then
-        summary:SetText(status or "")
+        statText:SetText(status or "")
         return
     end
     local worth, totals, level = Worn()
-    local lines = {}
-    lines[1] = string.format("Best set scores %d. Yours scores %d, which is %s.", best.worth / 100, worth / 100, Color("ffd100", string.format("%.0f%%", best.worth > 0 and worth / best.worth * 100 or 0)))
-    local parts = {}
+    local lines = { string.format("Best set %d, yours %d: %s", best.worth / 100, worth / 100, Color("ffd100", string.format("%.0f%%", best.worth > 0 and worth / best.worth * 100 or 0))) }
     for k, cap in ipairs(best.caps) do
         local function Show(value) return Color(value >= cap.amount and GREEN or "ff6060", string.format("%d", value)) end
-        if cap.amount > 0 then parts[#parts + 1] = string.format("%s %s / %d (you %s)", CAP_NAMES[best.codes[k]], Show(best.totals[k]), cap.amount, Show(totals[k])) end
+        if cap.amount > 0 then lines[#lines + 1] = string.format("%s %s of %d, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k]), cap.amount, Show(totals[k])) end
     end
-    for i = 1, #parts, 2 do lines[#lines + 1] = parts[i] .. (parts[i + 1] and "    " .. parts[i + 1] or "") end
     if Steps() then
-        local all, sum = Steps(), 0
+        local sum, ready = 0, nil
         for _, entry in ipairs(SLOTS) do
             local item = best.set[entry[1]]
             sum = sum + (item and item.level * (entry[1] == 16 and not best.set[17] and 2 or 1) or 0)
         end
-        local ready
-        for _, step in ipairs(all) do
+        for _, step in ipairs(Steps()) do
             if level >= step[2] then ready = step[1] end
         end
-        lines[#lines + 1] = string.format("Item level %d (you %d). %s", sum / 17, level, ready and "Yours is usual for " .. ready .. "." or "Raids usually start at " .. all[1][2] .. ".")
+        lines[#lines + 1] = string.format("Item level %d, you %d", sum / 17, level)
+        lines[#lines + 1] = Color("9d9d9d", ready and "Yours is usual for " .. ready or "Raids usually start at " .. Steps()[1][2])
     end
-    summary:SetText(table.concat(lines, "\n"))
+    statText:SetText(table.concat(lines, "\n"))
 end
+
+-- The chosen piece in full, under the slots.
+local function DrawPiece()
+    local item = best and best.set[slot]
+    if not item then
+        pieceText:SetText(best and Color("9d9d9d", slot == 18 and #best.lists[18] > 0 and "No score for these. Pick one from the list." or SlotName(slot) .. ": nothing found") or "")
+        return
+    end
+    local lines = { SlotName(slot) .. ": " .. ItemText(item), Color("9d9d9d", UI.places[item.where]) }
+    local gems, enchant = GemText(item), best.enchants[slot]
+    if gems then lines[#lines + 1] = Color("60c0ff", "Gems: ") .. gems end
+    if enchant then lines[#lines + 1] = Color("60c0ff", "Enchant: ") .. string.gsub(enchant.name, "^Enchant ", "") end
+    pieceText:SetText(table.concat(lines, "\n"))
+end
+
+---------------------------------------------------------------------------
+-- The character, wearing the set
+---------------------------------------------------------------------------
+
+local scan, dressAt, dressTries = nil, nil, 0
+
+-- An item this client has never seen cannot be put on. Asking for its tooltip fetches it from the server.
+local function Dress()
+    dressAt = nil
+    if not best then return end
+    local unknown
+    model:SetUnit("player")
+    model:Undress()
+    for _, entry in ipairs(SLOTS) do
+        local item = best.set[entry[1]]
+        if item and entry[1] ~= 2 and entry[1] < 19 and not (entry[1] > 10 and entry[1] < 15) then
+            if GetItemInfo(item.id) then
+                -- A hunter's bow and a melee weapon cannot be shown together, so the one that matters is.
+                if not (entry[1] == 18 and class ~= "HUNTER" or class == "HUNTER" and (entry[1] == 16 or entry[1] == 17)) then model:TryOn("item:" .. item.id) end
+            else
+                unknown = true
+                scan:SetOwner(UIParent, "ANCHOR_NONE")
+                scan:SetHyperlink("item:" .. item.id)
+            end
+        end
+    end
+    if unknown and dressTries < 5 then
+        dressTries = dressTries + 1
+        dressAt = GetTime() + 1.5
+    end
+end
+
+local function DrawDoll()
+    for _, entry in ipairs(SLOTS) do
+        local button = slotButtons[entry[1]]
+        local item = best and best.set[entry[1]]
+        button.item = item
+        button.icon:SetTexture(item and (GetItemIcon(item.id) or UI.UNKNOWN_ICON) or button.empty)
+        SetShown(button.glow, item)
+        if item then
+            local c = UI.QUALITY[item.quality]
+            button.glow:SetVertexColor(tonumber(string.sub(c, 1, 2), 16) / 255, tonumber(string.sub(c, 3, 4), 16) / 255, tonumber(string.sub(c, 5, 6), 16) / 255)
+        end
+        button.itemLevel:SetText(item and item.level or "")
+        SetShown(button.worn, item and Have(item.id) == "worn")
+        SetShown(button.chosen, entry[1] == slot)
+    end
+end
+
+local TABS = { { "items", "This slot" }, { "set", "Whole set" }, { "extras", "Gems, enchants" }, { "places", "Where to go" } }
 
 local function Draw(keep)
     local spec = Spec()
@@ -586,36 +848,41 @@ local function Draw(keep)
     buttons.step.label:SetText(not steps and "Raids: from level 60, 70 or 80" or Step() == 0 and "Raids: none yet" or "Up to: " .. steps[Step()][1])
     buttons.size.label:SetText(Level() == 80 and SIZES[chardb.size][1] or "Any raid size")
     buttons.pieces.label:SetText(chardb.pieces == 0 and "Tier set: any" or "Tier set: " .. chardb.pieces .. " pieces")
-    viewButton.label:SetText(view == "items" and "Where to go" or "Items for a slot")
-    Summary()
-    setList.empty = status or "Nothing found"
-    setList.Set(best and SLOTS or {}, true)
+    for _, tab in ipairs(tabs) do UI.Mark(tab, tab.view == view) end
+    DrawStats()
+    DrawDoll()
+    DrawPiece()
     if not best then
         sideTitle:SetText("")
         sideList.empty = status
         sideList.Set({})
         return
     end
-    local name
-    for _, entry in ipairs(SLOTS) do
-        if entry[1] == slot then name = entry[2] end
-    end
-    sideTitle:SetText(view == "items" and name .. ", best first" or "Where the pieces you miss come from")
-    sideList.empty = view == "items" and "Nothing for this slot" or "You have the whole set"
+    sideTitle:SetText(view == "items" and SlotName(slot) .. ", best first" or view == "set" and "Every piece" or view == "extras" and "Gems and enchants for this set" or "Where the pieces you miss come from")
+    sideList.empty = view == "items" and "Nothing for this slot" or view == "extras" and "None at this level" or "You have the whole set"
     sideList.Set(SideEntries(), keep)
 end
 
 -- Works in small steps, so the game keeps running smoothly.
-local function Start()
+local Start
+local function Forget()
+    wipe(solved)
+    if window:IsShown() then Start() end
+end
+
+function Start()
     local key = Key()
     best, work = solved[key], nil
     status = "Working..."
+    dressTries = 0
     if best then
         BuildWeights()
+        dressAt = GetTime()
     else
         work = coroutine.create(function()
             local result = SolveAll(coroutine.yield)
             solved[key], best = result, result
+            dressAt = GetTime()
         end)
         core:Show()
     end
@@ -638,11 +905,6 @@ core:SetScript("OnUpdate", function(self)
         Draw()
     end
 end)
-
-local function Forget()
-    wipe(solved)
-    if window:IsShown() then Start() end
-end
 
 local function Skip(item)
     chardb.skip[item.id] = true
@@ -711,6 +973,155 @@ local function NextLevel()
     chardb.level = 0        -- back to your own
 end
 
+local function ExtraTip(entry)
+    local part = entry.gem or entry.enchant
+    if entry.buckle then
+        GameTooltip:SetText("Belt buckle", 1, 0.82, 0)
+        GameTooltip:AddLine("Eternal Belt Buckle, from Blacksmithing. It adds a socket to any belt.", 1, 1, 1, true)
+        return
+    end
+    if entry.gem then UI.ItemTip(part.id) elseif part.source > 0 then UI.ItemTip(part.source) else GameTooltip:SetHyperlink("spell:" .. -part.source) end
+    if part.place then GameTooltip:AddLine(part.place, 1, 0.82, 0, true) end
+    if part.stats ~= "" then GameTooltip:AddLine(Describe(part.stats), 1, 1, 1, true) end
+    GameTooltip:AddLine("Right-click to leave it out", 0.6, 0.6, 0.6)
+end
+
+local function DrawRow(row, entry)
+    if entry.place then
+        local names = {}
+        for i, item in ipairs(entry.items) do names[i] = item.name end
+        row.icon:SetTexture(GetItemIcon(entry.items[1].id) or UI.UNKNOWN_ICON)
+        row.name:SetText(entry.place)
+        row.text:SetText(table.concat(names, ", "))
+        row.right:SetText(#entry.items .. (#entry.items == 1 and " piece" or " pieces"))
+    elseif entry.gem then
+        row.icon:SetTexture(GetItemIcon(entry.gem.id) or UI.UNKNOWN_ICON)
+        row.name:SetText(Color(UI.QUALITY[entry.gem.quality], entry.gem.name))
+        row.text:SetText((entry.note and entry.note .. ", " or "") .. Describe(entry.gem.stats))
+        row.right:SetText(entry.count .. " x")
+    elseif entry.buckle then
+        row.icon:SetTexture(GetItemIcon(41611) or UI.UNKNOWN_ICON)
+        row.name:SetText(Color(UI.QUALITY[2], "Belt buckle"))
+        row.text:SetText("One more socket for your belt")
+    elseif entry.enchant then
+        local enchant = entry.enchant
+        row.icon:SetTexture(enchant.source > 0 and GetItemIcon(enchant.source) or select(3, GetSpellInfo(math.abs(enchant.source))) or UI.UNKNOWN_ICON)
+        row.name:SetText(Color(UI.QUALITY[enchant.quality], enchant.name))
+        row.text:SetText(SlotName(entry.slot) .. ", " .. enchant.place .. (enchant.stats ~= "" and ", " .. Describe(enchant.stats) or ""))
+        row.right:SetText(enchant.enchant and EnchantOf(GetInventoryItemLink("player", entry.slot)) == enchant.enchant and Color(GREEN, "done") or "")
+    else
+        local item = entry.item
+        row.icon:SetTexture(GetItemIcon(item.id) or UI.UNKNOWN_ICON)
+        row.name:SetText(ItemText(item))
+        if entry.slot then
+            row.text:SetText(SlotName(entry.slot) .. ", " .. UI.places[item.where])
+            row.right:SetText(Mark(item.id) or Color("9d9d9d", item.level))
+        else
+            local change = best.worth > 0 and (entry.worth / best.worth - 1) * 100 or 0
+            row.text:SetText(item.level .. ", " .. UI.places[item.where])
+            row.right:SetText(best.set[slot] and best.set[slot].id == item.id and Color("ffd100", "best") or Mark(item.id) or string.format("%+.1f%%", change))
+        end
+    end
+end
+
+-- One slot, drawn like those of the character window.
+local function SlotButton(number, x, y)
+    local names = { [1] = "HeadSlot", [2] = "NeckSlot", [3] = "ShoulderSlot", [5] = "ChestSlot", [6] = "WaistSlot", [7] = "LegsSlot", [8] = "FeetSlot", [9] = "WristSlot",
+        [10] = "HandsSlot", [11] = "Finger0Slot", [12] = "Finger1Slot", [13] = "Trinket0Slot", [14] = "Trinket1Slot", [15] = "BackSlot", [16] = "MainHandSlot",
+        [17] = "SecondaryHandSlot", [18] = "RangedSlot" }
+    local button = CreateFrame("Button", nil, doll)
+    button:SetWidth(37)
+    button:SetHeight(37)
+    button:SetPoint("TOPLEFT", x, y)
+    button.empty = select(2, GetInventorySlotInfo(names[number]))
+    button.icon = button:CreateTexture(nil, "BORDER")
+    button.icon:SetAllPoints(button)
+    button.glow = button:CreateTexture(nil, "OVERLAY")
+    button.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+    button.glow:SetBlendMode("ADD")
+    button.glow:SetWidth(68)
+    button.glow:SetHeight(68)
+    button.glow:SetPoint("CENTER")
+    button.chosen = button:CreateTexture(nil, "OVERLAY")
+    button.chosen:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+    button.chosen:SetBlendMode("ADD")
+    button.chosen:SetAllPoints(button)
+    button.worn = button:CreateTexture(nil, "OVERLAY")
+    button.worn:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+    button.worn:SetWidth(16)
+    button.worn:SetHeight(16)
+    button.worn:SetPoint("TOPRIGHT", 3, 3)
+    button.itemLevel = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    button.itemLevel:SetPoint("BOTTOMRIGHT", -1, 2)
+    button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button.slot = number
+    button:SetScript("OnClick", function(self, mouse)
+        if self.item and (mouse == "RightButton" or IsShiftKeyDown() or IsControlKeyDown()) then return Click(self.item, mouse) end
+        PlaySound("igMainMenuOptionCheckBoxOn")
+        slot = number
+        if view ~= "set" then view = "items" end
+        Draw(view == "set")
+    end)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.item then
+            Tip(self.item)
+            local gems, enchant = GemText(self.item), best.enchants[number]
+            if gems then GameTooltip:AddLine("Gems: " .. gems, 0.4, 0.75, 1, true) end
+            if enchant then GameTooltip:AddLine("Enchant: " .. string.gsub(enchant.name, "^Enchant ", ""), 0.4, 0.75, 1, true) end
+        else
+            GameTooltip:SetText(SlotName(number))
+        end
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    slotButtons[number] = button
+end
+
+local function CreateDoll()
+    doll = CreateFrame("Frame", nil, window)
+    doll:SetPoint("TOPLEFT", 12, -84)
+    doll:SetWidth(336)
+    doll:SetHeight(400)
+    UI.Panel(window, 12, -84, 336, 400)
+    for i, number in ipairs({ 1, 2, 3, 15, 5, 9 }) do SlotButton(number, 8, -8 - (i - 1) * 42) end
+    for i, number in ipairs({ 10, 6, 7, 8, 11, 12, 13, 14 }) do SlotButton(number, 291, -8 - (i - 1) * 42) end
+    for i, number in ipairs({ 16, 17, 18 }) do SlotButton(number, 105 + (i - 1) * 45, -354) end
+    model = CreateFrame("DressUpModel", "BestInSlotModel", doll)
+    model:SetPoint("TOPLEFT", 52, -8)
+    model:SetWidth(232)
+    model:SetHeight(228)
+    -- The dressing room's own background for your race.
+    local path = rawget(_G, "DressUpTexturePath") and DressUpTexturePath()
+    if path then
+        for i, part in ipairs({ { 0, 0, 187, 152 }, { 187, 0, 45, 152 }, { 0, 152, 187, 76 }, { 187, 152, 45, 76 } }) do
+            local back = doll:CreateTexture(nil, "ARTWORK")
+            back:SetTexture(path .. i)
+            back:SetPoint("TOPLEFT", 52 + part[1], -8 - part[2])
+            back:SetWidth(part[3])
+            back:SetHeight(part[4])
+            if i % 2 == 0 then back:SetTexCoord(0, 0.95, 0, 1) end
+        end
+    end
+    -- Drag to turn, like the arrows of the character window.
+    local facing, from = 0, nil
+    model:EnableMouse(true)
+    model:SetScript("OnMouseDown", function() from = GetCursorPosition() end)
+    model:SetScript("OnMouseUp", function() from = nil end)
+    model:SetScript("OnUpdate", function(self)
+        if from then
+            local x = GetCursorPosition()
+            facing, from = facing + (x - from) / 80, x
+            self:SetRotation(facing)
+        end
+        if dressAt and GetTime() >= dressAt then Dress() end
+    end)
+    scan = CreateFrame("GameTooltip", "BestInSlotScan", nil, "GameTooltipTemplate")
+    statText = UI.Lines(doll, "GameFontHighlightSmall", 56, -242, 226, 106)
+    pieceText = UI.Lines(window, "GameFontHighlightSmall", 16, -492, 330, 84)
+end
+
 local function CreateWindow()
     window = UI.Window(WIDTH, HEIGHT, db)
     local function Button(name, x, y, width, change)
@@ -727,62 +1138,38 @@ local function CreateWindow()
     end)
     Button("size", 320, -56, 140, function() chardb.size = chardb.size % #SIZES + 1 end)
     Button("pieces", 464, -56, 130, function() chardb.pieces = chardb.pieces == 0 and 2 or chardb.pieces == 2 and 4 or 0 end)
-    setList = UI.List(window, { left = 12, top = -84, width = 400, rows = #SLOTS, height = 27, icon = true, aged = true, rightWidth = 60,
-        selected = function(entry) return entry[1] == slot and view == "items" end,
-        draw = function(row, entry)
-            local item = best.set[entry[1]]
-            local name = entry[2]
-            if entry[1] == 16 and not best.set[17] and best.lists[17] and #best.lists[17] == 0 then name = "Two-hander" end
-            row.icon:SetTexture(item and (GetItemIcon(item.id) or UI.UNKNOWN_ICON) or "Interface\\PaperDoll\\UI-Backpack-EmptySlot")
-            row.name:SetText(item and ItemText(item) or Color("9d9d9d", name))
-            row.text:SetText(item and name .. ", " .. UI.places[item.where] or entry[1] == 18 and #best.lists[18] > 0 and "No score for these. Click to see them." or entry[1] == 17 and best.set[16] and "" or "Nothing found")
-            row.right:SetText(item and (Mark(item.id) or Color("9d9d9d", item.level)) or "")
-        end,
-        click = function(entry, mouse)
-            local item = best.set[entry[1]]
-            if item and (mouse == "RightButton" or IsShiftKeyDown() or IsControlKeyDown()) then return Click(item, mouse) end
-            slot, view = entry[1], "items"
+    CreateDoll()
+    for i, tab in ipairs(TABS) do
+        tabs[i] = UI.PutButton(window, tab[2], 360 + (i - 1) * 115, -84, 112, function()
+            view = tab[1]
             Draw()
-        end,
-        tip = function(entry)
-            local item = best.set[entry[1]]
-            if item then Tip(item) else GameTooltip:SetText(entry[2]) end
-        end })
-    summary = UI.Lines(window, nil, 424, -88, 384, 66)
-    sideTitle = UI.Text(window, "GameFontNormal", 424, -160, 250)
-    viewButton = UI.PutButton(window, "", 678, -156, 130, function()
-        view = view == "items" and "places" or "items"
-        Draw()
-    end)
-    sideList = UI.List(window, { left = 424, top = -180, width = 384, rows = 12, height = 29, icon = true, pager = true, rightWidth = 80,
-        draw = function(row, entry)
-            if entry.place then
-                local names = {}
-                for i, item in ipairs(entry.items) do names[i] = item.name end
-                row.icon:SetTexture(GetItemIcon(entry.items[1].id) or UI.UNKNOWN_ICON)
-                row.name:SetText(entry.place)
-                row.text:SetText(table.concat(names, ", "))
-                row.right:SetText(#entry.items .. (#entry.items == 1 and " piece" or " pieces"))
-                return
-            end
-            local item = entry.item
-            local change = best.worth > 0 and (entry.worth / best.worth - 1) * 100 or 0
-            row.icon:SetTexture(GetItemIcon(item.id) or UI.UNKNOWN_ICON)
-            row.name:SetText(ItemText(item))
-            row.text:SetText(item.level .. ", " .. UI.places[item.where])
-            row.right:SetText(best.set[slot] == item and Color("ffd100", "best") or Mark(item.id) or string.format("%+.1f%%", change))
-        end,
+        end)
+        tabs[i].view = tab[1]
+    end
+    sideTitle = UI.Text(window, "GameFontNormal", 362, -112, 440)
+    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = 14, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
         click = function(entry, mouse)
-            if entry.item then Click(entry.item, mouse) end
+            local part = entry.gem or entry.enchant
+            if part and mouse == "RightButton" and not part.rune then
+                Skip(part)
+            elseif entry.item then
+                Click(entry.item, mouse)
+                if entry.slot and mouse ~= "RightButton" then
+                    slot = entry.slot
+                    DrawDoll()
+                    DrawPiece()
+                end
+            end
         end,
         tip = function(entry)
             if entry.item then return Tip(entry.item) end
+            if not entry.place then return ExtraTip(entry) end
             GameTooltip:SetText(entry.place, 1, 0.82, 0, 1, true)
             for _, item in ipairs(entry.items) do GameTooltip:AddLine(ItemText(item) .. "  " .. UI.places[item.where], 1, 1, 1, true) end
         end })
     local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
-    note:SetPoint("BOTTOMRIGHT", -14, 12)
-    note:SetText("Enchants and set bonuses are not counted. Sockets count as an average gem.")
+    note:SetPoint("BOTTOMRIGHT", -14, 14)
+    note:SetText("Set bonuses and damage effects are not counted.")
     window:SetScript("OnShow", Start)
 end
 

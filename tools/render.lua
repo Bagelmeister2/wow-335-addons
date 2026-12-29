@@ -40,7 +40,7 @@ function M:SetNormalTexture(t) self.normal = t end
 function M:SetPushedTexture() end
 function M:SetDisabledTexture() end
 function M:CreateTexture(_, layer) local o = reg(ct(self)); o.layer, o.w, o.h = layer, 0, 0; return o end
-local FONT = { GameFontHighlight={12,"#fff"}, GameFontNormal={12,"#ffd100"}, GameFontDisable={12,"#8a8a8a"}, GameFontHighlightSmall={10,"#fff"}, GameFontNormalSmall={10,"#ffd100"}, GameFontDisableSmall={10,"#8a8a8a"}, GameFontNormalLarge={16,"#ffd100"}, NumberFontNormal={14,"#fff"} }
+local FONT = { GameFontHighlight={12,"#fff"}, GameFontNormal={12,"#ffd100"}, GameFontDisable={12,"#8a8a8a"}, GameFontHighlightSmall={10,"#fff"}, GameFontNormalSmall={10,"#ffd100"}, GameFontDisableSmall={10,"#8a8a8a"}, NumberFontNormalSmall = { 11, "#fff" }, GameFontNormalLarge={16,"#ffd100"}, NumberFontNormal={14,"#fff"} }
 function M:CreateFontString(_, layer, t) local o = reg(cf(self)); o.layer, o.w, o.h, o.font = layer, 0, 0, assert(FONT[t], t); return o end
 function M:ClearAllPoints() self.pts = {} end
 function M:SetPoint(p, a, b, c, d)
@@ -386,16 +386,20 @@ function S.partypins_map()
   partypins(); PartyPinsWindow:Hide(); WorldMapFrame:Show(); SetMapToCurrentZone(); fire("WORLD_MAP_UPDATE"); tick(.2); back = "map"
   for _, f in ipairs(frames) do if f.note and f.note.text == "Free mailbox and inn" then f.scripts.OnClick(f, "LeftButton") end end
 end
-function S.bestinslot()
+local function bestinslot()
   function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
+  for _, m in ipairs{"SetBlendMode","SetTexCoord","SetUnit","Undress","TryOn","SetRotation"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
+  function GetInventorySlotInfo(n) return 1, "PaperDoll-" .. n end; function GetSpellInfo(i) return "", "", "spell" .. i end
   BestInSlotCharDB = { step = { [80] = 4 }, size = 2 }
-  local worn = { [1] = 47717, [2] = 47607, [3] = 46037, [5] = 45712, [6] = 47614, [7] = 47830, [8] = 45330, [9] = 47680, [10] = 47609, [11] = 47703, [12] = 47578, [13] = 47726, [14] = 46312, [15] = 46032, [16] = 49299, [17] = 46067, [18] = 49305 }
+  local worn = { [1] = "47717:3817", [2] = 47607, [3] = "46037:3808", [5] = "45712:3832", [6] = 47614, [7] = 47830, [8] = 45330, [9] = 47680, [10] = 47609, [11] = 47703, [12] = 47578, [13] = 47726, [14] = 46312, [15] = 46032, [16] = 49299, [17] = 46067, [18] = 49305 }
   world("BestInSlot", "WARRIOR", 80)
-  function GetItemInfo() return "x", "|Hitem:1|h", 4, 238, 80, "", "", 1, "" end
+  function GetItemGem(_, i) if i == 1 then return "gem", "|Hitem:40111:0|h" end end
   function GetInventoryItemLink(_, s) return worn[s] and "|cffa335ee|Hitem:" .. worn[s] .. ":0|h[x]|h|r" end
-  tick(12); fire("UNIT_INVENTORY_CHANGED", "player")
-  crop = {190, 34, 900, 656}
+  function GetItemInfo() return "x", "|Hitem:1|h", 4, 238, 80, "", "", 1, "" end
+  tick(20); crop = {184, 33, 912, 666}
 end
+function S.bestinslot() bestinslot(); press(function(f) return f.slot == 5 and f.kind == "Button" and vis(f) end) end
+function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
 function S.dungeonguide()
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
   world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
@@ -729,6 +733,8 @@ for _, o in ipairs(list) do
     local part = w * math.max(0, math.min(1, o.value/(o.max or 1)))
     if o.st and o.st:find("Art") then tinted("Fill", o.color, l, T, part, h, shownAll(o), w)
     else io.write('<div style="', st, "width:", part, "px;background:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.25)),", css(unpack(o.color)), '"></div>\n') end
+  elseif o.kind == "DressUpModel" then
+    io.write('<div class="t" style="', st, 'justify-content:center;align-items:flex-end;background:linear-gradient(#3c4a5c,#55483a 70%,#2b241c)"><svg viewBox="0 0 100 120" style="height:96%"><g fill="#8d8375" stroke="#1c1712" stroke-width="1.5"><circle cx="50" cy="17" r="10"/><path d="M30 34q20-9 40 0l9 28-8 4-7-17-2 24 5 41H55l-5-34-5 34H33l5-41-2-24-7 17-8-4z"/></g><text x="50" y="66" text-anchor="middle" font-size="7" fill="#fff" font-family="sans-serif">your character,</text><text x="50" y="74" text-anchor="middle" font-size="7" fill="#fff" font-family="sans-serif">wearing the set</text></svg></div>\n')
   elseif o.kind == "Cooldown" and o.cdv then
     local p = (now - o.cdv[1]) / o.cdv[2] * 360
     io.write('<div style="', st, string.format("background:conic-gradient(transparent %.0fdeg,rgba(0,0,0,.62) %.0fdeg)", p, p), '"></div>\n')
@@ -741,7 +747,9 @@ for _, o in ipairs(list) do
     elseif a:find("QuestTitleHighlight") then io.write('<div style="', st, 'background:linear-gradient(90deg,transparent,rgba(90,140,220,.55) 12%,rgba(90,140,220,.55) 88%,transparent)"></div>\n')
     elseif a:find("Parchment") then local c = o.vc or {1,1,1}; io.write('<div style="', st, "background:radial-gradient(ellipse at 30% 20%,", css(c[1]*.95, c[2]*.80, c[3]*.58), ",", css(c[1]*.62, c[2]*.48, c[3]*.32), ')"></div>\n')
     elseif a:find("Quickslot2") then local z = w * 36 / 66; io.write('<div style="left:', l + (w - z) / 2 - 2, 'px;top:', T + (h - z) / 2 - 2, 'px;width:', z + 4, 'px;height:', z + 4, 'px;border-radius:5px;box-shadow:inset 0 0 0 2px #7a756b,inset 0 0 0 3px #1a1814,0 0 0 1px #000"></div>\n')
-    elseif a:find("ActionButton%-Border") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(circle,transparent 42%,rgba(255,205,80,.75) 50%,transparent 66%)"></div>\n')
+    elseif not o.vc and a:find("ActionButton%-Border") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(circle,transparent 42%,rgba(255,205,80,.75) 50%,transparent 66%)"></div>\n')
+    elseif a:find("UI%-ActionButton%-Border") then local v = o.vc or { 1, 1, 1 }; io.write('<div class="t" style="', st, 'box-sizing:border-box;border:15px solid transparent"><div style="width:100%;height:100%;box-shadow:0 0 0 2px rgb(', math.floor(v[1] * 255), ',', math.floor(v[2] * 255), ',', math.floor(v[3] * 255), '),0 0 6px 2px rgba(', math.floor(v[1] * 255), ',', math.floor(v[2] * 255), ',', math.floor(v[3] * 255), ',.7)"></div></div>\n')
+    elseif a:find("CheckButtonHilight") then io.write('<div class="t" style="', st, 'box-shadow:inset 0 0 0 3px #8fd0ff,0 0 10px 3px #5fb0ff"></div>\n')
     elseif a:find("Tracking") then
       local n = a:match("(%w+)$"); local L = ({ FlightMaster={"&#9992;","#7ec8ff"}, Innkeeper={"&#8962;","#ffd27a"}, Mailbox={"&#9993;","#fff"}, Repair={"&#9874;","#ffb060"}, Banker={"$","#ffe14d"}, Auctioneer={"&#9878;","#c0ff8a"}, StableMaster={"&#9816;","#e0b0ff"}, Class={"&#9733;","#ff8a8a"}, Profession={"&#9881;","#9ff0e0"} })[n] or {"?","#fff"}
       io.write('<div class="t" style="', st, 'justify-content:center;border-radius:50%;background:#14100a;box-shadow:0 0 0 1.5px #b8923f;font:900 ', math.floor(w * .72), 'px sans-serif;color:', L[2], '">', L[1], '</div>\n')

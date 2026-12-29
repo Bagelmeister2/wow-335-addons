@@ -24,7 +24,7 @@ Thirty-one independent addons for the 3.3.5a client (build 12340, interface 3030
 | QuestFinder | Where every quest starts, what it needs and where it ends, with the areas for your quests shaded on the map | `/quests` |
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
-| BestInSlot | The best whole set of gear for your class, role and level, with raid steps and caps | `/bis` |
+| BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, shown on your character | `/bis` |
 | GearGuide | Better gear for every slot, and where to get it | `/gear` |
 | DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
 | AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
@@ -123,7 +123,7 @@ Type a command with no arguments to open its window or options, or to list what 
 - **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
   included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
   with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
-- **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/Spell.dbc`,
+- **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
   after GearGuide's. `BestInSlot/Solver.lua` explains how it finds the set.
 - **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
   path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
