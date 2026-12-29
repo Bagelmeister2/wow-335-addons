@@ -2,8 +2,8 @@
 --
 -- A set's score is each stat times a weight for your spec, added up over all slots. Hit,
 -- expertise and armor penetration stop counting at their caps. Below its cap, defense comes first,
--- then hit, then expertise. Gems and enchants are chosen together with the gear. Solver.lua finds
--- the set; tools/bis/make_addon_data.py wrote Items.lua.
+-- then hit, then expertise. Gems and enchants are chosen together with the gear. Talents.lua fits the
+-- caps and weights to your talents, Solver.lua finds the set; tools/bis/make_addon_data.py wrote Items.lua.
 
 local ADDON, UI = ...
 local WIDTH, HEIGHT = 832, 596
@@ -21,80 +21,81 @@ local STATS = {     -- code in Gear.lua -> name for /gear weight, the game's nam
     J = { "armor", "RESISTANCE0_NAME" }, G = { "dps", "ITEM_MOD_DAMAGE_PER_SECOND_SHORT" },
 }
 
--- Each spec: name, talent tab, role, ways to use weapons (see Forms). hit = kind, percent from
--- talents, and how much hit is still worth above the cap. expertise is what talents give.
+-- Each spec: name, talent tab, role, ways to use weapons (see Forms). hit = kind, and how much hit is
+-- still worth above the cap. The weights are for a full level 80 build, whose talents are in Talents.lua:
+-- they are the numbers of Wowhead's scales in the Pawn addon for 3.3.5.
 local SPECS = {
     WARRIOR = {
-        { "Arms", 1, "damage", "2H", hit = { "melee", 0 }, expertise = 4,
+        { "Arms", 1, "damage", "2H", hit = { "melee" },
             S = 100, H = 90, X = 85, C = 80, Z = 65, A = 65, F = 50, K = 45, J = 1, G = 350 },
-        { "Fury", 2, "damage", "TG DW", hit = { "melee", 3, 0.5 },
+        { "Fury", 2, "damage", "TG DW", hit = { "melee", 0.5 },
             X = 100, S = 82, C = 66, A = 53, Z = 52, H = 48, F = 36, K = 31, J = 5, G = 350 },
-        { "Protection", 3, "tank", "SH", hit = { "melee", 0 }, expertise = 6,
+        { "Protection", 3, "tank", "SH", hit = { "melee" },
             T = 100, O = 90, D = 86, V = 81, A = 67, Y = 67, B = 48, S = 48, X = 19, H = 10, Z = 10, C = 7, J = 6, F = 1, K = 1, G = 60 } },
     PALADIN = {
         { "Holy", 1, "healing", "SH HE",
             I = 100, M = 88, W = 58, C = 46, F = 35 },
-        { "Protection", 2, "tank", "SH", hit = { "melee", 0 }, expertise = 6,
+        { "Protection", 2, "tank", "SH", hit = { "melee" },
             T = 100, A = 60, X = 59, O = 55, D = 45, Y = 30, S = 16, J = 8, B = 7, V = 6, G = 40 },
-        { "Retribution", 3, "damage", "2H", hit = { "melee", 0 },
+        { "Retribution", 3, "damage", "2H", hit = { "melee" },
             H = 100, S = 80, X = 66, C = 40, K = 34, A = 32, F = 30, Z = 22, W = 9, G = 470 } },
     HUNTER = {
-        { "Beast Mastery", 1, "damage", "2H DW", hit = { "melee", 3 },
+        { "Beast Mastery", 1, "damage", "2H DW", hit = { "melee" },
             H = 100, A = 58, C = 40, I = 37, K = 30, R = 30, Z = 28, F = 21, G = 213 },
-        { "Marksmanship", 2, "damage", "2H DW", hit = { "melee", 3 },
+        { "Marksmanship", 2, "damage", "2H DW", hit = { "melee" },
             H = 100, A = 74, C = 57, Z = 40, I = 39, K = 32, R = 32, F = 24, G = 379 },
-        { "Survival", 3, "damage", "2H DW", hit = { "melee", 3 },
+        { "Survival", 3, "damage", "2H DW", hit = { "melee" },
             H = 100, A = 76, C = 42, I = 35, F = 31, K = 29, R = 29, Z = 26, G = 181 } },
     ROGUE = {
-        { "Assassination", 1, "damage", "DD", hit = { "spell", 5, 0.4 },
+        { "Assassination", 1, "damage", "DD", hit = { "spell", 0.4 },
             A = 100, X = 87, H = 83, C = 81, K = 65, Z = 65, F = 64, S = 55, G = 170 },
-        { "Combat", 2, "damage", "DW", hit = { "spell", 5, 0.4 }, expertise = 10,
+        { "Combat", 2, "damage", "DW", hit = { "spell", 0.4 },
             Z = 100, A = 100, X = 82, H = 80, C = 75, F = 73, S = 55, K = 50, G = 220 },
-        { "Subtlety", 3, "damage", "DW", hit = { "spell", 5, 0.4 },
+        { "Subtlety", 3, "damage", "DW", hit = { "spell", 0.4 },
             X = 100, A = 100, H = 80, Z = 75, C = 75, F = 75, S = 55, K = 50, G = 228 } },
     PRIEST = {
         { "Discipline", 1, "healing", "2H HE",
             W = 100, M = 67, I = 65, F = 59, C = 48, P = 22 },
         { "Holy", 2, "healing", "2H HE",
             M = 100, I = 69, W = 60, P = 52, C = 38, F = 31 },
-        { "Shadow", 3, "damage", "2H HE", hit = { "spell", 6 },
+        { "Shadow", 3, "damage", "2H HE", hit = { "spell" },
             H = 100, W = 76, C = 54, F = 50, P = 16, I = 16 } },
     DEATHKNIGHT = {
-        { "Blood (tank)", 1, "tank", "2H", hit = { "melee", 0 }, expertise = 6, defense = 25,
+        { "Blood (tank)", 1, "tank", "2H", hit = { "melee" }, defense = 25,
             T = 100, D = 90, A = 69, O = 50, Y = 43, X = 38, S = 31, Z = 26, C = 22, J = 18, H = 16, F = 16, K = 8, G = 200 },
-        { "Blood (damage)", 1, "damage", "2H", hit = { "melee", 0 }, expertise = 6,
+        { "Blood (damage)", 1, "damage", "2H", hit = { "melee" },
             Z = 100, S = 99, H = 91, X = 90, C = 57, F = 55, K = 36, J = 1, G = 360 },
-        { "Frost", 2, "damage", "DW", hit = { "melee", 3, 0.4 }, expertise = 5,
+        { "Frost", 2, "damage", "DW", hit = { "melee", 0.4 },
             H = 100, S = 97, X = 81, Z = 61, C = 45, K = 35, F = 28, J = 1, G = 337 },
-        { "Unholy", 3, "damage", "2H", hit = { "melee", 0, 0.2 }, expertise = 5,
+        { "Unholy", 3, "damage", "2H", hit = { "melee", 0.2 },
             S = 100, H = 66, X = 51, F = 48, C = 45, K = 34, Z = 32, J = 1, G = 209 } },
     SHAMAN = {
-        { "Elemental", 1, "damage", "SH 2H HE", hit = { "spell", 3 },
+        { "Elemental", 1, "damage", "SH 2H HE", hit = { "spell" },
             H = 100, W = 60, F = 56, C = 40, I = 11 },
-        { "Enhancement", 2, "damage", "DW", hit = { "spell", 3, 0.4 }, expertise = 9,
+        { "Enhancement", 2, "damage", "DW", hit = { "spell", 0.4 },
             H = 100, X = 84, A = 55, I = 55, C = 55, F = 42, S = 35, K = 32, W = 29, Z = 26, G = 135 },
         { "Restoration", 3, "healing", "SH 2H HE",
             M = 100, I = 85, W = 77, C = 62, F = 35 } },
     MAGE = {
-        { "Arcane", 1, "damage", "2H HE", hit = { "spell", 3 },
+        { "Arcane", 1, "damage", "2H HE", hit = { "spell" },
             H = 100, F = 54, W = 49, C = 37, I = 34, P = 14 },
-        { "Fire", 2, "damage", "2H HE", hit = { "spell", 3 },
+        { "Fire", 2, "damage", "2H HE", hit = { "spell" },
             H = 100, F = 53, W = 46, C = 43, I = 13 },
-        { "Frost", 3, "damage", "2H HE", hit = { "spell", 3 },
+        { "Frost", 3, "damage", "2H HE", hit = { "spell" },
             H = 100, F = 42, W = 39, C = 19, I = 6 } },
     WARLOCK = {
-        { "Affliction", 1, "damage", "2H HE", hit = { "spell", 3 },
+        { "Affliction", 1, "damage", "2H HE", hit = { "spell" },
             H = 100, W = 72, F = 61, C = 38, P = 34, I = 15 },
-        { "Demonology", 2, "damage", "2H HE", hit = { "spell", 0 },
+        { "Demonology", 2, "damage", "2H HE", hit = { "spell" },
             H = 100, F = 50, W = 45, C = 31, P = 29, I = 13 },
-        { "Destruction", 3, "damage", "2H HE", hit = { "spell", 0 },
+        { "Destruction", 3, "damage", "2H HE", hit = { "spell" },
             H = 100, W = 47, F = 46, P = 26, C = 16, I = 13 } },
     DRUID = {
-        { "Balance", 1, "damage", "2H HE", hit = { "spell", 7 },
+        { "Balance", 1, "damage", "2H HE", hit = { "spell" },
             H = 100, W = 66, F = 54, C = 43, I = 22, P = 22 },
-        { "Feral (cat)", 2, "damage", "2H", hit = { "melee", 0 }, expertise = 10, feral = true,
+        { "Feral (cat)", 2, "damage", "2H", hit = { "melee" }, feral = true,
             A = 100, Z = 90, S = 80, C = 55, X = 50, H = 50, K = 40, F = 35 },
-        { "Feral (bear)", 2, "tank", "2H", hit = { "melee", 0 }, expertise = 10, feral = true, uncrittable = true,
+        { "Feral (bear)", 2, "tank", "2H", hit = { "melee" }, feral = true,
             A = 100, T = 75, O = 65, D = 60, X = 16, S = 10, J = 10, H = 8, F = 5, K = 4, C = 3 },
         { "Restoration", 3, "healing", "2H HE",
             W = 100, M = 73, F = 57, I = 51, P = 32, C = 11 } },
@@ -157,6 +158,7 @@ local window, doll, model, sideList, sideTitle, statText, pieceText
 local buttons, tabs, slotButtons = {}, {}, {}
 local options                                       -- the page in the game's options
 local weights, caps, capCodes
+local counted                                     -- the talents that the caps and weights are for
 local byID, gemByID, enchantByID
 local best                                          -- the set on screen
 local solved = {}                                   -- finished sets by settings
@@ -186,13 +188,36 @@ end
 local function PointRating() return 1.5 * Scale(math.max(Level(), 34)) end
 local function Points(rating) return math.floor(rating / PointRating() + 0.001) end
 
+-- Your own talents count if you look at your own level and at a spec of the tree that has most of your points,
+-- or as many as another. For everything else it is the usual build of the spec, as far as the points of that level reach.
+local function CountTalents()
+    local spec, level = Spec(), Level()
+    local ranks, names, points = UI.Talents.Own()
+    local most = math.max(points[1], points[2], points[3])
+    local own = most > 0 and points[spec[2]] == most and level == UnitLevel("player")
+    counted = UI.Talents.Sum(class, chardb.spec, level, own and ranks or nil)
+    counted.own, counted.names, counted.whose = own, names, own and "your talents" or "the usual talents"
+    return counted
+end
+
+-- "3% from your talents (Precision 3)", or nil for nothing.
+local function FromTalents(code, unit)
+    if counted[code] == 0 then return end
+    local parts = {}
+    for i, talent in ipairs(counted.from[code]) do parts[i] = (counted.names[talent.place] or "talent") .. " " .. talent.rank end
+    return counted[code] .. unit .. " from " .. counted.whose .. " (" .. table.concat(parts, ", ") .. ")"
+end
+
 -- What is needed against a raid boss, 3 levels above you. While leveling, against enemies of your level.
 local function BuildWeights()
     local spec, level = Spec(), Level()
     local raid, scale = Steps() ~= nil, Scale(level)
     local own = chardb.weights[spec[1]] or {}
     weights, caps, capCodes = {}, {}, {}
-    for code in pairs(STATS) do weights[code] = own[code] or spec[code] or 0 end
+    CountTalents()
+    for code in pairs(STATS) do weights[code] = spec[code] or 0 end
+    weights = UI.Talents.Fit(weights, UI.Talents.Sum(class, chardb.spec, 80), counted)
+    for code, weight in pairs(own) do weights[code] = weight end        -- set by hand
     if level <= 60 then weights.X = own.X or 0 end      -- hardly any gear of these levels has expertise
     local gem = 0
     for code, amount in pairs(SOCKET_STATS) do gem = math.max(gem, weights[code] * amount) end
@@ -200,30 +225,43 @@ local function BuildWeights()
     weights.meta = gem * (level < 70 and 8 or level == 70 and 10 or level < 80 and 12 or Step() < 3 and 16 or 20)
     weights["="] = math.max(weights.S, weights.A)
     weights["^"] = math.max(weights.S, weights.A, weights.I, weights.P)
-    local function Cap(code, amount, before, after)
+    local enemy = raid and "a raid boss" or "an enemy of your level"
+    local function Cap(code, amount, before, after, why)
         if before <= 0 then return end
         after = math.min(after, before)
         if db.caps then
             before = before * (CAPS_FIRST[code] or 1)
             if code == "H" and spec[3] == "damage" then before = math.max(before, gem * 1.25) end
         end
-        caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = before, after = after }
+        caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = before, after = after, why = why }
         capCodes[#capCodes + 1] = code
     end
     if spec.hit then
-        local talent = chardb.hit[spec[1]] or spec.hit[2]
-        local spell = spec.hit[1] == "spell"
-        local need = (spell and (raid and 17 or 4) or raid and 8 or 5) - talent
-        Cap("H", need * (spell and 8 or 10) * scale, weights.H, weights.H * (spec.hit[3] or 0))
+        local set, spell = chardb.hit[spec[1]], spec.hit[1] == "spell"
+        local all = spell and (raid and 17 or 4) or raid and 8 or 5
+        local less = set and set .. "% set with /bis hit" or FromTalents("H", "%")
+        Cap("H", (all - (set or counted.H)) * (spell and 8 or 10) * scale, weights.H, weights.H * (spec.hit[2] or 0),
+            all .. "% for " .. enemy .. (less and ", less " .. less or ""))
     end
     if weights.X > 0 then
         -- Tanks also gain from fewer parries above the cap.
-        Cap("X", ((raid and 26 or 20) - (spec.expertise or 0)) * 2.5 * scale, weights.X, spec[3] == "tank" and weights.X * 0.5 or 0)
+        local all, less = raid and 26 or 20, FromTalents("X", "")
+        Cap("X", (all - counted.X) * 2.5 * scale, weights.X, spec[3] == "tank" and weights.X * 0.5 or 0,
+            all .. " expertise for " .. enemy .. (less and ", less " .. less or ""))
     end
-    if weights.Z > 0 then Cap("Z", 100 * 4.26923 * scale, weights.Z, 0) end
-    if spec[3] == "tank" and not spec.uncrittable then
-        -- Below this, a boss can land critical hits. The death knight's gargoyle rune gives 25 of it.
-        Cap("D", ((raid and 140 or 125) - (level >= 72 and spec.defense or 0)) * PointRating(), weights.D * 8, weights.D)
+    if weights.Z > 0 then
+        local less = FromTalents("Z", "%")
+        Cap("Z", (100 - counted.Z) * 4.26923 * scale, weights.Z, 0, "100%" .. (less and ", less " .. less or ""))
+    end
+    if spec[3] == "tank" then
+        -- Below this, a boss can land critical hits. A point of defense takes 0.04% from that chance. The death knight's
+        -- gargoyle rune gives 25 points. Druids have a talent for it, and with all of it they need no defense.
+        local all, rune, less = raid and 140 or 125, level >= 72 and spec.defense or 0, FromTalents("U", "%")
+        local points = all - rune - counted.U / 0.04
+        if points > 0 then
+            Cap("D", points * PointRating(), weights.D * 8, weights.D, all .. " points, so that " .. enemy .. " lands no critical hits" ..
+                (rune > 0 and ", less " .. rune .. " from the Rune of the Stoneskin Gargoyle" or "") .. (less and ", less " .. less or ""))
+        end
     end
 end
 
@@ -653,7 +691,7 @@ end
 ---------------------------------------------------------------------------
 
 local function Key()
-    local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces }
+    local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces, CountTalents().own and 1 or 0, counted.key }
     for _, name in ipairs({ "crafted", "tokens", "world", "era", "caps" }) do parts[#parts + 1] = db[name] and 1 or 0 end
     return table.concat(parts, ":")
 end
@@ -662,6 +700,8 @@ local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellec
     W = "spell power", N = "spell penetration", Z = "armor penetration", M = "mana per 5 sec", D = "defense", O = "dodge", Y = "parry", B = "block", V = "block value",
     J = "armor", G = "damage per second" }
 local STAT_ORDER = "SAITPKWHCFXZDOYBVMNJG"
+
+local function StatName(code) return CAP_NAMES[code] or (string.gsub(STAT_NAMES[code], "^%l", string.upper)) end
 
 -- "S20H10" as "+20 Strength, +10 hit"
 local function Describe(stats)
@@ -742,7 +782,7 @@ local function TotalEntries()
     for k, cap in ipairs(best.caps) do
         local code, have = best.codes[k], best.totals[k]
         capped[code] = true
-        if cap.amount > 0 then entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount } end
+        if cap.amount > 0 then entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why } end
     end
     for i = 1, #STAT_ORDER do
         local code = string.sub(STAT_ORDER, i, i)
@@ -913,6 +953,8 @@ local function DrawStats()
         lines[#lines + 1] = string.format("Item level %d, you %d", sum / 17, level)
         lines[#lines + 1] = Color("9d9d9d", ready and "Yours is usual for " .. ready or "Raids usually start at " .. Steps()[1][2])
     end
+    local level80 = Level() < 80 and " of level " .. Level() or ""
+    lines[#lines + 1] = Color("9d9d9d", counted.own and "Counted with your own talents" or "Counted with the usual talents" .. level80)
     statText:SetText(table.concat(lines, "\n"))
 end
 
@@ -1008,7 +1050,7 @@ local function Draw(keep)
 end
 
 -- Works in small steps, so the game keeps running smoothly.
-local Start
+local Start, shown
 local function Forget()
     wipe(solved)
     if window:IsShown() then Start() end
@@ -1016,7 +1058,7 @@ end
 
 function Start()
     local key = Key()
-    best, work = solved[key], nil
+    best, work, shown = solved[key], nil, key
     status = "Working..."
     dressTries = 0
     if best then
@@ -1132,13 +1174,12 @@ end
 
 local function DrawRow(row, entry)
     if entry.stat then
-        local name = CAP_NAMES[entry.stat] or string.gsub(STAT_NAMES[entry.stat], "^%l", string.upper)
         local amount, cap, rating = entry.amount, entry.cap, ""
         if entry.stat == "D" then
             amount, cap, rating = Points(amount), cap and Points(cap), " (" .. string.format("%d", cap or amount) .. " rating)"
         end
         row.icon:SetTexture("Interface\\Icons\\" .. (entry.cap and "Ability_Marksmanship" or "INV_Misc_Note_01"))
-        row.name:SetText(name)
+        row.name:SetText(StatName(entry.stat))
         row.text:SetText((not cap and "" or entry.amount >= entry.cap and "Cap of " .. cap .. " reached" or string.format("%d below the cap of %d", math.ceil(cap - amount), cap)) .. rating)
         row.right:SetText(Color(not cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", amount)))
     elseif entry.heading then
@@ -1325,11 +1366,18 @@ local function CreateWindow()
             end
         end,
         tip = function(entry)
-            if entry.stat == "D" then
-                GameTooltip:SetText("Defense", 1, 0.82, 0)
-                GameTooltip:AddLine("Points on top of the " .. Level() * 5 .. " that your level gives. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
+            if entry.stat then
+                local code = entry.stat
+                GameTooltip:SetText(StatName(code), 1, 0.82, 0)
+                if entry.why then GameTooltip:AddLine("Cap: " .. entry.why .. ".", 1, 1, 1, true) end
+                if code == "D" then
+                    GameTooltip:AddLine("Points on top of the " .. Level() * 5 .. " that your level gives. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
+                end
+                local usual = Spec()[code] or 0
+                local set = chardb.weights[Spec()[1]] and chardb.weights[Spec()[1]][code]
+                GameTooltip:AddLine("Weight " .. weights[code] .. (set and ", set with /bis weight" or weights[code] ~= usual and ", " .. usual .. " with a full level 80 build" or ""), 0.6, 0.6, 0.6, true)
+                return
             end
-            if entry.stat then return end
             if entry.item then return Tip(entry.item) end
             if entry.heading then
                 GameTooltip:SetText("Optional upgrades", 1, 0.82, 0)
@@ -1391,8 +1439,11 @@ core:SetScript("OnEvent", function(_, event, name)
                 { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
         core:RegisterEvent("UNIT_INVENTORY_CHANGED")
         core:RegisterEvent("PLAYER_LEVEL_UP")
+        for _, change in ipairs({ "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "CHARACTER_POINTS_CHANGED" }) do core:RegisterEvent(change) end
     elseif event == "PLAYER_LEVEL_UP" then
         Forget()
+    elseif event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "CHARACTER_POINTS_CHANGED" then
+        if window:IsShown() and Key() ~= shown then Start() end
     elseif event == "UNIT_INVENTORY_CHANGED" and name == "player" and window:IsShown() and best then
         Draw(true)
     end
@@ -1406,7 +1457,7 @@ local function ListWeights()
     end
     table.sort(parts, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
     for i, part in ipairs(parts) do parts[i] = part[1] .. " " .. part[2] end
-    Print(Spec()[1] .. ": " .. table.concat(parts, ", "))
+    Print(Spec()[1] .. ", with " .. counted.whose .. ": " .. table.concat(parts, ", "))
 end
 
 SLASH_BESTINSLOT1 = "/bis"

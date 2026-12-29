@@ -15,7 +15,7 @@ function GetItemCount() return 0 end
 
 local data, code = {}, {}
 for _, f in ipairs({ "Items", "Extras" }) do assert(loadfile(root .. "/BestInSlot/" .. f .. ".lua"))("x", data) end
-for i, f in ipairs({ "Style", "Window", "Solver", "BestInSlot" }) do code[i] = assert(loadfile(root .. "/BestInSlot/" .. f .. ".lua")) end
+for i, f in ipairs({ "Style", "Window", "Talents", "Solver", "BestInSlot" }) do code[i] = assert(loadfile(root .. "/BestInSlot/" .. f .. ".lua")) end
 local BIT = { WARRIOR = 1, PALADIN = 2, HUNTER = 4, ROGUE = 8, PRIEST = 16, DEATHKNIGHT = 32, SHAMAN = 64, MAGE = 128, WARLOCK = 256, DRUID = 1024 }
 local SPECS = { WARRIOR = 3, PALADIN = 3, HUNTER = 3, ROGUE = 3, PRIEST = 3, DEATHKNIGHT = 4, SHAMAN = 3, MAGE = 3, WARLOCK = 3, DRUID = 4 }
 local CHECKS = { { "level", "no quest reward before its quest, and the ones before that, can be done" }, { "class", "none for another class" },

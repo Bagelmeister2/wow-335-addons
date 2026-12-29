@@ -387,7 +387,7 @@ function S.partypins_map()
   for _, f in ipairs(frames) do if f.note and f.note.text == "Free mailbox and inn" then f.scripts.OnClick(f, "LeftButton") end end
 end
 local function bestinslot()
-  function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
+  function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetNumTalents() return 0 end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
   for _, m in ipairs{"SetBlendMode","SetTexCoord","SetUnit","Undress","TryOn","SetRotation"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
   function GetInventorySlotInfo(n) return 1, "PaperDoll-" .. n end; function GetSpellInfo(i) return "", "", "spell" .. i end
   BestInSlotCharDB = { raid = { [80] = 5 }, size = 2 }

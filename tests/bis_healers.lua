@@ -29,7 +29,7 @@ local function Solve(class, spec, level, step)
     BestInSlotDB, BestInSlotCharDB = nil, { spec = spec, raid = { [level] = step } }
     for i = #frames, 1, -1 do frames[i] = nil end
     local shared = { items = data.items, places = data.places, gems = data.gems, enchants = data.enchants }
-    for _, f in ipairs({ "Style", "Window", "Solver", "BestInSlot" }) do assert(loadfile(root .. "/BestInSlot/" .. f .. ".lua"))("BestInSlot", shared) end
+    for _, f in ipairs({ "Style", "Window", "Talents", "Solver", "BestInSlot" }) do assert(loadfile(root .. "/BestInSlot/" .. f .. ".lua"))("BestInSlot", shared) end
     fire("ADDON_LOADED", "BestInSlot")
     fire("PLAYER_LOGIN")
     assert(BestInSlotCharDB.spec == spec)
