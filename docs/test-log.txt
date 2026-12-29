@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-28 16:40:21
+Date (UTC):   2026-12-29 00:49:19
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -14,8 +14,9 @@ PASS  IDLens/IDLens.lua            sha256 9d7b341dbbb375cc
 PASS  SpellCode/SpellCode.lua      sha256 467235e3f1f1a017
 PASS  ObjectCode/ObjectCode.lua    sha256 57582225db19b090
 PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
+PASS  CraftFinder/CraftFinder.lua  sha256 6b7b8f3e2bce4893
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 33 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 14 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -49,13 +50,13 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 11 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 18 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap with pfQuest-format sample data - 10 checks, 22 ms
+== PASS: LodeMap with pfQuest-format sample data - 10 checks, 16 ms
    $ lua5.1 tests/lodemap.lua
    ok 1 pfQuest nodes for shown zone only
    ok 2 own node merged with pfQuest
@@ -69,13 +70,13 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 9 ms
+== PASS: LodeMap without pfQuest - 3 checks, 10 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 24 ms
+== PASS: DungeonPin - 16 checks, 19 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -95,7 +96,7 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 18 ms
+== PASS: ItemCode - 10 checks, 10 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -109,7 +110,7 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 21 ms
+== PASS: IDLens - 16 checks, 23 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -129,7 +130,7 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 19 ms
+== PASS: SpellCode - 18 checks, 11 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -174,7 +175,7 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 17 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 24 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -205,13 +206,13 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 16 ms
+== PASS: DungeonPin without Atlas - 2 checks, 24 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 23 ms
+== PASS: DungeonPin with server positions - 25 checks, 11 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -240,7 +241,7 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 24 ms
+== PASS: StaffPanel - 34 checks, 17 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -278,4 +279,45 @@ PASS  StaffPanel/StaffPanel.lua    sha256 e85ee6581065bc4f
    ok 34 closes, also with Escape
    ALL PASS
 
-RESULT: PASS (213 checks passed, 0 failed, 10 of 10 files parse)
+== PASS: CraftFinder - 37 checks, 2255 ms
+   $ lua5.1 tests/craftfinder.lua
+   ok 1 holds all 3,502 recipes
+   ok 2 starts closed, with nothing unpacked yet
+   ok 3 /craft opens the full list
+   ok 4 packed copy is freed
+   ok 5 profession buttons filter
+   ok 6 wheel turns the page
+   ok 7 page buttons
+   ok 8 /craft searches by name
+   ok 9 materials show how many you have
+   ok 10 skill, colors, place and tool
+   ok 11 where to learn it
+   ok 12 your skill, in any client language
+   ok 13 counts what you can make as bags change
+   ok 14 all words must match
+   ok 15 search reads materials
+   ok 16 enchant recipe
+   ok 17 right-click lists what uses a material
+   ok 18 left-click shows how to make a material
+   ok 19 the item list stays after the search box clears
+   ok 20 /craft with an item link
+   ok 21 a profession button leaves the item
+   ok 22 a material nobody makes is explained
+   ok 23 Shift-click links the recipe
+   ok 24 profession window marks known recipes
+   ok 25 another player's window is ignored
+   ok 26 known mark is shown
+   ok 27 filter: can make now
+   ok 28 filter: known
+   ok 29 filter: not known
+   ok 30 hover shows the recipe tooltip
+   ok 31 item tooltip, once only
+   ok 32 other items are left alone
+   ok 33 /craft tips turns it off
+   ok 34 a dropped profession is noticed
+   ok 35 /craft forget
+   ok 36 every recipe on the list opens (3502)
+   ok 37 closes, also with Escape
+   ALL PASS
+
+RESULT: PASS (250 checks passed, 0 failed, 11 of 11 files parse)

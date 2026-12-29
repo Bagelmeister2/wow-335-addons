@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Ten independent addons for the 3.3.5a client (build 12340, interface 30300).
+Eleven independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -14,10 +14,11 @@ Ten independent addons for the 3.3.5a client (build 12340, interface 30300).
 | SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
 | ObjectCode | Game object IDs in tooltips | `/objectcode` |
 | StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
+| CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
 
 ## Install
 
-Copy the ten addon folders into
+Copy the eleven addon folders into
 `World of Warcraft/Interface/AddOns/`, then restart the client.
 Type a command with no arguments to list its options.
 
@@ -38,6 +39,10 @@ Type a command with no arguments to list its options.
   without a client map. Atlas is not included; install it separately. See
   [Dungeon maps from Atlas](docs/dungeon-maps.md).
 
+- **CraftFinder** marks the recipes you know after you open each profession window
+  once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
+  `python tools/recipes/make_addon_data.py`.
+
 ## Tests
 
 The tests run the addons against a simulated client. They do not replace
@@ -52,6 +57,7 @@ testing in the game.
     ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua "$PWD"
     lua5.1 tests/dungeonpin_server.lua "$PWD"
     lua5.1 tests/staffpanel.lua "$PWD"
+    lua5.1 tests/craftfinder.lua "$PWD"
     lua5.1 tests/itemcode.lua "$PWD"
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"

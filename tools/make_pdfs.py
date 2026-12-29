@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -200,6 +200,30 @@ DOCS = {
     "The list matches AzerothCore as of 28 December 2026. Other versions and other server software differ.",
     "The access levels shown are the defaults. Your server may have changed them."],
   tests=pick(staff, *range(1, 35))),
+"CraftFinder": dict(
+  lead="Every crafting recipe, with its materials and where to learn it.",
+  shots=[("craftfinder_recipe", "Searching for Arcanite Bar, with Arcanite Reaper picked. Icons are placeholders."),
+         ("craftfinder_tooltip", "The two lines added to an item tooltip.")],
+  features=[
+    ("3,502 recipes", "All 12 crafting professions, including the ones you do not have."),
+    ("Search", "Finds recipes by name, by what they make or by any material."),
+    ("Materials", "How many you need and how many are in your bags."),
+    ("How many you can make", "Shown beside each recipe in blue, such as x2."),
+    ("Skill colors", "Orange, yellow, green or gray for your own skill. Red means your skill is too low to learn it."),
+    ("Where to learn it", "Trainers, vendors, drops, quests and discoveries."),
+    ("Follow the materials", "Left-click a material to see how to make it. Right-click it to see everything that uses it."),
+    ("Known recipes", "Recipes you know get a green plus sign. Filter by known, not known or can make now."),
+    ("Item tooltips", "Shows which profession makes an item and how many recipes use it."),
+    ("Chat links", "Shift-click a recipe to link it.")],
+  how="The recipes come from the game's own spell data, and the sources from AzerothCore's database. To mark what you know, the addon reads your profession window when you open it, so open each one once per character.",
+  commands=[("/craft", "Open or close the window"), ("/craft WORDS", "Search, for example /craft arcanite"),
+    ("/craft ITEM LINK", "Show what makes or uses an item. Shift-click the item to add it"), ("/craft tips", "Turn the item tooltip lines on or off"),
+    ("/craft forget", "Clear this character's known recipes"), ("/craft center", "Move the window back to the middle")],
+  limits=["Recipe, material and place names are in English.", "Counts only what is in your bags, not the bank.",
+    "A search or collapsed section in the profession window hides recipes from the addon. Clear it to have them all marked.",
+    "Sources match AzerothCore as of 28 December 2026. Custom recipes and vendors on your server are not included.",
+    "Recipes nobody can learn in AzerothCore are left out."],
+  tests=pick(craft, *range(1, 38))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

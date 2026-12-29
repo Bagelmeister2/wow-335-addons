@@ -28,6 +28,7 @@ function M:SetPoint(p, a, b, c, d)
 end
 function M:SetAllPoints(o) self.pts = { TOPLEFT = {o,"TOPLEFT",0,0}, BOTTOMRIGHT = {o,"BOTTOMRIGHT",0,0} } end
 function M:SetFrameStrata(s) self.strata = s end
+function M:SetJustifyV(j) self.top = j == "TOP" end
 function M:SetJustifyH(j) self.just = j end
 function M:SetTexture(...) self.tex = {...} end
 function M:SetTextColor(r, g, b) self.tc = {r, g, b} end
@@ -233,6 +234,35 @@ function S.staffpanel_commands()
   local n = 0
   for _, f in ipairs(frames) do if f.kind == "EditBox" then n = n + 1; if n == 2 then f.text_ = "Bob 6948" end end end
 end
+local function craftfinder()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","RegisterForClicks","ClearFocus"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  tooltip(480, -300, 210); CreateFrame("Frame", "ItemRefTooltip", UIParent)
+  local bags = { [12360] = 41, [12810] = 14, [12644] = 3, [12359] = 60, [12655] = 9, [7078] = 6 }
+  function GetItemCount(id) return bags[id] or 0 end
+  function GetItemIcon(id) return "item" .. id end
+  local names = { [2018] = "Blacksmithing", [2575] = "Mining" }
+  function GetSpellInfo(id) return names[id], "", "spell" .. id end
+  function GetNumSkillLines() return 2 end
+  function GetSkillLineInfo(i) return ({ "Blacksmithing", "Mining" })[i], false, true, ({ 305, 300 })[i] end
+  function IsShiftKeyDown() return false end
+  local known = { 16994, 16985, 16995, 16988, 16984, 16991, 9972, 16992 }
+  function IsTradeSkillLinked() return false end
+  function GetNumTradeSkills() return #known end
+  function GetTradeSkillRecipeLink(i) return "|Henchant:" .. known[i] .. "|h" end
+  assert(loadfile(root .. "/CraftFinder/Recipes.lua"))(); load_("CraftFinder"); fire("TRADE_SKILL_SHOW"); tick(.5)
+  crop = {235, 110, 810, 500}
+end
+local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
+function S.craftfinder_recipe()
+  craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)
+end
+function S.craftfinder_tooltip()
+  craftfinder(); local tip = GameTooltip; crop = {430, 270, 310, 150}
+  function tip:GetItem() return "Thorium Bar", "|Hitem:12359:0|h" end
+  tip:AddLine("Thorium Bar", 1, 1, 1); tip:AddLine("Trade Goods", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }
@@ -260,7 +290,7 @@ for _, o in ipairs(list) do
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
     local txt = o.text_:gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
-    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", '"><span style="white-space:pre">', txt, "</span></div>\n")
+    io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")
   elseif o.kind == "StatusBar" and o.value and o.color then
