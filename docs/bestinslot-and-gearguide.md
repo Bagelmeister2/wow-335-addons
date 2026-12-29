@@ -37,7 +37,7 @@ All ran in a simulated client with the real item list. None ran in the real game
 
 | Test | Result |
 |---|---|
-| Window, buttons, commands | 79 of 79 checks |
+| Window, buttons, commands | 81 of 81 checks |
 | Set building, all ten classes | 29 of 29 checks, 188 sets |
 | Preparing for Molten Core, every spec | Nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul |
 | Defense, level 60 warrior tank preparing for Blackwing Lair | 211 of 210 rating (206 before the change) |

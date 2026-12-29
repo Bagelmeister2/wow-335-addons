@@ -842,8 +842,9 @@ local function PlaceEntries()
             return a.place < b.place
         end)
         for i, place in ipairs(places) do
+            if part == 2 and i == 1 then entries[#entries + 1] = { heading = "Optional upgrades" } end
             -- Also at the top of the next page, so that it is clear there too.
-            if part == 2 and (i == 1 or #entries % ROWS == 0) then entries[#entries + 1] = { heading = i == 1 and "Optional upgrades" or "Optional upgrades, continued" } end
+            if part == 2 and #entries % ROWS == 0 then entries[#entries + 1] = { heading = "Optional upgrades, continued" } end
             entries[#entries + 1] = place
         end
     end
