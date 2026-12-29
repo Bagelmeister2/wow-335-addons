@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "docs/screenshots"
+GM_ADDONS = {"EventHost", "ItemGiver", "MorphBox", "PlayerCard", "PortFinder", "StaffPanel"}
 START, END = "<!-- screenshots start: written by tools/screenshots.py -->", "<!-- screenshots end -->"
 
 # file name, addon, picture caption, steps, what must be in the picture, simulated stand-in
@@ -42,16 +43,16 @@ GROUPS = [
         ("petfinder", "PetFinder", "Tameable beasts", "Type `/pets loque` and click the beast", "The picture, food and places", "petfinder"),
         ("trainerplan", "TrainerPlan", "Trainer spells", "Type `/train` on a leveling character", "Spells, cost and nearest trainers", "trainerplan"),
         ("settracker", "SetTracker", "An armor set", "Type `/sets` and click a set you have pieces of", "Bonuses, pieces and where they drop", "settracker"),
-        ("morphbox", "MorphBox", "Creature looks (GM)", "Type `/morph murloc` and click a look", "The list and the picture", "morphbox"),
         ("mapreadout", "MapReadout", "Coordinates", "Open the map with M and put the mouse on it", "Both coordinates along the bottom of the map", "mapreadout"),
         ("lodemap", "LodeMap", "Ore locations", "Open the map of a zone with ore. Best: stand on a vein you can see", "Your arrow on a dot, and the list on the left", "lodemap"),
-        ("bloommap", "BloomMap", "Herb locations", "The same, standing on a herb", "Your arrow on a herb icon, and the list on the right", "bloommap"),
+        ("bloommap", "BloomMap", "Herb locations", "Open the map of a zone with herbs. Best: stand on a herb you can see", "Your arrow on a herb icon, and the list on the right", "bloommap"),
         ("idlens", "IDLens", "NPC ID", "Point at any NPC", "The NPC ID line", "idlens_npc"),
         ("shopfinder", "ShopFinder", "Vendor stock and prices", "In a city, type `/shop` and click a vendor", "Items with prices", "shopfinder_vendor"),
         ("rarefinder", "RareFinder", "Rare spawns", "Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake", "Details and spawn points on the right", "rarefinder_list"),
         ("questfinder", "QuestFinder", "Quest places", "Type `/quests` in a questing zone and click a quest", "Start, objectives and turn-in on the right", "questfinder_list"),
     ]),
     ("Needs a GM account", [
+        ("morphbox", "MorphBox", "Creature looks (GM)", "Type `/morph murloc` and click a look", "The list and the picture", "morphbox"),
         ("staffpanel", "StaffPanel", "GM buttons", "Type `/staff`", "The My buttons page. Check that all button text fits", "staffpanel_buttons"),
         ("portfinder", "PortFinder", "Teleport list", "Type `/ports` and click a place", "The Go there button on the right", "portfinder_list"),
         ("objectcode", "ObjectCode", "Object ID", "Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute", "The Object ID line", "objectcode_exact"),
@@ -94,6 +95,11 @@ quickest way to get it fixed.
 """
 
 
+def by_addon(shots):
+    """Alphabetical by addon. Pictures of the same addon keep the order they have in GROUPS."""
+    return sorted(shots, key=lambda shot: shot[1].lower())
+
+
 def find(name):
     for path in sorted((SHOTS / "in-game").iterdir()):
         if path.stem.lower() == name and path.suffix.lower() in (".jpg", ".jpeg", ".png"):
@@ -111,7 +117,7 @@ def main():
     todo = INTRO.format(done=done, total=len(shots))
     for title, group in GROUPS:
         todo += f"\n## {title}\n\n"
-        for name, addon, _, steps, visible, _ in group:
+        for name, addon, _, steps, visible, _ in by_addon(group):
             todo += f"- [{'x' if real[name] else ' '}] **{addon}**, save as `{name}.jpg`\n"
             todo += f"  - Do: {steps}.\n  - Show: {visible}.\n"
     (ROOT / "docs/SCREENSHOT-TODO.md").write_text(todo, encoding="utf-8", newline="\n")
@@ -123,8 +129,14 @@ def main():
         link = path.relative_to(ROOT).as_posix().replace(" ", "%20")
         return f'<td width="50%" valign="top"><b>{addon}</b>: {caption}{note}<br><img src="{link}" alt="{addon}: {caption}"></td>'
 
-    rows = [shots[i:i + 2] for i in range(0, len(shots), 2)]
-    table = "<table>\n" + "".join("<tr>\n" + "\n".join(map(cell, row)) + "\n</tr>\n" for row in rows) + "</table>"
+    def table(title, shots):
+        rows = [shots[i:i + 2] for i in range(0, len(shots), 2)]
+        body = "".join("<tr>\n" + "\n".join(map(cell, row)) + "\n</tr>\n" for row in rows)
+        return f"### {title}\n\n<table>\n{body}</table>"
+
+    ordered = by_addon(shots)
+    tables = (table("Player addon pictures", [shot for shot in ordered if shot[1] not in GM_ADDONS]) + "\n\n"
+              + table("GM addon pictures", [shot for shot in ordered if shot[1] in GM_ADDONS]))
     left = len(shots) - done
     note = f"{left} of {len(shots)} pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).\n\n" if left else ""
     readme = ROOT / "README.md"
@@ -132,7 +144,7 @@ def main():
     if text.count(START) != 1 or text.count(END) != 1:
         sys.exit("README.md has lost the two screenshot marker lines.")
     before, after = text.split(START)[0], text.split(END)[1]
-    readme.write_text(f"{before}{START}\n{note}{table}\n{END}{after}", encoding="utf-8", newline="\n")
+    readme.write_text(f"{before}{START}\n{note}{tables}\n{END}{after}", encoding="utf-8", newline="\n")
 
     print(f"{done} of {len(shots)} in-game pictures found. README.md and docs/SCREENSHOT-TODO.md updated.")
     for name in strays:

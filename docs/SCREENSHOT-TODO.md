@@ -28,129 +28,129 @@ quickest way to get it fixed.
 
 ## Anywhere, a few minutes
 
-- [ ] **TempoBars**, save as `tempobars.jpg`
-  - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
-  - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.
-- [ ] **TempoBars**, save as `tempobars_options.jpg`
-  - Do: Type `/tempo`.
-  - Show: The whole page, and TempoBars in the list on the left.
-- [ ] **ReadyWatch**, save as `readywatch.jpg`
-  - Do: Use three or four abilities with cooldowns of 10 seconds or more.
-  - Show: Numbers on several buttons.
-- [ ] **ItemCode**, save as `itemcode.jpg`
-  - Do: Point at an item in your bag.
-  - Show: The Item ID line at the bottom of the tooltip.
-- [ ] **SpellCode**, save as `spellcode.jpg`
-  - Do: Open the spellbook with P and point at a spell.
-  - Show: The Spell ID line.
+- [ ] **AltTracker**, save as `alttracker.jpg`
+  - Do: Log in to two characters once, then type `/alts`.
+  - Show: Both characters and the gold total.
 - [ ] **CraftFinder**, save as `craftfinder.jpg`
   - Do: Type `/craft arcanite reaper` and click the recipe.
   - Show: The recipe's materials on the right.
-- [ ] **LootLedger**, save as `lootledger.jpg`
-  - Do: Type `/bossloot`, then click Wrath, Ulduar and Freya.
-  - Show: Item icons loaded. If some are blank, wait a moment.
+- [ ] **DungeonGuide**, save as `dungeonguide.jpg`
+  - Do: Type `/dungeon utgarde keep`.
+  - Show: Entry rules, bosses and loot.
 - [ ] **EventBoard**, save as `eventboard.jpg`
   - Do: Type `/events` and click an event.
   - Show: The event's details on the right.
 - [ ] **GearGuide**, save as `gearguide.jpg`
   - Do: Type `/gear` and click a slot.
   - Show: Upgrades with percentages. Check that the spec at the top left is yours.
-- [ ] **DungeonGuide**, save as `dungeonguide.jpg`
-  - Do: Type `/dungeon utgarde keep`.
-  - Show: Entry rules, bosses and loot.
-- [ ] **AltTracker**, save as `alttracker.jpg`
-  - Do: Log in to two characters once, then type `/alts`.
-  - Show: Both characters and the gold total.
-- [ ] **RepPlanner**, save as `repplanner.jpg`
-  - Do: Type `/rep` and click a faction.
-  - Show: Your standing and what gives reputation.
+- [ ] **ItemCode**, save as `itemcode.jpg`
+  - Do: Point at an item in your bag.
+  - Show: The Item ID line at the bottom of the tooltip.
 - [ ] **KickWatch**, save as `kickwatch.jpg`
   - Do: Type `/kw test`.
   - Show: The bar in the middle of the screen.
+- [ ] **LootLedger**, save as `lootledger.jpg`
+  - Do: Type `/bossloot`, then click Wrath, Ulduar and Freya.
+  - Show: Item icons loaded. If some are blank, wait a moment.
+- [ ] **ReadyWatch**, save as `readywatch.jpg`
+  - Do: Use three or four abilities with cooldowns of 10 seconds or more.
+  - Show: Numbers on several buttons.
+- [ ] **RepPlanner**, save as `repplanner.jpg`
+  - Do: Type `/rep` and click a faction.
+  - Show: Your standing and what gives reputation.
+- [ ] **SpellCode**, save as `spellcode.jpg`
+  - Do: Open the spellbook with P and point at a spell.
+  - Show: The Spell ID line.
+- [ ] **TempoBars**, save as `tempobars.jpg`
+  - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
+  - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.
+- [ ] **TempoBars**, save as `tempobars_options.jpg`
+  - Do: Type `/tempo`.
+  - Show: The whole page, and TempoBars in the list on the left.
 
 ## In a city or out in the world
 
+- [ ] **BestInSlot**, save as `bestinslot.jpg`
+  - Do: Type `/bis` and choose your raid step.
+  - Show: The set, caps and choices for one slot.
+- [ ] **BloomMap**, save as `bloommap.jpg`
+  - Do: Open the map of a zone with herbs. Best: stand on a herb you can see.
+  - Show: Your arrow on a herb icon, and the list on the right.
 - [ ] **FightMeter**, save as `fightmeter.jpg`
   - Do: Fight something, then point at a name on the small meter.
   - Show: The meter and the list of spells.
 - [ ] **FightMeter**, save as `fightmeter_graph.jpg`
   - Do: After a longer fight, type `/meter graph`.
   - Show: The graph. Check that the bars line up with the colors below.
+- [ ] **IDLens**, save as `idlens.jpg`
+  - Do: Point at any NPC.
+  - Show: The NPC ID line.
+- [ ] **LodeMap**, save as `lodemap.jpg`
+  - Do: Open the map of a zone with ore. Best: stand on a vein you can see.
+  - Show: Your arrow on a dot, and the list on the left.
 - [ ] **MapLayers**, save as `maplayers.jpg`
   - Do: Open the map in a city and click **Map layers**.
   - Show: The menu, and icons where the NPCs really stand.
+- [ ] **MapReadout**, save as `mapreadout.jpg`
+  - Do: Open the map with M and put the mouse on it.
+  - Show: Both coordinates along the bottom of the map.
 - [ ] **PartyPins**, save as `partypins.jpg`
   - Do: Leave a few notes with Ctrl-click, then click one of yours.
   - Show: Icons on the map and the note box.
-- [ ] **BestInSlot**, save as `bestinslot.jpg`
-  - Do: Type `/bis` and choose your raid step.
-  - Show: The set, caps and choices for one slot.
+- [ ] **PetFinder**, save as `petfinder.jpg`
+  - Do: Type `/pets loque` and click the beast.
+  - Show: The picture, food and places.
+- [ ] **QuestFinder**, save as `questfinder.jpg`
+  - Do: Type `/quests` in a questing zone and click a quest.
+  - Show: Start, objectives and turn-in on the right.
+- [ ] **RareFinder**, save as `rarefinder.jpg`
+  - Do: Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake.
+  - Show: Details and spawn points on the right.
+- [ ] **SetTracker**, save as `settracker.jpg`
+  - Do: Type `/sets` and click a set you have pieces of.
+  - Show: Bonuses, pieces and where they drop.
+- [ ] **ShopFinder**, save as `shopfinder.jpg`
+  - Do: In a city, type `/shop` and click a vendor.
+  - Show: Items with prices.
 - [ ] **StatSmith**, save as `statsmith.jpg`
   - Do: Type `/stats` and click Melee hit.
   - Show: Your rating, the formula and what is missing.
 - [ ] **TalentPlanner**, save as `talentplanner.jpg`
   - Do: Type `/planner` on a character with talents.
   - Show: All three trees with your points.
-- [ ] **PetFinder**, save as `petfinder.jpg`
-  - Do: Type `/pets loque` and click the beast.
-  - Show: The picture, food and places.
 - [ ] **TrainerPlan**, save as `trainerplan.jpg`
   - Do: Type `/train` on a leveling character.
   - Show: Spells, cost and nearest trainers.
-- [ ] **SetTracker**, save as `settracker.jpg`
-  - Do: Type `/sets` and click a set you have pieces of.
-  - Show: Bonuses, pieces and where they drop.
-- [ ] **MorphBox**, save as `morphbox.jpg`
-  - Do: Type `/morph murloc` and click a look.
-  - Show: The list and the picture.
-- [ ] **MapReadout**, save as `mapreadout.jpg`
-  - Do: Open the map with M and put the mouse on it.
-  - Show: Both coordinates along the bottom of the map.
-- [ ] **LodeMap**, save as `lodemap.jpg`
-  - Do: Open the map of a zone with ore. Best: stand on a vein you can see.
-  - Show: Your arrow on a dot, and the list on the left.
-- [ ] **BloomMap**, save as `bloommap.jpg`
-  - Do: The same, standing on a herb.
-  - Show: Your arrow on a herb icon, and the list on the right.
-- [ ] **IDLens**, save as `idlens.jpg`
-  - Do: Point at any NPC.
-  - Show: The NPC ID line.
-- [ ] **ShopFinder**, save as `shopfinder.jpg`
-  - Do: In a city, type `/shop` and click a vendor.
-  - Show: Items with prices.
-- [ ] **RareFinder**, save as `rarefinder.jpg`
-  - Do: Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake.
-  - Show: Details and spawn points on the right.
-- [ ] **QuestFinder**, save as `questfinder.jpg`
-  - Do: Type `/quests` in a questing zone and click a quest.
-  - Show: Start, objectives and turn-in on the right.
 
 ## Needs a GM account
 
-- [ ] **StaffPanel**, save as `staffpanel.jpg`
-  - Do: Type `/staff`.
-  - Show: The My buttons page. Check that all button text fits.
-- [ ] **PortFinder**, save as `portfinder.jpg`
-  - Do: Type `/ports` and click a place.
-  - Show: The Go there button on the right.
-- [ ] **ObjectCode**, save as `objectcode.jpg`
-  - Do: Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute.
-  - Show: The Object ID line.
-- [ ] **ItemGiver**, save as `itemgiver.jpg`
-  - Do: Type `/give epic plate head` and click an item.
-  - Show: The item and the give buttons on the right.
-- [ ] **PlayerCard**, save as `playercard.jpg`
-  - Do: Target a player and type `/card`.
-  - Show: The server's answer. No email or IP address should be in it.
 - [ ] **EventHost**, save as `eventhost.jpg`
   - Do: Type `/host` and add a few names.
   - Show: The list and the buttons.
+- [ ] **ItemGiver**, save as `itemgiver.jpg`
+  - Do: Type `/give epic plate head` and click an item.
+  - Show: The item and the give buttons on the right.
+- [ ] **MorphBox**, save as `morphbox.jpg`
+  - Do: Type `/morph murloc` and click a look.
+  - Show: The list and the picture.
+- [ ] **ObjectCode**, save as `objectcode.jpg`
+  - Do: Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute.
+  - Show: The Object ID line.
+- [ ] **PlayerCard**, save as `playercard.jpg`
+  - Do: Target a player and type `/card`.
+  - Show: The server's answer. No email or IP address should be in it.
+- [ ] **PortFinder**, save as `portfinder.jpg`
+  - Do: Type `/ports` and click a place.
+  - Show: The Go there button on the right.
+- [ ] **StaffPanel**, save as `staffpanel.jpg`
+  - Do: Type `/staff`.
+  - Show: The My buttons page. Check that all button text fits.
 
 ## Needs some preparation
 
-- [ ] **PullCheck**, save as `pullcheck.jpg`
-  - Do: Join a group and type `/pullcheck`.
-  - Show: Everyone with what they are missing.
 - [ ] **DungeonPin**, save as `dungeonpin.jpg`
   - Do: Enter a dungeon and walk through a few rooms. Type `/dpin` if the map is closed.
   - Show: Your arrow, and the map or trail.
+- [ ] **PullCheck**, save as `pullcheck.jpg`
+  - Do: Join a group and type `/pullcheck`.
+  - Show: Everyone with what they are missing.
