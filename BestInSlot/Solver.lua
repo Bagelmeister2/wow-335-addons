@@ -9,7 +9,9 @@
 -- Items with sockets also have g, the colors of their sockets, extra for sockets of any color, meta, and
 -- bonus for filling every socket with its color. At given prices the best gems of an item are easy to
 -- find: either the best gem everywhere, or the best of each color together with the bonus.
--- Enchants are items of their own, in slots of their own.
+-- Enchants are items of their own, in slots of their own, but only count on a slot with an item. An item
+-- that is worth nothing by itself is used if its enchant is worth something.
+-- Of the rewards of one quest you can choose one. Items that share a choice are never in a set together.
 
 local _, UI = ...
 local Solver = {}
@@ -132,6 +134,7 @@ function PruneAlike(items, caps, wanted)
         for k = 1, #caps do
             if x.c[k] ~= y.c[k] then return x.c[k] > y.c[k] end
         end
+        if x.b == 0 and x.level ~= y.level then return (x.level or 0) > (y.level or 0) end
         return x.id < y.id
     end)
     for _, item in ipairs(sorted) do
@@ -154,10 +157,12 @@ function PruneAlike(items, caps, wanted)
     return kept
 end
 
-local function Top(items, prices, gems)
-    local best, value, second, secondValue = nil, 0, nil, 0
+-- The best two items and their worth, each with what the slot's enchant adds. Pieces that are worth nothing
+-- are left out, unless the slot must be filled.
+local function Top(items, prices, gems, enchant, must)
+    local best, value, second, secondValue = nil, must and -math.huge or 0, nil, 0
     for _, item in ipairs(items) do
-        local v = Rate(item, prices, gems)
+        local v = Rate(item, prices, gems) + (enchant or 0)
         if v > value then
             if best and best.key ~= item.key then second, secondValue = best, value end
             best, value = item, v
@@ -165,7 +170,7 @@ local function Top(items, prices, gems)
             second, secondValue = item, v
         end
     end
-    return best, value, second, secondValue
+    return best, best and value or 0, second, secondValue
 end
 
 -- The best set at these prices, and the limit on what any set can be worth.
@@ -173,35 +178,50 @@ local function Priced(problem, prices)
     local state, limit, caps, gems = {}, 0, problem.caps, BestGems(problem.gems, prices)
     local meta = problem.gems and problem.gems.meta
     local function Fitted(item) return Fit(item, prices, gems, caps, meta) end
+    local enchants, filled = {}, {}
     for _, group in ipairs(problem.groups) do
-        if group.forms then             -- weapons: several ways to fill both hands
+        local slot = group.slots[1]
+        if type(slot) == "string" then
+            local item, value = Top(group.items, prices, gems)
+            enchants[tonumber(string.sub(slot, 2))] = { item, value }
+        end
+    end
+    for _, group in ipairs(problem.groups) do
+        local first = group.slots[1]
+        if type(first) == "string" then     -- its worth is already in that of the slot
+            local place = filled[tonumber(string.sub(first, 2))]
+            state[#state + 1] = { items = group.items, item = place and place.item and Top(group.items, prices, gems) or nil, slot = first, on = place }
+        elseif group.forms then             -- weapons: several ways to fill both hands
             local most, one, two, form = -1, nil, nil, nil
             for _, f in ipairs(group.forms) do
-                local a, av, a2, a2v = Top(f[1], prices, gems)
-                local b, bv, b2, b2v = Top(f[2] or {}, prices, gems)
+                local e, ev = Top(f[3] or {}, prices, gems)     -- enchants for both hands
+                local h, hv = Top(f[4] or {}, prices, gems)
+                local a, av, a2, a2v = Top(f[1], prices, gems, ev)
+                local b, bv, b2, b2v = Top(f[2] or {}, prices, gems, hv)
                 local value = av + bv
                 if Clash(a, b) then
                     if a2v + bv >= av + b2v then a, value = a2, a2v + bv else b, value = b2, av + b2v end
                 end
-                local e, ev = Top(f[3] or {}, prices, gems)     -- enchants for both hands
-                local h, hv = Top(f[4] or {}, prices, gems)
-                value = value + (a and ev or 0) + (b and hv or 0)
                 if value > most then most, one, two, form = value, a, b, { f, a and e, b and h } end
             end
             limit = limit + most
-            state[#state + 1] = { items = form[1][1], item = Fitted(one), slot = group.slots[1] }
+            state[#state + 1] = { items = form[1][1], item = Fitted(one), slot = group.slots[1], form = form[1] }
             state[#state + 1] = { items = form[1][2] or {}, item = Fitted(two), slot = group.slots[2] }
             state[#state - 1].mate, state[#state].mate = state[#state], state[#state - 1]
+            local hands = { state[#state - 1], state[#state] }
             for hand = 1, 2 do
-                if form[1 + hand] then state[#state + 1] = { items = form[1][2 + hand], item = form[1 + hand], slot = "e" .. group.slots[hand] } end
+                if form[1 + hand] then state[#state + 1] = { items = form[1][2 + hand], item = form[1 + hand], slot = "e" .. group.slots[hand], on = hands[hand] } end
             end
         else
-            local a, av, b, bv = Top(group.items, prices, gems)
+            local enchant = enchants[first]
+            local a, av, b, bv = Top(group.items, prices, gems, enchant and enchant[2], group.must)
             limit = limit + av
-            state[#state + 1] = { items = group.items, item = Fitted(a), slot = group.slots[1] }
+            state[#state + 1] = { items = group.items, item = Fitted(a), slot = first }
+            filled[first] = state[#state]
             if group.slots[2] then
                 limit = limit + bv
                 state[#state + 1] = { items = group.items, item = Fitted(b), slot = group.slots[2] }
+                filled[group.slots[2]] = state[#state]
                 state[#state - 1].mate, state[#state].mate = state[#state], state[#state - 1]
             end
         end
@@ -210,7 +230,7 @@ local function Priced(problem, prices)
     return state, limit
 end
 
-local function Allowed(place, item) return not (place.mate and Clash(item, place.mate.item)) end
+local function Allowed(place, item) return not (place.mate and Clash(item, place.mate.item)) and (not place.on or place.on.item ~= nil) end
 
 local function Improve(state, caps, pause)
     local n, count = #caps, 0
@@ -305,16 +325,17 @@ end
 
 local function Copy(state)
     local new = {}
-    for i, place in ipairs(state) do new[i] = { items = place.items, try = place.try, item = place.item, slot = place.slot } end
+    for i, place in ipairs(state) do new[i] = { items = place.items, try = place.try, item = place.item, slot = place.slot, form = place.form } end
     for i, place in ipairs(state) do
         for j, other in ipairs(state) do
             if place.mate == other then new[i].mate = new[j] end
+            if place.on == other then new[i].on = new[j] end
         end
     end
     return new
 end
 
--- problem = { groups = { { slots, items } or { slots, forms = { { main, off }, ... } } }, caps = { { amount, before, after } } }
+-- problem = { groups = { { slots, items, must } or { slots, forms = { { main, off }, ... } } }, caps = { { amount, before, after } } }
 -- Returns the set, its worth, the limit nothing can pass, and the prices. pause is called now and then.
 function Solver.Solve(problem, pause)
     local caps, prices = problem.caps, {}
@@ -353,6 +374,59 @@ function Solver.Solve(problem, pause)
         if value > worth then best, worth = state, value end
     end
     return best, worth, limit, bestPrices
+end
+
+-- Two rewards of the same quest choice in a set: that choice, and the groups they are in.
+local function Twice(state, problem)
+    local seen = {}
+    for _, place in ipairs(state) do
+        local choice = place.item and place.item.choice
+        if choice then
+            for i, group in ipairs(problem.groups) do
+                if group.slots[1] == place.slot or group.slots[2] == place.slot then
+                    if seen[choice] and seen[choice] ~= i then return choice, seen[choice], i end
+                    seen[choice] = i
+                end
+            end
+        end
+    end
+end
+
+-- The same problem without the rewards of a choice in one of its groups.
+local function Without(problem, choice, number)
+    local function Others(items)
+        local others = {}
+        for _, item in ipairs(items or {}) do
+            if item.choice ~= choice then others[#others + 1] = item end
+        end
+        return others
+    end
+    local new = { groups = {}, caps = problem.caps, gems = problem.gems }
+    for i, group in ipairs(problem.groups) do
+        new.groups[i] = group
+        if i == number and group.forms then
+            local forms = {}
+            for n, f in ipairs(group.forms) do forms[n] = { Others(f[1]), Others(f[2]), f[3], f[4], whole = f.whole } end
+            new.groups[i] = { slots = group.slots, forms = forms }
+        elseif i == number then
+            new.groups[i] = { slots = group.slots, items = Others(group.items), must = group.must }
+        end
+    end
+    return new
+end
+
+-- Like Solve, but with at most one reward of each quest choice. Where the best set has two of them, it is
+-- solved without the one and without the other: every set that you can have is among those of one or both.
+-- known is what a set is worth that this one has to beat.
+function Solver.SolveChoices(problem, pause, known)
+    local state, worth, limit, prices = Solver.Solve(problem, pause)
+    local choice, one, two = Twice(state, problem)
+    if not choice or limit <= (known or 0) then return state, choice and -1 or worth, limit, prices end
+    local best, most, bound, bestPrices = Solver.SolveChoices(Without(problem, choice, one), pause, known)
+    local other, value, otherBound, otherPrices = Solver.SolveChoices(Without(problem, choice, two), pause, math.max(known or 0, most))
+    bound = math.max(bound, otherBound)
+    if value > most then return other, value, bound, otherPrices end
+    return best, most, bound, bestPrices
 end
 
 ---------------------------------------------------------------------------
