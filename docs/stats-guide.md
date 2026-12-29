@@ -221,6 +221,11 @@ the main tree first and from the top down. Your own character can differ, and th
 With the usual talents, five targets differ from 1.4.0 at level 80: the four of Enhancement, Arms, Subtlety and
 Blood (damage) above, and Arcane, which now counts 6% hit (Arcane Focus and Precision): 289 instead of 368.
 
+Every rank was also compared with the game's own spell table, in the version that comes with
+[mod-individual-progression](https://github.com/ZhengPeiRu21/mod-individual-progression): the effects are the
+same. That server module restores original items for level 60, but changes neither talents nor how much rating
+1% takes.
+
 Sources: [talent texts, effects and builds](https://github.com/wowsims/wotlk) (WoWSims, MIT License),
 [the weights](https://github.com/Road-block/Pawn/blob/master/Wowhead.lua) (Pawn for 3.3.5),
 [Weapon Mastery as 8 expertise](https://www.icy-veins.com/wotlk-classic/arms-warrior-dps-pve-stat-priority),
