@@ -6,17 +6,18 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port, event, tempo, style, ticks, watch_page = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
 "TempoBars": dict(
   lead="Fantasy-styled cast bars, a global cooldown bar and cooldown timer bars, with an options page.",
   shots=[("tempobars", "Target cast that cannot be interrupted (gray), player cast with its latency zone (red), global cooldown (yellow) and cooldown bars."),
-    ("tempobars_options", "The page under Interface, AddOns."), ("tempobars_themes", "Royal Gold, Frostforged, Felfire, Dragonfire and Moonlit Grove.")],
+    ("tempobars_ticks", "Channels with tick marks. Passed ticks fade."), ("tempobars_options", "The page under Interface, AddOns."), ("tempobars_themes", "Royal Gold, Frostforged, Felfire, Dragonfire and Moonlit Grove.")],
   features=[
     ("Themes", "Five metal and gem styles with rounded corners, plus a plain one. The art was drawn for this addon."),
     ("Options page", "Theme, size, scale and every switch under Interface, AddOns. Cancel puts everything back."),
+    ("Tick marks", "Lines on channeled spells show when each tick lands. Covers 18 class spells and bandages, yours and other players'. Haste and damage pushback are taken into account."),
     ("Latency time", "In milliseconds, in the bottom right corner of your cast bar. If a cast could not be timed, the game's own reading is used."),
     ("Player cast bar", "Spell name, icon, time left and total time. Supports casts and channels."),
     ("Latency zone", "Red section sized to the measured delay between sending the cast and the server starting it."),
@@ -28,11 +29,11 @@ DOCS = {
     ("Layout", "Three movable groups; adjustable width, scale, minimum cooldown and bar count.")],
   how="Latency zone width = bar width &times; (latency &divide; cast time). With 100 ms on a 3.0 s cast: 0.100 &divide; 3.0 = 3.3% of the bar. Any cooldown of 1.5 s or less is treated as the global cooldown.",
   commands=[("/tempo", "Open the options page"), ("/tempo theme gold, frost, fel, dragon, moon, plain", "Change the look"), ("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample bars for up to 15 s"),
-    ("/tempo target, gcd, cooldowns, latency", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
+    ("/tempo target, gcd, cooldowns, latency, ticks", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
     ("/tempo width 100-600", "Bar width (default 275)"), ("/tempo height 16-60", "Cast bar height (default 29); the other bars follow"), ("/tempo scale 0.5-3", "Scale (default 1)"),
     ("/tempo min 2-600", "Shortest cooldown shown, seconds (default 3)"), ("/tempo max 1-30", "Most bars shown (default 8)"), ("/tempo reset", "Restore defaults")],
-  limits=["Pet abilities are not tracked.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],
-  tests=pick(main, *range(1, 11), 12, 17, 18, 23) + pick(dk, 1, 2) + list(tempo.values())),
+  limits=["Pet abilities are not tracked.", "Set bonuses that lengthen Evocation or Arcane Missiles are not known to the addon, so their marks would be slightly off.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],
+  tests=pick(main, *range(1, 11), 12, 17, 18, 23) + pick(dk, 1, 2) + list(tempo.values()) + list(ticks.values())),
 "MapReadout": dict(
   lead="Player and cursor coordinates on the world map, and your position on the minimap.",
   shots=[("mapreadout", "Coordinate bar along the bottom of the world map, and the minimap readout. Map art is a placeholder.")],
@@ -51,7 +52,7 @@ DOCS = {
   tests=pick(main, *range(24, 31))),
 "ReadyWatch": dict(
   lead="Countdown numbers on your action bar buttons.",
-  shots=[("readywatch", "Numbers on the action bar. Icons are placeholders, and the font is a stand-in for the game's Arial.")],
+  shots=[("readywatch", "Numbers on the action bar. Icons are placeholders, and the font is a stand-in for the game's Arial."), ("readywatch_options", "The page under Interface, AddOns."), ("readywatch_icons", "The optional pop-up and icon row, in the frame of the game's action buttons.")],
   features=[
     ("Numbers on your buttons", "Every ability on cooldown shows its time left, right on its action button."),
     ("Arial numbers", "Uses the game's own Arial with a thick black outline. Skurri, Morpheus and Friz are one command away."),
@@ -60,14 +61,15 @@ DOCS = {
     ("All your bars", "The default bars, pet bar, stance bar and totem bar, plus Bartender4 and Dominos."),
     ("Ready sound", "Plays when a longer cooldown ends."),
     ("No clutter", "The global cooldown and death knight rune recharges get no number."),
+    ("Options page", "Every setting under Interface, AddOns. Cancel puts everything back."),
     ("Icon row (optional)", "The separate icons and pins from version 1 are still there, turned off.")],
   how="When the game starts the dark sweep on an action button, the addon adds a number to that button. Settings from version 1 switch to numbers only the first time you log in.",
-  commands=[("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Arial, Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
+  commands=[("/rwatch", "Open the options page"), ("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Arial, Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
     ("/rwatch sound", "Turn the ready sound on or off"), ("/rwatch alert", "Turn the ready pop-up on or off (default off)"), ("/rwatch min 2-3600", "Shortest cooldown that plays the sound, seconds (default 8)"),
     ("/rwatch icons", "Show or hide the separate icon row"), ("/rwatch pin, unpin, list", "Pins for the icon row"), ("/rwatch unlock, lock", "Move the icon row"), ("/rwatch size 16-96, row 1-24", "Icon size and icons per row")],
   limits=["If OmniCC is installed, ReadyWatch adds no numbers, so you do not see two.", "Bars from addons other than Bartender4 and Dominos may not be recognized.",
     "Clients without the Arial font file use the standard game font."],
-  tests=pick(watch, *range(1, 27)) + pick(watch_dk, 1, 2)),
+  tests=pick(watch, *range(1, 27)) + pick(watch_dk, 1, 2) + list(watch_page.values())),
 "LodeMap": dict(
   lead="Ore locations on the world map, color-coded by ore.",
   shots=[("lodemap", "Ore dots, clickable legend and hover label. Map art and ore positions are made-up samples, not real locations.")],
@@ -198,7 +200,7 @@ DOCS = {
     ("Access filter", "Hide commands above your level: Player, Mod, GM or Admin.")],
   how="The panel types the command into chat for you, so it can do nothing your account is not allowed to do. In a saved button, %t stands for the selected player's name.",
   commands=[("/staff", "Open or close the panel"), ("/staff WORDS", "Open it and search, for example /staff teleport"),
-    ("/staff reset", "Restore the original buttons and window position")],
+    ("/staff center", "Put the window back in the middle"), ("/staff reset", "Restore the original buttons and window position")],
   limits=["Needs an account with GM rights. The server refuses commands above your level.",
     "If the server has AllowPlayerCommands turned off, a command from an account without rights is said aloud in chat. Do not type passwords into the panel on such an account.",
     "The list matches AzerothCore as of 28 December 2026. Other versions and other server software differ.",
@@ -365,7 +367,7 @@ DOCS = {
   tests=pick(event, *range(1, 44))),
 }
 
-for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard".split():
+for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "
         "A page under Interface, AddOns has its settings and an Open window button."))
     DOCS[name]["tests"] = list(DOCS[name]["tests"]) + [t for t in style.values() if t.startswith(name)]

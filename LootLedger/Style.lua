@@ -1,4 +1,4 @@
--- Shared look for the finder windows: the game's own borders, buttons and fonts.
+-- Shared look for the addon windows: the game's own borders, buttons and fonts.
 -- The original is tools/ui/Style.lua. Run tools/ui/copy_style.sh after changing it.
 
 local _, UI = ...
@@ -11,6 +11,7 @@ local INSET = {
     bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 },
 }
+UI.INSET = INSET
 local GLOW = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
 local EDGE = 16         -- how far the stone border reaches outside the window's own area
 
@@ -144,12 +145,38 @@ function UI.Panel(window, left, top, width, height, aged)
     return panel
 end
 
+-- A slider on an options page. get and set read and store the value.
+function UI.Slider(page, name, text, x, y, range, get, set)
+    local slider = CreateFrame("Slider", name, page, "OptionsSliderTemplate")
+    slider:SetPoint("TOPLEFT", x, y)
+    slider:SetWidth(170)
+    slider:SetMinMaxValues(range[1], range[2])
+    slider:SetValueStep(1)
+    _G[name .. "Low"]:SetText(range[1])
+    _G[name .. "High"]:SetText(range[2])
+    local moving = false
+    local function Sync()
+        moving = true           -- moved by the addon, not by you
+        slider:SetValue(get())
+        moving = false
+        _G[name .. "Text"]:SetText(text .. ": " .. get())
+    end
+    slider:SetScript("OnValueChanged", function(_, value)
+        if moving then return end
+        set(math.floor(value + 0.5))
+        Sync()
+    end)
+    page.syncs[#page.syncs + 1] = Sync
+    return slider
+end
+
 -- A page under Interface, AddOns. checks: { text, setting name, slash command that switches it }.
+-- page.syncs holds the functions that show the current settings, page.Sync runs them.
 function UI.Options(title, about, command, settings, checks)
     local page = CreateFrame("Frame", title .. "Options", UIParent)
     page.name = title
+    page.syncs = {}
     page:Hide()
-    local boxes = {}
 
     local function Text(font, text, y)
         local label = page:CreateFontString(nil, "ARTWORK", font)
@@ -157,25 +184,29 @@ function UI.Options(title, about, command, settings, checks)
         label:SetJustifyH("LEFT")
         label:SetText(text)
     end
-    local function Button(text, x, onClick)
+    function page.AddButton(text, width, x, y, onClick)
         local button = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-        button:SetPoint("TOPLEFT", x, -66)
-        button:SetWidth(130)
+        button:SetPoint("TOPLEFT", x, y)
+        button:SetWidth(width)
         button:SetHeight(22)
         button:SetText(text)
         button:SetScript("OnClick", onClick)
+        return button
     end
     Text("GameFontNormalLarge", title, -16)
     Text("GameFontHighlightSmall", about .. "  Type " .. command .. " to open it.", -38)
-    Button("Open window", 16, function()
-        HideUIPanel(InterfaceOptionsFrame)
-        HideUIPanel(GameMenuFrame)
-        if not _G[title .. "Window"]:IsShown() then SlashCmdList[string.upper(title)]("") end
-    end)
-    Button("Center window", 152, function() SlashCmdList[string.upper(title)]("center") end)
+    local slash = string.upper(title)
+    if rawget(_G, title .. "Window") then
+        page.AddButton("Open window", 130, 16, -66, function()
+            HideUIPanel(InterfaceOptionsFrame)
+            HideUIPanel(GameMenuFrame)
+            if not _G[title .. "Window"]:IsShown() then SlashCmdList[slash]("") end
+        end)
+        page.AddButton("Center window", 130, 152, -66, function() SlashCmdList[slash]("center") end)
+    end
 
-    local function Sync()
-        for i, box in ipairs(boxes) do box:SetChecked(settings[checks[i][2]]) end
+    function page.Sync()
+        for _, sync in ipairs(page.syncs) do sync() end
     end
     for i, check in ipairs(checks) do
         local name = title .. "Check" .. i
@@ -183,12 +214,12 @@ function UI.Options(title, about, command, settings, checks)
         box:SetPoint("TOPLEFT", 14, -74 - i * 26)
         _G[name .. "Text"]:SetText(check[1])
         box:SetScript("OnClick", function()
-            SlashCmdList[string.upper(title)](check[3])
-            Sync()
+            SlashCmdList[slash](check[3])
+            page.Sync()
         end)
-        boxes[i] = box
+        page.syncs[#page.syncs + 1] = function() box:SetChecked(settings[check[2]]) end
     end
-    page.refresh = Sync
+    page.refresh = page.Sync
     InterfaceOptions_AddCategory(page)
     return page
 end

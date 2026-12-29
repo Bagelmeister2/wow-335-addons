@@ -1,5 +1,5 @@
 local root=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local dk=os.getenv("CLASS")=="DEATHKNIGHT"; if dk then class="DEATHKNIGHT" end
 local omni=false; function IsAddOnLoaded(n) return omni and n=="OmniCC" end; STANDARD_TEXT_FONT="standard"
 local function button(n,w) local b=CreateFrame("CheckButton",n,UIParent); b:SetWidth(w or 36); local c=CreateFrame("Cooldown",n and n.."Cooldown",b); c.shown=false; return b,c end
@@ -7,7 +7,7 @@ local function button(n,w) local b=CreateFrame("CheckButton",n,UIParent); b:SetW
 local function timer(c,s,d,e) if s>0 and d>0 and e>0 then c:SetCooldown(s,d); c:Show() else c:Hide() end end
 local b1,c1=button("ActionButton1"); local b2,c2=button("MultiBarBottomLeftButton3"); local _,c3=button("PetActionButton2",30); local _,c4=button("BT4Button7"); local _,bag=button("ContainerFrame1Item1"); local _,anon=button(nil)
 ReadyWatchDB={font=2,size=36,alert=true,auto=true,pins={}}   -- settings saved by version 1
-assert(loadfile(root.."/ReadyWatch/ReadyWatch.lua"))("ReadyWatch",{}); fire("ADDON_LOADED","ReadyWatch"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.3)
+load_styled("ReadyWatch"); fire("ADDON_LOADED","ReadyWatch"); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.3)
 local function num(c) for _,f in ipairs(frames) do if f.text and f.button==c.parent and f.button then return f.shown and f.text.text_ or nil,f end end end
 if dk then runes[1]={now,10}; timer(c1,now,10,1); timer(c2,now,35,1); tick(.2); ok(not num(c1),"rune recharge gets no number"); ok(num(c2)=="35","real death knight cooldown does"); print("ALL PASS") return end
 ok(ReadyWatchDB.icons==false and ReadyWatchDB.alert==false and ReadyWatchDB.sound==true,"old settings move to numbers only, sound kept")

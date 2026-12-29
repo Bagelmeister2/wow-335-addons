@@ -3,6 +3,7 @@
 -- A separate row of cooldown icons is also available. It is off by default.
 
 local ADDON = "ReadyWatch"
+local _, UI = ...               -- Style.lua fills this
 local GCD_MAX = 1.5
 local SPACING = 4
 local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cloak
@@ -31,6 +32,7 @@ local queue = {}     -- ready alerts waiting to be shown
 local anchor, mover, alertFrame
 local scanAt
 local isDeathKnight
+local page               -- the page in the Interface options
 local numbers = {}   -- cooldown frame -> its number, or false if not on an action button
 local core = CreateFrame("Frame")
 
@@ -256,14 +258,27 @@ end
 -- Icons
 ---------------------------------------------------------------------------
 
+-- The frame of the game's own action buttons, drawn around a square of this size.
+local BUTTON_FRAME, BUTTON_SIZE = 66, 36
+local function AddButtonFrame(parent)
+    local border = parent:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
+    border:SetPoint("CENTER", 0, -1)
+    return border
+end
+local function SizeButtonFrame(border, size)
+    border:SetWidth(size * BUTTON_FRAME / BUTTON_SIZE)
+    border:SetHeight(size * BUTTON_FRAME / BUTTON_SIZE)
+end
+
 local function GetIcon(i)
     local icon = icons[i]
     if icon then return icon end
     icon = CreateFrame("Frame", "ReadyWatchIcon" .. i, anchor)
     local bg = icon:CreateTexture(nil, "BACKGROUND")
-    bg:SetPoint("TOPLEFT", -1, 1)
-    bg:SetPoint("BOTTOMRIGHT", 1, -1)
+    bg:SetAllPoints(icon)
     bg:SetTexture(0, 0, 0, 0.9)
+    icon.border = AddButtonFrame(icon)
     icon.texture = icon:CreateTexture(nil, "ARTWORK")
     icon.texture:SetAllPoints(icon)
     icon.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -285,6 +300,7 @@ local function LayoutIcons()
         local column, row = (i - 1) % db.perRow, math.floor((i - 1) / db.perRow)
         icon:SetWidth(db.size)
         icon:SetHeight(db.size)
+        SizeButtonFrame(icon.border, db.size)
         icon:ClearAllPoints()
         icon:SetPoint("TOPLEFT", anchor, "TOPLEFT",
             column * (db.size + SPACING), -row * (db.size + SPACING))
@@ -335,6 +351,14 @@ local function CreateAlert()
     alertFrame.icon = alertFrame:CreateTexture(nil, "ARTWORK")
     alertFrame.icon:SetAllPoints(alertFrame)
     alertFrame.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    SizeButtonFrame(AddButtonFrame(alertFrame), 64)
+    local glow = alertFrame:CreateTexture(nil, "OVERLAY")
+    glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+    glow:SetBlendMode("ADD")
+    glow:SetVertexColor(1, 0.82, 0.3)
+    glow:SetWidth(116)
+    glow:SetHeight(116)
+    glow:SetPoint("CENTER")
     alertFrame.text = alertFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     alertFrame.text:SetPoint("TOP", alertFrame, "BOTTOM", 0, -4)
     alertFrame:Hide()
@@ -423,6 +447,7 @@ local function ApplySettings()
     anchor:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
     if unlocked then mover:Show() else mover:Hide() end
     scanAt = GetTime()
+    if page then page.Sync() end
 end
 
 local function CreateAnchor()
@@ -444,13 +469,68 @@ local function CreateAnchor()
     end)
     mover:SetScript("OnReceiveDrag", AcceptDrop)
     mover:SetScript("OnMouseUp", AcceptDrop)
-    local tex = mover:CreateTexture(nil, "OVERLAY")
-    tex:SetAllPoints(mover)
-    tex:SetTexture(0.2, 0.5, 0.9, 0.55)
-    local text = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    mover:SetBackdrop(UI.INSET)
+    mover:SetBackdropColor(0.1, 0.08, 0.04, 0.9)
+    mover:SetBackdropBorderColor(1, 0.82, 0.3)
+    local text = mover:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     text:SetPoint("CENTER")
     text:SetText("ReadyWatch: drag to move, drop a spell or item to pin")
     mover:Hide()
+end
+
+local RANGES = { text = { "textScale", 50, 160 }, size = { "size", 16, 96 }, row = { "perRow", 1, 24 },
+                 min = { "minCooldown", 2, 3600 } }
+
+local function CreatePage()
+    page = UI.Options(ADDON, "Cooldown numbers on your action bars.", "/rwatch", db, {
+        { "Numbers on the action buttons", "numbers", "numbers" },
+        { "Sound when a longer cooldown is ready", "sound", "sound" },
+        { "Pop-up when a longer cooldown is ready", "alert", "alert" },
+        { "Separate row of cooldown icons", "icons", "icons" },
+        { "Fill the icon row automatically (off: only pins)", "auto", "auto" },
+    })
+    -- The first check box starts at -100 and they are 26 apart.
+    for i, font in ipairs(FONTS) do
+        local button = page.AddButton(font[1], 88, 16 + (i - 1) * 92, -66, function()
+            db.typeface = i
+            page.Sync()
+        end)
+        page.syncs[#page.syncs + 1] = function()
+            if db.typeface == i then button:LockHighlight() else button:UnlockHighlight() end
+        end
+    end
+    local function Slider(name, text, x, y, range, high)
+        UI.Slider(page, "ReadyWatchSlider" .. name, text, x, y, { range[2], high or range[3] },
+            function() return db[range[1]] end,
+            function(value)
+                db[range[1]] = value
+                ApplySettings()
+            end)
+    end
+    Slider("Text", "Number size, percent", 20, -254, RANGES.text)
+    Slider("Min", "Longer means at least (seconds)", 210, -254, RANGES.min, 300)
+    Slider("Size", "Icon size", 20, -300, RANGES.size)
+    Slider("Row", "Icons in a row", 210, -300, RANGES.row)
+    page.AddButton("Test pop-up and sound", 160, 16, -340, function() SlashCmdList.READYWATCH("test") end)
+    local lock = page.AddButton("", 160, 206, -340, function()
+        unlocked = not unlocked
+        ApplySettings()
+    end)
+    page.syncs[#page.syncs + 1] = function() lock:SetText(unlocked and "Lock the icon row" or "Unlock the icon row") end
+
+    -- Cancel puts back what you had when the page opened. Pins are not on this page and stay.
+    local before = {}
+    local function Restore(from)
+        for key in pairs(DEFAULTS) do
+            if from[key] ~= nil then db[key] = from[key] end
+        end
+        ApplySettings()
+    end
+    InterfaceOptionsFrame:HookScript("OnShow", function()
+        for key in pairs(DEFAULTS) do before[key] = db[key] end
+    end)
+    page.cancel = function() Restore(before) end
+    page.default = function() Restore(DEFAULTS) end
 end
 
 local function Initialize()
@@ -460,6 +540,7 @@ local function Initialize()
     CreateAlert()
     BuildSpellList()
     ApplySettings()
+    CreatePage()
     if IsAddOnLoaded("OmniCC") then
         Print("OmniCC already puts numbers on your buttons, so ReadyWatch leaves them to it.")
     else
@@ -518,9 +599,6 @@ core:SetScript("OnEvent", function(_, event, arg1)
     end
 end)
 
-local NUMBERS = { text = { "textScale", 50, 160 }, size = { "size", 16, 96 }, row = { "perRow", 1, 24 },
-                  min = { "minCooldown", 2, 3600 } }
-
 SLASH_READYWATCH1 = "/rwatch"
 SlashCmdList["READYWATCH"] = function(msg)
     local cmd, arg = string.match(msg or "", "^%s*(%S*)%s*(.-)%s*$")
@@ -556,10 +634,12 @@ SlashCmdList["READYWATCH"] = function(msg)
         db[cmd] = not db[cmd]
         scanAt = GetTime()
         Print(cmd .. " " .. (db[cmd] and "on." or "off."))
+    elseif cmd == "" or cmd == "options" then
+        InterfaceOptionsFrame_OpenToCategory(page)
     elseif cmd == "test" then
         QueueAlert("Test", "Interface\\Icons\\INV_Misc_PocketWatch_01")
-    elseif NUMBERS[cmd] then
-        local key, low, high = unpack(NUMBERS[cmd])
+    elseif RANGES[cmd] then
+        local key, low, high = unpack(RANGES[cmd])
         local value = tonumber(arg)
         if value and value >= low and value <= high then
             db[key] = math.floor(value)
@@ -569,7 +649,7 @@ SlashCmdList["READYWATCH"] = function(msg)
             Print(string.format("%s must be between %d and %d (now %d).", cmd, low, high, db[key]))
         end
     else
-        Print("/rwatch numbers  (on or off) | font  (next font) | text <50-160>  (size, percent)")
+        Print("/rwatch  (opens the options page) | numbers  (on or off) | font  (next font) | text <50-160>  (size, percent)")
         Print("/rwatch icons  (separate icon row) | unlock | lock | list | test")
         Print("/rwatch pin <spell or item> | unpin <name or number>")
         Print("/rwatch auto | alert | sound  (toggles)")

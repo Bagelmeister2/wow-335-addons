@@ -39,8 +39,10 @@ Type a command with no arguments to list its options.
   and module below). `/dpin reset` restarts the trail.
 
 - **TempoBars** has an options page under Interface, AddOns (or `/tempo`), with six
-  themes. Its textures are drawn by `python tools/tempobars/make_art.py`.
-- The seven finder windows (CraftFinder, LootLedger, ShopFinder, RareFinder,
+  themes. Its textures are drawn by `python tools/tempobars/make_art.py`, and the
+  ticks of channeled spells come from `python tools/tempobars/make_ticks.py`.
+- **ReadyWatch** has an options page too (`/rwatch`).
+- StaffPanel and the seven finder windows (CraftFinder, LootLedger, ShopFinder, RareFinder,
   QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
   fonts, and each has a page under Interface, AddOns. Their shared look is
   `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.

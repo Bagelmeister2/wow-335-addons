@@ -1,6 +1,6 @@
 local root=...
-dofile(root.."/tests/mock.lua")
-for _,a in ipairs{"TempoBars","MapReadout","ReadyWatch"} do assert(loadfile(root.."/"..a.."/"..a..".lua"))(a,{}); fire("ADDON_LOADED",a) end
+root_=root; dofile(root.."/tests/mock.lua")
+for _,a in ipairs{"TempoBars","MapReadout","ReadyWatch"} do load_styled(a); fire("ADDON_LOADED",a) end
 class=os.getenv("CLASS") or "MAGE"
 function IsAddOnLoaded() return false end; fire("PLAYER_LOGIN"); SlashCmdList.READYWATCH("icons"); fire("PLAYER_ENTERING_WORLD"); tick(0.2)
 local function bar(label) for _,f in ipairs(frames) do if f.kind=="StatusBar" and f.label and f.label.text_==label and vis(f) then return f end end end

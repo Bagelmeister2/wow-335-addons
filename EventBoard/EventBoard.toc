@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: EventBoard
 ## Notes: World events: what is on now, what is next and what it brings. /events
-## Version: 1.1.0
+## Version: 1.1.1
 ## OptionalDeps: QuestFinder
 ## SavedVariables: EventBoardDB
 

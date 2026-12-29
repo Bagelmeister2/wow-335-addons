@@ -1,17 +1,17 @@
--- The shared WoW look and the options pages, for all seven finder windows.
+-- The shared WoW look and the options pages, for every addon with a window.
 local root=...; root_=root
-local list={{"CraftFinder","tips"},{"LootLedger","tips"},{"ShopFinder","tips"},{"RareFinder","alert","sound","pins"},{"QuestFinder","pins","low"},{"PortFinder","pins"},{"EventBoard","greet"}}
+local list={{"CraftFinder","tips"},{"LootLedger","tips"},{"ShopFinder","tips"},{"RareFinder","alert","sound","pins"},{"QuestFinder","pins","low"},{"PortFinder","pins"},{"EventBoard","greet"},{"StaffPanel"}}
 local function read(p) local f=assert(io.open(p,"rb")); local t=f:read("*a"); f:close(); return t end
 dofile(root.."/tests/mock.lua"); local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus","SetJustifyV","SetOwner","AddLine"} do M[m]=function() end end
 function M:GetText() return self.text_ end; function M:SetBackdrop(b) self.bd=b end; function M:SetPoint(p,a,b,c,d) self.pt={p,a,b,c,d} end; function M:LockHighlight() self.lit=true end; function M:UnlockHighlight() self.lit=false end; function M:GetChildren() end
 local make=CreateFrame; function CreateFrame(k,n,p,t) local f=make(k,n,p,t); f.template=t; return f end
-GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert; ChatTypeInfo={}; for _,n in ipairs{"GameTooltip","ItemRefTooltip","WorldMapTooltip","WorldFrame","GameMenuFrame"} do CreateFrame("Frame",n) end; hidden={}; function HideUIPanel(f) hidden[f]=true end
+function ChatEdit_InsertLink() end; GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert; ChatTypeInfo={}; for _,n in ipairs{"GameTooltip","ItemRefTooltip","WorldMapTooltip","WorldFrame","GameMenuFrame"} do CreateFrame("Frame",n) end; hidden={}; function HideUIPanel(f) hidden[f]=true end
 function UnitExists() end; function UnitGUID() end; function UnitLevel() return 80 end; function UnitRace() return "Human","Human" end; function GetInstanceInfo() return "x","none",1 end; function GetNumSkillLines() return 0 end; function GetItemIcon() end; function GetItemCount() return 0 end; function GetNumQuestLogEntries() return 0 end; function QueryQuestsCompleted() end; function GetQuestGreenRange() return 5 end; function GetQuestDifficultyColor() return {r=1,g=1,b=1} end; function CalendarGetDate() return 1,12,29,2026 end; function GetGameTime() return 1,1 end; function GetMapInfo() end
 for _,e in ipairs(list) do local name=e[1]; for l in io.lines(root.."/"..name.."/"..name..".toc") do if l:match("%.lua$") and l~="Style.lua" and l~=name..".lua" then assert(loadfile(root.."/"..name.."/"..l))() end end; load_styled(name); fire("ADDON_LOADED",name) end
 fire("PLAYER_LOGIN")
-local master=read(root.."/tools/ui/Style.lua"); for _,e in ipairs(list) do assert(read(root.."/"..e[1].."/Style.lua")==master,e[1].." has an old copy of Style.lua") end; ok(true,"all seven share one style file")
-ok(#options==7,"seven pages under Interface, AddOns")
+local master=read(root.."/tools/ui/Style.lua"); for _,e in ipairs{list[1],list[2],list[3],list[4],list[5],list[6],list[7],list[8],{"ReadyWatch"}} do assert(read(root.."/"..e[1].."/Style.lua")==master,e[1].." has an old copy of Style.lua") end; ok(true,"all nine share one style file")
+ok(#options==8,"eight pages under Interface, AddOns")
 for i,e in ipairs(list) do local name=e[1]; local W,O,S=_G[name.."Window"],_G[name.."Options"],SlashCmdList[name:upper()]; local db=_G[name.."DB"]
   local skin,close,panels,box,red,page=nil,nil,0,nil,0,0; for _,f in ipairs(frames) do if f.parent==W then if f.bd and f.bd.edgeFile:find("DialogBox") then skin=f elseif f.bd then panels=panels+1 end; if f.template=="UIPanelCloseButton" then close=f elseif f.template=="InputBoxTemplate" then box=f elseif f.template=="UIPanelButtonTemplate" then red=red+1 elseif f.way then page=page+1 end end end
   assert(skin and close and panels==3 and box and page==2,name); assert(skin.level<W.level and W.level==6,name); S(""); assert(W.shown); local moved; W.scripts.OnDragStart=function() moved=true end; skin.scripts.OnDragStart(skin); assert(moved,"border drags"); close.scripts.OnClick(close); assert(not W.shown)

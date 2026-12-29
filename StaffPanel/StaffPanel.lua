@@ -4,7 +4,8 @@
 -- account may use them.
 
 local ADDON = "StaffPanel"
-local WIDTH, HEIGHT = 700, 470
+local _, UI = ...               -- Style.lua fills this
+local WIDTH, HEIGHT = 700, 484
 local SIDE = 202                    -- width of the category list
 local ROWS, ROW_HEIGHT = 12, 25
 local GRID_COLUMNS, GRID_ROWS = 4, 9
@@ -110,45 +111,14 @@ end
 -- Widgets
 ---------------------------------------------------------------------------
 
-local function Fill(frame, r, g, b, a)
-    local texture = frame:CreateTexture(nil, "BACKGROUND")
-    texture:SetAllPoints(frame)
-    texture:SetTexture(r, g, b, a)
-    return texture
-end
+local Label, MakeButton, Mark = UI.Label, UI.Button, UI.Mark
 
-local function Label(parent, template, justify)
-    local label = parent:CreateFontString(nil, "OVERLAY", template or "GameFontHighlightSmall")
-    label:SetJustifyH(justify or "LEFT")
-    return label
-end
-
-local function MakeButton(parent, width, height, text, onClick)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetWidth(width)
-    button:SetHeight(height)
-    button.bg = Fill(button, 0.16, 0.24, 0.33, 1)
-    button.label = Label(button, nil, "CENTER")
-    button.label:SetPoint("LEFT", 4, 0)
-    button.label:SetPoint("RIGHT", -4, 0)
-    button.label:SetHeight(12)
-    button.label:SetText(text)
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function(self) self.bg:SetTexture(0.25, 0.38, 0.52, 1) end)
-    button:SetScript("OnLeave", function(self) self.bg:SetTexture(0.16, 0.24, 0.33, 1) end)
-    return button
-end
-
-local function MakeBox(parent, width)
-    local box = CreateFrame("EditBox", nil, parent)
+local function MakeBox(parent, width, name)
+    local box = UI.EditBox(parent, name)
     box:SetWidth(width)
     box:SetHeight(20)
-    box:SetFontObject(GameFontHighlightSmall)
     box:SetAutoFocus(false)
-    box:SetTextInsets(6, 6, 0, 0)
     box:SetMaxLetters(MAX_LENGTH)
-    Fill(box, 0, 0, 0, 0.7)
     box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     return box
 end
@@ -214,8 +184,7 @@ local function Refresh()
     if offset >= total then offset = 0 end
 
     for i, button in ipairs(sideButtons) do
-        local active = not searching and button.index == category
-        button.label:SetTextColor(1, active and 0.82 or 1, active and 0 or 1)
+        Mark(button, not searching and button.index == category)
     end
     for i, row in ipairs(rows) do
         local command = not showGrid and results[offset + i]
@@ -224,8 +193,7 @@ local function Refresh()
             row.name:SetText("." .. command[1] .. " |cff9aa5b0" .. command[2] .. "|r")
             row.text:SetText(command[3])
             row.access:SetText("|cff" .. LEVEL_COLORS[command[4]] .. LEVELS[command[4]] .. "|r")
-            if command == selected then row.bg:SetTexture(0.25, 0.38, 0.52, 1)
-            else row.bg:SetTexture(0.12, 0.15, 0.19, 1) end
+            Mark(row, command == selected)
         end
         SetShown(row, command)
     end
@@ -329,9 +297,8 @@ end
 local function CreateSide()
     for index = 0, #StaffPanelCommands do
         local title = index == 0 and "My buttons" or StaffPanelCommands[index][1]
-        local button = MakeButton(window, SIDE, 16, title, function() OpenCategory(index) end)
+        local button = MakeButton(window, SIDE, 16, title, function() OpenCategory(index) end, "LEFT")
         button.index = index
-        button.label:SetJustifyH("LEFT")
         button:SetPoint("TOPLEFT", 8, -30 - index * 17)
         sideButtons[#sideButtons + 1] = button
     end
@@ -343,7 +310,7 @@ local function CreateRows(left, width)
         row:SetWidth(width)
         row:SetHeight(ROW_HEIGHT - 1)
         row:SetPoint("TOPLEFT", left, -54 - (i - 1) * ROW_HEIGHT)
-        row.bg = Fill(row, 0.12, 0.15, 0.19, 1)
+        UI.Row(row)
         row.name = Label(row)
         row.name:SetPoint("TOPLEFT", 6, -1)
         row.name:SetWidth(width - 60)
@@ -385,26 +352,23 @@ local function CreateWindow()
         db.x, db.y = wx - ux, wy - uy
     end)
     window:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
-    Fill(window, 0.05, 0.06, 0.08, 0.95)
+    UI.Dress(window, ADDON)
     tinsert(UISpecialFrames, "StaffPanelWindow")  -- Escape closes it
-
-    local heading = Label(window, "GameFontNormalLarge")
-    heading:SetPoint("TOPLEFT", 10, -7)
-    heading:SetText("StaffPanel")
-    local close = MakeButton(window, 20, 18, "X", function() window:Hide() end)
-    close:SetPoint("TOPRIGHT", -8, -7)
 
     local left = SIDE + 18
     local width = WIDTH - left - 10
-    searchBox = MakeBox(window, 200)
-    searchBox:SetPoint("TOPRIGHT", -36, -6)
+    UI.Panel(window, 8, -30, SIDE, (#StaffPanelCommands + 1) * 17)
+    UI.Panel(window, left, -54, width, ROWS * ROW_HEIGHT)
+    UI.Panel(window, left, -396, width, HEIGHT - 406, true)
+    searchBox = MakeBox(window, 200, "StaffPanelSearch")
+    searchBox:SetPoint("TOPRIGHT", -34, -6)
     searchBox:SetScript("OnTextChanged", function()
         offset, selected = 0, nil
         Refresh()
     end)
     searchBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     local searchLabel = Label(window, nil, "RIGHT")
-    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -6, 0)
+    searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -10, 0)
     searchLabel:SetText("Search")
 
     titleText = Label(window, "GameFontNormalSmall")
@@ -416,9 +380,9 @@ local function CreateWindow()
     end)
     levelButton:SetPoint("TOPRIGHT", -10, -33)
 
-    local previous = MakeButton(window, 24, 16, "<", function() Turn(-1) end)
-    previous:SetPoint("TOPLEFT", left, -360)
-    local following = MakeButton(window, 24, 16, ">", function() Turn(1) end)
+    local previous = UI.PageButton(window, "Prev", function() Turn(-1) end)
+    previous:SetPoint("TOPLEFT", left, -363)
+    local following = UI.PageButton(window, "Next", function() Turn(1) end)
     following:SetPoint("LEFT", previous, "RIGHT", 4, 0)
     pageText = Label(window)
     pageText:SetPoint("LEFT", following, "RIGHT", 8, 0)
@@ -427,16 +391,16 @@ local function CreateWindow()
     CreateRows(left, width)
 
     detailText = Label(window)
-    detailText:SetPoint("TOPLEFT", left, -384)
-    detailText:SetWidth(width)
+    detailText:SetPoint("TOPLEFT", left + 4, -400)
+    detailText:SetWidth(width - 8)
     detailText:SetHeight(12)
     helpText = Label(window, "GameFontDisableSmall")
-    helpText:SetPoint("TOPLEFT", left, -400)
-    helpText:SetWidth(width)
+    helpText:SetPoint("TOPLEFT", left + 4, -416)
+    helpText:SetWidth(width - 8)
     helpText:SetHeight(12)
 
     runButton = MakeButton(window, 60, 22, "Run", function() RunSelected() end)
-    runButton:SetPoint("BOTTOMRIGHT", -10, 12)
+    runButton:SetPoint("BOTTOMRIGHT", -14, 14)
     saveButton = MakeButton(window, 90, 22, "Save button", SaveButton)
     saveButton:SetPoint("RIGHT", runButton, "LEFT", -5, 0)
     targetButton = MakeButton(window, 90, 22, "Target name", function()
@@ -448,14 +412,14 @@ local function CreateWindow()
         end
     end)
     targetButton:SetPoint("RIGHT", saveButton, "LEFT", -5, 0)
-    valueBox = MakeBox(window, width - 60 - 90 - 90 - 15)
-    valueBox:SetPoint("BOTTOMLEFT", left, 13)
+    valueBox = MakeBox(window, width - 60 - 90 - 90 - 33, "StaffPanelValues")
+    valueBox:SetPoint("BOTTOMLEFT", left + 10, 15)
     valueBox:SetScript("OnEnterPressed", function(self)
         self:ClearFocus()
         RunSelected()
     end)
     onButton = MakeButton(window, 80, 22, "On", function() RunSelected("on") end)
-    onButton:SetPoint("BOTTOMLEFT", left, 12)
+    onButton:SetPoint("BOTTOMLEFT", left + 4, 14)
     offButton = MakeButton(window, 80, 22, "Off", function() RunSelected("off") end)
     offButton:SetPoint("LEFT", onButton, "RIGHT", 6, 0)
     window:Hide()
@@ -486,6 +450,14 @@ core:SetScript("OnEvent", function(_, event, name)
     elseif event == "PLAYER_LOGIN" then
         CreateWindow()
         Refresh()
+        local page = UI.Options(ADDON, "Buttons for every GM command. Needs a GM account.", "/staff", db, {})
+        local level = page.AddButton("", 180, 16, -100, function()
+            db.level = (db.level + 1) % 4
+            offset, selected = 0, nil
+            Refresh()
+            page.Sync()
+        end)
+        page.syncs[1] = function() level:SetText("Show commands up to: " .. LEVELS[db.level]) end
         hooksecurefunc("ChatEdit_InsertLink", OnInsertLink)
     end
 end)
@@ -500,6 +472,10 @@ SlashCmdList["STAFFPANEL"] = function(msg)
         window:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         Refresh()
         Print("My buttons and the window position are back to the originals.")
+    elseif string.lower(msg) == "center" then
+        db.x, db.y = 0, 0
+        window:ClearAllPoints()
+        window:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     elseif msg ~= "" then
         window:Show()
         searchBox:SetText(msg)

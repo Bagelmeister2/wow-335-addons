@@ -1,7 +1,8 @@
 ## Interface: 30300
 ## Title: ReadyWatch
 ## Notes: Cooldown numbers on your action bars, with a ready sound. /rwatch
-## Version: 2.1.0
+## Version: 2.2.0
 ## SavedVariablesPerCharacter: ReadyWatchDB
 
+Style.lua
 ReadyWatch.lua

@@ -4,6 +4,7 @@
 -- addon by tools/tempobars/make_art.py. They are gray and tinted by the theme.
 
 local ADDON = "TempoBars"
+local _, shared = ...           -- Ticks.lua fills this
 local GCD_MAX = 1.5          -- longest possible global cooldown, seconds
 local HOLD_TIME = 0.6        -- how long a finished/failed cast stays visible
 local SCAN_DELAY = 0.05      -- merges bursts of cooldown events into one scan
@@ -13,7 +14,7 @@ local INSET = 0.26           -- how far a bar sits inside its frame, as a part o
 local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cloak
 
 local DEFAULTS = {
-    width = 275, height = 29, theme = "gold", showLatency = true, scale = 1, minCooldown = 3, maxBars = 8,
+    width = 275, height = 29, theme = "gold", showLatency = true, showTicks = true, scale = 1, minCooldown = 3, maxBars = 8,
     showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true,
     positions = {
         player    = { "CENTER", 0, -180 },
@@ -244,6 +245,67 @@ local function UpdateLatencyZone(bar)
     ShowLatencyText(bar, latency)
 end
 
+---------------------------------------------------------------------------
+-- Ticks of channeled spells
+---------------------------------------------------------------------------
+
+local HYMN_OF_HOPE, HYMN_GLYPH = 64901, 63246      -- the glyph adds 2 seconds, which is 1 tick
+local ticksByName = {}
+
+-- The client names a channel but gives no ID, so the table is turned into your language's names.
+local function NameTicks()
+    for _, entry in ipairs(shared.ticks) do
+        local name, rank = GetSpellInfo(entry.id)
+        if name then ticksByName[entry.rank and name .. (rank or "") or name] = entry end
+    end
+end
+
+local function HasGlyph(id)
+    for socket = 1, GetNumGlyphSockets() do
+        local _, _, spell = GetGlyphSocketInfo(socket)
+        if spell == id then return true end
+    end
+end
+
+-- Stores the time of every tick. Damage cuts the end off a channel but moves no tick,
+-- so this is worked out once, when the channel starts.
+local function FindTicks(bar, name, rank)
+    wipe(bar.tickTimes)
+    if bar.mode ~= "channel" or (bar.unit ~= "player" and not UnitIsPlayer(bar.unit)) then return end
+    local entry = ticksByName[name .. (rank or "")] or ticksByName[name]
+    if not entry then return end
+    local count, every = entry.ticks, entry.every
+    if count then
+        if entry.id == HYMN_OF_HOPE and bar.unit == "player" and HasGlyph(HYMN_GLYPH) then count = count + 1 end
+        every = bar.duration / (entry.first and count - 1 or count)
+    end
+    -- Ticks right at the start or the end would sit under the frame.
+    for i = 1, math.ceil(bar.duration / every - 0.05) - 1 do bar.tickTimes[i] = bar.startTime + i * every end
+end
+
+local function PlaceTicks(bar)
+    local width = bar:GetWidth()
+    for i = 1, math.max(#bar.tickTimes, #bar.ticks) do
+        local at, mark = bar.tickTimes[i], bar.ticks[i]
+        local left = at and db.showTicks and bar.mode == "channel" and bar.endTime - at or 0
+        if left > 0.05 then
+            if not mark then
+                mark = bar:CreateTexture(nil, "OVERLAY")
+                mark:SetTexture(1, 1, 1, 0.8)
+                mark:SetWidth(2)
+                bar.ticks[i] = mark
+            end
+            local x = width * left / bar.duration
+            mark:ClearAllPoints()
+            mark:SetPoint("TOP", bar, "TOPLEFT", x, 0)
+            mark:SetPoint("BOTTOM", bar, "BOTTOMLEFT", x, 0)
+            mark:Show()
+        elseif mark then
+            mark:Hide()
+        end
+    end
+end
+
 local function StopBar(bar)
     bar.mode = nil
     bar.castID = nil
@@ -264,6 +326,7 @@ local function FinishBar(bar, color, text)
         ShowLatencyText(bar, nil)
     end
     if bar.spark then bar.spark:Hide() end
+    PlaceTicks(bar)
 end
 
 -- The game's own measurement, for casts the addon could not time itself.
@@ -275,12 +338,12 @@ end
 -- Reads the unit's current cast or channel. Returns false if there is none.
 local function ReadCast(bar, isNew)
     local mode, castID = "cast", nil
-    local name, _, text, icon, startMS, endMS, _, id, noInterrupt = UnitCastingInfo(bar.unit)
+    local name, rank, text, icon, startMS, endMS, _, id, noInterrupt = UnitCastingInfo(bar.unit)
     if name then
         castID = id
     else
         mode = "channel"
-        name, _, text, icon, startMS, endMS, _, noInterrupt = UnitChannelInfo(bar.unit)
+        name, rank, text, icon, startMS, endMS, _, noInterrupt = UnitChannelInfo(bar.unit)
     end
     if not name or not endMS or endMS <= startMS then return false end
 
@@ -298,7 +361,9 @@ local function ReadCast(bar, isNew)
             bar.sentAt = nil
         end
         if bar.zone and not bar.latency then bar.latency = NetLatency() end
+        FindTicks(bar, name, rank)
     end
+    PlaceTicks(bar)
     bar.icon:SetTexture(icon)
     bar.label:SetText(text or name)
     if noInterrupt and bar.unit ~= "player" then
@@ -336,6 +401,9 @@ local function CastBar_OnUpdate(bar)
     bar:SetValue(value)
     bar.spark:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * value / bar.duration, 0)
     SetShown(bar.spark, theme.frame)
+    for i, at in ipairs(bar.tickTimes) do
+        if bar.ticks[i] then bar.ticks[i]:SetAlpha(at > now and 1 or 0.3) end     -- past ticks fade
+    end
 
     local pushback = bar.endTime - (bar.originalEnd or bar.endTime)
     if math.abs(pushback) >= 0.05 then
@@ -388,6 +456,7 @@ local function CreateCastBar(unit, title)
     local anchor = CreateAnchor(unit, title)
     local bar = CreateBar(anchor, true)
     bar.unit = unit
+    bar.tickTimes, bar.ticks = {}, {}
     bar.anchor = anchor
     bar:Hide()
     bar:SetScript("OnUpdate", CastBar_OnUpdate)
@@ -589,6 +658,7 @@ local function ApplySettings()
         if bar.mode == "cast" or bar.mode == "channel" then
             SetBarColor(bar, theme[bar.mode])
             UpdateLatencyZone(bar)
+            PlaceTicks(bar)
         end
     end
     for i, bar in ipairs(cooldownBars) do
@@ -618,14 +688,17 @@ local function Test()
     testUntil, scanAt = now + 15, now
     for unit, bar in pairs(castBars) do
         if bar.mode ~= "cast" and bar.mode ~= "channel" then
-            bar.mode, bar.castID = "cast", nil
+            bar.mode, bar.castID = unit == "player" and "cast" or "channel", nil
             bar.startTime, bar.endTime, bar.originalEnd, bar.duration = now, now + 12, now + 12, 12
             bar.latency = bar.zone and (NetLatency() or 0.09)
             bar:SetMinMaxValues(0, bar.duration)
             bar:SetAlpha(1)
             bar.icon:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_01")
-            bar.label:SetText(unit == "player" and "Sample cast" or "Sample target cast")
-            SetBarColor(bar, theme.cast)
+            bar.label:SetText(unit == "player" and "Sample cast" or "Sample target channel")
+            SetBarColor(bar, theme[bar.mode])
+            wipe(bar.tickTimes)
+            for i = 1, bar.mode == "channel" and 5 or 0 do bar.tickTimes[i] = now + i * 2 end
+            PlaceTicks(bar)
             UpdateLatencyZone(bar)
             bar:Show()
         end
@@ -727,12 +800,13 @@ local function CreatePanel()
     Check("Global cooldown bar", 204, -272, Setting("showGCD"))
     Check("Cooldown bars", 14, -298, Setting("showCooldowns"))
     Check("Latency time", 204, -298, Setting("showLatency"))
+    Check("Tick marks on channeled spells", 14, -350, Setting("showTicks"))
     Check("Hide the default cast bar", 14, -324, function() return db.hideBlizzard end, function(on)
         db.hideBlizzard = on
         if not on then Print("type /reload to restore the default cast bar.") end
     end)
     Check("Unlock to move the bars", 204, -324, function() return unlocked end, function(on) unlocked = on end)
-    Button("Reset positions", 130, 16, -358, function()
+    Button("Reset positions", 130, 250, -352, function()
         db.positions = nil
         CopyDefaults(DEFAULTS, db)
         ApplySettings()
@@ -820,6 +894,7 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2)
     elseif event == "PLAYER_LOGIN" then
         Initialize()
         CreatePanel()
+        NameTicks()
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         if arg1 == "player" then
             lastCastName = arg2
@@ -831,7 +906,7 @@ core:SetScript("OnEvent", function(_, event, arg1, arg2)
     end
 end)
 
-local TOGGLES = { latency = "showLatency", target = "showTarget", gcd = "showGCD",
+local TOGGLES = { ticks = "showTicks", latency = "showLatency", target = "showTarget", gcd = "showGCD",
                   cooldowns = "showCooldowns", blizzard = "hideBlizzard" }
 local NUMBERS = { height = { "height", 16, 60 }, width = { "width", 100, 600 }, scale = { "scale", 0.5, 3 },
                   min = { "minCooldown", 2, 600 }, max = { "maxBars", 1, 30 } }
@@ -884,7 +959,7 @@ SlashCmdList["TEMPOBARS"] = function(msg)
         end
     else
         Print("/tempo  (opens the options page) | unlock | lock | test | reset")
-        Print("/tempo theme <name> | target | gcd | cooldowns | latency | blizzard  (toggles)")
+        Print("/tempo theme <name> | target | gcd | cooldowns | latency | ticks | blizzard  (toggles)")
         Print("/tempo width <100-600> | height <16-60> | scale <0.5-3> | min <seconds> | max <bars>")
     end
 end

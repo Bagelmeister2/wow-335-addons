@@ -82,7 +82,7 @@ function M:SetMinMaxValues(a, b) self.min, self.max = a, b end
 function M:GetWidth() local l,_,r = rect(self); return (r-l)/self:GetEffectiveScale() end
 function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiveScale() end
 -- scenes ---------------------------------------------------------
-local function load_(a) local shared = {}; local style = loadfile(root.."/"..a.."/Style.lua"); if style then style(a, shared) end; assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, shared); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
+local function load_(a) local shared = {}; for _, f in ipairs{"Style","Ticks"} do local part = loadfile(root.."/"..a.."/"..f..".lua"); if part then part(a, shared) end end; assert(loadfile(root.."/"..a.."/"..a..".lua"))(a, shared); fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2) end
 local kind, file, level, facing, speed, iname = "none", nil, 0, 0, 0, ""
 function GetMapInfo() return file end
 function GetCurrentMapDungeonLevel() return level end
@@ -260,6 +260,30 @@ function S.dungeonpin_server()
   at(4, -60); fire("CHAT_MSG_ADDON", "DPIN", "G;Ana,8.0,-50.0,0.0;Bo,-6.0,-64.0,0.0;Cy,40.0,-56.0,0.0", "WHISPER", "Me")
   tick(.2); crop = {715, 140, 450, 325}
 end
+function S.readywatch_options()
+  load_("ReadyWatch"); InterfaceOptionsFrame_OpenToCategory(ReadyWatchOptions)
+  local P = ReadyWatchOptions; P:ClearAllPoints(); P:SetPoint("TOPLEFT", 430, -150); P:SetWidth(420); P:SetHeight(385); P:SetFrameStrata("DIALOG")
+  P:SetBackdrop({ bgFile = "Tooltip", edgeFile = "Tooltip" }); P:SetBackdropBorderColor(.5, .5, .5); crop = {410, 130, 460, 425}
+end
+function S.readywatch_icons()
+  ReadyWatchDB = { numbers = true, icons = true, alert = true, y = 0, alertY = 90 }
+  local spells = { { "Blink", 14 }, { "Cold Burst", 75 }, { "Mana Well", 220 }, { "Ice Shell", 3 } }
+  function GetSpellTabInfo() return "", "", 0, #spells end; function GetNumSpellTabs() return 1 end
+  function GetSpellName(i) return spells[i] and spells[i][1] end; function GetSpellTexture(i) return "ability" .. i * 7 end; function IsPassiveSpell() end
+  function GetSpellCooldown(i) return now - spells[i][2] * .2, spells[i][2], 1 end
+  load_("ReadyWatch"); fire("PLAYER_ENTERING_WORLD"); tick(.3); SlashCmdList.READYWATCH("test"); tick(.15); crop = {440, 200, 400, 200}
+end
+function S.tempobars_ticks()
+  function GetSpellInfo(i) if i == 48156 then return "Mind Flay", "Rank 9" elseif i == 47823 then return "Hellfire", "Rank 5" elseif i == 42940 then return "Blizzard", "Rank 9" end end
+  function UnitIsPlayer() return true end
+  function GetNetStats() return 0, 0, 64 end
+  TempoBarsDB = { theme = "moon", version = 2 }; load_("TempoBars"); fire("PLAYER_ENTERING_WORLD")
+  function UnitCastingInfo() end
+  local t0 = now
+  function UnitChannelInfo(u) if u == "player" then return "Blizzard", "Rank 9", "Blizzard", "ability5", t0*1000, t0*1000 + 6900, nil, false end; return "Mind Flay", "Rank 9", "Mind Flay", "ability9", t0*1000, t0*1000 + 2700, nil, false end
+  fire("UNIT_SPELLCAST_CHANNEL_START", "player", "Blizzard", "Rank 9"); fire("UNIT_SPELLCAST_CHANNEL_START", "target", "Mind Flay", "Rank 9")
+  tick(1.2); crop = {490, 450, 300, 140}
+end
 local function staffpanel()
   for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks","SetFocus","ClearFocus"} do M[m] = function() end end
   function M:GetText() return self.text_ end
@@ -267,7 +291,7 @@ local function staffpanel()
   function ChatEdit_InsertLink() end
   function UnitExists() return false end
   assert(loadfile(root .. "/StaffPanel/Commands.lua"))(); load_("StaffPanel"); SlashCmdList.STAFFPANEL("")
-  crop = {280, 115, 720, 490}
+  crop = {260, 78, 760, 550}
 end
 local function press(test, method) for _, f in ipairs(frames) do if test(f) then f.scripts.OnClick(f, "LeftButton") return f end end end
 function S.staffpanel_buttons() staffpanel() end
@@ -520,6 +544,8 @@ for _, o in ipairs(list) do
     elseif a:find("DialogBox%-Header") then io.write('<div style="left:', l + w*.22, 'px;top:', T, 'px;width:', w*.56, 'px;height:', h*.6, 'px;border-radius:3px;background:linear-gradient(#4b4038,#2a231e);box-shadow:0 0 0 3px #6f6c68,0 0 0 4px #0a0908,inset 0 0 6px #000"></div>\n')
     elseif a:find("QuestTitleHighlight") then io.write('<div style="', st, 'background:linear-gradient(90deg,transparent,rgba(90,140,220,.55) 12%,rgba(90,140,220,.55) 88%,transparent)"></div>\n')
     elseif a:find("Parchment") then local c = o.vc or {1,1,1}; io.write('<div style="', st, "background:radial-gradient(ellipse at 30% 20%,", css(c[1]*.95, c[2]*.80, c[3]*.58), ",", css(c[1]*.62, c[2]*.48, c[3]*.32), ')"></div>\n')
+    elseif a:find("Quickslot2") then local z = w * 36 / 66; io.write('<div style="left:', l + (w - z) / 2 - 2, 'px;top:', T + (h - z) / 2 - 2, 'px;width:', z + 4, 'px;height:', z + 4, 'px;border-radius:5px;box-shadow:inset 0 0 0 2px #7a756b,inset 0 0 0 3px #1a1814,0 0 0 1px #000"></div>\n')
+    elseif a:find("ActionButton%-Border") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(circle,transparent 42%,rgba(255,205,80,.75) 50%,transparent 66%)"></div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')
     elseif a:find("Skull") then io.write('<div style="', st, '"><svg viewBox="0 0 20 20" width="100%" height="100%"><path d="M10 1C5 1 2 4.500 2 9c0 3 1.500 5 3.500 6v3h9v-3C16.500 14 18 12 18 9c0-4.500-3-8-8-8z" fill="', o.vc and css(unpack(o.vc)) or "#fff", '" stroke="#000" stroke-width="1.5"/><circle cx="7" cy="9.500" r="2.200"/><circle cx="13" cy="9.500" r="2.200"/></svg></div>\n')

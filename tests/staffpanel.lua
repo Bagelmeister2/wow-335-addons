@@ -1,5 +1,5 @@
 local root=...
-dofile(root.."/tests/mock.lua")
+root_=root; dofile(root.."/tests/mock.lua")
 local M=getmetatable(UIParent).__index
 for _,m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks"} do M[m]=function() end end
 local focus; function M:SetFocus() focus=self end; function M:ClearFocus() if focus==self then focus=nil end end; function M:HasFocus() return focus==self end
@@ -8,7 +8,7 @@ function M:SetText(t) local c=self.text_~=t; self.text_=t; if c and self.scripts
 GameFontHighlightSmall={}; UISpecialFrames={}; tinsert=table.insert; function ChatEdit_InsertLink() end
 sent={}; function SendChatMessage(t,c) sent[#sent+1]=t..":"..c end
 local target,isPlayer; function UnitExists() return target~=nil end; function UnitIsPlayer() return isPlayer end; function UnitName(u) return u=="target" and target or "Me" end
-assert(loadfile(root.."/StaffPanel/Commands.lua"))(); assert(loadfile(root.."/StaffPanel/StaffPanel.lua"))()
+assert(loadfile(root.."/StaffPanel/Commands.lua"))(); load_styled("StaffPanel")
 fire("ADDON_LOADED","StaffPanel"); fire("PLAYER_LOGIN"); local W=StaffPanelWindow; local S=SlashCmdList.STAFFPANEL
 ok(not W.shown,"starts closed"); S(""); ok(W.shown,"/staff opens it")
 local function btn(text) for _,f in ipairs(frames) do if f.kind=="Button" and vis(f) and f.label and f.label.text_==text then return f end end end
@@ -32,6 +32,6 @@ S("guild delete"); clickrow("guild delete"); value:SetText('"Old Guild"'); click
 click("Run"); tick(5); click("Run"); ok(#sent==7,"confirmation expires"); value:SetText('"Other"'); click("Run"); ok(#sent==7,"changed command asks again")
 S("server restart cancel"); clickrow("server restart cancel"); ok(sent[8]==".server restart cancel:SAY","cancelling a restart never asks"); S("server restart"); clickrow("server restart"); value:SetText("15m"); click("Run"); ok(#sent==8,"restart asks first")
 S("pinfo"); clickrow("pinfo"); value:SetText(""); click("Run"); ok(sent[9]==".pinfo:SAY","optional values can be left out"); value:SetText(("x"):rep(260)); click("Run"); ok(#sent==9 and said("too long"),"overlong command refused")
-click("Debugging"); local first=rowsShown()[1].command; W.scripts.OnMouseWheel(W,-1); ok(rowsShown()[1].command~=first,"wheel turns the page"); click("<"); ok(rowsShown()[1].command==first,"page buttons")
+click("Debugging"); local first=rowsShown()[1].command; W.scripts.OnMouseWheel(W,-1); ok(rowsShown()[1].command~=first,"wheel turns the page"); local pb=page_button("Prev"); pb.scripts.OnClick(pb); ok(rowsShown()[1].command==first,"page buttons")
 click("Show up to: Admin"); ok(btn("Show up to: Player") and #rowsShown()==0,"level filter hides higher commands"); click("Account and login"); ok(row("account password") and not row("account create"),"player commands remain"); click("Show up to: Player"); click("Show up to: Mod"); click("Show up to: GM")
 click("My buttons"); click("Save","RightButton"); S("reset"); ok(btn("Save"),"reset restores buttons"); S(""); ok(not W.shown and UISpecialFrames[1]=="StaffPanelWindow","closes, also with Escape"); print("ALL PASS")
