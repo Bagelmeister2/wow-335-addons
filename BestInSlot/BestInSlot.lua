@@ -1304,6 +1304,7 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif TOGGLES[msg] then
         db[msg] = not db[msg]
         Print(TOGGLES[msg] .. (db[msg] and "on." or "off."))
+        options.Sync()
         Forget()
     elseif msg == "weights" then
         ListWeights()
