@@ -211,7 +211,8 @@ function UI.NodeMap(what)
             dots[i].fill:Hide()
         end
 
-        if not ShownMap() then
+        -- With MapLayers, its menu turns this back on, so the list can go too.
+        if not ShownMap() or not db.shown and rawget(_G, "MapLayersMenu") then
             legend:Hide()
             return
         end

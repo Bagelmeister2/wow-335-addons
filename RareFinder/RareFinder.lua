@@ -249,7 +249,7 @@ local function DrawPins()
         end
     end
     for i = count + 1, #pins do pins[i]:Hide() end
-    SetShown(pinButton, here > 0)
+    SetShown(pinButton, here > 0 and not rawget(_G, "MapLayersMenu"))       -- MapLayers has a switch in its menu
     pinButton.label:SetText((db.pins and "Hide rares (" or "Show rares (") .. here .. ")")
 end
 

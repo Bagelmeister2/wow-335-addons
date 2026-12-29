@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -591,6 +591,25 @@ DOCS["FightMeter"] = dict(
     "Damage includes the part beyond an enemy's last health.", "Only what happens near you is in the combat log, so far-away group members can be too low.",
     "Recount measures time differently, so its rates can be higher. Totals should be close."],
   tests=list(t_fightmeter.values()) + list(t_fightmeter_more.values()))
+DOCS["MapLayers"] = dict(
+  lead="Services, trainers, dungeon entrances and more on the world map, with one menu for every map addon.",
+  shots=[("maplayers", "Tanaris with the menu open. The positions are real; the map art and icons are placeholders.")],
+  features=[
+    ("Services", "Flight masters, innkeepers, mailboxes, repair, banks, auctioneers and stables."),
+    ("Trainers", "Class trainers and weapon masters, and profession trainers. Only those that are of use to you, unless you want all."),
+    ("Dungeon entrances", "The doors of 73 dungeons and raids, with the level needed. Click one to open it in DungeonGuide."),
+    ("Fishing pools, forges and anvils", "Where each kind of pool can appear, and where to craft."),
+    ("Chests", "900 places where chests can appear. Those you open are ticked off."),
+    ("One menu", "Also switches LodeMap, BloomMap, RareFinder, QuestFinder, PortFinder and MapReadout, if you have them."),
+    ("Clear the map", "Turns everything off at once, and brings back exactly what was on."),
+    ("Your side", "The other side's services are left out, unless you turn them on.")],
+  how="Positions come from AzerothCore's database and the edges of each zone map. An entrance at a border is shown on every zone map that covers it.",
+  commands=[("/layers", "Open the map with the menu"), ("/layers side", "Show or leave out the other side"), ("/layers mine", "Only useful trainers, or all"),
+    ("/layers NAME", "Switch one layer: flight, inn, mail, repair, bank, auction, stable, class, profession, door, fish, craft or chest"), ("/layers forget", "Untick all chests")],
+  limits=["Chests and pools mark places where they can appear, not whether one is there now. A chest you opened can come back.",
+    "Blackwing Lair has no entrance marked, because its door is inside Blackrock Spire.", "The Ruins of Ahn'Qiraj are just past the edge of the Silithus map, so they are marked at its edge.", "Services that only exist during an event are left out.",
+    "Marks appear on zone and city maps, not on continent maps."],
+  tests=list(t_maplayers.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

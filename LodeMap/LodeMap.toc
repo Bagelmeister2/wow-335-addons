@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: LodeMap
 ## Notes: Every ore location on the world map. /lode
-## Version: 2.0.0
+## Version: 2.0.1
 ## SavedVariables: LodeMapDB
 
 Style.lua

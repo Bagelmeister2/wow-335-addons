@@ -154,6 +154,18 @@ local function nodemap(addon, spell, skill, rank)
 end
 function S.lodemap() nodemap("LodeMap", 0, 2575, 450) end
 function S.bloommap() nodemap("BloomMap", 0, 9134, 390) end
+function S.maplayers()
+  function GetMapInfo() return "Tanaris" end; zone = 1; WITH_DATA = true
+  function M:IsMouseOver() return false end; function M:GetText() return self.text_ end
+  function GetNumSkillLines() return 0 end; function GetItemInfo() end; function GetSpellInfo() return "x" end; function GetRealZoneText() return "Tanaris" end; function GetItemIcon(id) return "ore" .. id end
+  function UnitFactionGroup() return "Alliance" end; function UnitClass() return "Warrior", "WARRIOR" end
+  for _, a in ipairs{"RareFinder", "QuestFinder"} do _G[a .. "DB"] = { pins = true }; SlashCmdList[a:upper()] = function() end end
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","SetMaxLetters","EnableMouseWheel","RegisterForClicks"} do M[m] = function() end end
+  load_("LodeMap"); load_("MapLayers"); SetMapToCurrentZone(); WorldMapFrame:Show(); LodeMapDB.shown = false
+  for _, l in ipairs{"repair", "profession", "chest"} do MapLayersDB.on[l] = true end
+  MapLayersMenu:Show(); function GetCursorPosition() return 139 + 1002 * .52, 694 - 668 * .28 end
+  tick(.3); back = "map"
+end
 function S.dungeonpin_exact()
   load_("DungeonPin"); kind, iname, file, level, party, facing = "party", "Sample Dungeon", "SampleDungeon", 1, 3, -0.9
   local P = { player={.47,.52}, party1={.44,.55}, party2={.45,.50}, party3={.43,.53} }; function GetPlayerMapPosition(u) return unpack(P[u]) end
@@ -687,6 +699,10 @@ for _, o in ipairs(list) do
     elseif a:find("Parchment") then local c = o.vc or {1,1,1}; io.write('<div style="', st, "background:radial-gradient(ellipse at 30% 20%,", css(c[1]*.95, c[2]*.80, c[3]*.58), ",", css(c[1]*.62, c[2]*.48, c[3]*.32), ')"></div>\n')
     elseif a:find("Quickslot2") then local z = w * 36 / 66; io.write('<div style="left:', l + (w - z) / 2 - 2, 'px;top:', T + (h - z) / 2 - 2, 'px;width:', z + 4, 'px;height:', z + 4, 'px;border-radius:5px;box-shadow:inset 0 0 0 2px #7a756b,inset 0 0 0 3px #1a1814,0 0 0 1px #000"></div>\n')
     elseif a:find("ActionButton%-Border") then io.write('<div style="', st, 'mix-blend-mode:screen;background:radial-gradient(circle,transparent 42%,rgba(255,205,80,.75) 50%,transparent 66%)"></div>\n')
+    elseif a:find("Tracking") then
+      local n = a:match("(%w+)$"); local L = ({ FlightMaster={"&#9992;","#7ec8ff"}, Innkeeper={"&#8962;","#ffd27a"}, Mailbox={"&#9993;","#fff"}, Repair={"&#9874;","#ffb060"}, Banker={"$","#ffe14d"}, Auctioneer={"&#9878;","#c0ff8a"}, StableMaster={"&#9816;","#e0b0ff"}, Class={"&#9733;","#ff8a8a"}, Profession={"&#9881;","#9ff0e0"} })[n] or {"?","#fff"}
+      io.write('<div class="t" style="', st, 'justify-content:center;border-radius:50%;background:#14100a;box-shadow:0 0 0 1.5px #b8923f;font:900 ', math.floor(w * .72), 'px sans-serif;color:', L[2], '">', L[1], '</div>\n')
+    elseif a:find("UI%-CheckBox%-Check") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 14px sans-serif;color:#ffd100">&#10003;</div>\n')
     elseif a:find("ReadyCheck") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 18px sans-serif;color:#40ff40">&#10003;</div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')
     elseif a:find("RaidTargetingIcon_1") then io.write('<div class="t" style="', st, 'justify-content:center;font-size:17px;color:#fff04a;-webkit-text-stroke:2px #000;paint-order:stroke fill">&#9733;</div>\n')

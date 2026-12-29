@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Twenty-eight independent addons for the 3.3.5a client (build 12340, interface 30300).
+Twenty-nine independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 | Addon | Purpose | Command |
 |---|---|---|
@@ -8,6 +8,7 @@ Twenty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
 | ReadyWatch | Countdown numbers on the action bars, with a ready sound | `/rwatch` |
 | LodeMap | Every ore location on the world map | `/lode` |
+| MapLayers | Services, trainers, dungeon entrances and more on the world map, and one menu for all map addons | `/layers` |
 | BloomMap | Every herb location on the world map | `/bloom` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
@@ -36,7 +37,7 @@ Twenty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-30 of 30 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+31 of 31 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 <table>
 <tr>
@@ -69,34 +70,37 @@ Twenty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter_group.png" alt="FightMeter: Damage over time"></td>
+<td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/maplayers.png" alt="MapLayers: Map menu and services"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemgiver.png" alt="ItemGiver: Give items"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>PlayerCard</b>: One player<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/playercard.png" alt="PlayerCard: One player"></td>
-<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 </table>
@@ -113,6 +117,8 @@ Type a command with no arguments to open its window or options, or to list what 
 - **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
   included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
   with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
+- **MapLayers** gets its data from `python tools/layers/make_addon_data.py path/to/db_world
+  path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
 - **DungeonPin** shows an exact position where the client has a map for the
   instance. Elsewhere it estimates your position from speed and facing, so
   error builds up, unless the server runs `mod-dungeon-pin` (see Server SQL
@@ -131,7 +137,7 @@ Type a command with no arguments to open its window or options, or to list what 
   Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
 - **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
   `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
-- The ten newest addons also share `tools/ui/Window.lua`.
+- The eleven newest addons also share `tools/ui/Window.lua`.
 
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/azerothcore-sql-guide.md#object-names-for-objectcode).

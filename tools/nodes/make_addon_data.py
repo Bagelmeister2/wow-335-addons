@@ -60,6 +60,11 @@ def labels(folder, zones):
                 x, y = int(match[1]) // 10000 / 10000, int(match[1]) % 10000 / 10000
                 _, area, left, right, top, bottom = zones[file]
                 spots[area].append((top - y * (top - bottom), left - x * (left - right), file))
+    for line in (ROOT / "tools/maps/extra_spots.txt").read_text().splitlines():
+        if not line.startswith("#"):
+            file, x, y = line.split("\t")
+            _, area, left, right, top, bottom = zones[file]
+            spots[area].append((top - int(y) / 100 * (top - bottom), left - int(x) / 100 * (left - right), file))
     return {area: (np.array([s[:2] for s in rows]), [s[2] for s in rows]) for area, rows in spots.items()}
 
 

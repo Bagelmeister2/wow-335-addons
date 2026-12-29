@@ -34,6 +34,7 @@ GROUPS = [
     ("In a city or out in the world", [
         ("fightmeter", "FightMeter", "Damage by spell", "Fight something, then point at a name on the small meter", "The meter and the list of spells", "fightmeter"),
         ("fightmeter_graph", "FightMeter", "Damage over time", "After a longer fight, type `/meter graph`", "The graph. Check that the bars line up with the colors below", "fightmeter_group"),
+        ("maplayers", "MapLayers", "Map menu and services", "Open the map in a city and click **Map layers**", "The menu, and icons where the NPCs really stand", "maplayers"),
         ("mapreadout", "MapReadout", "Coordinates", "Open the map with M and put the mouse on it", "Both coordinates along the bottom of the map", "mapreadout"),
         ("lodemap", "LodeMap", "Ore locations", "Open the map of a zone with ore. Best: stand on a vein you can see", "Your arrow on a dot, and the list on the left", "lodemap"),
         ("bloommap", "BloomMap", "Herb locations", "The same, standing on a herb", "Your arrow on a herb icon, and the list on the right", "bloommap"),
