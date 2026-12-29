@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: PortFinder
+## Notes: Teleport anywhere: places, doorways and graveyards. For GMs. /ports
+## Version: 1.0.0
+## OptionalDeps: QuestFinder, RareFinder
+## SavedVariables: PortFinderDB
+
+Ports.lua
+PortFinder.lua

@@ -13,7 +13,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
-DB = Path(sys.argv[1]) if len(sys.argv) == 2 else sys.exit(__doc__)
+DB = Path(sys.argv[1] if len(sys.argv) == 2 else ".")
 CONTINENTS = {0, 1, 530, 571}
 ALLIANCE, HORDE = 1101, 690
 REGIONS = {
@@ -115,6 +115,8 @@ class Places:
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
     lines = load_workbook(ROOT / "docs/WoW-335-Quest-List.xlsx", read_only=True, data_only=True)["Quests"].iter_rows(values_only=True)
     head = next(lines)
     listed = {r["Quest ID"]: r for r in (dict(zip(head, line)) for line in lines)}

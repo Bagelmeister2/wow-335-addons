@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest = [{int(n): t for n, t in s} for s in suites]
+main, dk, lode, lode_no_pf, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, quest, port = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -315,6 +315,28 @@ DOCS = {
     "Reputation, profession and unusual conditions are not checked, so a few quests may be marked too early.",
     "Quests in a collapsed section of your quest log are not seen as active.", "Names are in English. Custom quests on your server are not included."],
   tests=pick(quest, *range(1, 49))),
+"PortFinder": dict(
+  lead="Teleport to any place, doorway or graveyard. For GMs.",
+  shots=[("portfinder_list", "The places of one zone, with one picked. The gold star marks a favorite.")],
+  features=[
+    ("2,819 destinations", "1,989 saved places, 276 doorways and 554 graveyards, sorted by zone, city and dungeon."),
+    ("Go there", "One button, or a double-click on the list."),
+    ("Go back", "Returns you to where you were before the last teleport."),
+    ("Send others", "Send the selected player, or their whole group, to a saved place."),
+    ("Favorites and recent", "Right-click a place to keep it. The last 40 you used are remembered."),
+    ("Your own places", "Save where you stand under a name, and delete it again later."),
+    ("Search", "By name, zone or landmark."),
+    ("Map coordinates", "/ports 45 60 takes you to that point on the map of the zone you are in."),
+    ("Map pins (optional)", "Places on the world map that you can click, where QuestFinder or RareFinder knows the map.")],
+  how="The addon types AzerothCore's own commands for you: .teleport for saved places and .go xyz for doorways and graveyards. The server still decides what your account may do.",
+  commands=[("/ports", "Open or close the window"), ("/ports WORDS", "Search, for example /ports dark portal"), ("/ports 45 60", "Go to map coordinates in your zone"),
+    ("/ports back", "Go back to where you were"), ("/ports pins", "Turn the map pins on or off (default off)"), ("/ports center", "Move the window back to the middle")],
+  limits=["Needs an account with GM rights. Without them, the commands may be said aloud in chat.",
+    "Players can be sent only to saved places, not to doorways or graveyards.",
+    "Places added or removed on your server by other people are not known to the addon.",
+    "Teleporting straight into a dungeon can be refused or can start a new copy. Turning on .gm on first helps.",
+    "Zones come from the nearest landmark, so a place near a border may be listed next door. Names are in English."],
+  tests=pick(port, *range(1, 50))),
 }
 
 CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}

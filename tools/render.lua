@@ -363,6 +363,16 @@ function S.questfinder_map()
   file, zone = "Sample", 1; function GetCurrentMapZone() return 1 end
   questfinder(); SlashCmdList.QUESTFINDER("|Hquest:11:1|h"); QuestFinderWindow:Hide(); back = "map"; WorldMapFrame:Show(); fire("WORLD_MAP_UPDATE")
 end
+function S.portfinder_list()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","SetTextInsets","EnableMouseWheel","SetFocus","ClearFocus","RegisterForClicks","SetMaxLetters"} do M[m] = function() end end
+  function M:GetText() return self.text_ end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}
+  CreateFrame("Frame", "WorldMapTooltip", UIParent)
+  function GetRealZoneText() return "Tanaris" end
+  PortFinderDB = { favorites = { [".teleport Gadgetzan"] = true } }
+  assert(loadfile(root .. "/PortFinder/Ports.lua"))(); load_("PortFinder"); SlashCmdList.PORTFINDER("")
+  press(function(f) return f.port and vis(f) and f.port.name == "Gadgetzan" end); crop = {220, 100, 840, 520}
+end
 local function pick(id) press(function(f) return f.recipe and f.recipe.spell == id and vis(f) end) end
 function S.craftfinder_recipe()
   craftfinder(); GameTooltip:Hide(); SlashCmdList.CRAFTFINDER("arcanite bar"); pick(16994)

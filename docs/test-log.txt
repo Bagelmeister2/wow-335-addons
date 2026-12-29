@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-29 06:00:32
+Date (UTC):   2026-12-29 06:06:46
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -19,8 +19,9 @@ PASS  LootLedger/LootLedger.lua    sha256 4dcc4dae454f4132
 PASS  ShopFinder/ShopFinder.lua    sha256 56c4e02adcc0732d
 PASS  RareFinder/RareFinder.lua    sha256 3d304cf17c068389
 PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
+PASS  PortFinder/PortFinder.lua    sha256 146fb22290dbf65b
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 42 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 41 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 99 ms
@@ -54,7 +55,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 25 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 38 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
@@ -74,13 +75,13 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 10 commands
    ALL PASS
 
-== PASS: LodeMap without pfQuest - 3 checks, 17 ms
+== PASS: LodeMap without pfQuest - 3 checks, 26 ms
    $ PF=0 lua5.1 tests/lodemap.lua
    ok 1 empty without pfQuest
    ok 2 records and classifies own nodes
    ok 3 find own
 
-== PASS: DungeonPin - 16 checks, 36 ms
+== PASS: DungeonPin - 16 checks, 59 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -100,7 +101,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 19 ms
+== PASS: ItemCode - 10 checks, 36 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -114,7 +115,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 20 ms
+== PASS: IDLens - 16 checks, 33 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -134,7 +135,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 12 ms
+== PASS: SpellCode - 18 checks, 30 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -156,7 +157,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 28 ms
+== PASS: ObjectCode - 19 checks, 15 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -179,7 +180,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 33 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 51 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -210,13 +211,13 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 18 ms
+== PASS: DungeonPin without Atlas - 2 checks, 26 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 36 ms
+== PASS: DungeonPin with server positions - 25 checks, 68 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -245,7 +246,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 54 ms
+== PASS: StaffPanel - 34 checks, 76 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -283,7 +284,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 2289 ms
+== PASS: CraftFinder - 37 checks, 3994 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -324,7 +325,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 31 ms
+== PASS: ReadyWatch on action bars - 26 checks, 46 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -354,13 +355,13 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 14 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 28 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 193 ms
+== PASS: LootLedger - 39 checks, 332 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -403,7 +404,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 568 ms
+== PASS: ShopFinder - 46 checks, 716 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -453,7 +454,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 104 ms
+== PASS: RareFinder - 34 checks, 167 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -491,7 +492,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 13 checks, 261 ms
+== PASS: RareFinder map pins (made-up map file) - 13 checks, 353 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -508,7 +509,7 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: QuestFinder - 48 checks, 459 ms
+== PASS: QuestFinder - 48 checks, 905 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -560,4 +561,57 @@ PASS  QuestFinder/QuestFinder.lua  sha256 40cc452535a7167f
    ok 48 closes, also with Escape
    ALL PASS
 
-RESULT: PASS (458 checks passed, 0 failed, 15 of 15 files parse)
+== PASS: PortFinder - 49 checks, 102 ms
+   $ lua5.1 tests/portfinder.lua
+   ok 1 starts closed, with 2819 places
+   ok 2 /ports opens on your zone
+   ok 3 opening sends nothing
+   ok 4 one click only picks a place
+   ok 5 Go there
+   ok 6 double-click goes at once
+   ok 7 two slow clicks do not
+   ok 8 sending needs a player
+   ok 9 not an NPC
+   ok 10 sends the selected player
+   ok 11 or their whole group
+   ok 12 go back
+   ok 13 cities have their own tab
+   ok 14 long dungeon list scrolls
+   ok 15 inside a raid, and the list stays put
+   ok 16 filter: doorways
+   ok 17 doorways use coordinates, for you only
+   ok 18 go to a doorway
+   ok 19 filter: graveyards
+   ok 20 filter: everything
+   ok 21 searches names
+   ok 22 searches zones too
+   ok 23 no matches
+   ok 24 wheel turns the page
+   ok 25 right-click adds a favorite
+   ok 26 favorites list
+   ok 27 and removes it
+   ok 28 recent list, latest first, no repeats
+   ok 29 saving needs a name
+   ok 30 and one the server does not use
+   ok 31 saves the spot under a clean name
+   ok 32 your own places are listed
+   ok 33 not twice
+   ok 34 go to your own place
+   ok 35 delete asks first
+   ok 36 second click deletes it
+   ok 37 and forgets it
+   ok 38 built-in places cannot be deleted
+   ok 39 /ports with map coordinates
+   ok 40 bad coordinates refused
+   ok 41 /ports back
+   ok 42 no pins until asked
+   ok 43 /ports pins puts places on a map QuestFinder has learned
+   ok 44 clicking a pin goes there
+   ok 45 not on continent maps
+   ok 46 nor on unknown maps
+   ok 47 every command is well formed (2819)
+   ok 48 doorways that share a destination can all be found
+   ok 49 closes, also with Escape
+   ALL PASS
+
+RESULT: PASS (507 checks passed, 0 failed, 16 of 16 files parse)
