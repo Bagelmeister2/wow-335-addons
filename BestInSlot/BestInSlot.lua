@@ -4,6 +4,7 @@
 -- expertise and armor penetration stop counting at their caps. Below its cap, defense comes first,
 -- then hit, then expertise. Gems and enchants are chosen together with the gear. Talents.lua fits the
 -- caps and weights to your talents, Solver.lua finds the set; tools/bis/make_addon_data.py wrote Items.lua.
+-- Server.lua swaps in Original.lua on servers that have the items of level 60 and 70 as they once were.
 
 local ADDON, UI = ...
 local WIDTH, HEIGHT = 832, 596
@@ -128,6 +129,8 @@ local STEPS = {
     [70] = { { "Karazhan, Gruul, Magtheridon", 105, 1 }, { "Serpentshrine, Tempest Keep", 115, 2 }, { "Hyjal, Black Temple", 125, 3 }, { "Zul'Aman", 128, 4 }, { "Sunwell Plateau", 138, 5 } },
     [80] = { { "Naxxramas", 187, 1 }, { "Ulduar", 200, 2 }, { "Trial of the Crusader", 219, 3 }, { "Icecrown Citadel", 232, 4 }, { "Ruby Sanctum", 251, 5 } },
 }
+-- Only where the module Individual Progression brings it back.
+local OLD_NAXXRAMAS = { "Naxxramas", 76, 6 }
 -- Meta gems by expansion (2, 3): their other half, such as 3% more critical damage, has no number in the
 -- score, so the usual one for each kind of character is used.
 -- After each gem, the colors it asks for (SpellItemEnchantmentCondition.dbc).
@@ -221,6 +224,9 @@ local function BuildWeights()
     if level <= 60 then weights.X = own.X or 0 end      -- hardly any gear of these levels has expertise
     local gem = 0
     for code, amount in pairs(SOCKET_STATS) do gem = math.max(gem, weights[code] * amount) end
+    -- Damage of a single school is worth as much of spell power as you use that school.
+    local schools = UI.original and UI.Server.Schools(class, chardb.spec) or {}
+    for code in string.gmatch("hfnisc", "%l") do weights[code] = weights.W * (schools[code] or 0) end
     -- What the effect of a meta gem is worth, beside its stats.
     weights.meta = gem * (level < 70 and 8 or level == 70 and 10 or level < 80 and 12 or Step() < 3 and 16 or 20)
     weights["="] = math.max(weights.S, weights.A)
@@ -313,7 +319,7 @@ local function CanUse(kind, place)
     return kind == "Other" or string.find(can[3], kind, 1, true) ~= nil
 end
 
--- "R3434,T3404": R raid D dungeon Q quest C crafted T token V gold W world, then expansion, the raid
+-- "R3434,T3404": R raid D dungeon Q quest C crafted T token V gold W world P PvP rank, then expansion, the raid
 -- step whose loot it needs, raid size and release phase. Getting ready for a raid means that you have
 -- the loot of the raids before it, and everything else that was out when that raid opened.
 local function Obtainable(from, era)
@@ -322,7 +328,7 @@ local function Obtainable(from, era)
     if Steps() and db.era and era > mine then return false end
     for source, itsEra, needs, size, phase in string.gmatch(from, "(%u)(%d)(%d)(%d)(%d)") do
         itsEra, needs = tonumber(itsEra), tonumber(needs)
-        local fits = not (source == "C" and not db.crafted or source == "T" and not db.tokens or source == "W" and not db.world)
+        local fits = not (source == "C" and not db.crafted or source == "T" and not db.tokens or source == "W" and not db.world or source == "P" and not db.ranks)
         if itsEra == mine and Steps() then
             fits = fits and needs < step and tonumber(phase) <= Phase() and (size == "0" or string.find(SIZES[chardb.size][2], size, 1, true))
         elseif needs > 0 then
@@ -691,15 +697,16 @@ end
 ---------------------------------------------------------------------------
 
 local function Key()
-    local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces, CountTalents().own and 1 or 0, counted.key }
-    for _, name in ipairs({ "crafted", "tokens", "world", "era", "caps" }) do parts[#parts + 1] = db[name] and 1 or 0 end
+    local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces, CountTalents().own and 1 or 0, counted.key, UI.isOriginal and 1 or 0 }
+    for _, name in ipairs({ "crafted", "tokens", "world", "ranks", "era", "caps" }) do parts[#parts + 1] = db[name] and 1 or 0 end
     return table.concat(parts, ":")
 end
 
 local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power",
     W = "spell power", N = "spell penetration", Z = "armor penetration", M = "mana per 5 sec", D = "defense", O = "dodge", Y = "parry", B = "block", V = "block value",
-    J = "armor", G = "damage per second" }
-local STAT_ORDER = "SAITPKWHCFXZDOYBVMNJG"
+    J = "armor", G = "damage per second",
+    h = "holy damage", f = "fire damage", n = "nature damage", i = "frost damage", s = "shadow damage", c = "arcane damage" }
+local STAT_ORDER = "SAITPKWhfniscHCFXZDOYBVMNJG"
 
 local function StatName(code) return CAP_NAMES[code] or (string.gsub(STAT_NAMES[code], "^%l", string.upper)) end
 
@@ -977,6 +984,7 @@ end
 ---------------------------------------------------------------------------
 
 local scan, dressAt, dressTries = nil, nil, 0
+local itemNote          -- the line under the list
 
 -- An item this client has never seen cannot be put on. Asking for its tooltip fetches it from the server.
 local function Dress()
@@ -1035,6 +1043,7 @@ local function Draw(keep)
     buttons.size.label:SetText(Level() == 80 and SIZES[chardb.size][1] or "Any raid size")
     buttons.pieces.label:SetText(chardb.pieces == 0 and "Tier set: any" or "Tier set: " .. chardb.pieces .. " pieces")
     for _, tab in ipairs(tabs) do UI.Mark(tab, tab.view == view) end
+    itemNote:SetText((UI.isOriginal and "Original level 60 and 70 items. " or "") .. "Set bonuses and damage effects are not counted.")
     DrawStats()
     DrawDoll()
     DrawPiece()
@@ -1404,7 +1413,7 @@ local function CreateWindow()
     end
     local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
     note:SetPoint("BOTTOMRIGHT", -14, 14)
-    note:SetText("Set bonuses and damage effects are not counted.")
+    itemNote = note
     window:SetScript("OnShow", Start)
 end
 
@@ -1412,20 +1421,41 @@ end
 -- Events and commands
 ---------------------------------------------------------------------------
 
-local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", era = "only gear of the expansion that ends at level 60 or 70 " }
+local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", ranks = "gear that needs a PvP rank ", era = "only gear of the expansion that ends at level 60 or 70 " }
 
 core:RegisterEvent("ADDON_LOADED")
 core:RegisterEvent("PLAYER_LOGIN")
+
+-- Standard or original items: what you set, or what this server had last time until it answers.
+local function UseItems(which)
+    if not UI.Server.Use(which) then return end
+    STEPS[60][5] = which and OLD_NAXXRAMAS or nil
+    byID = nil
+    Forget()
+end
+
+local function ChooseItems()
+    local realm = GetRealmName()
+    if db.items then return UseItems(db.items == "original") end
+    UseItems(db.realms[realm])
+    UI.Server.Ask(STATS, scan, function(original)
+        if db.items then return end
+        db.realms[realm] = original
+        UseItems(original)
+    end)
+end
+
 core:SetScript("OnEvent", function(_, event, name)
     if event == "ADDON_LOADED" then
         if name ~= ADDON then return end
         if type(BestInSlotDB) ~= "table" then BestInSlotDB = {} end
         if type(BestInSlotCharDB) ~= "table" then BestInSlotCharDB = {} end
         db, chardb = BestInSlotDB, BestInSlotCharDB
-        for option, on in pairs({ crafted = true, tokens = true, world = false, era = true, caps = true }) do
+        for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true }) do
             if db[option] == nil then db[option] = on end
         end
         for _, part in ipairs({ "raid", "skip", "weights", "hit" }) do chardb[part] = chardb[part] or {} end
+        db.realms = db.realms or {}
         chardb.level, chardb.size, chardb.pieces = chardb.level or 0, chardb.size or 1, chardb.pieces or 0
     elseif event == "PLAYER_LOGIN" then
         local _
@@ -1435,8 +1465,10 @@ core:SetScript("OnEvent", function(_, event, name)
         CreateWindow()
         options = UI.Options(ADDON, "The best whole set of gear for your class, role and level.", "/bis", db,
             { { "Use crafted gear", "crafted", "crafted" }, { "Use gear bought with emblems and tokens", "tokens", "tokens" }, { "Use rare world drops", "world", "world" },
+                { "Use gear that needs a PvP rank, on servers with ranks", "ranks", "ranks" },
                 { "At level 60 and 70, only gear of that expansion", "era", "era" },
                 { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
+        if UI.original then ChooseItems() end
         core:RegisterEvent("UNIT_INVENTORY_CHANGED")
         core:RegisterEvent("PLAYER_LEVEL_UP")
         for _, change in ipairs({ "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "CHARACTER_POINTS_CHANGED" }) do core:RegisterEvent(change) end
@@ -1486,6 +1518,13 @@ SlashCmdList["BESTINSLOT"] = function(msg)
         Print(TOGGLES[msg] .. (db[msg] and "on." or "off."))
         options.Sync()
         Forget()
+    elseif msg == "items" or string.match(msg, "^items ") then
+        local which = string.match(msg, "^items (%a+)$")
+        if which == "auto" or which == "original" or which == "standard" then
+            db.items = which ~= "auto" and which or nil
+            ChooseItems()
+        end
+        Print((UI.isOriginal and "original" or "standard") .. " items, " .. (db.items and "set by you." or "as this server has them.") .. " Change it with /bis items auto, original or standard.")
     elseif msg == "weights" then
         ListWeights()
     elseif msg == "weights reset" then
@@ -1501,6 +1540,6 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif msg == "" then
         UI.SetShown(window, not window:IsShown())
     else
-        Print("/bis | crafted | tokens | world | era | caps | unskip | weights | weight STAT NUMBER | hit PERCENT | weights reset | center")
+        Print("/bis | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit PERCENT | weights reset | center")
     end
 end

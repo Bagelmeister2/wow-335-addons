@@ -352,12 +352,12 @@ def raid_needed(row, era, phase, letter, where):
     return 0, 0
 
 
-def quest_rules(db, rows):
+def quest_rules(db, rows, known=None):
     """What the quests that give an item ask for: item -> (level, classes, side), 0 for no limit. Where Alliance and
     Horde get it from quests of different levels, the level is the later one.
     And item -> the choice it belongs to, for items that cannot be had together.
     And the items that no quest really gives: nobody starts it, or it takes the item back."""
-    known = {q["Quest ID"]: q for q in sheet("WoW-335-Quest-List.xlsx", "Quests")}
+    known = known or {q["Quest ID"]: q for q in sheet("WoW-335-Quest-List.xlsx", "Quests")}
     classes, before = {}, {}
     for q in table(db, "quest_template_addon"):
         classes[q["ID"]], before[q["ID"]] = q["AllowableClasses"] or 0, q["PrevQuestID"] or 0
@@ -448,14 +448,8 @@ def limits(r, info, letter, level, classes, team, rules, choices):
     return level or "", classes or "", team or "", choice
 
 
-def main():
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    db, (dbc, text_of) = sys.argv[1], spells(Path(sys.argv[2]) / "Spell.dbc")
-    rows = {r["entry"]: r for r in table(db, "item_template")}
-    procs = {r["SpellId"]: r for r in table(db, "spell_proc")}
-    listed = {r["Item ID"]: r for r in sheet("WoW-335-Item-List.xlsx", "Items")}
-    bonuses = extras(db, sys.argv[2], rows, listed, dbc, text_of, procs)
+def gear_lists():
+    """GearGuide's list by slot, its places, and what the boss loot list says about each item."""
     # GearGuide's list already knows which gear can be had, for whom and where. PvP gear is left out.
     text = (ROOT / "GearGuide/Gear.lua").read_text(encoding="utf-8")
     where = [w.replace('\\"', '"') for w in re.findall(r'^"(.*)",?$', text[text.index("shared.places"):], re.M)]
@@ -479,21 +473,29 @@ def main():
         else:
             drops[r["Item ID"]].add(("D", 0, 0, 0))
 
-    rules, choices, lent = quest_rules(db, rows)
+    return base, where, drops
+
+
+def collect(db, rows, listed, base, where, drops, bonuses, dbc, text_of, procs, known=None, fixed={}):
+    """Every piece of gear as a line of Items.lua, with the place in words at its end, by slot.
+    fixed: item -> source, expansion, raid step and raid size, for those that are known better than the rules here."""
+    rules, choices, lent = quest_rules(db, rows, known)
 
     def shorten(place):
         first = re.split(r"; | and more", place)[0]
         first = re.sub(r"^Sold by (.*) for special currency$", r"Emblems or tokens, \1", first)
         return first if first.startswith("Emblems") else place
 
-    letters = {"1": "D", "2": "R", "3": "V", "4": "T", "5": "C", "6": "Q", "7": "W"}
-    places, out, count, averaged = {}, defaultdict(list), Counter(), Counter()
+    letters = {"1": "D", "2": "R", "3": "V", "4": "T", "5": "C", "6": "Q", "7": "W", "8": "P"}
+    out, count, averaged = defaultdict(list), Counter(), Counter()
 
     def entry(r, slot, kind, level, classes, team, values, source, place):
         era, phase = release(r)
         from_ = {(l, e or era, st, m) for l, e, st, m in drops.get(r["entry"], ())}
         letter = letters[source]
-        if not from_ or letter not in "DRW":
+        if r["entry"] in fixed:
+            from_ = {fixed[r["entry"]]}
+        elif not from_ or letter not in "DRW":
             step, mode = raid_needed(r, era, phase, letter, place)
             if letter == "R" and step == 0:
                 step = next((n for n, p in CLASSIC_PHASE.items() if p >= phase), 4) if era == 1 else min(phase, 5)
@@ -515,7 +517,7 @@ def main():
         skill = craft_needed(r, listed[r["entry"]])
         out[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level, classes, team, values,
                                            moving, ",".join(f"{l}{e}{st}{m}{phase}" for l, e, st, m in sorted(from_)), era, tier, limit, only,
-                                           "h" if r["Flags"] & 8 else "", skill, sockets, "" if "L" in bonus else bonus, places.setdefault(shorten(place), len(places) + 1)])))
+                                           "h" if r["Flags"] & 8 else "", skill, sockets, "" if "L" in bonus else bonus])) + "~" + shorten(place))
         count.update({l + str(e) for l, e, _, _ in from_})
 
     for slot, items in base.items():
@@ -539,13 +541,34 @@ def main():
             kind_of = "2"
         entry(r, slot, gear.ARMOR.get(r["subclass"], "Other"), r["RequiredLevel"] or "",
               r["AllowableClass"] if r["AllowableClass"] > 0 and r["AllowableClass"] & 1535 != 1535 else "", gear.side(r) or "", values, kind_of, "; ".join(place.split("; ")[:2]))
+    return out, count, averaged
+
+
+def blocks(out, places):
+    """The lines as Lua tables by slot. Their places are numbered in places."""
+    text = ""
+    for slot, lines in out.items():
+        cut = [l.rpartition("~") for l in lines]
+        text += f"[{lua(slot)}] = {{\n" + ",\n".join(lua(f"{line}~{places.setdefault(place, len(places) + 1)}") for line, _, place in cut) + "\n},\n"
+    return text
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    db, (dbc, text_of) = sys.argv[1], spells(Path(sys.argv[2]) / "Spell.dbc")
+    rows = {r["entry"]: r for r in table(db, "item_template")}
+    procs = {r["SpellId"]: r for r in table(db, "spell_proc")}
+    listed = {r["Item ID"]: r for r in sheet("WoW-335-Item-List.xlsx", "Items")}
+    bonuses = extras(db, sys.argv[2], rows, listed, dbc, text_of, procs)
+    base, where, drops = gear_lists()
+    out, count, averaged = collect(db, rows, listed, base, where, drops, bonuses, dbc, text_of, procs)
+    places = {}
     text = ("-- Written by tools/bis/make_addon_data.py. Do not edit by hand.\n"
             "-- id~name~quality~kind~item level~level needed~classes~side~stats~average effects~from~expansion~set~limit~only one~heroic~skill~sockets~socket bonus~place\n"
             "-- from: D dungeon R raid V gold T token C crafted Q quest W world, then expansion,\n-- the raid step that is needed, size (1 10, 2 10 heroic, 3 25, 4 25 heroic) and the phase it was released in\n"
             "local _, shared = ...\nshared.items = {\n")
-    for slot, lines in out.items():
-        text += f"[{lua(slot)}] = {{\n" + ",\n".join(lua(l) for l in lines) + "\n},\n"
-    write("BestInSlot/Items.lua", text + "}\nshared.places = {\n" + ",\n".join(map(lua, places)) + "\n}\n")
+    write("BestInSlot/Items.lua", text + blocks(out, places) + "}\nshared.places = {\n" + ",\n".join(map(lua, places)) + "\n}\n")
     print({s: len(l) for s, l in out.items()}, dict(count), "with average effects:", dict(averaged))
 
 

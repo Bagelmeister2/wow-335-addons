@@ -26,7 +26,7 @@ function UnitAffectingCombat() return false end; function UnitBuff(u,i) local b=
 function UnitIsFeignDeath() return false end; faction="Alliance"; function UnitFactionGroup() return faction end; function GetNumTalents() return 0 end; function GetGuildInfo(u) return U(u).guild,"Member" end
 party,raid=0,0; function GetNumPartyMembers() return party end; function GetNumRaidMembers() return raid end; function IsRaidLeader() return true end; function IsRaidOfficer() return false end
 clock=1800000000; function time() return clock+math.floor(now) end
-function GetNumSavedInstances() return 0 end; function RequestRaidInfo() end; function QueryQuestsCompleted() end; function GetNumQuestLogEntries() return 0 end; function GetNumQuestLeaderBoards() return 0 end; function GetItemIcon(i) return "icon"..i end; function IsInInstance() return false,"none" end; function GetInstanceInfo() return "x","none",1 end
+function GetRealmName() return "Home" end; function GetNumSavedInstances() return 0 end; function RequestRaidInfo() end; function QueryQuestsCompleted() end; function GetNumQuestLogEntries() return 0 end; function GetNumQuestLeaderBoards() return 0 end; function GetItemIcon(i) return "icon"..i end; function IsInInstance() return false,"none" end; function GetInstanceInfo() return "x","none",1 end
 items={}; function GetItemInfo(x) local id=type(x)=="number" and x or tonumber(tostring(x):match("item:(%d+)")); local i=items[id]; if i then return i.name,"|cffffffff|Hitem:"..id..":0|h["..i.name.."]|h|r",i.q or 4,i.level or 1,1,"","",i.stack or 1,i.place or "","tex" end end
 worn={}; function GetInventoryItemLink(u,s) local w=u=="player" and worn or U(u).worn or {}; return w[s] and "|cffffffff|Hitem:"..w[s]..":0|h["..w[s].."]|h|r" end
 -- helpers
