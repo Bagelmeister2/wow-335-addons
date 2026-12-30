@@ -1,6 +1,6 @@
 # WoW 3.3.5a stats, and how Best in Slot uses them
 
-A short guide for testing the BestInSlot addon (`/bis`), version 1.6.0.
+A short guide for testing the BestInSlot addon (`/bis`), version 1.7.0.
 
 ## Do healers need hit?
 
@@ -9,7 +9,7 @@ and has no hit cap. You may still see some hit on a healer:
 
 - **It comes along with good healing gear.** Many caster items carry hit next to spell power and
   intellect, such as Neltharion's Tear with 16 hit. If the item is still the best choice, its hit
-  shows up in the **Totals** tab. In 85 healer sets, 35 had at least one item like that.
+  shows up in the **Totals** tab. In 85 healer sets, 40 had at least one item like that.
   Those are the best sets of all five healing specs at every raid step of level 60, 70 and 80, with the
   default settings. `tests/bis_healers.lua` counts them again.
 - **The spec isn't a healing one.** Shadow, Balance, Elemental and Retribution do use hit. If there
@@ -64,8 +64,16 @@ haste, `gtOCTClassCombatRatingScalar.dbc`.
 | Defense, so bosses can't crit a tank (bears: see "Your talents") | 140 points above the normal maximum | 210 / 332 / 689 |
 | Armor penetration, more has no effect | 100% | 427 / 674 / 1400 |
 
-**Defense** is shown in points, with the rating in brackets: "Defense 140 of 140 (210 rating)" at level
-60. Both are the same cap. Items carry rating, and at level 60 a point takes 1.5 rating: 140 × 1.5 = 210.
+**Defense** is shown as the character window has it, with the rating from gear in brackets. A level gives 5
+points, and the cap is 140 on top of that at every level. Only the rating for a point changes:
+
+| Level | From the level | Cap | Shown as |
+|---|---|---|---|
+| 60 | 300 | 440 | Defense 440 of 440 (210 rating) |
+| 70 | 350 | 490 | Defense 490 of 490 (332 rating) |
+| 80 | 400 | 540 | Defense 540 of 540 (689 rating) |
+
+A boss 3 levels above has 5% + 15 x 0.04% = 5.6% crit against a tank without defense from gear, and 140 x 0.04% = 5.6%.
 
 **Expertise** has no target and no score up to level 60. That is a choice, not a rule of the game: bosses
 of that level can dodge too, and the cap would be 26 × 2.5 = 65 rating. But only 19 items in the list for
@@ -78,6 +86,148 @@ before Molten Core there isn't enough gear for every cap.
 
 Bears with 3 of 3 ranks of Survival of the Fittest have no defense cap in the addon, because that talent
 already stops boss crits. Armor penetration isn't part of **Caps first**: it only stops counting at its cap.
+
+## Limits: where a point is worth less
+
+Since 1.7.0 haste and crit have limits. A limit is not a cap: nothing to reach, and a point past it still
+counts, only for less. In **Totals**, point at Haste or Crit to see yours. Once the best set or your own gear is past
+a limit, there is a line for it under the character.
+
+| Stat | Limit in the addon | Why |
+|---|---|---|
+| Haste | Casters and healers, except arcane mages | Casts and the global cooldown can't get shorter than 1 second |
+| Crit | Fury, rogues, Enhancement and Balance, at level 80 | Part of the attacks can't crit more often |
+| Dodge, parry | None. The Totals tab shows what they come to | See below |
+| Defense, hit, expertise, armor penetration | The caps above | |
+
+### Haste
+
+A cast takes its time divided by the speed. For casts of 1.5 seconds and the global cooldown the limit is
+
+    rating = (1.5 / (talents x raid x proc) - 1) x 100 x rating for 1%
+
+The rating for 1% is 32.79 at level 80 and 15.77 at level 70. "Raid" is 1.05 x 1.03 = 1.0815: Wrath of Air
+Totem, and Swift Retribution or Improved Moonkin Form. The last column is what a point still counts past the limit.
+
+| Spec | Talents x proc | Limit at 80 | At 70 | Past it |
+|---|---|---|---|---|
+| Discipline priest | Enlightenment 1.06 x Borrowed Time 1.25 | 154 | 74 | 25% |
+| | Without Borrowed Time | 1,012 | 487 | 10% |
+| Balance druid | Celestial Focus 1.03 x Nature's Grace 1.2 | 401 | 193 | 55% |
+| | Without Nature's Grace | 1,137 | 547 | 45% |
+| Restoration druid | Gift of the Earthmother 1.10 x Celestial Focus 1.03 | 735 | 354 | 10% |
+| Holy paladin | Judgements of the Pure 1.15 | 676 | 325 | 80% |
+| Holy priest | | 1,269 | 611 | 50% |
+| Restoration shaman | | 1,269 | 611 | 70% |
+| Affliction / Demonology / Destruction | | 1,269 | 611 | 80 / 90 / 60% |
+| Fire / Frost mage | | 1,269 | 611 | 80 / 90% |
+| Elemental shaman | | 1,269 | 611 | 85% |
+| Shadow priest | | 1,269 | 611 | 70% |
+
+- **They agree with the guides** where those have a number: 154, 257, 325 and 434 for Discipline with both, one or no
+  raid effect, 401 for Balance, and 735 or 856 with and without Celestial Focus for Restoration druids.
+- **What is left past a limit** is the share of the time in longer casts, which still get faster. For damage specs it
+  comes from a small model of each rotation, `tools/bis/haste_model.c`, rounded to 5%. For healers it is an **estimate**
+  from the usual mix of their spells, because what they cast depends on the raid.
+- **No haste limit:** arcane mages, whose Arcane Blast takes 2.5 seconds. Melee specs and tanks, whose global cooldown haste
+  doesn't change: they gain faster swings, and those have no limit. Hunters: from 523 rating Steady Shot is no longer than
+  the global cooldown for Marksmanship and Survival, but no tested set has more than 407. With a raid's 3% it is 412.
+- **Cooldowns** such as Bloodlust or Icy Veins push more casts to 1 second for a moment. They aren't counted.
+- **Procs of trinkets** count with their average, as everywhere in the addon.
+
+**Raid effects of others count here,** though they don't for hit. The guides' limits have them, and a mistake costs less
+this way. For a Restoration druid the limit is 735 with them and 1,063 without. If the addon left them out, up to 328
+rating would count in full in a raid and be worth 10%. If it counts them and they are missing, those 328 are
+other stats instead, which are worth nearly as much. While leveling they never count.
+
+`/bis haste N` sets the percent from your group for the spec you have chosen: `/bis haste 0` for none, `/bis haste 3` or `5` for
+one of the two. A shaman's own totem and a moonkin's own aura always count. `/bis weights reset` takes it back.
+
+### Crit
+
+**White hits.** Of the hits on a boss 24% are glancing blows, which can't crit, some miss, and the boss takes 4.8% off
+your chance. When crit fills all the rest, more of it only helps special attacks:
+
+    limit = 100% - 24% - miss + 4.8%
+    miss with two weapons = 27% - hit from gear and talents
+
+| Spec | Miss | Limit | Level, talents, stance and raid | Left for gear | Past it |
+|---|---|---|---|---|---|
+| Fury | 19.0% | 61.8% | 24.6% | 37.2% | 70% |
+| Assassination | 12.4% | 68.4% | 17.7% | 50.7% | 55% |
+| Combat | 12.4% | 68.4% | 17.7% | 50.7% | 45% |
+| Subtlety | 12.4% | 68.4% | 17.7% | 50.7% | 50% |
+| Enhancement | 7.4% | 73.4% | 19.5% | 53.9% | 70% |
+
+- **Left for gear** is crit rating (45.9 for 1%) and agility (83.3 for 1%, for Fury 62.5) with Blessing of Kings.
+- **Raid:** 5% from Leader of the Pack or Rampage, 3% from Heart of the Crusader or Master Poisoner, and the agility of
+  Strength of Earth Totem and Mark of the Wild. `/bis crit N` sets the percent that others give you.
+- **Past it** is an estimate: one less the share of white hits in what crit adds.
+- **Balance:** with Lunar Eclipse (40%), talents and raid effects a moonkin has 66.6%, so Starfire always crits from 33.4%
+  more. Past that a point counts 60%, from the same model.
+- **Not reached,** and so not in the addon: with one two-hander the limit is 80.8%. The highest tested sets have
+  69% (Arms), 61% (Retribution), 48% (Blood and Unholy) and 77% (cat), with raid effects. A Frost death knight
+  with two weapons comes to 45%, where white hits stop at 65%.
+- **Below level 80** there is no crit limit. By a rough estimate with generous raid effects, the sets for the raids of 60
+  and 70 reach 59% at most (Fury), below its 61.8%.
+
+### Dodge and parry
+
+The game gives less for each point, by its own formula (x = percent before, C = 88.13 for dodge and 47.00 for parry, k = 0.956;
+bears have C = 116.89 and k = 0.972):
+
+    after = x * C / (x + k * C)
+
+That is no reason to lower the score, because a tank who avoids more also gains more from the next percent. Going from
+50% to 51% of attacks avoided takes away 2% of the damage, from 0% to 1% only 1%. Both together, for a protection
+warrior in the best sets of 25-player and heroic raids:
+
+| Getting ready for | Avoided | 100 dodge rating against 100 stamina, for the time until death | The addon's weights |
+|---|---|---|---|
+| Naxxramas | 47% | 84% | 90% |
+| Ulduar | 48% | 92% | 90% |
+| Trial of the Crusader | 50% | 113% | 90% |
+| Icecrown Citadel, with its 20% less dodge | 37% | 104% | 90% |
+| Icecrown Citadel in its own gear | 44% | 102% | 90% |
+
+A point of dodge does not lose worth against stamina, even in Icecrown. A curve was tried as well. The warrior's last two sets then
+died 2 to 4% sooner. Some earlier sets lived 1 to 3% longer, but because the curve valued dodge and parry higher there, not
+because it limited them. So the score stays as it was, and **Totals** says what your dodge and parry
+come to. This looks at physical hits only, and leaves out block and armor.
+
+**Icecrown** takes 20% off dodge after everything else. A tank who shows less than 20.6% gets nothing from dodge there,
+which can happen to a Blood tank.
+
+### Before and after
+
+Of 736 sets for level 60, 70 and 80 (10-player, and all raids at level 80), 62 changed. All of them were past a limit.
+Haste of the best set, compared with the lists that come with the WoWSims simulator:
+
+| Spec, getting ready for | 1.6.0 | 1.7.0 | WoWSims |
+|---|---|---|---|
+| Discipline, Ulduar | 486 | 183 | 164 |
+| Discipline, Trial of the Crusader | 534 | 185 | 183 |
+| Discipline, Icecrown Citadel | 717 | 330 | 226 |
+| Discipline, Ruby Sanctum | 1,271 | 541 | 188 |
+| Balance, Ulduar | 722 | 448 | 503 |
+| Balance, Trial of the Crusader | 692 | 433 | 369 |
+| Balance, Icecrown Citadel | 900 | 587 | 599 |
+| Balance, Ruby Sanctum | 1,296 | 1,150 | 1,173 |
+| Restoration druid, Icecrown Citadel | 915 | 714 | 845 |
+| Restoration druid, Ruby Sanctum | 1,245 | 772 | 850 |
+| Fire, Ruby Sanctum | 1,546 | 1,302 | 953 |
+| Affliction, Ruby Sanctum | 1,449 | 1,344 | 1,243 |
+
+Their lists also count set bonuses, which this addon doesn't. The most pieces changed for Discipline, up to 11 of 17.
+
+Sources: [Discipline](https://www.icy-veins.com/wotlk-classic/discipline-priest-healer-pve-stat-priority),
+[Balance](https://icy-veins.com/wotlk-classic/balance-druid-dps-pve-stat-priority),
+[Restoration druid](https://www.icy-veins.com/wotlk-classic/restoration-druid-healer-pve-stat-priority),
+[hunters](https://www.engadget.com/2010/03/08/scattered-shots-hunter-stat-caps-hit-crit-haste-and-armor-p/),
+[white hits and crit](https://www.engadget.com/2009/11/11/encrypted-text-armor-penetration-and-the-crit-cap-demystified/),
+[Chill of the Throne](https://warcraft.wiki.gg/wiki/Chill_of_the_Throne),
+[dodge and parry](https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Entities/Unit/StatSystem.cpp) (AzerothCore),
+[spells, raid effects and gear lists](https://github.com/wowsims/wotlk) (WoWSims, MIT License).
 
 ## Your talents
 
@@ -113,7 +263,7 @@ Needed from gear = the cap in the table above, less your talents. These count, f
 | Serrated Blades / Blood Gorged | 3% / 2% armor penetration |
 | Survival of the Fittest, for bears | 50 points of defense, because it takes 2% off the boss's crit chance and a point takes 0.04% |
 
-- **Raid effects of others don't count**, for any spec. The addon can't see who will be in the raid. Misery and
+- **Raid effects of others don't count** for these targets, for any spec. For the limits of haste and crit they do. The addon can't see who will be in the raid. Misery and
   Improved Faerie Fire are counted only if they are your own. Before 1.5.0 the Enhancement target had 3% of
   that kind in it. If your raid has one of the two, a spec with the spell hit cap needs 3% less.
 - **`/bis hit N` wins.** It sets the percent from talents and group together, for the spec you have chosen.
@@ -172,7 +322,7 @@ spell power, 0.20 x 76 = 15.2, and the weight of spirit is 16.
 - **More damage or crit for single spells**, and more damage in general. They change how good you are, not
   which stat a talent raises. They do shift the order of the stats a little, which only a simulation can tell.
 - **Flat crit, haste, dodge, parry and block**, such as 5% crit from Malice. A point of crit rating gives the
-  same with and without it.
+  same with and without it. Crit and haste talents only move the limits.
 - **Weapon specialties**, such as Mace Specialization, because the best weapon is what the addon looks for.
 - **Stamina** for anyone but tanks. The weights give it no value there.
 
@@ -300,6 +450,7 @@ For hunters, attack power includes ranged attack power.
   to its place in the list.
 - **Which hit cap:** rogues and Enhancement shamans go for the spell hit cap, the others in the
   damage list for the cap of their own attacks. Protection paladins have no hit cap in the addon.
+- **Above a limit:** haste and crit count for less, see "Limits".
 - **Weapon damage per second:** it has a weight too, but on another scale, so it isn't in the lists.
   For damage specs one point counts more than a point of any other stat, and half as much in the off
   hand. For hunters only the ranged weapon's counts. For cats and bears it counts as the attack power
@@ -321,9 +472,17 @@ For hunters, attack power includes ranged attack power.
 
 ## If something looks wrong
 
-First check that the AddOns list shows BestInSlot **1.6.0**. On a server with the
-module Individual Progression, the window says "Original level 60 and 70 items" at the bottom. Then send:
+First check that the AddOns list shows BestInSlot **1.7.0**. On a server with the
+module Individual Progression, the window says "Original level 60 and 70 items" at the bottom. New in 1.7.0 and worth a look:
+
+- A level 80 Discipline priest or Balance druid: the line "Haste ..., limit ..." under the character, and Haste in **Totals**
+- The real cast time of Wrath, or the global cooldown of a shield, near the limit, with and without the totem
+- A tank at 60 and 80: "Defense ... of 440" and "of 540", the same as in the character window
+
+Then send:
 
 1. Class, level, talents, and the **Role**, **Spec** and **Getting ready for** buttons
 2. The name of the item, and what you expected instead
 3. A screenshot of the window, with the **Totals** tab if it is about stats
+
+Assisted with Claude

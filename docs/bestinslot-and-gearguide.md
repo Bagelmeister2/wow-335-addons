@@ -1,4 +1,4 @@
-# BestInSlot 1.6.0: changes, tests, and how it differs from GearGuide
+# BestInSlot 1.7.0: changes, tests, and how it differs from GearGuide
 
 ## What changed
 
@@ -16,6 +16,8 @@
 | Pieces in the sets that the character can't have | See "Gear that did not belong" below | All of them corrected (1.4.0) |
 | Level 80 talents counted for a level 60 character | Each spec had one fixed number for hit and expertise from talents, and one set of weights | Read from the character's own talents, for the targets and for the worth of every stat (1.5.0). See "Your talents" in the [stats guide](stats-guide.md) |
 | Dark Advisor's Pendant, which has shadow damage, first for a healer | The list has the standard 3.3.5 items, where it has 16 spell power for everything. The server has the items as they once were | A second list for such servers, which the addon picks by itself (1.6.0). See "Original items" below |
+| Haste, crit and dodge count the same however much you have | Only defense, hit, expertise and armor penetration had a cap | Haste of casters and healers counts less from the limit of their spec, and so does crit for five melee specs and Balance (1.7.0). Dodge has none, because it does not lose worth. See "Limits" in the [stats guide](stats-guide.md) |
+| The defense cap reads 140 at level 60 and at 80 | Only the points on top of the level were shown | The number of the character window: 440 at level 60, 540 at 80 (1.7.0). The caps are the same |
 
 Quests, tokens and recipes that need a raid now count as loot of that raid. "Caps by value" switches
 back to the old weighing.
@@ -105,6 +107,8 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Test | Result |
 |---|---|
 | Window, buttons, commands | 86 of 86 checks |
+| Limits of haste and crit | 23 of 23 checks: the numbers of the guides, 120 random problems solved exactly, 32 level 80 sets without a better swap, and what the window says |
+| 1.7.0 against 1.6.0, 736 sets at 60 to 80, 384 with original items and 548 leveling sets | 62, 6 and 3 changed. Each was past a limit before, all others are the same to the last gem |
 | Set building, all ten classes | 29 of 29 checks, 188 sets |
 | Preparing for Molten Core, every spec | Nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul |
 | Your own talents | 28 of 28 checks: places of all talents, targets of 32 real builds at 60 and 80 worked out by hand, weights, fallbacks, and changes while the window is open |
@@ -112,8 +116,8 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Best sets of the healing specs, every raid step | 85 of 85: slots, armor, weapons, gems and enchants fit, and no swap of one piece gains more than 0.04% |
 | Leveling sets, every spec at levels 1 to 79 | 2,248 sets compared with the database: 1,644 had a piece with a problem before, none now |
 | Raid sets, every spec and step | 544 sets, none with a problem |
-| Defense, level 60 warrior tank preparing for Blackwing Lair | 140 of 140 (210 rating) |
-| Defense, level 80 warrior tank preparing for Ulduar | 140 of 140 (691 of 689 rating) |
+| Defense, level 60 warrior tank preparing for Blackwing Lair | 440 of 440 (210 rating) |
+| Defense, level 80 warrior tank preparing for Ulduar | 540 of 540 (691 of 689 rating) |
 | Hit, damage specs at 70 and 80 | At least 93% of the cap in every tested set |
 | Stockade Pauldrons, level 60 protection paladin | Not listed with world drops off. With them on, the best shoulders before every raid, and second (0.7% behind) after the last one |
 | Where to go, level 60 protection paladin preparing for Molten Core | With the third best helm, Enchanted Thorium Helm is optional. With the fourth best, it is not |
@@ -125,7 +129,7 @@ All ran in a simulated client with the real item list. None ran in the real game
 "The limit" is a score that no set can pass, so the real best set lies between the two.
 
 Not solved by the change: before Molten Core there is too little defense and spell hit gear. A warrior
-or paladin tank gets 104 of 140 defense (157 of 210 rating).
+or paladin tank gets 404 of 440 defense (157 of 210 rating).
 
 ## BestInSlot and GearGuide
 
@@ -136,6 +140,7 @@ or paladin tank gets 104 of 140 defense (157 of 210 rating).
 | Your own talents | Not counted | Counted, for the caps and the weights |
 | Compared with | The piece you wear | The best possible set |
 | Hit, expertise and defense caps | Not counted | Counted, and reached first |
+| Limits of haste and crit | Not counted | Counted at 70 and 80 |
 | Gems, enchants, socket bonuses | A socket counts as a typical gem | Chosen for you |
 | Raid progress | Filters, such as "small group" or "raids only" | Only what you can have before the raid you pick |
 | Release phases | No | Yes |

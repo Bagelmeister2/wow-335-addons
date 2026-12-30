@@ -2,9 +2,10 @@
 --
 -- A set's score is each stat times a weight for your spec, added up over all slots. Hit,
 -- expertise and armor penetration stop counting at their caps. Below its cap, defense comes first,
--- then hit, then expertise. Gems and enchants are chosen together with the gear. Talents.lua fits the
--- caps and weights to your talents, Solver.lua finds the set; tools/bis/make_addon_data.py wrote Items.lua.
--- Server.lua swaps in Original.lua on servers that have the items of level 60 and 70 as they once were.
+-- then hit, then expertise. Past the limits of haste and crit a point counts for less. Gems and enchants are
+-- chosen together with the gear. Talents.lua fits the caps, limits and weights to your talents, Solver.lua finds
+-- the set; tools/bis/make_addon_data.py wrote Items.lua. Server.lua swaps in Original.lua on servers that have the
+-- items of level 60 and 70 as they once were.
 
 local ADDON, UI = ...
 local WIDTH, HEIGHT = 832, 596
@@ -23,18 +24,26 @@ local STATS = {     -- code in Gear.lua -> name for /gear weight, the game's nam
 }
 
 -- Each spec: name, talent tab, role, ways to use weapons (see Forms). hit = kind, and how much hit is
--- still worth above the cap. The weights are for a full level 80 build, whose talents are in Talents.lua:
--- they are the numbers of Wowhead's scales in the Pawn addon for 3.3.5.
+-- still worth above the cap. haste and crit = limits, see below. The weights are for a full level 80 build, whose
+-- talents are in Talents.lua: they are the numbers of Wowhead's scales in the Pawn addon for 3.3.5.
+--
+-- haste = where casts of 1.5 seconds and the global cooldown reach 1 second, the shortest there is, each with what
+-- a point of haste is still worth above it: the part of the time in longer casts. "proc" is while the faster casts
+-- of Nature's Grace or Borrowed Time last, 1 is without them. Damage specs are from tools/bis/haste_model.c, healers are
+-- estimates from the usual mix of their spells.
+-- crit = where white hits, or Starfire under Lunar Eclipse, can crit no more often. keep = what a point is still worth
+-- above it, base = crit without gear, talents and group, others = what the usual group adds, by = the stat that gives crit
+-- too, and how much for 1%.
 local SPECS = {
     WARRIOR = {
         { "Arms", 1, "damage", "2H", hit = { "melee" },
             S = 100, H = 90, X = 85, C = 80, Z = 65, A = 65, F = 50, K = 45, J = 1, G = 350 },
-        { "Fury", 2, "damage", "TG DW", hit = { "melee", 0.5 },
+        { "Fury", 2, "damage", "TG DW", crit = { keep = 0.7, base = 8, others = 11.6, by = "A", per = 62.5 }, hit = { "melee", 0.5 },
             X = 100, S = 82, C = 66, A = 53, Z = 52, H = 48, F = 36, K = 31, J = 5, G = 350 },
         { "Protection", 3, "tank", "SH", hit = { "melee" },
             T = 100, O = 90, D = 86, V = 81, A = 67, Y = 67, B = 48, S = 48, X = 19, H = 10, Z = 10, C = 7, J = 6, F = 1, K = 1, G = 60 } },
     PALADIN = {
-        { "Holy", 1, "healing", "SH HE",
+        { "Holy", 1, "healing", "SH HE", haste = { { 1, 0.8 } },
             I = 100, M = 88, W = 58, C = 46, F = 35 },
         { "Protection", 2, "tank", "SH", hit = { "melee" },
             T = 100, A = 60, X = 59, O = 55, D = 45, Y = 30, S = 16, J = 8, B = 7, V = 6, G = 40 },
@@ -48,18 +57,18 @@ local SPECS = {
         { "Survival", 3, "damage", "2H DW", hit = { "melee" },
             H = 100, A = 76, C = 42, I = 35, F = 31, K = 29, R = 29, Z = 26, G = 181 } },
     ROGUE = {
-        { "Assassination", 1, "damage", "DD", hit = { "spell", 0.4 },
+        { "Assassination", 1, "damage", "DD", crit = { keep = 0.55, base = 2, others = 10.7, by = "A", per = 83.3 }, hit = { "spell", 0.4 },
             A = 100, X = 87, H = 83, C = 81, K = 65, Z = 65, F = 64, S = 55, G = 170 },
-        { "Combat", 2, "damage", "DW", hit = { "spell", 0.4 },
+        { "Combat", 2, "damage", "DW", crit = { keep = 0.45, base = 2, others = 10.7, by = "A", per = 83.3 }, hit = { "spell", 0.4 },
             Z = 100, A = 100, X = 82, H = 80, C = 75, F = 73, S = 55, K = 50, G = 220 },
-        { "Subtlety", 3, "damage", "DW", hit = { "spell", 0.4 },
+        { "Subtlety", 3, "damage", "DW", crit = { keep = 0.5, base = 2, others = 10.7, by = "A", per = 83.3 }, hit = { "spell", 0.4 },
             X = 100, A = 100, H = 80, Z = 75, C = 75, F = 75, S = 55, K = 50, G = 228 } },
     PRIEST = {
-        { "Discipline", 1, "healing", "2H HE",
+        { "Discipline", 1, "healing", "2H HE", haste = { { "proc", 0.25 }, { 1, 0.1 } },
             W = 100, M = 67, I = 65, F = 59, C = 48, P = 22 },
-        { "Holy", 2, "healing", "2H HE",
+        { "Holy", 2, "healing", "2H HE", haste = { { 1, 0.5 } },
             M = 100, I = 69, W = 60, P = 52, C = 38, F = 31 },
-        { "Shadow", 3, "damage", "2H HE", hit = { "spell" },
+        { "Shadow", 3, "damage", "2H HE", haste = { { 1, 0.7 } }, hit = { "spell" },
             H = 100, W = 76, C = 54, F = 50, P = 16, I = 16 } },
     DEATHKNIGHT = {
         { "Blood (tank)", 1, "tank", "2H", hit = { "melee" }, defense = 25,
@@ -71,34 +80,35 @@ local SPECS = {
         { "Unholy", 3, "damage", "2H", hit = { "melee", 0.2 },
             S = 100, H = 66, X = 51, F = 48, C = 45, K = 34, Z = 32, J = 1, G = 209 } },
     SHAMAN = {
-        { "Elemental", 1, "damage", "SH 2H HE", hit = { "spell" },
+        { "Elemental", 1, "damage", "SH 2H HE", haste = { { 1, 0.85 } }, hit = { "spell" },
             H = 100, W = 60, F = 56, C = 40, I = 11 },
-        { "Enhancement", 2, "damage", "DW", hit = { "spell", 0.4 },
+        { "Enhancement", 2, "damage", "DW", crit = { keep = 0.7, base = 3.8, others = 10.7, by = "A", per = 83.3 }, hit = { "spell", 0.4 },
             H = 100, X = 84, A = 55, I = 55, C = 55, F = 42, S = 35, K = 32, W = 29, Z = 26, G = 135 },
-        { "Restoration", 3, "healing", "SH 2H HE",
+        { "Restoration", 3, "healing", "SH 2H HE", haste = { { 1, 0.7 } },
             M = 100, I = 85, W = 77, C = 62, F = 35 } },
     MAGE = {
         { "Arcane", 1, "damage", "2H HE", hit = { "spell" },
             H = 100, F = 54, W = 49, C = 37, I = 34, P = 14 },
-        { "Fire", 2, "damage", "2H HE", hit = { "spell" },
+        { "Fire", 2, "damage", "2H HE", haste = { { 1, 0.8 } }, hit = { "spell" },
             H = 100, F = 53, W = 46, C = 43, I = 13 },
-        { "Frost", 3, "damage", "2H HE", hit = { "spell" },
+        { "Frost", 3, "damage", "2H HE", haste = { { 1, 0.9 } }, hit = { "spell" },
             H = 100, F = 42, W = 39, C = 19, I = 6 } },
     WARLOCK = {
-        { "Affliction", 1, "damage", "2H HE", hit = { "spell" },
+        { "Affliction", 1, "damage", "2H HE", haste = { { 1, 0.8 } }, hit = { "spell" },
             H = 100, W = 72, F = 61, C = 38, P = 34, I = 15 },
-        { "Demonology", 2, "damage", "2H HE", hit = { "spell" },
+        { "Demonology", 2, "damage", "2H HE", haste = { { 1, 0.9 } }, hit = { "spell" },
             H = 100, F = 50, W = 45, C = 31, P = 29, I = 13 },
-        { "Destruction", 3, "damage", "2H HE", hit = { "spell" },
+        { "Destruction", 3, "damage", "2H HE", haste = { { 1, 0.6 } }, hit = { "spell" },
             H = 100, W = 47, F = 46, P = 26, C = 16, I = 13 } },
     DRUID = {
-        { "Balance", 1, "damage", "2H HE", hit = { "spell" },
+        { "Balance", 1, "damage", "2H HE", haste = { { "proc", 0.55 }, { 1, 0.45 } },
+            crit = { keep = 0.6, base = 47.8, others = 11.8, by = "I", per = 166.7, spell = true }, hit = { "spell" },
             H = 100, W = 66, F = 54, C = 43, I = 22, P = 22 },
         { "Feral (cat)", 2, "damage", "2H", hit = { "melee" }, feral = true,
             A = 100, Z = 90, S = 80, C = 55, X = 50, H = 50, K = 40, F = 35 },
         { "Feral (bear)", 2, "tank", "2H", hit = { "melee" }, feral = true,
             A = 100, T = 75, O = 65, D = 60, X = 16, S = 10, J = 10, H = 8, F = 5, K = 4, C = 3 },
-        { "Restoration", 3, "healing", "2H HE",
+        { "Restoration", 3, "healing", "2H HE", haste = { { 1, 0.1 } },
             W = 100, M = 73, F = 57, I = 51, P = 32, C = 11 } },
 }
 -- Armor type (and the lighter one worn before level 40), weapons, two-handed weapons, and whether a one-hand weapon fits the off hand.
@@ -154,13 +164,21 @@ local GREEN = "40ff40"
 -- With "caps first", a stat below its cap counts this many times its weight. More than this hardly
 -- gets any set closer to its caps, and costs much more of everything else.
 local CAPS_FIRST = { H = 2, X = 1.2, D = 5 }
-local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration" }
+local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration", F = "Haste", C = "Crit" }
+-- The usual raid effects of others for the haste limits: Wrath of Air Totem, and Swift Retribution or Improved Moonkin Form.
+local TOTEM, AURA = 5, 3
+local CRIT_RATING = 45.906      -- for 1% at level 80
+-- Dodge and parry of tanks at level 80: k, the most dodge that gear can come to, agility for 1%, and the most parry
+-- (StatSystem.cpp of AzerothCore). x% before the game's diminishing returns are x * most / (x + k * most) after them.
+local AVOID = { WARRIOR = { 0.956, 88.129, 84.6, 47.004 }, PALADIN = { 0.956, 88.129, 59.9, 47.004 },
+    DEATHKNIGHT = { 0.956, 88.129, 84.6, 47.004 }, DRUID = { 0.972, 116.891, 47.9 } }
 
 local db, chardb, class, side
 local window, doll, model, sideList, sideTitle, statText, pieceText
 local buttons, tabs, slotButtons = {}, {}, {}
 local options                                       -- the page in the game's options
 local weights, caps, capCodes
+local apart                                       -- the weights without what counts towards a crit limit
 local counted                                     -- the talents that the caps and weights are for
 local byID, gemByID, enchantByID
 local best                                          -- the set on screen
@@ -187,9 +205,9 @@ local function Scale(level)
     return 82 / 52 * (131 / 63) ^ ((level - 70) / 10)
 end
 
--- Defense is shown in points, as the character window has them. This much rating gives one.
+-- Defense is shown as the character window has it: 5 for each level and the points from gear. This much rating gives one.
 local function PointRating() return 1.5 * Scale(math.max(Level(), 34)) end
-local function Points(rating) return math.floor(rating / PointRating() + 0.001) end
+local function Points(rating) return Level() * 5 + math.floor(rating / PointRating() + 0.001) end
 
 -- Your own talents count if you look at your own level and at a spec of the tree that has most of your points,
 -- or as many as another. For everything else it is the usual build of the spec, as far as the points of that level reach.
@@ -211,12 +229,69 @@ local function FromTalents(code, unit)
     return counted[code] .. unit .. " from " .. counted.whose .. " (" .. table.concat(parts, ", ") .. ")"
 end
 
+-- Haste and crit rating beyond which a point is worth less. Unlike a cap, a limit is nothing to reach.
+-- Raid effects of others count here: without them the limits would be too high in most raids, and points far above
+-- a limit cost more than points missing below it.
+local function AddLimits(raid, scale)
+    local spec = Spec()
+    local mine = chardb.group[spec[1]] or {}
+    local function Limit(code, amounts, keeps, limit)
+        local worth, first = weights[code], #caps + 1
+        for i, amount in ipairs(amounts) do
+            local above = weights[code] * keeps[i]
+            -- Together these fall from one worth to the next at each limit.
+            local last = i == #amounts
+            caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = last and worth or worth - above, after = last and above or 0 }
+            capCodes[#capCodes + 1] = code
+            worth = above
+        end
+        for key, value in pairs(limit) do caps[first][key] = value end
+        caps[first].limits, caps[first].keeps = amounts, keeps
+    end
+    if spec.haste and weights.F > 0 then
+        local aura, totem = math.max(counted.L, raid and not mine.haste and AURA or 0), math.max(counted.O, raid and not mine.haste and TOTEM or 0)
+        local group = (1 + aura / 100) * (1 + totem / 100) * (1 + (mine.haste or 0) / 100)
+        local amounts, keeps = {}, {}
+        for _, part in ipairs(spec.haste) do
+            local speed = part[1] == "proc" and 1 + counted.B / 100 or 1
+            if part[1] ~= "proc" or counted.B > 0 then
+                amounts[#amounts + 1] = (1.5 / (speed * (1 + counted.F / 100) * group) - 1) * 1000 * scale
+                keeps[#keeps + 1] = part[2]
+            end
+        end
+        local from = {}
+        if counted.B > 0 and spec.haste[1][1] == "proc" then from[1] = FromTalents("B", "%") .. " while it lasts" end
+        if counted.F > 0 then from[#from + 1] = FromTalents("F", "%") end
+        if group > 1 then from[#from + 1] = string.format("%.1f%% from ", group * 100 - 100) .. (mine.haste and "your group, set with /bis haste" or raid and "raid effects" or "your own effects") end
+        Limit("F", amounts, keeps, { why = "Here casts of 1.5 seconds and the global cooldown reach 1 second, the shortest there is"
+            .. (#from > 0 and ", with " .. table.concat(from, ", ") or "") .. ". Longer casts still gain" })
+    end
+    local crit = spec.crit
+    if crit and weights.C > 0 and raid and Level() == 80 then
+        local most, miss = 100, 0
+        if not crit.spell then
+            -- 24% of white hits are glancing blows, and a boss takes 4.8% off your chance.
+            miss = 27 - (caps[1] and capCodes[1] == "H" and caps[1].amount / (10 * scale) or 0) - counted.H - counted.E
+            most = 100 - 24 + 4.8 - math.max(miss, 0)
+        end
+        local share = counted.factor[crit.by] or 1
+        if not mine.crit then share = share * 1.1 end           -- Blessing of Kings
+        local other = crit.base + counted.Q + (mine.crit or crit.others)
+        local per = CRIT_RATING / crit.per * share
+        local part = math.min(per * weights.C, weights[crit.by])        -- of its weight, for crit
+        Limit("C", { (most - other) * CRIT_RATING }, { crit.keep }, { other = other, mix = { [crit.by] = part / weights.C },
+            why = (crit.spell and "Here Starfire always crits under Lunar Eclipse" or string.format("Here every white hit that can crit does: 24%% are glancing blows, %.1f%% miss", math.max(miss, 0)))
+                .. string.format(". Counted beside your gear: %.1f%% from level, talents, %s%s", other, crit.spell and "the eclipse and " or "stance and ", mine.crit and "your group, set with /bis crit" or "raid effects") })
+        apart[crit.by] = weights[crit.by] - part
+    end
+end
+
 -- What is needed against a raid boss, 3 levels above you. While leveling, against enemies of your level.
-local function BuildWeights()
+local function BuildWeights(withoutLimits)
     local spec, level = Spec(), Level()
     local raid, scale = Steps() ~= nil, Scale(level)
     local own = chardb.weights[spec[1]] or {}
-    weights, caps, capCodes = {}, {}, {}
+    weights, caps, capCodes, apart = {}, {}, {}, {}
     CountTalents()
     for code in pairs(STATS) do weights[code] = spec[code] or 0 end
     weights = UI.Talents.Fit(weights, UI.Talents.Sum(class, chardb.spec, 80), counted)
@@ -265,10 +340,11 @@ local function BuildWeights()
         local all, rune, less = raid and 140 or 125, level >= 72 and spec.defense or 0, FromTalents("U", "%")
         local points = all - rune - counted.U / 0.04
         if points > 0 then
-            Cap("D", points * PointRating(), weights.D * 8, weights.D, all .. " points, so that " .. enemy .. " lands no critical hits" ..
+            Cap("D", points * PointRating(), weights.D * 8, weights.D, all .. " points on top of the " .. level * 5 .. " of your level, so that " .. enemy .. " lands no critical hits" ..
                 (rune > 0 and ", less " .. rune .. " from the Rune of the Stoneskin Gargoyle" or "") .. (less and ", less " .. less or ""))
         end
     end
+    if not withoutLimits then AddLimits(raid, scale) end
 end
 
 ---------------------------------------------------------------------------
@@ -291,6 +367,8 @@ local function Rate(stats, moving, hand)
             if capCodes[k] == code then
                 amounts[k] = amounts[k] + number
                 capped = true
+            elseif caps[k].mix and caps[k].mix[code] then
+                amounts[k] = amounts[k] + number * caps[k].mix[code]
             end
         end
         if code == "G" then
@@ -301,7 +379,7 @@ local function Rate(stats, moving, hand)
                 value = value + number * weights.G * (hand == 2 and 0.5 or 1)
             end
         elseif not capped then
-            value = value + number * (weights[code] or 0)
+            value = value + number * (apart[code] or weights[code] or 0)
         end
     end
     return value, amounts
@@ -371,9 +449,9 @@ local function Read(place, hand, own, pause, into, only)
                 local g, part = string.gsub(sockets, "M", ""), nil
                 if bonus ~= "" then
                     local b, c = Rate(bonus, "", 0)
-                    part = { b = b, c = c }
+                    part = { b = b, c = c, raw = { bonus, "", 0 } }
                 end
-                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, key = limit ~= "" and limit or name,
+                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, raw = { stats, moving, hand }, key = limit ~= "" and limit or name,
                     choice = string.match(limit, "^q%d+$"),
                     only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where),
                     g = g, meta = string.find(sockets, "M", 1, true) and true, bonus = part, bonusKey = bonus, extra = place == "Waist" and level >= 70 and 1 or nil, kind = kind }
@@ -395,7 +473,7 @@ local function ReadGems(own)
         local fits = era <= mine and (quality ~= "4" or skill ~= "" or only ~= "" or era < mine or Steps() and Step() >= 3)
         if fits and HasSkill(skill, own) and not chardb.skip[id] then
             local b, c = Rate(stats, "", 0)
-            local gem = { id = id, name = name, quality = tonumber(quality), colors = colors, b = b, c = c, key = name, stats = stats }
+            local gem = { id = id, name = name, quality = tonumber(quality), colors = colors, b = b, c = c, raw = { stats, "", 0 }, key = name, stats = stats }
             if colors == "M" then
                 if id == wanted[1] then
                     gem.b = gem.b + weights.meta
@@ -430,7 +508,7 @@ local function ReadEnchants(slotCode, own, hand)
         if string.find("," .. slots .. ",", "," .. slotCode .. ",", 1, true) and (need == "" or tonumber(need) <= level) and (base == "" or tonumber(base) <= level)
             and (tonumber(era) <= mine or not (Steps() and db.era)) and (not Steps() or tonumber(era) ~= mine or phase <= Phase() and step < Step()) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
             local b, c = Rate(stats, moving, hand or 0)
-            found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
+            found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, raw = { stats, moving, hand or 0 }, key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
         end
     end
     return UI.Solver.Prune(found, caps, 1)
@@ -549,8 +627,7 @@ local function TierWays(lists, prices, pieces, gems)
     return ways
 end
 
-local function SolveAll(pause)
-    BuildWeights()
+local function SolveSet(pause)
     local problem, lists = BuildProblem(pause)
     local state, worth, limit, prices = UI.Solver.SolveChoices(problem, pause)
     local tier
@@ -604,6 +681,52 @@ local function SolveAll(pause)
         if place.form then lists[16], lists[17] = place.form.whole[1], place.form.whole[2] end
     end
     result.totals = select(2, UI.Solver.Worth(state, caps))
+    return result
+end
+
+-- Rates a finished set, and everything it was chosen from, with the weights and caps of now.
+local function RateAgain(result)
+    local done = {}
+    local function Again(part)
+        if not part or done[part] then return end
+        done[part] = true
+        part.b, part.c = Rate(unpack(part.raw))
+        if part == result.gems.meta then part.b = part.b + weights.meta end
+        Again(part.bonus)
+    end
+    for _, list in pairs(result.lists) do
+        for _, item in ipairs(list) do Again(item) end
+    end
+    for _, list in ipairs({ result.gems.list, result.gems.single, result.gems.own, { result.gems.meta } }) do
+        for _, gem in ipairs(list) do Again(gem) end
+    end
+    for _, place in ipairs(result.state) do
+        local item = place.item
+        if item then
+            Again(item.base or item)
+            if item.base then place.item = UI.Solver.Filled(item.base, item.gems, caps, result.gems.meta) end
+            local number = type(place.slot) == "string" and tonumber(string.sub(place.slot, 2))
+            if not number then result.set[place.slot] = place.item elseif not result.enchants[number].rune then result.enchants[number] = place.item end
+        end
+    end
+    for k = #result.prices + 1, #caps do result.prices[k] = caps[k].before end
+    result.caps, result.codes = caps, capCodes
+    result.worth, result.totals = UI.Solver.Worth(result.state, caps)
+end
+
+-- A set that stays below every limit without them is the best one with them too, because limits only take away.
+local function SolveAll(pause)
+    BuildWeights(true)
+    local result, known = SolveSet(pause), #caps
+    BuildWeights()
+    if #caps == known then return result end
+    RateAgain(result)
+    for k = known + 1, #caps do
+        if result.totals[k] > caps[k].amount then
+            local other = SolveSet(pause)
+            return other.worth > result.worth and other or result
+        end
+    end
     return result
 end
 UI.SolveAll = SolveAll
@@ -789,11 +912,22 @@ local function TotalEntries()
     for k, cap in ipairs(best.caps) do
         local code, have = best.codes[k], best.totals[k]
         capped[code] = true
-        if cap.amount > 0 then entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why } end
+        if cap.limits then
+            entries[#entries + 1] = { stat = code, amount = cap.other and sums[code] or cap.other and 0 or have, limit = cap, have = have }
+        elseif cap.amount > 0 and cap.why then
+            entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why }
+        end
     end
     for i = 1, #STAT_ORDER do
         local code = string.sub(STAT_ORDER, i, i)
         if sums[code] and not capped[code] then entries[#entries + 1] = { stat = code, amount = sums[code] } end
+        if Spec()[3] == "tank" and Level() == 80 and sums[code] and (code == "O" or code == "Y") then
+            -- Defense adds to both, agility to dodge.
+            local k, most = AVOID[class][1], AVOID[class][code == "O" and 2 or 4]
+            local before = sums[code] / 45.25 + (sums.D or 0) / 4.9185 * 0.04 + (code == "O" and (sums.A or 0) * (counted.factor.A or 1) / AVOID[class][3] or 0)
+            local function After(x) return most and x * most / (x + k * most) or 0 end
+            entries[#entries].curve = { before, After(before), After(before + 100 / 45.25) - After(before) }
+        end
     end
     return entries
 end
@@ -926,6 +1060,9 @@ local function SideEntries()
     return entries
 end
 
+-- An amount at a limit: haste as rating, crit as the percent it comes to, with talents and raid effects.
+local function LimitText(cap, amount) return cap.other and string.format("%.1f%%", cap.other + amount / CRIT_RATING) or string.format("%d", amount) end
+
 local function ItemText(item) return Color(UI.QUALITY[item.quality], item.name) .. (item.heroic and Color(GREEN, " H") or "") end
 local function Mark(id)
     local have = Have(id)
@@ -943,7 +1080,9 @@ local function DrawStats()
     for k, cap in ipairs(best.caps) do
         local points = best.codes[k] == "D"
         local function Show(value) return Color(value >= cap.amount and GREEN or "ff6060", string.format("%d", points and Points(value) or value)) end
-        if cap.amount > 0 then
+        if cap.limits and math.max(best.totals[k], totals[k]) > cap.amount then
+            lines[#lines + 1] = string.format("%s %s, limit %s, you %s", CAP_NAMES[best.codes[k]], LimitText(cap, best.totals[k]), LimitText(cap, cap.amount), LimitText(cap, totals[k]))
+        elseif cap.amount > 0 and cap.why and not cap.limits then
             lines[#lines + 1] = string.format("%s %s of %s, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k]),
                 points and Points(cap.amount) .. " (" .. cap.amount .. " rating)" or cap.amount, Show(totals[k]))
         end
@@ -1182,7 +1321,18 @@ local function ExtraTip(entry)
 end
 
 local function DrawRow(row, entry)
-    if entry.stat then
+    if entry.limit then
+        local limit = entry.limit
+        local above, keep = entry.have > limit.amount, 1
+        for i, amount in ipairs(limit.limits) do
+            if entry.have > amount then keep = limit.keeps[i] end
+        end
+        row.icon:SetTexture("Interface\\Icons\\INV_Misc_Note_01")
+        row.name:SetText(StatName(entry.stat))
+        row.text:SetText((limit.other and LimitText(limit, entry.have) .. " in a raid, " or "") .. (above and "past the limit of " or "below the limit of ") .. LimitText(limit, limit.amount)
+            .. (above and ": more counts " .. keep * 100 .. "%" or ""))
+        row.right:SetText(string.format("%d", entry.amount))
+    elseif entry.stat then
         local amount, cap, rating = entry.amount, entry.cap, ""
         if entry.stat == "D" then
             amount, cap, rating = Points(amount), cap and Points(cap), " (" .. string.format("%d", cap or amount) .. " rating)"
@@ -1379,8 +1529,20 @@ local function CreateWindow()
                 local code = entry.stat
                 GameTooltip:SetText(StatName(code), 1, 0.82, 0)
                 if entry.why then GameTooltip:AddLine("Cap: " .. entry.why .. ".", 1, 1, 1, true) end
+                if entry.limit then
+                    local limit = entry.limit
+                    for i, amount in ipairs(limit.limits) do
+                        GameTooltip:AddLine("Past " .. LimitText(limit, math.max(math.ceil(amount), 0)) .. " a point counts " .. limit.keeps[i] * 100 .. "%.", 1, 1, 1, true)
+                    end
+                    GameTooltip:AddLine(limit.why .. ".", 1, 1, 1, true)
+                end
+                if entry.curve then
+                    GameTooltip:AddLine(string.format("With defense%s from gear: %.1f%% before the game's diminishing returns, %.1f%% after. 100 more rating add %.1f%%.",
+                        code == "O" and " and agility" or "", unpack(entry.curve)) .. (code == "O" and " In Icecrown Citadel bosses ignore 20% of all your dodge." or ""), 1, 1, 1, true)
+                    GameTooltip:AddLine("No limit in the score: each point avoids less, but the more you avoid already, the more it helps.", 1, 1, 1, true)
+                end
                 if code == "D" then
-                    GameTooltip:AddLine("Points on top of the " .. Level() * 5 .. " that your level gives. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
+                    GameTooltip:AddLine("As in the character window. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
                 end
                 local usual = Spec()[code] or 0
                 local set = chardb.weights[Spec()[1]] and chardb.weights[Spec()[1]][code]
@@ -1454,7 +1616,7 @@ core:SetScript("OnEvent", function(_, event, name)
         for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true }) do
             if db[option] == nil then db[option] = on end
         end
-        for _, part in ipairs({ "raid", "skip", "weights", "hit" }) do chardb[part] = chardb[part] or {} end
+        for _, part in ipairs({ "raid", "skip", "weights", "hit", "group" }) do chardb[part] = chardb[part] or {} end
         db.realms = db.realms or {}
         chardb.level, chardb.size, chardb.pieces = chardb.level or 0, chardb.size or 1, chardb.pieces or 0
     elseif event == "PLAYER_LOGIN" then
@@ -1498,6 +1660,7 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     msg = string.lower(UI.Trim(msg))
     local stat, value = string.match(msg, "^weight%s+(%a+%d?)%s+(%d+%.?%d*)$")
     local talent = string.match(msg, "^hit%s+(%d+)$")
+    local kind, percent = string.match(msg, "^(%a+)%s+(%d+%.?%d*)$")
     if stat then
         for code, names in pairs(STATS) do
             if names[1] == stat then
@@ -1512,6 +1675,11 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif talent then
         chardb.hit[Spec()[1]] = math.min(tonumber(talent), 17)
         Print("counting " .. talent .. "% hit from talents and group for " .. Spec()[1] .. ".")
+        Forget()
+    elseif kind == "haste" or kind == "crit" then
+        chardb.group[Spec()[1]] = chardb.group[Spec()[1]] or {}
+        chardb.group[Spec()[1]][kind] = math.min(tonumber(percent), 50)
+        Print("counting " .. percent .. "% " .. kind .. " from your group for the " .. kind .. " limit of " .. Spec()[1] .. (Spec()[kind] and "." or ", which has none."))
         Forget()
     elseif TOGGLES[msg] then
         db[msg] = not db[msg]
@@ -1528,7 +1696,7 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif msg == "weights" then
         ListWeights()
     elseif msg == "weights reset" then
-        chardb.weights[Spec()[1]], chardb.hit[Spec()[1]] = nil, nil
+        chardb.weights[Spec()[1]], chardb.hit[Spec()[1]], chardb.group[Spec()[1]] = nil, nil, nil
         Print("weights for " .. Spec()[1] .. " are back to the originals.")
         Forget()
     elseif msg == "unskip" then
@@ -1540,6 +1708,6 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif msg == "" then
         UI.SetShown(window, not window:IsShown())
     else
-        Print("/bis | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit PERCENT | weights reset | center")
+        Print("/bis | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit, haste or crit PERCENT | weights reset | center")
     end
 end

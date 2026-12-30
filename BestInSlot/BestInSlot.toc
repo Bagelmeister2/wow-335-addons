@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: BestInSlot
 ## Notes: The best whole set of gear for your class, role and level, with raid steps. /bis
-## Version: 1.6.0
+## Version: 1.7.0
 ## SavedVariables: BestInSlotDB
 ## SavedVariablesPerCharacter: BestInSlotCharDB
 
