@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -487,6 +487,36 @@ DOCS['AltTracker'] = dict(
     'Mail, auctions and guild banks are not included.',
     'Altoholic does similar things and more, so you may not need both.'],
   tests=list(t_alttracker.values()))
+DOCS['StepOut'] = dict(
+  lead='A large warning when you stand in something that hurts.',
+  shots=[('stepout', 'The warning, with the third hit of a void zone.')],
+  features=[
+    ('Step out!', 'Shows what is hurting you, how often it hit and for how much, until you are out of it.'),
+    ('478 known effects', 'Void zones, fire on the ground, poison clouds, Blizzard, Consecration, Death and Decay, Defile, whirlwinds and more, in all sizes.'),
+    ('Lava, slime and fire', 'Also those that belong to the landscape.'),
+    ('Sound', 'With the first hit, and every 2 seconds while you stay. It can be turned off, and the warning still shows.'),
+    ('Red edge', 'The screen glows red around the edge. It can be turned off, too.'),
+    ('Your own list', 'Ignore what bothers you, or add an attack by its name.'),
+    ('Guessing', 'Off at first. Also warns about unknown attacks that hit three times at the same pace without a debuff.')],
+  how='The effects come from the spell table of the game and the scripts of AzerothCore: areas that a spell leaves on the ground, creatures nobody can fight that hurt all around them, and whirlwinds. Areas wider than 40 yards are left out.',
+  commands=[
+    ('/stepout', 'Open the options page'),
+    ('/stepout test', 'Show an example'),
+    ('/stepout sound', 'Sound on or off'),
+    ('/stepout flash', 'Red edge on or off'),
+    ('/stepout lava', 'Lava, slime and fire on or off'),
+    ('/stepout guess', 'Guessing on or off'),
+    ('/stepout ignore', 'No more warnings about the last one'),
+    ('/stepout ignore NAME', 'The same for any attack. Again to undo it'),
+    ('/stepout add NAME', 'Warn about this attack, too. Again to undo it'),
+    ('/stepout list', 'What you added and ignored'),
+    ('/stepout unlock, lock', 'Move the warning'),
+    ('/stepout center', 'Back to where it was')],
+  limits=[
+    'The warning comes with the first hit. The game does not tell addons where something lies on the ground.',
+    'It cannot tell which way is out.',
+    'A tank sometimes has to stay in, for example in a whirlwind. Ignore it by its name then.'],
+  tests=list(t_step.values()))
 DOCS['KickWatch'] = dict(
   lead='Shows when to interrupt your focus or target.',
   shots=[('kickwatch', 'A test cast.')],

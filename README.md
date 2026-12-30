@@ -18,6 +18,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | IDLens | NPC and quest IDs | `/idlens` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
 | KickWatch | When to interrupt your focus or target | `/kw` |
+| StepOut | A warning when you stand in something that hurts | `/stepout` |
 | LodeMap | Every ore location on the world map | `/lode` |
 | LootLedger | What every boss drops, with chances | `/bossloot` |
 | MapLayers | Services, trainers, dungeon entrances and more on the world map, and one menu for all map addons | `/layers` |
@@ -55,7 +56,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-3 of 40 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+4 of 41 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -121,11 +122,14 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 <td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><img src="docs/screenshots/in-game/statsmith.png" alt="StatSmith: Stats and formulas"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>StepOut</b>: Step out of it<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/stepout.png" alt="StepOut: Step out of it"></td>
 <td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><img src="docs/screenshots/in-game/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
 <td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
 </table>
