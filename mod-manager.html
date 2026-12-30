@@ -50,6 +50,10 @@ button:disabled { opacity: .45; cursor: default; }
 .end + .end { border-left: 1px solid var(--line); }
 .end p { color: var(--dim); overflow-wrap: anywhere; }
 .end .fact { color: var(--ink); }
+.where { display: grid; gap: 6px; }
+.where label { font-weight: 600; }
+.where div { display: flex; gap: 8px; }
+.where input { font: 14px/1.2 ui-monospace, Consolas, monospace; color: inherit; background: var(--ice); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; flex: 1; min-width: 0; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
 
 .note { margin-top: 16px; padding: 14px 18px; border-radius: 6px; background: var(--lake-wash); display: grid; gap: 8px; }
@@ -137,11 +141,15 @@ dialog label { display: flex; gap: 10px; padding: 6px 0; }
       <h2 id="dirh">Game folder</h2>
       <p class="fact" id="dirfact"></p>
       <p id="dirhelp"></p>
+      <div class="where" id="where" hidden>
+        <label for="path">Suggested: World of Warcraft &gt; Interface</label>
+        <div><input type="text" id="path" spellcheck="false" autocomplete="off" aria-describedby="pathhelp"><button type="button" id="copypath">Copy</button></div>
+        <p id="pathhelp" aria-live="polite"></p>
+      </div>
       <div class="acts">
         <button type="button" class="main" id="reopen" hidden></button>
         <button type="button" id="pick">Choose folder</button>
         <button type="button" id="reread" hidden>Read again</button>
-        <button type="button" class="plain" id="practice">Try it on a practice folder</button>
       </div>
     </section>
   </div>
@@ -844,7 +852,7 @@ const MM = (() => {
   const when = iso => { const d = new Date(iso); return isNaN(d) ? "unknown date" : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); };
 
   const CAN_PICK = typeof window.showDirectoryPicker === "function" && window.isSecureContext;
-  const app = { source: null, root: null, label: "", practice: false, rows: new Map(), others: { others: [], game: 0 }, pending: null, picked: new Set(), tab: "all", find: "", busy: false, saved: null };
+  const app = { source: null, root: null, label: "", rows: new Map(), others: { others: [], game: 0 }, pending: null, picked: new Set(), tab: "all", find: "", busy: false, saved: null };
 
   /* ---------- small storage: the folder choice and what GitHub already sent ---------- */
 
@@ -938,10 +946,10 @@ const MM = (() => {
     app.rows = new Map([...(app.source ? app.source.addons.values() : [])].map(a => [a.name, { name: a.name, repo: a, entry: null, place: null, version: "", status: "none", edited: [], extra: [], backups: [] }]));
   }
 
-  async function openFolder(handle, label, practice) {
+  async function openFolder(handle) {
     const root = await MM.resolveInterface(handle);
-    app.root = root; app.practice = !!practice;
-    app.label = label || (handle === root ? handle.name : handle.name + "\\" + root.name);
+    app.root = root;
+    app.label = handle === root ? handle.name : handle.name + "\\" + root.name;
     app.picked.clear();
     const left = await MM.leftover(root);
     app.pending = left && left.pending ? left.pending : null;
@@ -953,23 +961,55 @@ const MM = (() => {
     log(`Opened ${app.label}.`);
   }
 
+  /* A page cannot open the folder window at a path, or read one from it. So the path is there to copy, and yours is remembered. */
+  const SUGGESTED = "C:\\Games\\World of Warcraft\\Interface";
+  function pathHelp(text) {
+    $("pathhelp").textContent = text || (REFUSED.test($("path").value.trim())
+      ? "Chrome and Edge refuse folders under Program Files, Windows and AppData. Move the game to a folder such as C:\\Games first."
+      : "Change it if your game is somewhere else. Press Copy, then Choose folder, paste it into the address bar at the top of the window and press Enter.");
+  }
+  async function copyPath() {
+    const box = $("path");
+    let done = false;
+    try { await navigator.clipboard.writeText(box.value.trim()); done = true; }
+    catch (_) { box.focus(); box.select(); try { done = document.execCommand("copy"); } catch (_) { /* the text is selected, so Ctrl+C works */ } }
+    pathHelp(done ? "Copied. Press Choose folder, paste it into the address bar at the top of the window and press Enter." : "Press Ctrl+C to copy it.");
+  }
+
+  const REFUSED = /^[a-z]:\\(program files|windows)|\\appdata(\\|$)/i;
+
+  /* The only message about the folder: it is the wrong one. It has no close button and goes away once a right folder is open. */
+  function wrongFolder(lines) {
+    const typed = $("path").value.trim();
+    note("picker", "bad", [...lines, "It should be World of Warcraft > Interface, for example " + (typed && !REFUSED.test(typed) ? typed : SUGGESTED) + "."], [
+      h("button", { type: "button", class: "main", onclick: pick }, "Choose another folder"),
+      app.root ? h("button", { type: "button", onclick: () => note("picker") }, `Keep ${clean(app.label)}`) : null
+    ].filter(Boolean));
+  }
+  async function useFolder(handle, save) {
+    try { await MM.resolveInterface(handle); }
+    catch (e) { log(explain(e), true); wrongFolder(["Wrong folder. " + explain(e)]); return; }
+    note("picker");
+    await work("Reading the game folder", async () => {
+      await openFolder(handle);
+      if (save) { app.saved = handle; await db.set("folder", handle); }
+    });
+  }
   async function pick() {
     let handle;
     try { handle = await window.showDirectoryPicker({ id: "wow-interface", mode: "readwrite" }); }
     catch (e) {
-      note("picker", "warn", e.name === "AbortError"
-        ? ["No folder was opened.", "If you did choose one, the browser refused it. Chrome and Edge do not open anything under Program Files, Windows or AppData to a page. Move the game to a folder such as C:\\Games, try Microsoft Edge, or download a ZIP."]
-        : ["The browser would not show the folder window: " + (e.message || e.name)], [closeNote("picker")]);
+      // A closed window and a folder that the browser refuses look the same here. The path tells them apart.
+      if (e.name !== "AbortError") wrongFolder(["The browser would not show the folder window: " + (e.message || e.name)]);
+      else if (REFUSED.test($("path").value.trim())) wrongFolder(["Chrome and Edge do not open anything under Program Files, Windows or AppData to a page. Move the game to a folder such as C:\\Games, or download a ZIP."]);
       return;
     }
-    note("picker");
-    await work("Reading the game folder", async () => { await openFolder(handle); app.saved = handle; await db.set("folder", handle); });
+    await useFolder(handle, true);
   }
   async function reopen() {
     const handle = app.saved;
     if (await handle.requestPermission({ mode: "readwrite" }) !== "granted") { note("picker", "warn", "The folder stays closed until the browser may edit it.", [closeNote("picker")]); return; }
-    note("picker");
-    await work("Reading the game folder", () => openFolder(handle));
+    await useFolder(handle, false);
   }
 
   async function scan() {
@@ -993,38 +1033,6 @@ const MM = (() => {
       app.pending = null;
       log(which === "undo" ? `${j.name} is back as it was before the interrupted change.` : `The interrupted change to ${j.name} is finished.`);
       await scan();
-    });
-  }
-
-  /* A made-up game folder in the browser's own storage, for trying the page without touching the game. */
-  async function practice() {
-    await work("Making a practice folder", async () => {
-      const top = await navigator.storage.getDirectory();
-      const last = !app.practice && await MM.walk(top, ["practice", "Interface"]);
-      if (last && await MM.find(last, "AddOns", "directory")) return openFolder(last, "Practice folder", true);
-      try { await top.removeEntry("practice", { recursive: true }); } catch (e) { if (e.name !== "NotFoundError") throw e; }
-      const root = await MM.walk(top, ["practice", "Interface"], true);
-      const put = async (name, files) => MM.writeFolder(await MM.walk(root, ["AddOns", name], true), files);
-      const text = s => new TextEncoder().encode(s);
-      await put("SomeOtherAddon", new Map([["SomeOtherAddon.toc", text("## Interface: 30300\n## Title: Some other addon\n## Version: 4.2\nmain.lua\n")], ["main.lua", text("-- not from the repository\n")]]));
-      if (app.source) {
-        const list = [...app.source.addons.values()];
-        const [a, b, c] = ["TempoBars", "ItemCode", "MapReadout"].map((n, i) => app.source.addons.get(n) || list[i]);
-        const old = async addon => {
-          const f = await MM.fetchAddon(app.source, addon), toc = addon.name + ".toc";
-          f.set(toc, text(new TextDecoder().decode(f.get(toc)).replace(/(## Version:).*/, "$1 0.9.0")));
-          return f;
-        };
-        if (a) {
-          const f = await old(a), files = {};
-          for (const [p, d] of f) files[p] = await MM.gitSha(d);
-          await put(a.name, f);
-          await MM.saveEntry(root, a.name, { version: "0.9.0", commit: "", at: new Date().toISOString(), files });
-        }
-        if (b) await put(b.name, await MM.fetchAddon(app.source, b));
-        if (c) await put(c.name, await old(c));
-      }
-      await openFolder(root, "Practice folder", true);
     });
   }
 
@@ -1145,17 +1153,15 @@ const MM = (() => {
     $("check").disabled = app.busy; $("zipin").disabled = app.busy; $("dirin").disabled = app.busy;
 
     $("dirfact").textContent = app.root ? app.label : "No folder open";
-    $("dirhelp").textContent = app.practice ? "Kept in the browser, apart from your game."
-      : app.root ? "Close the game before you change addons, and start it again afterwards."
+    $("dirhelp").textContent = app.root ? "Close the game before you change addons, and start it again afterwards."
         : CAN_PICK ? "Choose the game's Interface folder. The browser asks you to allow editing." : "This browser cannot edit a folder. Use Chrome or Edge on a computer, or download the addons as a ZIP.";
+    $("where").hidden = !CAN_PICK;
     $("pick").hidden = !CAN_PICK; $("pick").disabled = app.busy; $("pick").className = app.root || app.saved ? "" : "main";
-    $("pick").textContent = app.root && !app.practice ? "Open another folder" : "Choose folder";
+    $("pick").textContent = app.root ? "Open another folder" : "Choose folder";
     $("reopen").hidden = !(app.saved && !app.root); $("reopen").disabled = app.busy;
     if (app.saved) $("reopen").textContent = `Open ${clean(app.saved.name)} again`;
     $("reread").hidden = !app.root; $("reread").disabled = app.busy;
-    $("practice").textContent = app.practice ? "Reset the practice folder" : "Try it on a practice folder";
     $("list").classList.toggle("noroot", !app.root);
-    $("practice").hidden = !(navigator.storage && navigator.storage.getDirectory) || (app.root && !app.practice); $("practice").disabled = app.busy || !s;
 
     if (app.pending) {
       const j = app.pending;
@@ -1200,7 +1206,8 @@ const MM = (() => {
   $("check").addEventListener("click", check);
   $("pick").addEventListener("click", pick);
   $("reopen").addEventListener("click", reopen);
-  $("practice").addEventListener("click", practice);
+  $("copypath").addEventListener("click", copyPath);
+  $("path").addEventListener("input", () => { pathHelp(); db.set("path", $("path").value); });
   $("reread").addEventListener("click", () => work("Reading the folder", async () => {
     const l = await MM.leftover(app.root); app.pending = l && l.pending || null; await scan();
   }));
@@ -1209,6 +1216,8 @@ const MM = (() => {
   $("search").addEventListener("input", e => { app.find = e.target.value.trim(); draw(); });
 
   (async () => {
+    $("path").value = await db.get("path") || SUGGESTED;
+    pathHelp();
     draw();
     if (CAN_PICK) app.saved = await db.get("folder") || null;
     await check();
