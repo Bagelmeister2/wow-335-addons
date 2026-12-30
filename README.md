@@ -10,7 +10,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, shown on your character | `/bis` |
 | BloomMap | Every herb location on the world map | `/bloom` |
 | CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
-| DungeonGuide | Bosses, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
+| DungeonGuide | Bosses with their spells and timers, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
 | FightMeter | Damage, healing and damage taken per fight and instance, with a graph and reports | `/meter` |
@@ -173,6 +173,8 @@ See [docs/mod-manager.md](docs/mod-manager.md).
 - **CraftFinder** marks the recipes you know after you open each profession window
   once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
   `python tools/recipes/make_addon_data.py`.
+- The boss spells and timers of **DungeonGuide** come from `tools/dungeons/make_journal.py`, which reads the C++ scripts and
+  `smart_scripts` of AzerothCore.
 - **DungeonGuide**, **RepPlanner** and **PullCheck** data is rebuilt with the
   `make_addon_data.py` in `tools/dungeons`, `tools/reputation` and `tools/buffs`.
 - **DungeonPin** shows an exact position where the client has a map for the

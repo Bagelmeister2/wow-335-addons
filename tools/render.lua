@@ -415,7 +415,7 @@ end
 function S.statsmith()
   extras(); local rate = { [6] = 198, [9] = 742, [18] = 210, [24] = 131, [25] = 456, [2] = 0, [3] = 0 }
   function GetCombatRating(i) return rate[i] or 0 end; function GetCombatRatingBonus(i) return (rate[i] or 0) / 32.79 end; function UnitStat(_, i) return ({ 1650, 420, 1900, 60, 80 })[i], 0, 0, 0 end; function UnitAttackPower() return 5200, 900, 0 end; function UnitArmor() return 14000, 14000 end; function UnitDefense() return 400, 0 end
-  function OffhandHasWeapon() return true end; function GetHitModifier() return 3 end; function GetSpellHitModifier() return 0 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
+  function OffhandHasWeapon() return true end; function UnitRace() return "Orc", "Orc" end; function GetNumTalentTabs() return 1 end; function GetNumTalents() return 1 end; function GetActiveTalentGroup() return 1 end; function GetTalentInfo() return "Precision", "", 5, 1, 3 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
   world("StatSmith", "WARRIOR", 80); units.player.ptype = 1; crop = {216, 68, 848, 594}
 end
 function S.talentplanner()
@@ -438,9 +438,17 @@ function S.morphbox()
   extras(); world("MorphBox", "MAGE", 80); SlashCmdList.MORPHBOX("murloc"); tick(.5); press(function(f) return f.entry and vis(f) and f.entry.name == "Murloc Warrior" end); tick(.2); units.target = { name = "Bob" }; crop = {236, 70, 808, 586}
 end
 function S.dungeonguide()
+  extras(); M.SetModelScale = function() end; function M:GetStringHeight() return 12 end
   saved_ = { { "Utgarde Keep", 7, 41000, 2, true, false, 0, false, 5, "Heroic" } }; function GetQuestsCompleted() return {} end
-  world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); rowOf("Ingvar"); crop = {181, 68, 918, 588}
+  world("DungeonGuide", "WARRIOR", 80); function GetNumSavedInstances() return 1 end; function GetSavedInstanceInfo() return unpack(saved_[1], 1, 10) end; fire("UPDATE_INSTANCE_INFO"); SlashCmdList.DUNGEONGUIDE("utgarde keep"); press(function(f) return f.label and f.label.text_ == "Loot" and vis(f) end); rowOf("Ingvar"); crop = {128, 56, 1024, 620}
 end
+local function bossPage(place, boss, spell)
+  extras(); local N = {[26662]="Berserk",[42669]="Smash",[42705]="Enrage",[42708]="Staggering Roar",[42723]="Dark Smash",[42724]="Cleave",[42729]="Dreadful Roar",[42730]="Woe Strike",[42749]="Throw Axe",[42912]="Summon Banshee",[69055]="Bone Slice",[69057]="Bone Spike Graveyard",[69065]="Impaled",[69076]="Bone Storm",[69140]="Coldflame",[69147]="Coldflame",[70337]="Necrotic Plague",[70358]="Summon Drudge Ghouls",[70372]="Summon Shambling Horror",[70541]="Infest",[72133]="Pain and Suffering",[72350]="Fury of Frostmourne",[73539]="Summon Shadow Trap"}; function GetSpellInfo(i) return N[i] or "Spell " .. i, "", "spell" .. i end
+  function M:GetStringHeight() local n = 0; for line in ((self.text_ or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "\n"):gmatch("(.-)\n") do n = n + math.max(1, math.ceil(#line * 5.3 / self.w)) end; return self.text_ == "" and 0 or n * 12 end
+  M.SetModelScale = function() end; world("DungeonGuide", "WARRIOR", 80); SlashCmdList.DUNGEONGUIDE(place); rowOf(boss); crop = {128, 56, 1024, 620}
+end
+function S.dungeonguide_boss() bossPage("icecrown citadel", "Lord Marrowgar") end
+function S.dungeonguide_lichking() bossPage("icecrown citadel", "The Lich King") end
 -- A made-up two-minute boss fight after three smaller ones, played through the combat log.
 local function battle()
   INSTANCE_RESET_SUCCESS = "%s"; function date() return "20:00" end

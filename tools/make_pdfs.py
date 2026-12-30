@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_client = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -550,22 +550,30 @@ DOCS['RepPlanner'] = dict(
     'English clients only, because factions are matched by name.'],
   tests=list(t_repplanner.values()))
 DOCS['DungeonGuide'] = dict(
-  lead='Bosses, loot, quests, entry rules and lockouts of every dungeon and raid.',
-  shots=[('dungeonguide', 'One dungeon. Icons are placeholders.')],
+  lead='Every boss with a picture, its spells and their timers. Plus loot, quests, entry rules and lockouts of every dungeon and raid.',
+  shots=[('dungeonguide_boss', 'A boss: the creature on the left, its spells and when it casts them on the right. The game draws the creature.'), ('dungeonguide', 'Its loot. Icons are placeholders.')],
   features=[
     ('74 places', 'From Ragefire Chasm to the Ruby Sanctum.'),
+    ('Boss page', 'The creature as the game draws it, which you can turn and zoom, with its level and health.'),
+    ('Spells', 'What each one does, whether it can be interrupted, and if it is magic, a curse, poison or disease.'),
+    ('Timers', 'When it comes first and how often after that, or at which health. Also who it is aimed at, where that is known.'),
+    ('Adds', 'The creatures of the fight and their spells. Click one to see it.'),
+    ('Difficulties', 'Health and spells change with the difficulty you choose.'),
     ('Entry rules', 'Entrance, level, item level, and quests or keys needed.'),
     ('Loot', 'Green and better gear for each boss and difficulty, with chances.'),
     ('Quests', 'For your side, marked if done or in your log.'),
     ('Lockouts', 'Marks places you are saved to, with the time left.'),
-    ('Opens where you are', 'Shows the dungeon you are in.')],
-  how='Built from the same AzerothCore data as LootLedger and QuestFinder. Click a quest to open it in QuestFinder.',
+    ('Opens where you are', 'Shows the dungeon you are in, and the boss you have targeted.')],
+  how='Timers are read from the scripts that run the bosses in AzerothCore, and texts and numbers from the spell table of the game. Loot and quests come from the same data as LootLedger and QuestFinder. Click a quest to open it in QuestFinder.',
   commands=[
     ('/dungeon', 'Open the window'),
     ('/dungeon NAME', 'Open a place, or search'),
     ('/dungeon center', 'Center the window')],
   limits=[
-    'No boss tactics.',
+    'No tactics: it says what a boss does, not what to do about it.',
+    'A timer is the earliest time. A boss that is busy casts later. No fixed time means that something else sets the spell off.',
+    'Your server may differ if you changed its boss scripts or use a different version.',
+    'Three events have no boss page: chess, the gunship and the tribute chest.',
     'Recipes, mounts and other non-gear loot are in LootLedger.'],
   tests=list(t_dungeonguide.values()))
 DOCS["FightMeter"] = dict(
@@ -573,14 +581,14 @@ DOCS["FightMeter"] = dict(
   shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_menu", "Right-click the meter for every measurement."), ("fightmeter_fights", "Click the Fight button for your fights."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
          ("fightmeter_player", "One player, colored by spell."), ("fightmeter_both", "Damage done above the line and damage taken below it, here for the tank."), ("fightmeter_deaths", "The last seconds before a death."), ("fightmeter_uptime", "How long each effect stayed up."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
   features=[
-    ("Small meter", "Everyone in your group, the most first, with total, per second and share."),
+    ("Small meter", "Everyone in your group, the most first, with the full total, and per second and share to one decimal."),
     ("Spells", "Point at a name to see which spells did it, with critical hits. Pets and totems count for their owner."),
     ("Right-click menu", "Right-click anywhere on the meter to choose from 25 measurements, everything that Recount has and more."),
     ("Fight or instance", "The Fight button lists everything since you entered, the last fight, and your earlier fights with their times."),
     ("Healing", "Real healing, with overhealing shown apart."),
     ("Damage taken", "Which enemy and attack hit each player."),
     ("Report", "To party or raid chat. Right-click the button for guild, say, a whisper to your target or only you. Shift-click a name to report that player's spells."),
-    ("DPS like Recount", "Time is counted the way Recount does it, so that both show the same. You can switch back to the length of the fight."),
+    ("DPS like Recount", "Time is counted the way Recount does it, so that both show the same. You can switch back to the length of the fight. The title then says \"fight time\"."),
     ("The math", "Point at a name: damage, the seconds it is divided by, and the result."),
     ("Resize it", "Drag a bottom corner. The corner across from it stays in place. Locking the meter hides the corners."),
     ("Absorbs", "Who saved how much with shields such as Power Word: Shield."),
@@ -701,8 +709,8 @@ DOCS["StatSmith"] = dict(
     ("Plan ahead", "See the numbers for level 60, 70 or 80, and against enemies up to 3 levels above you.")],
   how="Rating costs are calculated and checked against the game's own tables for all 80 levels. Hit, dodge, glancing and critical chances follow AzerothCore's combat code.",
   commands=[("/stats", "Open or close the window"), ("/stats front", "Attacks from the front or from behind"), ("/stats center", "Move the window back to the middle")],
-  limits=["Needed ratings are before talents. The attack page includes hit from talents.", "Dodge and parry count the part from rating, defense and agility. Talents are not in that part.",
-    "Hit from talents for some spells only is not included."],
+  limits=["Needed ratings are before talents. The attack page includes hit from talents and from a draenei's Heroic Presence.", "Dodge and parry count the part from rating, defense and agility. Talents are not in that part.",
+    "Hit from talents for one school of spells only, such as Shadow Focus, is not included."],
   tests=list(t_stat.values()))
 DOCS["TalentPlanner"] = dict(
   lead="Plan talents and glyphs for any class and for hunter pets.",
