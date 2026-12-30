@@ -15,7 +15,7 @@ local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cl
 
 local DEFAULTS = {
     width = 275, height = 29, theme = "gold", showLatency = true, showTicks = true, scale = 1, minCooldown = 3, maxBars = 8,
-    showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true,
+    showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true, clicks = true,
     positions = {
         player    = { "CENTER", 0, -180 },
         target    = { "CENTER", 0, -130 },
@@ -716,6 +716,17 @@ end
 -- The page under Interface, AddOns
 ---------------------------------------------------------------------------
 
+-- ReadyWatch plays a sound when a longer cooldown is ready. Nil without ReadyWatch.
+local function CooldownSound()
+    local other = rawget(_G, "ReadyWatchDB")
+    if type(other) ~= "table" or not rawget(SlashCmdList, "READYWATCH") then return nil end
+    return other.sound and true or false
+end
+
+local function SetCooldownSound(on)
+    if CooldownSound() ~= nil and CooldownSound() ~= on then SlashCmdList.READYWATCH("sound") end
+end
+
 local function CreatePanel()
     panel = CreateFrame("Frame", "TempoBarsOptions", UIParent)
     panel.name = ADDON
@@ -737,7 +748,7 @@ local function CreatePanel()
         _G[name .. "Text"]:SetText(text)
         box:SetScript("OnClick", function(self)
             set(self:GetChecked() and true or false)
-            PlaySound(self:GetChecked() and "igMainMenuOptionCheckBoxOn" or "igMainMenuOptionCheckBoxOff")
+            if db.clicks then PlaySound(self:GetChecked() and "igMainMenuOptionCheckBoxOn" or "igMainMenuOptionCheckBoxOff") end
             ApplySettings()
         end)
         controls[#controls + 1] = function() box:SetChecked(get()) end
@@ -806,6 +817,11 @@ local function CreatePanel()
         if not on then Print("type /reload to restore the default cast bar.") end
     end)
     Check("Unlock to move the bars", 204, -324, function() return unlocked end, function(on) unlocked = on end)
+    Check("Click sounds on this page", 14, -376, Setting("clicks"))
+    -- The sound people hear while casting is ReadyWatch's, so it can be switched off here too.
+    if CooldownSound() ~= nil then
+        Check("Sound when a cooldown is ready (ReadyWatch)", 14, -402, CooldownSound, SetCooldownSound)
+    end
     Button("Reset positions", 130, 250, -352, function()
         db.positions = nil
         CopyDefaults(DEFAULTS, db)
@@ -938,6 +954,11 @@ SlashCmdList["TEMPOBARS"] = function(msg)
             for i, other in ipairs(THEMES) do names[i] = other.key end
             Print("/tempo theme " .. table.concat(names, " | "))
         end
+    elseif cmd == "sound" then      -- all of them at once
+        db.clicks = not db.clicks
+        SetCooldownSound(db.clicks)
+        ApplySettings()
+        Print("sounds " .. (db.clicks and "on." or "off.") .. (CooldownSound() ~= nil and " That includes ReadyWatch's sound for cooldowns." or ""))
     elseif TOGGLES[cmd] then
         local key = TOGGLES[cmd]
         db[key] = not db[key]
@@ -959,7 +980,7 @@ SlashCmdList["TEMPOBARS"] = function(msg)
         end
     else
         Print("/tempo  (opens the options page) | unlock | lock | test | reset")
-        Print("/tempo theme <name> | target | gcd | cooldowns | latency | ticks | blizzard  (toggles)")
+        Print("/tempo theme <name> | target | gcd | cooldowns | latency | ticks | blizzard | sound  (toggles)")
         Print("/tempo width <100-600> | height <16-60> | scale <0.5-3> | min <seconds> | max <bars>")
     end
 end
