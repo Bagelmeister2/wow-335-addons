@@ -29,6 +29,15 @@ local CURVES = {
 local STRENGTH = { WARRIOR = 2, PALADIN = 2, DEATHKNIGHT = 2, DRUID = 2 }                       -- attack power from 1 strength, others 1
 local AGILITY = { ROGUE = { 1, 1 }, HUNTER = { 1, 1 }, SHAMAN = { 1, 1 }, WARRIOR = { 0, 1 }, DRUID = { 1, 0 } }     -- melee and ranged attack power
 
+-- Hit from talents, as tree.row.column: percent for each rank with weapons, and with spells. The 3.3.5a client has no
+-- function for it. From Talent.dbc and Spell.dbc. Not here: talents for a single school (Shadow Focus, Arcane Focus).
+local HIT_TALENTS = {
+    WARRIOR = { ["2.5.1"] = { 1, 0 } }, PALADIN = { ["1.10.3"] = { 2, 2 } }, HUNTER = { ["2.1.2"] = { 1, 0 } }, ROGUE = { ["2.2.4"] = { 1, 1 } },
+    DEATHKNIGHT = { ["2.2.4"] = { 1, 0, "one-handed" }, ["3.1.2"] = { 0, 1 } }, SHAMAN = { ["1.6.1"] = { 0, 1 }, ["2.7.1"] = { 2, 0, "dual" } },
+    MAGE = { ["3.2.3"] = { 0, 1 } }, WARLOCK = { ["1.1.2"] = { 0, 1 } }, DRUID = { ["1.6.3"] = { 0, 2 } }, PRIEST = {},
+}
+local HEROIC_PRESENCE = 28878       -- 1% for a draenei and the party
+
 local db, class, growth
 local window, list, tabs, buttons, mathText, titleText, amountBox = nil, nil, {}, {}, nil, nil, nil
 local page, selected = "ratings", nil
@@ -191,10 +200,35 @@ local function StatPage()
     return entries
 end
 
+-- Hit that does not come from rating: percent with weapons, percent with spells.
+local function OtherHit()
+    local melee, spell = 0, 0
+    for tab = 1, GetNumTalentTabs() do
+        for i = 1, GetNumTalents(tab) or 0 do
+            local _, _, row, column, rank = GetTalentInfo(tab, i, false, false, GetActiveTalentGroup())
+            local gives = row and HIT_TALENTS[class][tab .. "." .. row .. "." .. column]
+            if gives and rank > 0 then
+                local counts = true
+                if gives[3] == "dual" then
+                    counts = OffhandHasWeapon()
+                elseif gives[3] then
+                    local link = GetInventoryItemLink("player", 16)
+                    counts = link and select(9, GetItemInfo(link)) ~= "INVTYPE_2HWEAPON"
+                end
+                if counts then melee, spell = melee + gives[1] * rank, spell + gives[2] * rank end
+            end
+        end
+    end
+    local presence = GetSpellInfo(HEROIC_PRESENCE)
+    if select(2, UnitRace("player")) == "Draenei" or presence and UnitBuff("player", presence) then melee, spell = melee + 1, spell + 1 end
+    return melee, spell
+end
+
 -- One roll decides a white attack, so the chances push each other off the table. Special attacks roll twice.
 local function AttackPage()
     local target = db.target
-    local hit = GetCombatRatingBonus(6) + (GetHitModifier() or 0)
+    local otherMelee, otherSpell = OtherHit()
+    local hit = GetCombatRatingBonus(6) + otherMelee
     local dodgeCut = (GetExpertise() or 0) * 0.25
     local dual = OffhandHasWeapon() and 19 or 0
     local crit = math.max(GetCritChance() - 0.6 * target - (target == 3 and 3 or 0), 0)
@@ -210,7 +244,7 @@ local function AttackPage()
         return chance
     end
     local note = "Chances are for your own hits against a " .. TARGETS[target] .. ", standing " .. (db.front and "in front." or "behind.")
-    Row("Auto attack: miss", miss, "less your hit of " .. N(hit) .. "%", { Color(BLUE, "Miss"), N(MELEE_MISS[target]) .. "% base" .. (dual > 0 and " + 19% with two weapons" or ""), "- " .. N(hit) .. "% hit from rating and talents", "= " .. N(miss) .. "%", " ", note })
+    Row("Auto attack: miss", miss, "less your hit of " .. N(hit) .. "%", { Color(BLUE, "Miss"), N(MELEE_MISS[target]) .. "% base" .. (dual > 0 and " + 19% with two weapons" or ""), "- " .. N(hit) .. "% hit: " .. N(hit - otherMelee) .. "% from rating, " .. N(otherMelee) .. "% from talents and race", "= " .. N(miss) .. "%", " ", note })
     Row("Auto attack: dodge", dodge, "less 0.25% for each expertise", { Color(BLUE, "Dodge"), N(ENEMY_DODGE[target]) .. "% base", "- " .. (GetExpertise() or 0) .. " expertise x 0.25% = " .. N(dodgeCut) .. "%", "= " .. N(dodge) .. "%", " ", note })
     Row("Auto attack: parry", parry, db.front and "only from the front" or "not from behind", { Color(BLUE, "Parry"), N(ENEMY_PARRY[target]) .. "% base from the front, none from behind", "- " .. N(dodgeCut) .. "% from expertise", "= " .. N(parry) .. "%", " ", note })
     Row("Auto attack: glancing", glancing, "weak hits, nothing prevents them", { Color(BLUE, "Glancing blows"), "6% + 6% for each level the enemy is above you", "= " .. glancing .. "%", "They do about 25% less damage against a raid boss.", " ", note })
@@ -220,9 +254,9 @@ local function AttackPage()
         "Room left on the table: " .. N(room) .. "%", crit > room and Color(RED, N(crit - room) .. "% crit does nothing for auto attacks.") or Color(GREEN, N(room - crit) .. "% more crit would still count."), " ", note })
     Row("Auto attack: normal hit", left, "what is left", { Color(BLUE, "Normal hits"), "100% less everything above.", "Your auto attacks land " .. N(100 - miss - dodge - parry) .. "% of the time.", "Critical: " .. N(real) .. "%", " ", note })
     entries[#entries + 1] = { name = "Special attack: miss", right = N(special) .. "%", text = "no penalty for two weapons", Math = function() return { Color(BLUE, "Special attacks"), N(MELEE_MISS[target]) .. "% - " .. N(hit) .. "% = " .. N(special) .. "% miss", N(dodge) .. "% dodge, " .. N(parry) .. "% parry", "They cannot glance, and roll for critical hits afterwards.", " ", note } end }
-    local spellHit = GetCombatRatingBonus(8) + (rawget(_G, "GetSpellHitModifier") and GetSpellHitModifier() or 0)
+    local spellHit = GetCombatRatingBonus(8) + otherSpell
     local spellMiss = math.max(SPELL_MISS[target] - spellHit, 0)
-    entries[#entries + 1] = { name = "Spell: miss", right = N(spellMiss) .. "%", text = "less your spell hit of " .. N(spellHit) .. "%", Math = function() return { Color(BLUE, "Spells"), N(SPELL_MISS[target]) .. "% - " .. N(spellHit) .. "% = " .. N(spellMiss) .. "%", "Talents that give hit to some spells only are not included.", " ", note } end }
+    entries[#entries + 1] = { name = "Spell: miss", right = N(spellMiss) .. "%", text = "less your spell hit of " .. N(spellHit) .. "%", Math = function() return { Color(BLUE, "Spells"), N(SPELL_MISS[target]) .. "% - " .. N(spellHit) .. "% = " .. N(spellMiss) .. "%", N(spellHit - otherSpell) .. "% from rating, " .. N(otherSpell) .. "% from talents and race", "Talents that give hit to one school only are not included.", " ", note } end }
     return entries
 end
 
@@ -338,8 +372,8 @@ core:SetScript("OnEvent", function(_, event, name)
         growth = UI.growth[class]
         CreateWindow()
         UI.Options(ADDON, "What every stat is worth to you, and the formulas behind it.", "/stats", db, { { "Show attacks from the front, with parry and block", "front", "front" } })
-        for _, other in ipairs({ "UNIT_STATS", "UNIT_INVENTORY_CHANGED", "UNIT_AURA", "COMBAT_RATING_UPDATE", "PLAYER_LEVEL_UP" }) do core:RegisterEvent(other) end
-    elseif event == "COMBAT_RATING_UPDATE" or event == "PLAYER_LEVEL_UP" or name == "player" then
+        for _, other in ipairs({ "UNIT_STATS", "UNIT_INVENTORY_CHANGED", "UNIT_AURA", "COMBAT_RATING_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE" }) do core:RegisterEvent(other) end
+    elseif event == "COMBAT_RATING_UPDATE" or event == "PLAYER_TALENT_UPDATE" or event == "PLAYER_LEVEL_UP" or name == "player" then
         core.dirty = true
         core:Show()
     end
