@@ -50,6 +50,8 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | PortFinder | Teleport to any place, doorway or graveyard (GM) | `/ports` |
 | StaffPanel | Buttons for every AzerothCore GM command | `/staff` |
 
+**Macros and commands:** [every slash command, and macros to copy](docs/macros-guide.md), also as a [PDF](docs/pdf/Macros-Guide.pdf).
+
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
