@@ -22,6 +22,9 @@ local window, list, summary, announceButton
 local durability = {}           -- name -> percent, as told by other copies of PullCheck
 local checkedBoss
 local askedAt = 0
+local answers                   -- of the last ready check: name -> "ready", "notready" or "waiting"
+local checkEnds, checkedAt      -- when the running one is over, and when you pressed the button
+local note, noteUntil           -- why there is no ready check
 local names = {}                -- buff name in your language -> its row in BUFFS
 local wellFed
 local core = CreateFrame("Frame")
@@ -112,7 +115,7 @@ local function Scan()
         if UnitExists(unit) then
             local bad, minor = Check(unit, casters)
             local _, class = UnitClass(unit)
-            entries[#entries + 1] = { name = UnitName(unit), class = class, bad = bad, minor = minor, order = i }
+            entries[#entries + 1] = { name = UnitName(unit), class = class, bad = bad, minor = minor, order = i, answer = answers and answers[UnitName(unit)] }
             if #bad == 0 then ready = ready + 1 end
         end
     end
@@ -124,11 +127,80 @@ local function Scan()
     return entries, ready
 end
 
+---------------------------------------------------------------------------
+-- The game's ready check
+---------------------------------------------------------------------------
+
+-- Why you cannot start one, or nil. The game itself says nothing.
+local function CannotAsk()
+    if GetNumRaidMembers() > 0 then
+        if not IsRaidLeader() and not IsRaidOfficer() then return "Only the raid leader and assistants can start a ready check." end
+    elseif GetNumPartyMembers() > 0 then
+        if not IsPartyLeader() then return "Only the party leader can start a ready check." end
+    else
+        return "A ready check needs a group. You are alone."
+    end
+end
+
+local function ReadAnswers()
+    if not checkEnds then return end
+    for _, unit in ipairs(Units()) do
+        local answer = GetReadyCheckStatus(unit)
+        if answer and UnitName(unit) then answers[UnitName(unit)] = answer end
+    end
+end
+
+-- seconds is how long the game waits for answers. Only the leader and assistants are told them.
+local function StartAnswers(starter, seconds)
+    checkedAt, note = nil, nil
+    if CannotAsk() then return end
+    answers, checkEnds = {}, GetTime() + (tonumber(seconds) or 30)
+    for _, unit in ipairs(Units()) do
+        local name = UnitName(unit)
+        if name then answers[name] = name == starter and "ready" or "waiting" end
+    end
+    ReadAnswers()
+end
+
+local function EndAnswers()
+    if not checkEnds then return end
+    checkEnds = nil
+    local no, silent = {}, {}
+    for name, answer in pairs(answers) do
+        if answer == "notready" then no[#no + 1] = name elseif answer == "waiting" then silent[#silent + 1] = name end
+    end
+    table.sort(no)
+    table.sort(silent)
+    if #no + #silent == 0 then
+        Print("ready check: everyone is ready.")
+    else
+        Print("ready check: " .. (#no > 0 and "not ready: " .. table.concat(no, ", ") .. ". " or "") .. (#silent > 0 and "No answer: " .. table.concat(silent, ", ") .. "." or ""))
+    end
+end
+
+local function Summary(entries, ready)
+    if note and GetTime() < noteUntil then return Color(ORANGE, note) end
+    local text = ready == #entries and Color("40ff40", #entries == 1 and "You are ready" or "All " .. ready .. " are ready") or Color(RED, ready .. " of " .. #entries .. " ready")
+    if checkEnds then
+        local yes, all = 0, 0
+        for _, answer in pairs(answers) do yes, all = yes + (answer == "ready" and 1 or 0), all + 1 end
+        text = text .. Color("ffd100", string.format("     Ready check: %d of %d answered yes, %d s", yes, all, math.max(0, checkEnds - GetTime())))
+    end
+    return text
+end
+
+local ANSWERS = { ready = Color("40ff40", "ready"), notready = Color(RED, "not ready"), waiting = Color("9d9d9d", "waiting") }
+
 local function Refresh()
+    ReadAnswers()
+    if checkEnds and GetTime() > checkEnds + 2 then EndAnswers() end       -- in case the game does not say that it is over
+    if checkedAt and GetTime() > checkedAt + 3 then
+        checkedAt, note, noteUntil = nil, "The server did not start the ready check.", GetTime() + 6
+        Print("the server did not start the ready check. Some servers turn it off in battlegrounds.")
+    end
     local entries, ready = Scan()
     list.Set(entries, true)
-    summary:SetText(ready == #entries and Color("40ff40", #entries == 1 and "You are ready" or "All " .. ready .. " are ready")
-        or Color(RED, ready .. " of " .. #entries .. " ready"))
+    summary:SetText(Summary(entries, ready))
     UI.SetShown(announceButton, #entries > 1)
 end
 
@@ -144,6 +216,18 @@ end
 local function Open()
     AskOthers()
     window:Show()
+    Refresh()
+end
+
+local function AskReady()
+    local why = CannotAsk()
+    if why then
+        note, noteUntil = why, GetTime() + 6
+        Print(why)
+    else
+        checkedAt = GetTime()
+        DoReadyCheck()
+    end
     Refresh()
 end
 
@@ -168,7 +252,7 @@ end
 
 local function CreateWindow()
     window = UI.Window(WIDTH, HEIGHT, db)
-    list = UI.List(window, { left = 12, top = -54, width = WIDTH - 24, rows = 10, height = 22, rightWidth = 5, aged = true,
+    list = UI.List(window, { left = 12, top = -54, width = WIDTH - 24, rows = 10, height = 22, rightWidth = 70, aged = true,
         draw = function(row, entry)
             local color = RAID_CLASS_COLORS[entry.class] or { r = 1, g = 1, b = 1 }
             local text = string.format("|cff%02x%02x%02x%s|r   ", color.r * 255, color.g * 255, color.b * 255, entry.name)
@@ -176,14 +260,15 @@ local function CreateWindow()
             if #entry.minor > 0 then text = text .. (#entry.bad > 0 and ", " or "") .. Color(ORANGE, table.concat(entry.minor, ", ")) end
             if #entry.bad + #entry.minor == 0 then text = text .. Color("40ff40", "ready") end
             row.name:SetText(text)
+            row.right:SetText(ANSWERS[entry.answer == "waiting" and not checkEnds and "silent" or entry.answer] or entry.answer and Color(ORANGE, "no answer") or "")
         end,
         tip = function(entry)
             GameTooltip:SetText(entry.name)
             for _, text in ipairs(entry.bad) do GameTooltip:AddLine(text, 1, 0.38, 0.38) end
             for _, text in ipairs(entry.minor) do GameTooltip:AddLine(text, 1, 0.69, 0.25) end
         end })
-    summary = UI.Text(window, "GameFontNormal", 14, -32, 300)
-    UI.PutButton(window, "Ready check", 12, -290, 110, function() DoReadyCheck() end, 22)
+    summary = UI.Text(window, "GameFontNormal", 14, -32, WIDTH - 60)
+    UI.PutButton(window, "Ready check", 12, -290, 110, AskReady, 22)
     announceButton = UI.PutButton(window, "Tell the group", 128, -290, 110, Announce, 22)
     local since = 0
     window:SetScript("OnUpdate", function(_, elapsed)
@@ -219,10 +304,18 @@ core:SetScript("OnEvent", function(_, event, arg, message, _, sender)
         UI.Options(ADDON, "Is your group ready for the boss?", "/pullcheck", db, {
             { "Open on a ready check", "auto", "auto" }, { "Open when I target a boss", "boss", "boss" },
             { "Look for food buffs", "food", "food" }, { "Look for flasks and elixirs", "flask", "flask" } })
-        for _, name in ipairs({ "READY_CHECK", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "CHAT_MSG_ADDON" }) do core:RegisterEvent(name) end
+        for _, name in ipairs({ "READY_CHECK", "READY_CHECK_CONFIRM", "READY_CHECK_FINISHED", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "CHAT_MSG_ADDON" }) do core:RegisterEvent(name) end
     elseif event == "READY_CHECK" then
-        if db.auto then Open() end
+        StartAnswers(arg, message)
+        if db.auto then Open() elseif window:IsShown() then Refresh() end
+    elseif event == "READY_CHECK_CONFIRM" then
+        if window:IsShown() then Refresh() else ReadAnswers() end
+    elseif event == "READY_CHECK_FINISHED" then
+        ReadAnswers()
+        EndAnswers()
+        if window:IsShown() then Refresh() end
     elseif event == "PLAYER_REGEN_DISABLED" then
+        answers, checkEnds, checkedAt = nil, nil, nil
         window:Hide()
     elseif event == "PLAYER_TARGET_CHANGED" then
         if db.boss and IsBoss() and not UnitAffectingCombat("player") and checkedBoss ~= UnitGUID("target") then
@@ -248,6 +341,9 @@ SlashCmdList["PULLCHECK"] = function(msg)
         Print(msg .. " " .. (db[msg] and "on." or "off."))
     elseif msg == "center" then
         window.Center()
+    elseif msg == "ready" then
+        Open()
+        AskReady()
     elseif msg == "tell" then
         Announce()
     elseif window:IsShown() then
