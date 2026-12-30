@@ -173,6 +173,7 @@ See [docs/mod-manager.md](docs/mod-manager.md).
   `tools/bis/export_tables.py` and `tools/bis/original.py`. `BestInSlot/Talents.lua` has the talents it reads, and `BestInSlot/Solver.lua` explains how it finds the set.
   `tools/bis/haste_model.c` works out what haste is worth to casters past its limit, and `tools/bis/armor_most.py` how much
   armor a tank can have.
+  On a server with `mod-rift-invaders` it tells the server your set, so that bosses can drop a piece of it (`/bis share`).
   [Changes, tests and how it differs from GearGuide](docs/bestinslot-and-gearguide.md)
 - **CraftFinder** marks the recipes you know after you open each profession window
   once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
@@ -269,8 +270,8 @@ testing in the game.
 
 The mods for an AzerothCore server, such as flying in the old world and exact dungeon
 positions, moved from here to a private repository on 29 December 2026. No addon needs them.
-DungeonPin is the only addon that uses one of them: on a server with `mod-dungeon-pin` its
-positions are exact in every instance. Ask whoever runs your server whether it has the module.
+Two can use one: on a server with `mod-dungeon-pin` the positions of DungeonPin are exact in every instance, and with
+`mod-rift-invaders` bosses can drop pieces from BestInSlot's list. Ask whoever runs your server whether it has them.
 
 ## Documentation
 

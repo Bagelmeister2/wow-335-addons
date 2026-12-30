@@ -199,10 +199,11 @@ local core = CreateFrame("Frame")
 ---------------------------------------------------------------------------
 
 local function Spec() return SPECS[class][chardb.spec] end
-local function Level() return chardb.level > UnitLevel("player") and chardb.level or UnitLevel("player") end
+-- UI.sharing is set only while Share.lua works out the set for the server: at your own level, and for the server's raid.
+local function Level() return not UI.sharing and chardb.level > UnitLevel("player") and chardb.level or UnitLevel("player") end
 local function Steps() return STEPS[Level()] end
 -- The raid you are getting ready for. One more than there are raids means that you have done them all.
-local function Step() return Steps() and math.min(chardb.raid[Level()] or 1, #Steps() + 1) or 0 end
+local function Step() return Steps() and math.min(UI.sharing and UI.sharing.step or chardb.raid[Level()] or 1, #Steps() + 1) or 0 end
 local function Phase() return Steps() and (Steps()[Step()] and Steps()[Step()][3] or 9) end
 
 -- How much rating is worth less at your level than at level 60.
@@ -1288,6 +1289,7 @@ end
 local Start, shown
 local function Forget()
     wipe(solved)
+    if UI.Share then UI.Share.Again() end
     if window:IsShown() then Start() end
 end
 
@@ -1308,6 +1310,15 @@ function Start()
         core:Show()
     end
     Draw()
+end
+
+-- For Share.lua: the window comes first, because both use the same weights.
+function UI.Busy() return not window or window:IsShown() or work ~= nil end
+function UI.Solved(result)
+    CountTalents()
+    local key = Key()
+    solved[key] = solved[key] or result
+    return solved[key], Level(), Step()
 end
 
 core:Hide()
@@ -1702,7 +1713,7 @@ end
 -- Events and commands
 ---------------------------------------------------------------------------
 
-local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", ranks = "gear that needs a PvP rank ", era = "only gear of the expansion that ends at level 60 or 70 " }
+local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", ranks = "gear that needs a PvP rank ", era = "only gear of the expansion that ends at level 60 or 70 ", share = "telling the server your set, for bosses that drop it " }
 
 core:RegisterEvent("ADDON_LOADED")
 core:RegisterEvent("PLAYER_LOGIN")
@@ -1732,7 +1743,7 @@ core:SetScript("OnEvent", function(_, event, name)
         if type(BestInSlotDB) ~= "table" then BestInSlotDB = {} end
         if type(BestInSlotCharDB) ~= "table" then BestInSlotCharDB = {} end
         db, chardb = BestInSlotDB, BestInSlotCharDB
-        for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true }) do
+        for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true, share = true }) do
             if db[option] == nil then db[option] = on end
         end
         for _, part in ipairs({ "raid", "skip", "weights", "hit", "group" }) do chardb[part] = chardb[part] or {} end
@@ -1748,7 +1759,8 @@ core:SetScript("OnEvent", function(_, event, name)
             { { "Use crafted gear", "crafted", "crafted" }, { "Use gear bought with emblems and tokens", "tokens", "tokens" }, { "Use rare world drops", "world", "world" },
                 { "Use gear that needs a PvP rank, on servers with ranks", "ranks", "ranks" },
                 { "At level 60 and 70, only gear of that expansion", "era", "era" },
-                { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
+                { "Reach the defense, hit and expertise caps first", "caps", "caps" },
+                { "Tell the server your set, if it has bosses that drop it", "share", "share" } })
         if UI.original then ChooseItems() end
         core:RegisterEvent("UNIT_INVENTORY_CHANGED")
         core:RegisterEvent("PLAYER_LEVEL_UP")
@@ -1827,6 +1839,6 @@ SlashCmdList["BESTINSLOT"] = function(msg)
     elseif msg == "" then
         UI.SetShown(window, not window:IsShown())
     else
-        Print("/bis | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit, haste or crit PERCENT | weights reset | center")
+        Print("/bis | crafted | tokens | world | ranks | era | caps | share | items | unskip | weights | weight STAT NUMBER | hit, haste or crit PERCENT | weights reset | center")
     end
 end

@@ -24,6 +24,17 @@
 Quests, tokens and recipes that need a raid now count as loot of that raid. "Caps by value" switches
 back to the old weighing.
 
+## Telling the server your set
+
+From 1.9.0, for servers with the module `mod-rift-invaders`: a boss from one of its rifts can drop a piece of your best set.
+The addon says hello to the server after each loading screen, and answers when the server asks for the set. You see nothing of it.
+
+- It is the set for **your own level**, with your talents and switches, also if the window plans for a higher level.
+- "Getting ready for" counts, unless the server has a tier of its own. Your choice in the window stays as it is.
+- It works while the window is closed, a little in each frame. An open window comes first.
+- Only the server gets it. The addon whispers to your own character, and the module keeps the message.
+- Without the module nobody asks, so nothing is worked out. `/bis share` turns it off.
+
 ## Where to go: recommended and optional
 
 A missing piece is optional if you already have one of the first 3 pieces for that slot. All other

@@ -321,6 +321,7 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/bis unskip` | Bring back pieces you left out |
 | `/bis items` | Which items it uses: add auto, original or standard to change it |
 | `/bis ranks` | Gear that needs a PvP rank, on or off |
+| `/bis share` | Tell the server your set, for bosses that can drop a piece of it, on or off |
 | `/bis weights` | Show the stat weights |
 | `/bis weight STAT NUMBER` | Change one |
 | `/bis hit PERCENT` | Hit you get from talents and group, in place of what the addon reads |
