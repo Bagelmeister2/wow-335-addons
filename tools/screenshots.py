@@ -31,6 +31,7 @@ GROUPS = [
         ("dungeonguide", "DungeonGuide", "One dungeon", "Type `/dungeon utgarde keep`", "Entry rules, bosses and loot", "dungeonguide"),
         ("alttracker", "AltTracker", "All characters", "Log in to two characters once, then type `/alts`", "Both characters and the gold total", "alttracker"),
         ("repplanner", "RepPlanner", "Reputation", "Type `/rep` and click a faction", "Your standing and what gives reputation", "repplanner"),
+        ("stepout", "StepOut", "Step out of it", "Type `/stepout test`", "The warning in the middle of the screen", "stepout"),
         ("kickwatch", "KickWatch", "When to interrupt", "Type `/kw test`", "The bar in the middle of the screen", "kickwatch"),
     ]),
     ("In a city or out in the world", [

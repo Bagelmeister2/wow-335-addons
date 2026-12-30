@@ -447,6 +447,9 @@ local function bossPage(place, boss, spell)
   function M:GetStringHeight() local n = 0; for line in ((self.text_ or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "") .. "\n"):gmatch("(.-)\n") do n = n + math.max(1, math.ceil(#line * 5.3 / self.w)) end; return self.text_ == "" and 0 or n * 12 end
   M.SetModelScale = function() end; world("DungeonGuide", "WARRIOR", 80); SlashCmdList.DUNGEONGUIDE(place); rowOf(boss); crop = {128, 56, 1024, 620}
 end
+function S.stepout()
+  extras(); world("StepOut"); options[1]:Hide(); StepOutDB.y = 0; SlashCmdList.STEPOUT("center"); StepOutDB.y = 0; for i = 1, 3 do fire("COMBAT_LOG_EVENT_UNFILTERED", 1, "SPELL_DAMAGE", "M", "Void Zone", 1, UnitGUID("player"), "You", 1, 28865, "Consumption", 32, 3120, 0, 32, 0, 0, 0); tick(.7) end; crop = {420, 40, 440, 170}
+end
 function S.dungeonguide_boss() bossPage("icecrown citadel", "Lord Marrowgar") end
 function S.dungeonguide_lichking() bossPage("icecrown citadel", "The Lich King") end
 -- A made-up two-minute boss fight after three smaller ones, played through the combat log.

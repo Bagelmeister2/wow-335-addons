@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: StepOut
+## Notes: Warns you when you stand in something that hurts. /stepout
+## Version: 1.0.0
+## SavedVariables: StepOutDB
+
+Style.lua
+Window.lua
+Ground.lua
+StepOut.lua

@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-37 of 40 done. This page is written by `python tools/screenshots.py`; it ticks a
+37 of 41 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -64,6 +64,9 @@ quickest way to get it fixed.
 - [x] **SpellCode**, save as `spellcode.jpg`
   - Do: Open the spellbook with P and point at a spell.
   - Show: The Spell ID line.
+- [ ] **StepOut**, save as `stepout.jpg`
+  - Do: Type `/stepout test`.
+  - Show: The warning in the middle of the screen.
 - [x] **TempoBars**, save as `tempobars.jpg`
   - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
   - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.

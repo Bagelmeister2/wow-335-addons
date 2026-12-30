@@ -30,6 +30,7 @@ SWITCHES = [
         ("TempoBars", "Target cast bar", "/tempo target"), ("TempoBars", "Global cooldown bar", "/tempo gcd"), ("TempoBars", "Cooldown bars", "/tempo cooldowns"),
         ("TempoBars", "Latency time", "/tempo latency"), ("TempoBars", "Tick marks on channels", "/tempo ticks"), ("TempoBars", "Its sounds and ReadyWatch's together", "/tempo sound"),
         ("KickWatch", "Your target, or only your focus", "/kw target"), ("KickWatch", "Sound", "/kw sound"), ("KickWatch", "Tell the group about your interrupts", "/kw announce"),
+        ("StepOut", "Sound", "/stepout sound"), ("StepOut", "Red edge around the screen", "/stepout flash"), ("StepOut", "Lava, slime and fire", "/stepout lava"),
         ("RareFinder", "Alert when a rare is near", "/rares alert"), ("RareFinder", "Sound of that alert", "/rares sound"), ("RareFinder", "Meow instead of the usual sound", "/rares meow")]),
     ("Fights and groups", [
         ("FightMeter", "The small meter", "/meter"), ("FightMeter", "Lock it in place", "/meter lock"), ("FightMeter", "Time like Recount, or the length of the fight", "/meter recount"),

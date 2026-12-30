@@ -231,6 +231,9 @@ Each of these turns over with every use, so a macro with only this line is an on
 | KickWatch | Your target, or only your focus | `/kw target` |
 | KickWatch | Sound | `/kw sound` |
 | KickWatch | Tell the group about your interrupts | `/kw announce` |
+| StepOut | Sound | `/stepout sound` |
+| StepOut | Red edge around the screen | `/stepout flash` |
+| StepOut | Lava, slime and fire | `/stepout lava` |
 | RareFinder | Alert when a rare is near | `/rares alert` |
 | RareFinder | Sound of that alert | `/rares sound` |
 | RareFinder | Meow instead of the usual sound | `/rares meow` |
@@ -619,6 +622,23 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/stats` | Open or close the window |
 | `/stats front` | Attacks from the front or from behind |
 | `/stats center` | Move the window back to the middle |
+
+#### StepOut
+
+| Command | What it does |
+|---|---|
+| `/stepout` | Open the options page |
+| `/stepout test` | Show an example |
+| `/stepout sound` | Sound on or off |
+| `/stepout flash` | Red edge on or off |
+| `/stepout lava` | Lava, slime and fire on or off |
+| `/stepout guess` | Guessing on or off |
+| `/stepout ignore` | No more warnings about the last one |
+| `/stepout ignore NAME` | The same for any attack. Again to undo it |
+| `/stepout add NAME` | Warn about this attack, too. Again to undo it |
+| `/stepout list` | What you added and ignored |
+| `/stepout unlock`, `/stepout lock` | Move the warning |
+| `/stepout center` | Back to where it was |
 
 #### TalentPlanner
 

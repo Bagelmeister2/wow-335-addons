@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-30 07:52:02
+Date (UTC):   2026-12-30 08:01:04
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -30,20 +30,21 @@ PASS  AltTracker/AltTracker.lua    sha256 b0bd058c25534ac6
 PASS  KickWatch/KickWatch.lua      sha256 afcbb647f25e56bf
 PASS  PullCheck/PullCheck.lua      sha256 ddcebcb23c97a0d8
 PASS  RepPlanner/RepPlanner.lua    sha256 02b157c3fcfd18e4
-PASS  DungeonGuide/DungeonGuide.lua sha256 a84c72b2b0ab115b
-PASS  FightMeter/FightMeter.lua    sha256 b50d2d3f7c5a89ff
+PASS  DungeonGuide/DungeonGuide.lua sha256 413a81510ba80fc1
+PASS  FightMeter/FightMeter.lua    sha256 80529208fceb49fd
 PASS  MapLayers/MapLayers.lua      sha256 dab74f43c597bc4f
 PASS  PartyPins/PartyPins.lua      sha256 234a42551a93f4ec
 PASS  BestInSlot/BestInSlot.lua    sha256 effaa64dc0ca3c19
-PASS  StatSmith/StatSmith.lua      sha256 a1c657ece7cf8527
+PASS  StatSmith/StatSmith.lua      sha256 8096e9bcdbc1c54d
 PASS  TalentPlanner/TalentPlanner.lua sha256 ff32bfde7321ec1b
 PASS  PetFinder/PetFinder.lua      sha256 fa1307097e7e968e
 PASS  TrainerPlan/TrainerPlan.lua  sha256 27c867fcd6670dd6
 PASS  SetTracker/SetTracker.lua    sha256 050af616413a10f1
 PASS  MorphBox/MorphBox.lua        sha256 33582ee691843140
 PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
+PASS  StepOut/StepOut.lua          sha256 464caffe9366ae74
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 275 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 241 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -77,13 +78,13 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 83 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 63 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 183 ms
+== PASS: LodeMap and BloomMap - 26 checks, 123 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -113,7 +114,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 26 so does ore
    ALL PASS
 
-== PASS: DungeonPin - 16 checks, 235 ms
+== PASS: DungeonPin - 16 checks, 212 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -133,7 +134,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 20 ms
+== PASS: ItemCode - 10 checks, 70 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -147,7 +148,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 53 ms
+== PASS: IDLens - 16 checks, 61 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -167,7 +168,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 42 ms
+== PASS: SpellCode - 18 checks, 140 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -189,7 +190,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 106 ms
+== PASS: ObjectCode - 19 checks, 155 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -212,7 +213,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 155 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 141 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -243,13 +244,13 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 12 ms
+== PASS: DungeonPin without Atlas - 2 checks, 27 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 295 ms
+== PASS: DungeonPin with server positions - 25 checks, 218 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -278,7 +279,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 341 ms
+== PASS: StaffPanel - 34 checks, 291 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -316,7 +317,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 19945 ms
+== PASS: CraftFinder - 37 checks, 17701 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -357,7 +358,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 302 ms
+== PASS: ReadyWatch on action bars - 26 checks, 159 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -387,13 +388,13 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 33 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 62 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 2791 ms
+== PASS: LootLedger - 39 checks, 2577 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -436,7 +437,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 5801 ms
+== PASS: ShopFinder - 46 checks, 3359 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -486,7 +487,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 1117 ms
+== PASS: RareFinder - 34 checks, 839 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -524,7 +525,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 14 checks, 2479 ms
+== PASS: RareFinder map pins (made-up map file) - 14 checks, 1332 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -542,7 +543,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 841 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 466 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -566,7 +567,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 5480 ms
+== PASS: QuestFinder - 48 checks, 6369 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -618,7 +619,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 947 ms
+== PASS: PortFinder - 49 checks, 520 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -671,7 +672,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 3241 ms
+== PASS: EventBoard - 43 checks, 3459 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -718,7 +719,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 248 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 263 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -754,7 +755,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 4638 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 5123 ms
    $ lua5.1 tests/style.lua
    ok 1 all 30 share one style file
    ok 2 eight pages under Interface, AddOns
@@ -776,7 +777,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 91 ms
+== PASS: TempoBars channel ticks - 19 checks, 141 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -799,7 +800,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 135 ms
+== PASS: ReadyWatch look and options page - 14 checks, 110 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -817,7 +818,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: GearGuide - 25 checks, 29298 ms
+== PASS: GearGuide - 25 checks, 29396 ms
    $ lua5.1 tests/gearguide.lua
    ok 1 opens with the spec that has most talents
    ok 2 upgrades for the head, best first
@@ -846,7 +847,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 25 no class is offered gear of another, not even quest rewards, and warlocks still get theirs (26)
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 2465 ms
+== PASS: ItemGiver - 27 checks, 1530 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -877,7 +878,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 203 ms
+== PASS: PlayerCard - 20 checks, 210 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -901,7 +902,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 544 ms
+== PASS: EventHost - 23 checks, 324 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -928,7 +929,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 134 ms
+== PASS: AltTracker - 16 checks, 90 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -948,7 +949,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 155 ms
+== PASS: KickWatch - 24 checks, 99 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -976,7 +977,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 34 checks, 277 ms
+== PASS: PullCheck - 34 checks, 202 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -1014,7 +1015,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 34 and tells when the server does not answer
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 680 ms
+== PASS: RepPlanner - 18 checks, 588 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1036,7 +1037,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 18 checks, 1052 ms
+== PASS: DungeonGuide - 33 checks, 3771 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1056,9 +1057,24 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 16 /dungeon NAME
    ok 17 opens at the dungeon you are in
    ok 18 all 74 places are complete
+   ok 19 boss page: the picture, level and health of Lord Marrowgar
+   ok 20 his spells, when he casts them and what they do
+   ok 21 without the loot list behind it
+   ok 22 other difficulties have their own numbers
+   ok 23 click folds a spell up
+   ok 24 Shift-click links it
+   ok 25 and the game's own tooltip
+   ok 26 the wheel zooms
+   ok 27 adds come after him, and a click shows them: 36672
+   ok 28 loot is one click away
+   ok 29 and stays while you look at others
+   ok 30 back to the boss
+   ok 31 opens at the boss you have targeted
+   ok 32 491 of 494 bosses have a page, with 3526 spells, 2803 of them with a time
+   ok 33 every page of every boss fits into the window
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 7628 ms
+== PASS: FightMeter - 57 checks, 6110 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1119,7 +1135,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 681 ms
+== PASS: FightMeter, more measurements - 35 checks, 417 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1158,71 +1174,74 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: FightMeter, menus and the measurements of Recount - 60 checks, 816 ms
+== PASS: FightMeter, menus and the measurements of Recount - 63 checks, 684 ms
    $ lua5.1 tests/fightmeter_menus.lua
    ok 1 counts time like Recount unless you switch it off
    ok 2 screenshot fight: 2407 damage gives 147 per second, Recount said 147.1
    ok 3 and the corner says the same: 147.0/s
-   ok 4 /meter recount off: over the length of the fight, as before: 2407  (187.0, 100%)
-   ok 5 a long pause counts as 3.5 seconds, like in Recount
-   ok 6 a pet has its own clock, and the longer one counts
-   ok 7 right-click on a name opens the menu, with a check at the current one
-   ok 8 everything in Recount's menu is there, 25 in all
-   ok 9 DPS: 26.7  (200)
-   ok 10 the button opens it as well
-   ok 11 stays while you get there
-   ok 12 closes once the mouse is away
-   ok 13 empty space too
-   ok 14 a click on the button drops the list down
-   ok 15 another click closes it
-   ok 16 list of fights: 1. Dark Iron Slaver  19:52:46-19:52:50
-   ok 17 an older fight
-   ok 18 stays while a new one goes on
-   ok 19 back to the current one
-   ok 20 everything
-   ok 21 does not ask about new groups unless you want it
-   ok 22 Report
-   ok 23 right-click: guild
-   ok 24 whisper
-   ok 25 only me, and the setting stays
-   ok 26 absorbs go to whoever's shield was up, also when it breaks: 540
-   ok 27 then to the next one; the Sacred Shield buff itself does not count
-   ok 28 friendly fire, not counting yourself
-   ok 29 overhealing
-   ok 30 DoT uptime: Corruption  80%
-   ok 31 HoT uptime: Renew  100%
-   ok 32 dispels without interrupts
-   ok 33 who was dispelled
-   ok 34 crowd control broken
-   ok 35 mana gained, also from draining
-   ok 36 rage
-   ok 37 energy
-   ok 38 resurrections, also after the fight
-   ok 39 every one opens in the graph window, with a tooltip and a report
-   ok 40 close button
-   ok 41 and back
-   ok 42 options button
-   ok 43 nothing counts outside once that is off
-   ok 44 but still in dungeons
-   ok 45 only boss fights are kept, the last one still shows
-   ok 46 asks to clear in a new group
-   ok 47 once
-   ok 48 clearing asks first
-   ok 49 then clears
-   ok 50 a grip in both bottom corners
-   ok 51 right corner: 80 wider and three more names
-   ok 52 the top left corner stays in place
-   ok 53 left corner: the top right corner stays
-   ok 54 up to 600 wide and 15 names
-   ok 55 down to 220 and 3
-   ok 56 follows the mouse at double size, too
-   ok 57 no grips while locked
-   ok 58 and back
-   ok 59 the tooltip shows the math: 200 in 4.5 s = 44.4 per second 
-   ok 60 options page
+   ok 4 /meter recount off: over the length of the fight, as before: 2407  (187.0, 100.0%)
+   ok 5 and the title says so
+   ok 6 but not when it is on
+   ok 7 a long pause counts as 3.5 seconds, like in Recount
+   ok 8 a pet has its own clock, and the longer one counts
+   ok 9 right-click on a name opens the menu, with a check at the current one
+   ok 10 everything in Recount's menu is there, 25 in all
+   ok 11 DPS: 26.7  (200)
+   ok 12 the button opens it as well
+   ok 13 stays while you get there
+   ok 14 closes once the mouse is away
+   ok 15 empty space too
+   ok 16 a click on the button drops the list down
+   ok 17 another click closes it
+   ok 18 list of fights: 1. Dark Iron Slaver  19:52:46-19:52:50
+   ok 19 an older fight
+   ok 20 stays while a new one goes on
+   ok 21 back to the current one
+   ok 22 everything
+   ok 23 does not ask about new groups unless you want it
+   ok 24 Report
+   ok 25 right-click: guild
+   ok 26 whisper
+   ok 27 only me, and the setting stays
+   ok 28 absorbs go to whoever's shield was up, also when it breaks: 540
+   ok 29 then to the next one; the Sacred Shield buff itself does not count
+   ok 30 friendly fire, not counting yourself
+   ok 31 overhealing
+   ok 32 DoT uptime: Corruption  80%
+   ok 33 HoT uptime: Renew  100%
+   ok 34 dispels without interrupts
+   ok 35 who was dispelled
+   ok 36 crowd control broken
+   ok 37 mana gained, also from draining
+   ok 38 rage
+   ok 39 energy
+   ok 40 resurrections, also after the fight
+   ok 41 every one opens in the graph window, with a tooltip and a report
+   ok 42 close button
+   ok 43 and back
+   ok 44 options button
+   ok 45 nothing counts outside once that is off
+   ok 46 but still in dungeons
+   ok 47 only boss fights are kept, the last one still shows
+   ok 48 asks to clear in a new group
+   ok 49 once
+   ok 50 clearing asks first
+   ok 51 then clears
+   ok 52 a grip in both bottom corners
+   ok 53 right corner: 80 wider and three more names
+   ok 54 the top left corner stays in place
+   ok 55 left corner: the top right corner stays
+   ok 56 up to 600 wide and 15 names
+   ok 57 down to 220 and 3
+   ok 58 follows the mouse at double size, too
+   ok 59 no grips while locked
+   ok 60 and back
+   ok 61 the tooltip shows the math: 200 in 4.5 s = 44.4 per second 
+   ok 62 options page
+   ok 63 full numbers like Recount: 14145  (3075.0, 100.0%)
    ALL PASS
 
-== PASS: FightMeter, DPS against a second calculator - 11 checks, 19248 ms
+== PASS: FightMeter, DPS against a second calculator - 11 checks, 13305 ms
    $ lua5.1 tests/fightmeter_dps.lua
    ok 1 plain hits: last fight within 0.02%, everything within 0.02%
    ok 2 misses, resists and immune: last fight within 0.03%, everything within 0.02%
@@ -1237,7 +1256,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 11 everything together: last fight within 0.05%, everything within 0.03%
    ALL PASS
 
-== PASS: Drop-down lists, and TempoBars' sounds - 26 checks, 76333 ms
+== PASS: Drop-down lists, and TempoBars' sounds - 26 checks, 66269 ms
    $ lua5.1 tests/dropdowns.lua
    ok 1 a click opens the roles of a warrior, with a check at the current one
    ok 2 one click for the choice
@@ -1257,7 +1276,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 16 closes when the mouse is away
    ok 17 closes with the window
    ok 18 Escape closes it
-   ok 19 23 drop-down lists in 38 addons, and no button that cycles
+   ok 19 24 drop-down lists in 39 addons, and no button that cycles
    ok 20 both sounds are on the page, also when ReadyWatch's is off
    ok 21 click sounds off
    ok 22 no click
@@ -1267,7 +1286,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 26 and on
    ALL PASS
 
-== PASS: TempoBars, moving the bars - 13 checks, 644 ms
+== PASS: TempoBars, moving the bars - 13 checks, 607 ms
    $ lua5.1 tests/tempobars_moving.lua
    ok 1 four cooldown bars
    ok 2 dragged to 6 places in 2 sizes: every bar follows and stays on the screen
@@ -1284,7 +1303,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 13 still there after you log in again
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 38 checks, 1263 ms
+== PASS: MapLayers with the other map addons - 38 checks, 1054 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1326,7 +1345,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 38 options page
    ALL PASS
 
-== PASS: QuestFinder, shaded quest areas - 23 checks, 13110 ms
+== PASS: QuestFinder, shaded quest areas - 23 checks, 11738 ms
    $ lua5.1 tests/questfinder_areas.lua
    ok 1 nothing without quests
    ok 2 an area is filled: the bars cover 100.1% of its true size
@@ -1353,7 +1372,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 23 full logs of 25 quests on all 73 maps draw, with at most 1876 pieces
    ALL PASS
 
-== PASS: PartyPins between four clients - 53 checks, 1872 ms
+== PASS: PartyPins between four clients - 53 checks, 2192 ms
    $ lua5.1 tests/partypins.lua
    ok 1 every account has its own tag, even with equal random numbers
    ok 2 starts empty
@@ -1410,7 +1429,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 53 options page
    ALL PASS
 
-== PASS: BestInSlot - 86 checks, 106627 ms
+== PASS: BestInSlot - 86 checks, 106638 ms
    $ lua5.1 tests/bestinslot.lua
    ok 1 starts closed, with the spec of your talents
    ok 2 opens at once and works in the background
@@ -1500,7 +1519,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 86 level 80: Expertise 96 of 164, you 0
    ALL PASS
 
-== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 184422 ms
+== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 181796 ms
    $ BIS='WARRIOR PRIEST DRUID' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1516,7 +1535,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 12 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 168392 ms
+== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 166548 ms
    $ BIS='PALADIN ROGUE MAGE' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1529,7 +1548,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 9 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for the other classes - 8 checks, 167535 ms
+== PASS: BestInSlot, sets for the other classes - 8 checks, 169923 ms
    $ BIS='HUNTER SHAMAN WARLOCK DEATHKNIGHT' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1541,7 +1560,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 8 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, your own talents - 28 checks, 5589 ms
+== PASS: BestInSlot, your own talents - 28 checks, 4371 ms
    $ lua5.1 tests/bis_talents.lua
    ok 1 each of the 94 entries stands at the row and column of its talent, with ranks that exist
    ok 2 the usual level 80 talents change no weight, and no talents at all never make one negative: 32 specs, 640 sets of weights
@@ -1573,7 +1592,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 28 a switch does not open the window
    ALL PASS
 
-== PASS: BestInSlot, limits - 40 checks, 143832 ms
+== PASS: BestInSlot, limits - 40 checks, 144244 ms
    $ lua5.1 tests/bis_limits.lua
    ok 1 discipline priest: 154, as Icy Veins has it with both raid effects. Without Borrowed Time 1012
    ok 2 /bis haste 0, 3 and 5: 434, 325 and 257, as there
@@ -1617,7 +1636,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 40 armor penetration: Cap: 100%, less 10% from the usual talents (talent 5). | Mjolnir Runestone gives 665 more while its effect lasts, 18% of the time. Then all past 595 from the rest is wasted. | Weight 100
    ALL PASS
 
-== PASS: BestInSlot, every healing set - 6 checks, 105132 ms
+== PASS: BestInSlot, every healing set - 6 checks, 102345 ms
    $ lua5.1 tests/bis_healers.lua
    ok 1 85 sets: 5 healing specs, 5 steps at level 60 and 6 at 70 and 80
    ok 2 every slot filled, except a relic in 24 sets where the addon has no score for one
@@ -1627,7 +1646,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 6 40 of 85 sets have a piece with hit, as docs/stats-guide.md says
    ALL PASS
 
-== PASS: BestInSlot, gear rules for warrior, paladin, hunter and rogue - 13 checks, 166414 ms
+== PASS: BestInSlot, gear rules for warrior, paladin, hunter and rogue - 13 checks, 167935 ms
    $ CLASSES='WARRIOR PALADIN HUNTER ROGUE' lua5.1 tests/bis_sets.lua
    ok 1 no quest reward before its quest, and the ones before that, can be done
    ok 2 none for another class
@@ -1644,7 +1663,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 13 204 sets looked at
    ALL PASS
 
-== PASS: BestInSlot, gear rules for the other classes - 13 checks, 182796 ms
+== PASS: BestInSlot, gear rules for the other classes - 13 checks, 180739 ms
    $ CLASSES='PRIEST DEATHKNIGHT SHAMAN MAGE WARLOCK DRUID' lua5.1 tests/bis_sets.lua
    ok 1 no quest reward before its quest, and the ones before that, can be done
    ok 2 none for another class
@@ -1661,7 +1680,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 13 316 sets looked at
    ALL PASS
 
-== PASS: BestInSlot, original items of level 60 and 70 - 17 checks, 5527 ms
+== PASS: BestInSlot, original items of level 60 and 70 - 17 checks, 4224 ms
    $ lua5.1 tests/bis_original.lua
    ok 1 before the server has answered: the standard list, where Dark Advisor's Pendant has 16 spell power
    ok 2 asks again while there is no answer: 16 tooltips
@@ -1682,7 +1701,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 17 without any answer it stops after ten tries
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for warrior and paladin - 6 checks, 105819 ms
+== PASS: BestInSlot, original items: sets for warrior and paladin - 6 checks, 103872 ms
    $ CLASSES='WARRIOR PALADIN' lua5.1 tests/bis_original_sets.lua
    ok 1 72 sets for WARRIOR PALADIN, at most 0.20% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1692,7 +1711,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 6 26 of 30 sets of level 60 differ from the standard list, 5 of 5 for healers
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for death knight, hunter and rogue - 5 checks, 133322 ms
+== PASS: BestInSlot, original items: sets for death knight, hunter and rogue - 5 checks, 131755 ms
    $ CLASSES='DEATHKNIGHT HUNTER ROGUE' lua5.1 tests/bis_original_sets.lua
    ok 1 120 sets for DEATHKNIGHT HUNTER ROGUE, at most 0.35% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1701,7 +1720,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 5 48 of 50 sets of level 60 differ from the standard list
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for priest, shaman and druid - 7 checks, 124037 ms
+== PASS: BestInSlot, original items: sets for priest, shaman and druid - 7 checks, 128091 ms
    $ CLASSES='PRIEST SHAMAN DRUID' lua5.1 tests/bis_original_sets.lua
    ok 1 120 sets for PRIEST SHAMAN DRUID, at most 2.87% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1712,7 +1731,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 7 48 of 50 sets of level 60 differ from the standard list, 18 of 20 for healers
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for mage and warlock - 6 checks, 80878 ms
+== PASS: BestInSlot, original items: sets for mage and warlock - 6 checks, 80933 ms
    $ CLASSES='MAGE WARLOCK' lua5.1 tests/bis_original_sets.lua
    ok 1 72 sets for MAGE WARLOCK, at most 0.89% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1722,7 +1741,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 6 30 of 30 sets of level 60 differ from the standard list
    ALL PASS
 
-== PASS: MatFinder - 36 checks, 3628 ms
+== PASS: MatFinder - 36 checks, 3402 ms
    $ lua5.1 tests/matfinder.lua
    ok 1 the same 3502 recipes as CraftFinder
    ok 2 opens with the materials in your bags
@@ -1762,9 +1781,9 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 36 /mats closes it
    ALL PASS
 
-== PASS: Macro guide - 17 checks, 1829 ms
+== PASS: Macro guide - 17 checks, 1296 ms
    $ lua5.1 tests/macros_guide.lua
-   ok 1 340 commands in the tables all belong to an addon, and 277 of their words are in its code
+   ok 1 356 commands in the tables all belong to an addon, and 292 of their words are in its code
    ok 2 20 macros, the longest has 161 of 255 characters
    ok 3 every one of them runs without an error
    ok 4 the ready check waits until you are out of combat
@@ -1783,7 +1802,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 17 every picture is there
    ALL PASS
 
-== PASS: StatSmith - 28 checks, 1423 ms
+== PASS: StatSmith - 31 checks, 2176 ms
    $ lua5.1 tests/statsmith.lua
    ok 1 opens with your level against a raid boss
    ok 2 melee hit: 164 = 5%, 1% costs 32.79   needed: 263
@@ -1804,18 +1823,21 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 17 from behind with hit and expertise: 24% glancing, 35.2% crit, 100% in all
    ok 18 two weapons miss 19% more, special attacks do not
    ok 19 from the front a boss parries 14%
-   ok 20 540 defense: no critical hits
-   ok 21 500 defense: 1.6%
-   ok 22 and what is missing
-   ok 23 same level enemy
-   ok 24 level 70: 15.77 for 1%
-   ok 25 plan for 80
-   ok 26 defense counts from level 34
-   ok 27 mage spirit regeneration
-   ok 28 all classes, every page; paladins need less haste rating
+   ok 20 says where the hit is from
+   ok 21 a draenei has 1% more
+   ok 22 540 defense: no critical hits
+   ok 23 500 defense: 1.6%
+   ok 24 and what is missing
+   ok 25 same level enemy
+   ok 26 level 70: 15.77 for 1%
+   ok 27 plan for 80
+   ok 28 defense counts from level 34
+   ok 29 mage spirit regeneration
+   ok 30 all classes, every page; paladins need less haste rating
+   ok 31 the hit talents of every class count, each only for what it helps
    ALL PASS
 
-== PASS: TalentPlanner - 27 checks, 27804 ms
+== PASS: TalentPlanner - 27 checks, 20622 ms
    $ lua5.1 tests/talentplanner.lua
    ok 1 opens with your own talents and glyphs: warrior/-3/43420
    ok 2 clear
@@ -1846,7 +1868,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 27 or it is another class
    ALL PASS
 
-== PASS: PetFinder - 12 checks, 712 ms
+== PASS: PetFinder - 12 checks, 366 ms
    $ lua5.1 tests/petfinder.lua
    ok 1 869 beasts up to level 80
    ok 2 search
@@ -1862,7 +1884,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 12 or any, with a warning
    ALL PASS
 
-== PASS: TrainerPlan - 20 checks, 1684 ms
+== PASS: TrainerPlan - 20 checks, 1251 ms
    $ lua5.1 tests/trainerplan.lua
    ok 1 what a level 10 warrior can learn now: Now: 9 spells, 19s 10c
    ok 2 with level and price
@@ -1886,7 +1908,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 20 every class has lessons and trainers
    ALL PASS
 
-== PASS: SetTracker - 13 checks, 1702 ms
+== PASS: SetTracker - 13 checks, 1839 ms
    $ lua5.1 tests/settracker.lua
    ok 1 your class's sets, highest first: Shadowblade's Battlegear
    ok 2 only sets for rogues
@@ -1903,7 +1925,7 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 13 all three versions of a set, counted as 5 pieces
    ALL PASS
 
-== PASS: MorphBox - 20 checks, 2836 ms
+== PASS: MorphBox - 20 checks, 2531 ms
    $ lua5.1 tests/morphbox.lua
    ok 1 opens
    ok 2 20975 looks
@@ -1927,4 +1949,50 @@ PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
    ok 20 /morph reset
    ALL PASS
 
-RESULT: PASS (1617 checks passed, 0 failed, 38 of 38 files parse)
+== PASS: StepOut - 42 checks, 177 ms
+   $ lua5.1 tests/stepout.lua
+   ok 1 hidden at first, sound and red edge on, guessing off
+   ok 2 the first hit warns, with a sound
+   ok 3 and a red edge
+   ok 4 counts, without a sound for each hit
+   ok 5 but again every 2 seconds while you stay
+   ok 6 stays until the next hit should have come
+   ok 7 gone once you are out
+   ok 8 slow ones keep it up in between
+   ok 9 then it goes
+   ok 10 not for other spells, other players, your own or normal hits
+   ok 11 an absorbed hit means you are still in it
+   ok 12 a miss does not count
+   ok 13 ground effects that tick
+   ok 14 nothing when you die
+   ok 15 or are dead
+   ok 16 lava
+   ok 17 not for falling or drowning
+   ok 18 can be turned off
+   ok 19 /stepout sound
+   ok 20 the warning still shows without its sound
+   ok 21 and the check box on the options page switches it, too
+   ok 22 red edge off
+   ok 23 /stepout ignore stops the last one
+   ok 24 for good
+   ok 25 it is on the list
+   ok 26 the same command brings it back
+   ok 27 /stepout add NAME
+   ok 28 and off again
+   ok 29 asks for a name
+   ok 30 unknown pulses are quiet
+   ok 31 with guessing, the third hit at the same pace warns
+   ok 32 uneven hits do not
+   ok 33 nor do debuffs
+   ok 34 test
+   ok 35 test ends
+   ok 36 unlock
+   ok 37 lock
+   ok 38 options page
+   ok 39 size
+   ok 40 center
+   ok 41 help
+   ok 42 478 spells known, among them Defile, Coldflame, Legion Flame and Death and Decay in every size
+   ALL PASS
+
+RESULT: PASS (1680 checks passed, 0 failed, 39 of 39 files parse)
