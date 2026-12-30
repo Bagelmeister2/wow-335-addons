@@ -32,7 +32,8 @@ local LOST = { MISS = "missed", DODGE = "dodged", PARRY = "parried", RESIST = "r
 local THROUGH = "Got through"
 local MAX_FIGHTS, MAX_BARS = 20, 60
 local WIDE_BARS = 30           -- fewer bars show the shape of a fight, more show single hits
-local QUIET = 3                 -- seconds without combat that end a fight
+local QUIET = 1                 -- seconds after the last hit until a fight can end, because combat can begin a moment late
+local WIDTHS, ROWS = { 220, 600 }, { 3, 15 }      -- how small and large the meter can be
 local STEPS = { 1, 2, 3, 5, 10, 15, 20, 30, 60, 120, 300 }      -- seconds one bar of the graph can cover
 local TOP = 5                   -- players or spells with their own color, the rest is gray
 -- Colors that stay apart for color-blind players too.
@@ -67,7 +68,11 @@ local function NewSet(name) return { name = name, length = 0, players = {}, stam
 local function Fill(player)
     for _, kind in ipairs(KINDS) do player[kind] = player[kind] or { total = 0, over = 0, spells = {} } end
     for _, kind in ipairs(AMOUNTS) do player[kind] = player[kind] or { total = 0, over = 0, spells = {} } end
-    for _, kind in ipairs({ "removed", "ress", "breaks", "pets" }) do player[kind] = player[kind] or {} end
+    if player.pets and not player.petDid then      -- saved by version 1.3 or 1.4, which did not tell damage from healing
+        player.petDid = {}
+        for pet in pairs(player.pets) do player.petDid["damage~" .. pet], player.petDid["healing~" .. pet] = true, true end
+    end
+    for _, kind in ipairs({ "removed", "ress", "breaks", "pets", "petDid" }) do player[kind] = player[kind] or {} end
     player.clock = player.clock or 0
     player.deaths, player.active, player.tries = player.deaths or 0, player.active or 0, player.tries or 0
     player.lost, player.stops, player.effects = player.lost or {}, player.stops or {}, player.effects or {}
@@ -127,13 +132,19 @@ end
 
 local function Both(name) return Player(fight, name), Player(db[fight.whole], name) end
 
--- The time that Recount divides by: up to 3.5 seconds before every action. Pets have a clock of their own.
-local function Tick(who, pet)
+-- The time that Recount divides by: up to 3.5 seconds before every action, whether it lands or not.
+-- Pets have a clock of their own. did is "damage" or "healing": a healing totem does not count for damage.
+local function Tick(who, pet, did)
     local now, key = GetTime(), pet and who .. "~" .. pet or who
     local more = lastAct[key] and math.min(now - lastAct[key], GAP) or GAP
     lastAct[key] = now
     for _, player in ipairs({ Both(who) }) do
-        if pet then player.pets[pet] = (player.pets[pet] or 0) + more else player.clock = player.clock + more end
+        if pet then
+            player.pets[pet] = (player.pets[pet] or 0) + more
+            if did then player.petDid[did .. "~" .. pet] = true end
+        else
+            player.clock = player.clock + more
+        end
     end
 end
 
@@ -376,6 +387,7 @@ local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, sp
     local who, pet = Source(srcGUID, srcName, srcFlags)
     local victimInGroup = bit.band(dstFlags, GROUP) ~= 0
     if not fight and not counting then return end
+    if fight and who and victimInGroup then Tick(who, pet) end
     if fight and who and victimInGroup and srcGUID ~= dstGUID then Record("friendly", who, spell .. " on " .. (dstName or "?"), amount, crit, 0) end
     if who and not victimInGroup then
         if not fight then
@@ -384,7 +396,7 @@ local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, sp
         end
         fight.last = GetTime()
         fight.enemies[dstName or "?"] = (fight.enemies[dstName or "?"] or 0) + amount
-        Tick(who, pet)
+        Tick(who, pet, "damage")
         Record("damage", who, pet and pet .. ": " .. spell or spell, amount, crit, 0)
         if not pet then
             local unit = unitOf[who]
@@ -406,11 +418,19 @@ local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, sp
 end
 
 -- An attack that did not land.
-local function Missed(srcGUID, srcName, srcFlags, dstFlags, spell, how)
+local function Missed(srcGUID, srcName, srcFlags, dstFlags, spell, how, aside)
     local who, pet = Source(srcGUID, srcName, srcFlags)
-    if not fight or not who or bit.band(dstFlags, GROUP) ~= 0 then return end
+    local victimInGroup = bit.band(dstFlags, GROUP) ~= 0
+    if not fight then           -- a fight can begin with a miss, of either side
+        local other = who and not victimInGroup and dstFlags or not who and victimInGroup and srcName and srcFlags
+        if not counting or not other or bit.band(other, REACTION_HOSTILE) == 0 then return end
+        StartFight()
+    end
+    if not who then return end
     Tick(who, pet)
-    if pet or not LOST[how] then return end
+    if victimInGroup then return end
+    fight.last = GetTime()
+    if aside or pet or not LOST[how] then return end       -- aside: a tick or a damage shield, which hit rating does not help
     Act(who)
     for _, player in ipairs({ Both(who) }) do
         player.tries = player.tries + 1
@@ -467,7 +487,7 @@ local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstF
                 Record("healed", dstName, who .. ": " .. name, d - (e or 0), g, e or 0)
                 Remember(dstName, who .. ": " .. name, d)
             end
-            if d - (e or 0) > 0 then Tick(who, pet) end
+            if d - (e or 0) > 0 then Tick(who, pet, "healing") end
             if not pet and what == "SPELL_HEAL" then Act(who) end
             if what == "SPELL_PERIODIC_HEAL" and unitOf[srcName] and bit.band(dstFlags, GROUP) ~= 0 then OverTime(srcName, b, dstGUID, true) end
         end
@@ -475,6 +495,8 @@ local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstF
         Missed(srcGUID, srcName, srcFlags, dstFlags, "Melee", a)
     elseif what == "SPELL_MISSED" or what == "RANGE_MISSED" then
         Missed(srcGUID, srcName, srcFlags, dstFlags, b, d)
+    elseif what == "SPELL_PERIODIC_MISSED" or what == "DAMAGE_SHIELD_MISSED" then
+        Missed(srcGUID, srcName, srcFlags, dstFlags, b, d, true)
     elseif what == "SPELL_ENERGIZE" or what == "SPELL_PERIODIC_ENERGIZE" then       -- spell ID, name, school, amount, kind of power
         if fight and POWER[e] and dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then Record(POWER[e], dstName, b, d, nil, 0) end
     elseif what == "SPELL_LEECH" or what == "SPELL_PERIODIC_LEECH" then     -- the same, then what the other side gained
@@ -538,7 +560,7 @@ end
 local function Watch()
     local busy = false
     for _, unit in ipairs(Units()) do
-        busy = busy or UnitAffectingCombat(unit)
+        busy = busy or UnitAffectingCombat(unit) or UnitAffectingCombat(unit == "player" and "pet" or (string.gsub(unit, "(%a+)(%d+)", "%1pet%2")))
         local target = unit .. "target"
         if not fight.boss and UnitExists(target) and not UnitIsPlayer(target) and UnitCanAttack("player", target)
             and (UnitClassification(target) == "worldboss" or UnitLevel(target) == -1) then
@@ -589,7 +611,9 @@ local function Seconds(set, player, kind)
     local time = 0
     if db.recount and RATED[kind] then
         time = player.clock
-        for _, pet in pairs(player.pets) do time = math.max(time, pet) end
+        for pet, clock in pairs(player.pets) do
+            if player.petDid[(kind == "healing" and "healing~" or "damage~") .. pet] then time = math.max(time, clock) end
+        end
     end
     return time > 0 and time or Length(set)
 end
@@ -938,6 +962,10 @@ local function PlayerTip(set, kind, name, count)
         GameTooltip:AddDoubleLine("Overhealing", string.format("%s  %.0f%%", Short(player.healing.over),
             player.healing.over / (player.healing.over + player.healing.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
     end
+    if player and RATED[kind] then
+        local total, seconds = player[kind == "healing" and "healing" or "damage"].total, Seconds(set, player, kind)
+        GameTooltip:AddDoubleLine(string.format("%s in %.1f s", Short(total), seconds), PerSecond(total / seconds) .. " per second", 0.6, 0.8, 1, 0.6, 0.8, 1)
+    end
     if player and player.deaths > 0 and kind ~= "deaths" then GameTooltip:AddLine(player.deaths == 1 and "Died once" or "Died " .. player.deaths .. " times", 1, 0.4, 0.4) end
 end
 
@@ -1074,12 +1102,13 @@ local function LayoutMeter()
     meter:ClearAllPoints()
     meter:SetPoint("CENTER", UIParent, "CENTER", db.meterX, db.meterY)
     for _, row in ipairs(meter.rows) do row:SetWidth(db.width - 14) end
-    local wide = (db.width - 12) / 4
+    local wide = (db.width - 30) / 4
     for i, button in ipairs({ meter.kind, meter.view, meter.report, meter.graph }) do
         button:SetWidth(wide - 2)
         button:ClearAllPoints()
-        button:SetPoint("BOTTOMLEFT", 6 + (i - 1) * wide, 6)
+        button:SetPoint("BOTTOMLEFT", 16 + (i - 1) * wide, 6)
     end
+    for _, grip in ipairs(meter.grips) do UI.SetShown(grip, not db.locked) end
     UI.SetShown(meter, db.shown)
     DrawMeter()
 end
@@ -1100,6 +1129,56 @@ local function Hint(button, title, ...)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+-- A corner to drag: wider or narrower, and more or fewer names. The corner across from it stays where it is.
+local function CreateGrip(right)
+    local grip = CreateFrame("Button", nil, meter)
+    grip:SetWidth(14)
+    grip:SetHeight(14)
+    grip:SetPoint(right and "BOTTOMRIGHT" or "BOTTOMLEFT", right and -3 or 3, 3)
+    grip.dots = {}
+    for row = 0, 2 do                   -- three rows of dots, like stairs into the corner
+        for column = 0, 2 - row do
+            local dot = grip:CreateTexture(nil, "OVERLAY")
+            dot:SetTexture(0.8, 0.7, 0.45, 0.9)
+            dot:SetWidth(2)
+            dot:SetHeight(2)
+            dot:SetPoint(right and "BOTTOMRIGHT" or "BOTTOMLEFT", (right and -1 or 1) * (1 + column * 4), 1 + row * 4)
+            grip.dots[#grip.dots + 1] = dot
+        end
+    end
+    local function Color3(r, g, b) for _, dot in ipairs(grip.dots) do dot:SetTexture(r, g, b, 0.9) end end
+    local fromX, fromY, width, rows, x, y
+    grip:SetScript("OnMouseDown", function()
+        fromX, fromY = GetCursorPosition()
+        width, rows, x, y = db.width, db.rows, db.meterX, db.meterY
+    end)
+    grip:SetScript("OnMouseUp", function() fromX = nil end)
+    grip:SetScript("OnHide", function() fromX = nil end)
+    grip:SetScript("OnUpdate", function()
+        if not fromX then return end
+        local nowX, nowY = GetCursorPosition()
+        local scale = meter:GetEffectiveScale()
+        local wider, taller = (nowX - fromX) / scale * (right and 1 or -1), (fromY - nowY) / scale
+        local newWidth = math.floor(math.max(WIDTHS[1], math.min(WIDTHS[2], width + wider)) + 0.5)
+        local newRows = math.max(ROWS[1], math.min(ROWS[2], math.floor(rows + taller / 17 + 0.5)))
+        if newWidth == db.width and newRows == db.rows then return end
+        db.width, db.rows = newWidth, newRows
+        db.meterX, db.meterY = x + (newWidth - width) / 2 * (right and 1 or -1), y - (newRows - rows) * 17 / 2
+        LayoutMeter()
+    end)
+    Hint(grip, "Drag to resize", "Sideways for the width, up or down for more names.")
+    local enter, leave = grip:GetScript("OnEnter"), grip:GetScript("OnLeave")
+    grip:SetScript("OnEnter", function(self)
+        Color3(1, 1, 1)
+        enter(self)
+    end)
+    grip:SetScript("OnLeave", function(self)
+        Color3(0.8, 0.7, 0.45)
+        leave(self)
+    end)
+    return grip
 end
 
 local function CreateMeter()
@@ -1199,6 +1278,7 @@ local function CreateMeter()
         if window:IsShown() then window:Hide() else OpenWindow(MeterSet()) end
     end)
     meter.graph.label:SetText("Graph")
+    meter.grips = { CreateGrip(false), CreateGrip(true) }
 end
 
 ---------------------------------------------------------------------------
@@ -1734,8 +1814,8 @@ local function CreatePage()
             LayoutMeter()
         end)
     end
-    Slider("Rows", "Players shown", 20, -334, { 3, 15 }, "rows")
-    Slider("Width", "Width", 210, -334, { 220, 420 }, "width")
+    Slider("Rows", "Players shown", 20, -334, ROWS, "rows")
+    Slider("Width", "Width", 210, -334, WIDTHS, "width")
     Slider("Scale", "Size, percent", 20, -380, { 60, 180 }, "scale")
     Slider("Lines", "Lines in a report", 210, -380, { 3, 15 }, "lines")
     local channel = UI.Drop(page.AddButton("", 180, 16, -420), function()
@@ -1856,6 +1936,7 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         Refresh()
     elseif msg == "lock" then
         db.locked = not db.locked
+        LayoutMeter()
         Print(db.locked and "locked." or "unlocked. Drag it anywhere.")
     elseif msg == "reset" then
         if UI.Confirm("clear all numbers") then
