@@ -106,6 +106,11 @@ def main():
             return 4 if "special currency" in where.split(";")[0] else 3
         return {"Crafted": 5, "Crafted or created": 5, "Quest reward": 6, "Given for a quest": 6}.get(main, 7)
 
+    # The builder of BestInSlot knows what the quests behind an item ask for: some are only for one class.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from bis.make_addon_data import limits, quest_rules, unusable
+    rules, choices, lent = quest_rules(sys.argv[1], {r["entry"]: r for r in rows}, by_id)
+
     places, gear, slots = {}, defaultdict(list), Counter()
     for r in rows:
         info = listed.get(r["entry"])
@@ -138,6 +143,9 @@ def main():
         where = "; ".join(parts[:2]) + (" and more" if len(parts) > 2 and "more)" not in parts[1] else "")
         kind = (WEAPONS if r["class"] == 2 else ARMOR).get(r["subclass"], "Other")
         classes = r["AllowableClass"] if r["AllowableClass"] > 0 and r["AllowableClass"] & 1535 != 1535 else ""
+        if unusable(r, info, rules, lent):      # it vanishes, or its quest takes it back or cannot be started
+            continue
+        level, classes, team, _ = limits(r, info, "", level, classes, team, rules, choices)
         gear[slot].append("~".join(map(str, [r["entry"], r["name"].strip().replace("~", "-"), r["Quality"], kind, r["ItemLevel"], level or "", classes,
                                             team or "", values, kind_of_source,
                                             places.setdefault(where, len(places) + 1)])))

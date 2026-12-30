@@ -415,7 +415,7 @@ end
 function S.statsmith()
   extras(); local rate = { [6] = 198, [9] = 742, [18] = 210, [24] = 131, [25] = 456, [2] = 0, [3] = 0 }
   function GetCombatRating(i) return rate[i] or 0 end; function GetCombatRatingBonus(i) return (rate[i] or 0) / 32.79 end; function UnitStat(_, i) return ({ 1650, 420, 1900, 60, 80 })[i], 0, 0, 0 end; function UnitAttackPower() return 5200, 900, 0 end; function UnitArmor() return 14000, 14000 end; function UnitDefense() return 400, 0 end
-  function OffhandHasWeapon() return true end; function GetHitModifier() return 3 end; function GetSpellHitModifier() return 0 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
+  function OffhandHasWeapon() return true end; function UnitRace() return "Orc", "Orc" end; function GetNumTalentTabs() return 1 end; function GetNumTalents() return 1 end; function GetActiveTalentGroup() return 1 end; function GetTalentInfo() return "Precision", "", 5, 1, 3 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
   world("StatSmith", "WARRIOR", 80); units.player.ptype = 1; crop = {216, 68, 848, 594}
 end
 function S.talentplanner()
