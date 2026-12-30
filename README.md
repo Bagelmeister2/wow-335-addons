@@ -52,77 +52,77 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-39 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+3 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
-<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
+<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><img src="docs/screenshots/in-game/alttracker.png" alt="AltTracker: All characters"></td>
+<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><img src="docs/screenshots/in-game/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
-<td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/craftfinder_recipe.png" alt="CraftFinder: Recipes and materials"></td>
+<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><img src="docs/screenshots/in-game/bloommap.png" alt="BloomMap: Herb locations"></td>
+<td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><img src="docs/screenshots/in-game/craftfinder.png" alt="CraftFinder: Recipes and materials"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
-<td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonpin_server.png" alt="DungeonPin: Dungeon map"></td>
+<td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><img src="docs/screenshots/in-game/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
+<td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><img src="docs/screenshots/in-game/dungeonpin.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
-<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter.png" alt="FightMeter: Damage by spell"></td>
+<td width="50%" valign="top"><b>EventBoard</b>: World events<br><img src="docs/screenshots/in-game/eventboard.png" alt="EventBoard: World events"></td>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><img src="docs/screenshots/in-game/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter_group.png" alt="FightMeter: Damage over time"></td>
-<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><img src="docs/screenshots/in-game/fightmeter_graph.png" alt="FightMeter: Damage over time"></td>
+<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><img src="docs/screenshots/in-game/gearguide.png" alt="GearGuide: Better gear"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
-<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemcode.png" alt="ItemCode: Item ID"></td>
+<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><img src="docs/screenshots/in-game/idlens.png" alt="IDLens: NPC ID"></td>
+<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><img src="docs/screenshots/in-game/itemcode.png" alt="ItemCode: Item ID"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
-<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><img src="docs/screenshots/in-game/kickwatch.png" alt="KickWatch: When to interrupt"></td>
+<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><img src="docs/screenshots/in-game/lodemap.png" alt="LodeMap: Ore locations"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lootledger_boss.png" alt="LootLedger: Boss loot"></td>
-<td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/maplayers.png" alt="MapLayers: Map menu and services"></td>
+<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><img src="docs/screenshots/in-game/lootledger.png" alt="LootLedger: Boss loot"></td>
+<td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><img src="docs/screenshots/in-game/maplayers.png" alt="MapLayers: Map menu and services"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
 <td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/partypins_map.png" alt="PartyPins: Notes for your group"></td>
-<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+<td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><img src="docs/screenshots/in-game/partypins.png" alt="PartyPins: Notes for your group"></td>
+<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><img src="docs/screenshots/in-game/petfinder.png" alt="PetFinder: Tameable beasts"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
-<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
+<td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><img src="docs/screenshots/in-game/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
+<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><img src="docs/screenshots/in-game/questfinder.png" alt="QuestFinder: Quest places"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
+<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><img src="docs/screenshots/in-game/rarefinder.png" alt="RareFinder: Rare spawns"></td>
 <td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/repplanner.png" alt="RepPlanner: Reputation"></td>
-<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/settracker.png" alt="SetTracker: An armor set"></td>
+<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><img src="docs/screenshots/in-game/repplanner.png" alt="RepPlanner: Reputation"></td>
+<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><img src="docs/screenshots/in-game/settracker.png" alt="SetTracker: An armor set"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
-<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/spellcode_spell.png" alt="SpellCode: Spell ID"></td>
+<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><img src="docs/screenshots/in-game/shopfinder.png" alt="ShopFinder: Vendor stock and prices"></td>
+<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><img src="docs/screenshots/in-game/spellcode.png" alt="SpellCode: Spell ID"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/statsmith.png" alt="StatSmith: Stats and formulas"></td>
-<td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
+<td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><img src="docs/screenshots/in-game/statsmith.png" alt="StatSmith: Stats and formulas"></td>
+<td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><img src="docs/screenshots/in-game/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars_options.png" alt="TempoBars: Options page"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
+<td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
 </table>
 
@@ -130,16 +130,16 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
-<td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemgiver.png" alt="ItemGiver: Give items"></td>
+<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><img src="docs/screenshots/in-game/eventhost.png" alt="EventHost: Run an event"></td>
+<td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><img src="docs/screenshots/in-game/itemgiver.png" alt="ItemGiver: Give items"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
-<td width="50%" valign="top"><b>PlayerCard</b>: One player<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/playercard.png" alt="PlayerCard: One player"></td>
+<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><img src="docs/screenshots/in-game/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
+<td width="50%" valign="top"><b>PlayerCard</b>: One player<br><img src="docs/screenshots/in-game/playercard.png" alt="PlayerCard: One player"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/portfinder_list.png" alt="PortFinder: Teleport list"></td>
-<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
+<td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><img src="docs/screenshots/in-game/portfinder.png" alt="PortFinder: Teleport list"></td>
+<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><img src="docs/screenshots/in-game/staffpanel.png" alt="StaffPanel: GM buttons"></td>
 </tr>
 </table>
 <!-- screenshots end -->
