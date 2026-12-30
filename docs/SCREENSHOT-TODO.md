@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-36 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+37 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -52,7 +52,7 @@ quickest way to get it fixed.
 - [x] **LootLedger**, save as `lootledger.jpg`
   - Do: Type `/bossloot`, then click Wrath, Ulduar and Freya.
   - Show: Item icons loaded. If some are blank, wait a moment.
-- [ ] **ReadyWatch**, save as `readywatch.jpg`
+- [x] **ReadyWatch**, save as `readywatch.jpg`
   - Do: Use three or four abilities with cooldowns of 10 seconds or more.
   - Show: Numbers on several buttons.
 - [x] **RepPlanner**, save as `repplanner.jpg`
