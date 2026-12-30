@@ -1,7 +1,7 @@
 -- Shared look for the addon windows: the game's own borders, buttons and fonts.
 -- The original is tools/ui/Style.lua. Run tools/ui/copy_style.sh after changing it.
 
-local _, UI = ...
+local ADDON, UI = ...
 
 local DIALOG = {
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -71,6 +71,100 @@ function UI.Mark(button, active)
         button:UnlockHighlight()
     end
     if button.label then button.label:SetTextColor(1, active and 1 or 0.82, active and 1 or 0) end
+end
+
+---------------------------------------------------------------------------
+-- Drop-down lists
+---------------------------------------------------------------------------
+
+local menu
+
+local function CreateMenu()
+    menu = CreateFrame("Frame", ADDON .. "Menu", UIParent)
+    menu.rows = {}
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
+    menu:SetClampedToScreen(true)
+    menu:EnableMouse(true)
+    menu:SetBackdrop(INSET)
+    menu:SetBackdropColor(0.03, 0.03, 0.08, 0.96)
+    menu:SetBackdropBorderColor(0.8, 0.65, 0.35)
+    menu:SetScript("OnUpdate", function(self, elapsed)
+        local over = MouseIsOver(self) or self.owner and MouseIsOver(self.owner)
+        self.away = over and math.max(0, self.away) or self.away + elapsed
+        if self.away > 1.5 or self.owner and not self.owner:IsVisible() then self:Hide() end
+    end)
+    table.insert(UISpecialFrames, ADDON .. "Menu")      -- Escape closes it
+end
+
+-- choices: { text, function to run, picked }. Opens under a button, or at the mouse without one.
+-- It closes a moment after the mouse has left.
+function UI.Menu(choices, button)
+    if not menu then CreateMenu() end
+    if button and menu:IsShown() and menu.owner == button then
+        menu:Hide()             -- a second click on the button
+        return
+    end
+    menu.owner, menu.choices = button, choices
+    local wide = button and button:GetWidth() - 12 or 120
+    for i, choice in ipairs(choices) do
+        local row = menu.rows[i]
+        if not row then
+            row = UI.Button(menu, 100, 17, "", function(self)
+                menu:Hide()
+                self.pick()
+            end, "LEFT")
+            row:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 17)
+            row.label:SetPoint("LEFT", 20, 0)
+            row.check = row:CreateTexture(nil, "ARTWORK")
+            row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+            row.check:SetWidth(18)
+            row.check:SetHeight(18)
+            row.check:SetPoint("LEFT", 0, 0)
+            menu.rows[i] = row
+        end
+        row.label:SetText(choice[1])
+        row.pick = choice[2]
+        if choice[3] then row.check:Show() else row.check:Hide() end
+        row:Show()
+        wide = math.max(wide, row.label:GetStringWidth() + 32)
+    end
+    for i, row in ipairs(menu.rows) do
+        row:SetWidth(wide)
+        if i > #choices then row:Hide() end
+    end
+    menu:SetWidth(wide + 12)
+    menu:SetHeight(#choices * 17 + 12)
+    menu.away = -2              -- time enough to get there
+    menu:ClearAllPoints()
+    if button then
+        menu:SetPoint("TOPLEFT", button, "BOTTOMLEFT", 0, 2)
+    else
+        local x, y = GetCursorPosition()
+        local scale = UIParent:GetEffectiveScale()
+        menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - 12, y / scale + 6)
+    end
+    menu:Show()
+end
+
+-- Makes a button open a list. read returns the texts (or tables that begin with one), the number
+-- of the current one, and a function that takes the number of the new one.
+function UI.Drop(button, read)
+    local arrow = button:CreateTexture(nil, "OVERLAY")
+    arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
+    arrow:SetTexCoord(0.2, 0.8, 0.2, 0.8)
+    arrow:SetWidth(12)
+    arrow:SetHeight(12)
+    arrow:SetPoint("RIGHT", -4, 0)
+    button.arrow = arrow
+    if button.label then button.label:SetPoint("RIGHT", -15, 0) end
+    button:SetScript("OnClick", function(self)
+        PlaySound("igMainMenuOptionCheckBoxOn")
+        local texts, current, pick = read()
+        local choices = {}
+        for i, text in ipairs(texts) do choices[i] = { type(text) == "table" and text[1] or text, function() pick(i) end, i == current } end
+        UI.Menu(choices, self)
+    end)
+    return button
 end
 
 -- The round page buttons of the spellbook. way is "Prev" or "Next".

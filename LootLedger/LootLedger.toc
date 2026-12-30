@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: LootLedger
 ## Notes: What every boss drops, with chances, by difficulty. /bossloot
-## Version: 1.1.1
+## Version: 1.2.0
 ## SavedVariables: LootLedgerDB
 
 Loot.lua

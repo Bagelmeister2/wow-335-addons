@@ -460,9 +460,11 @@ local function CreateWindow()
     titleText:SetPoint("TOPLEFT", left, -37)
     titleText:SetWidth(LOOT - 160)
     titleText:SetHeight(12)
-    filterButton = MakeButton(window, 150, 16, "", function()
-        db.filter, offset = db.filter % #FILTERS + 1, 0
-        Refresh()
+    filterButton = UI.Drop(MakeButton(window, 150, 16, ""), function()
+        return FILTERS, db.filter, function(number)
+            db.filter, offset = number, 0
+            Refresh()
+        end
     end)
     filterButton:SetPoint("TOPLEFT", left + LOOT - 150, -35)
     for i = 1, 4 do

@@ -1356,42 +1356,59 @@ local function DetectSpec()
     return 1
 end
 
-local function NextRole()
-    local now, first = Spec()[3], nil
-    for i, role in ipairs(ROLES) do
-        if role == now then first = i end
-    end
-    for n = 1, 3 do
-        local role = ROLES[(first + n - 1) % 3 + 1]
+-- What the drop-down lists offer: the texts, the number of the current one, and what a choice does.
+local function RoleChoices()
+    local texts, specs, current = {}, {}, nil
+    for _, role in ipairs(ROLES) do
         for i, spec in ipairs(SPECS[class]) do
-            if spec[3] == role and role ~= now then
-                chardb.spec = i
-                return
+            if spec[3] == role then
+                texts[#texts + 1], specs[#specs + 1] = ROLE_NAMES[role], i          -- the first spec of the role
+                if role == Spec()[3] then current = #texts end
+                break
             end
         end
     end
-end
-
-local function NextSpec()
-    local role = Spec()[3]
-    for n = 1, #SPECS[class] do
-        local i = (chardb.spec + n - 1) % #SPECS[class] + 1
-        if SPECS[class][i][3] == role then
-            chardb.spec = i
-            return
-        end
+    return texts, current, function(number)
+        if number ~= current then chardb.spec = specs[number] end
     end
 end
 
-local function NextLevel()
-    local now = Level()
+local function SpecChoices()
+    local texts, specs, current = {}, {}, nil
+    for i, spec in ipairs(SPECS[class]) do
+        if spec[3] == Spec()[3] then
+            texts[#texts + 1], specs[#specs + 1] = spec[1], i
+            if i == chardb.spec then current = #texts end
+        end
+    end
+    return texts, current, function(number) chardb.spec = specs[number] end
+end
+
+local function LevelChoices()
+    local mine = UnitLevel("player")
+    local texts, levels, current = { "Level " .. mine .. " (yours)" }, { 0 }, 1
     for _, level in ipairs({ 60, 70, 80 }) do
-        if level > now then
-            chardb.level = level
-            return
+        if level > mine then
+            texts[#texts + 1], levels[#levels + 1] = "Plan for level " .. level, level
+            if chardb.level == level then current = #texts end
         end
     end
-    chardb.level = 0        -- back to your own
+    return texts, current, function(number) chardb.level = levels[number] end
+end
+
+local function StepChoices()
+    local steps, texts = Steps(), {}
+    if not steps then return { "Leveling, without raids" }, 1, function() end end
+    for i, step in ipairs(steps) do texts[i] = "Getting ready for: " .. step[1] end
+    texts[#texts + 1] = "After every raid"
+    return texts, Step(), function(number) chardb.raid[Level()] = number end
+end
+
+local PIECES = { { "Any tier set", 0 }, { "2 pieces of a tier set", 2 }, { "4 pieces of a tier set", 4 } }
+local function PieceChoices()
+    local current
+    for i, entry in ipairs(PIECES) do if entry[2] == chardb.pieces then current = i end end
+    return PIECES, current, function(number) chardb.pieces = PIECES[number][2] end
 end
 
 local function ExtraTip(entry)
@@ -1577,16 +1594,24 @@ local function CreateWindow()
             Start()
         end)
     end
-    Button("role", 12, -32, 120, NextRole)
-    Button("spec", 136, -32, 180, NextSpec)
-    Button("level", 320, -32, 140, NextLevel)
-    Button("step", 12, -56, 304, function()
-        if Steps() then chardb.raid[Level()] = Step() % (#Steps() + 1) + 1 end
-    end)
+    local function Drop(name, x, y, width, read)
+        buttons[name] = UI.Drop(UI.PutButton(window, "", x, y, width), function()
+            local texts, current, pick = read()
+            return texts, current, function(number)
+                pick(number)
+                options.Sync()
+                Start()
+            end
+        end)
+    end
+    Drop("role", 12, -32, 120, RoleChoices)
+    Drop("spec", 136, -32, 180, SpecChoices)
+    Drop("level", 320, -32, 140, LevelChoices)
+    Drop("step", 12, -56, 304, StepChoices)
     Button("caps", 464, -32, 130, function() db.caps = not db.caps end)
     Button("world", 598, -32, 130, function() db.world = not db.world end)
-    Button("size", 320, -56, 140, function() chardb.size = chardb.size % #SIZES + 1 end)
-    Button("pieces", 464, -56, 130, function() chardb.pieces = chardb.pieces == 0 and 2 or chardb.pieces == 2 and 4 or 0 end)
+    Drop("size", 320, -56, 140, function() return SIZES, chardb.size, function(number) chardb.size = number end end)
+    Drop("pieces", 464, -56, 130, PieceChoices)
     CreateDoll()
     local x = 360
     for i, tab in ipairs(TABS) do

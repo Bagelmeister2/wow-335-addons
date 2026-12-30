@@ -558,9 +558,11 @@ local function CreateWindow()
     subText:SetPoint("TOPLEFT", left, TOP)
     subText:SetWidth(SALES)
     subText:SetHeight(12)
-    filterButton = MakeButton(window, 150, 16, "", function()
-        filter, offset = filter % #FILTERS + 1, 0
-        Refresh()
+    filterButton = UI.Drop(MakeButton(window, 150, 16, ""), function()
+        return FILTERS, filter, function(number)
+            filter, offset = number, 0
+            Refresh()
+        end
     end)
     filterButton:SetPoint("TOPLEFT", left + SALES - 150, -35)
     CreateRows(left)

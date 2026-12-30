@@ -121,14 +121,19 @@ end
 local function CreateWindow()
     window = UI.Window(800, 520, db)
     search = UI.Search(window, "Search", 170, function() Refresh() end)
-    buttons.filter = UI.PutButton(window, "", 12, -32, 150, function()
-        filter, selected = filter % #FILTERS + 1, nil
-        tries = 0
-        Refresh()
+    buttons.filter = UI.PutButton(window, "", 12, -32, 150)
+    UI.Drop(buttons.filter, function()
+        return FILTERS, filter, function(number)
+            filter, selected, tries = number, nil, 0
+            Refresh()
+        end
     end)
-    buttons.order = UI.PutButton(window, "", 166, -32, 170, function()
-        order = order % #ORDERS + 1
-        Refresh()
+    buttons.order = UI.PutButton(window, "", 166, -32, 170)
+    UI.Drop(buttons.order, function()
+        return ORDERS, order, function(number)
+            order = number
+            Refresh()
+        end
     end)
     setList = UI.List(window, { left = 12, top = -60, width = 324, rows = 14, height = 28, icon = true, pager = true, rightWidth = 60,
         selected = function(entry) return entry == selected end,

@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: FightMeter
 ## Notes: Damage and healing for each fight and instance, with a graph and reports. /meter
-## Version: 1.3.0
+## Version: 1.4.0
 ## SavedVariables: FightMeterAccountDB
 ## SavedVariablesPerCharacter: FightMeterDB
 

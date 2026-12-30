@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: PartyPins
 ## Notes: Notes on the world map that your group or guild sees too. /pins
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: PartyPinsDB
 
 Style.lua

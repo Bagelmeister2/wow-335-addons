@@ -288,9 +288,12 @@ local function CreateWindow()
         end })
 
     Heading(-118, "Talk to")
-    channelButton = UI.PutButton(window, "", left + 60, -114, 150, function()
-        db.channel = db.channel % #CHANNELS + 1
-        channelButton.label:SetText(CHANNELS[db.channel][1])
+    channelButton = UI.PutButton(window, "", left + 60, -114, 150)
+    UI.Drop(channelButton, function()
+        return CHANNELS, db.channel, function(number)
+            db.channel = number
+            channelButton.label:SetText(CHANNELS[number][1])
+        end
     end)
     channelButton.label:SetText(CHANNELS[db.channel][1])
     local function SayTyped()

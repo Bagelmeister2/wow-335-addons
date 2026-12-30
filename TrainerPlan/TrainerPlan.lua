@@ -180,18 +180,24 @@ local STATUS = { now = Color(GREEN, "now"), after = Color(GREEN, "now, after ano
 local function CreateWindow()
     window = UI.Window(760, 522, db)
     search = UI.Search(window, "Search", 150, function() Refresh() end)
-    buttons.what = UI.PutButton(window, "", 12, -32, 190, function()
-        local subjects = Subjects()
-        local next_ = 1
+    buttons.what = UI.PutButton(window, "", 12, -32, 190)
+    UI.Drop(buttons.what, function()
+        local subjects, texts, current = Subjects(), {}, nil
         for i, key in ipairs(subjects) do
-            if key == what then next_ = i % #subjects + 1 end
+            texts[i] = Label(key)
+            if key == what then current = i end
         end
-        what = subjects[next_]
-        Refresh()
+        return texts, current, function(number)
+            what = subjects[number]
+            Refresh()
+        end
     end)
-    buttons.view = UI.PutButton(window, "", 206, -32, 180, function()
-        view = view % #VIEWS + 1
-        Refresh()
+    buttons.view = UI.PutButton(window, "", 206, -32, 180)
+    UI.Drop(buttons.view, function()
+        return VIEWS, view, function(number)
+            view = number
+            Refresh()
+        end
     end)
     list = UI.List(window, { left = 12, top = -60, width = 420, rows = 14, height = 28, icon = true, pager = true, aged = true, rightWidth = 110,
         draw = function(row, entry)

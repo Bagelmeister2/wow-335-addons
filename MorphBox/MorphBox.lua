@@ -107,9 +107,12 @@ local function CreateWindow()
         view = "recent"
         Refresh()
     end)
-    buttons.kind = UI.PutButton(window, "", 12, -56, 184, function(_, mouse)
-        kind = mouse == "RightButton" and (kind - 2) % #KINDS + 1 or kind % #KINDS + 1
-        Refresh()
+    buttons.kind = UI.PutButton(window, "", 12, -56, 184)
+    UI.Drop(buttons.kind, function()
+        return KINDS, kind, function(number)
+            kind = number
+            Refresh()
+        end
     end)
     UI.PutButton(window, "Surprise me", 200, -56, 110, function()
         local shown = list.entries

@@ -415,9 +415,12 @@ end
 local function CreateWindow()
     window = UI.Window(460, 420, db)
     search = UI.Search(window, "Search", 130, function() Refresh() end)
-    filterButton = UI.PutButton(window, "", 12, -34, 150, function()
-        filter = filter % #FILTERS + 1
-        Refresh()
+    filterButton = UI.PutButton(window, "", 12, -34, 150)
+    UI.Drop(filterButton, function()
+        return FILTERS, filter, function(number)
+            filter = number
+            Refresh()
+        end
     end)
     UI.PutButton(window, "Pin where I am", 318, -34, 130, function()
         local file, level, x, y = Here()

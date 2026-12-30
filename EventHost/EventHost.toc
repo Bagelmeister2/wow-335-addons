@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: EventHost
 ## Notes: Run an event: gather, announce, roll, hand out prizes (GM). /host
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: EventHostDB
 
 Style.lua

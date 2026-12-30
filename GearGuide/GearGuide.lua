@@ -92,6 +92,7 @@ local SLOTS = {
 }
 local FILTERS = { { "Small group", { 1, 3, 5, 6, 7 } }, { "Everything", { 1, 2, 3, 4, 5, 6, 7 } }, { "Dungeons", { 1 } }, { "Quests", { 6 } },
     { "Vendors, for gold", { 3 } }, { "Vendors, for tokens", { 4 } }, { "Crafted", { 5 } }, { "Raids", { 2 } } }
+local function AheadText(ahead) return ahead == 0 and "Usable now" or ahead == 80 and "Any level" or "Up to " .. ahead .. " levels ahead" end
 local AHEAD = { 0, 5, 10, 80 }
 
 local db, chardb, class, side
@@ -249,7 +250,7 @@ local function DrawWindow(keep)
     specButton.label:SetText("Spec: " .. Spec()[1])
     filterButton.label:SetText("From: " .. FILTERS[chardb.filter][1])
     local ahead = AHEAD[chardb.ahead]
-    levelButton.label:SetText(ahead == 0 and "Usable now" or ahead == 80 and "Any level" or "Up to " .. ahead .. " levels ahead")
+    levelButton.label:SetText(AheadText(ahead))
 end
 
 -- Works through the slots one per frame, starting with the one on screen.
@@ -316,17 +317,28 @@ local function CreateWindow()
             GameTooltip:AddLine(UI.places[entry.where], 1, 0.82, 0, true)
         end })
     nowText = UI.Text(window, nil, 228, -58, 554)
-    specButton = UI.PutButton(window, "", 8, -30, 210, function()
-        chardb.spec = chardb.spec % #SPECS[class] + 1
-        Recalculate()
+    specButton = UI.PutButton(window, "", 8, -30, 210)
+    UI.Drop(specButton, function()
+        return SPECS[class], chardb.spec, function(number)
+            chardb.spec = number
+            Recalculate()
+        end
     end)
-    filterButton = UI.PutButton(window, "", 228, -30, 190, function()
-        chardb.filter = chardb.filter % #FILTERS + 1
-        Recalculate()
+    filterButton = UI.PutButton(window, "", 228, -30, 190)
+    UI.Drop(filterButton, function()
+        return FILTERS, chardb.filter, function(number)
+            chardb.filter = number
+            Recalculate()
+        end
     end)
-    levelButton = UI.PutButton(window, "", 424, -30, 170, function()
-        chardb.ahead = chardb.ahead % #AHEAD + 1
-        Recalculate()
+    levelButton = UI.PutButton(window, "", 424, -30, 170)
+    UI.Drop(levelButton, function()
+        local texts = {}
+        for i, ahead in ipairs(AHEAD) do texts[i] = AheadText(ahead) end
+        return texts, chardb.ahead, function(number)
+            chardb.ahead = number
+            Recalculate()
+        end
     end)
     local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
     note:SetPoint("BOTTOMRIGHT", -10, 14)

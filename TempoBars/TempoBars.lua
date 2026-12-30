@@ -15,7 +15,7 @@ local ITEM_SLOTS = { 6, 8, 10, 13, 14, 15 } -- belt, boots, gloves, trinkets, cl
 
 local DEFAULTS = {
     width = 275, height = 29, theme = "gold", showLatency = true, showTicks = true, scale = 1, minCooldown = 3, maxBars = 8,
-    showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true,
+    showTarget = true, showGCD = true, showCooldowns = true, hideBlizzard = true, clicks = true, grow = "auto",
     positions = {
         player    = { "CENTER", 0, -180 },
         target    = { "CENTER", 0, -130 },
@@ -130,7 +130,7 @@ local function PlaceBar(bar, anchor, y)
     local inset, height = bar.inset, bar.outer
     bar:ClearAllPoints()
     bar:SetPoint("TOPLEFT", anchor, "TOPLEFT", height + 2 + inset, -y - inset)
-    bar:SetPoint("RIGHT", anchor, "RIGHT", -inset, 0)
+    bar:SetPoint("TOPRIGHT", anchor, "TOPRIGHT", -inset, -y - inset)
     bar:SetHeight(height - 2 * inset)
 end
 
@@ -174,6 +174,22 @@ local function CreateBar(parent, fancy)
 end
 
 -- An anchor is an invisible frame; its overlay appears while unlocked.
+-- Cooldown bars stack away from the nearer edge of the screen, so that all of them stay on it.
+local function GrowsUp()
+    if db.grow ~= "auto" then return db.grow == "up" end
+    local _, y = cooldownAnchor:GetCenter()
+    local _, middle = UIParent:GetCenter()
+    return y and y * cooldownAnchor:GetEffectiveScale() < middle * UIParent:GetEffectiveScale() or false
+end
+
+local function PlaceCooldownBars()
+    local up = GrowsUp()
+    for i, bar in ipairs(cooldownBars) do
+        PlaceBar(bar, cooldownAnchor, (i - 1) * (bar.outer + 3) * (up and -1 or 1))
+    end
+end
+
+local ApplySettings
 local function CreateAnchor(key, title)
     local anchor = CreateFrame("Frame", "TempoBarsAnchor_" .. key, UIParent)
     anchor:SetMovable(true)
@@ -195,13 +211,23 @@ local function CreateAnchor(key, title)
         pos[1], pos[2], pos[3] = "CENTER", ax - ux * ratio, ay - uy * ratio
         anchor:ClearAllPoints()
         anchor:SetPoint("CENTER", UIParent, "CENTER", pos[2], pos[3])
+        anchor:SetUserPlaced(false)         -- the addon remembers it, not the game
+        PlaceCooldownBars()
+        if panel and panel.Moved then panel.Moved(key, pos) end
+    end)
+    mover:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" then
+            unlocked = false
+            ApplySettings()
+            Print("locked.")
+        end
     end)
     local tex = mover:CreateTexture(nil, "OVERLAY")
     tex:SetAllPoints(mover)
     tex:SetTexture(0.2, 0.5, 0.9, 0.55)
     local text = mover:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     text:SetPoint("CENTER")
-    text:SetText(title)
+    text:SetText(title .. "  (right-click: lock)")
     mover:Hide()
 
     anchor.key = key
@@ -588,7 +614,7 @@ local function GetCooldownBar(i)
         bar = CreateBar(cooldownAnchor)
         cooldownBars[i] = bar
         StyleBar(bar, CooldownHeight())
-        PlaceBar(bar, cooldownAnchor, (i - 1) * (CooldownHeight() + 3))
+        PlaceCooldownBars()
     end
     return bar
 end
@@ -636,7 +662,7 @@ end
 -- Setup and commands
 ---------------------------------------------------------------------------
 
-local function ApplySettings()
+function ApplySettings()
     theme = THEMES[1]
     for _, other in ipairs(THEMES) do
         if other.key == db.theme then theme = other end
@@ -663,8 +689,8 @@ local function ApplySettings()
     end
     for i, bar in ipairs(cooldownBars) do
         StyleBar(bar, heights.cooldowns)
-        PlaceBar(bar, cooldownAnchor, (i - 1) * (heights.cooldowns + 3))
     end
+    PlaceCooldownBars()
     local thin = math.max(7, math.floor(db.height * 0.28 + 0.5))
     StyleBar(gcdBar, thin)
     gcdBar:ClearAllPoints()
@@ -716,6 +742,17 @@ end
 -- The page under Interface, AddOns
 ---------------------------------------------------------------------------
 
+-- ReadyWatch plays a sound when a longer cooldown is ready. Nil without ReadyWatch.
+local function CooldownSound()
+    local other = rawget(_G, "ReadyWatchDB")
+    if type(other) ~= "table" or not rawget(SlashCmdList, "READYWATCH") then return nil end
+    return other.sound and true or false
+end
+
+local function SetCooldownSound(on)
+    if CooldownSound() ~= nil and CooldownSound() ~= on then SlashCmdList.READYWATCH("sound") end
+end
+
 local function CreatePanel()
     panel = CreateFrame("Frame", "TempoBarsOptions", UIParent)
     panel.name = ADDON
@@ -737,7 +774,7 @@ local function CreatePanel()
         _G[name .. "Text"]:SetText(text)
         box:SetScript("OnClick", function(self)
             set(self:GetChecked() and true or false)
-            PlaySound(self:GetChecked() and "igMainMenuOptionCheckBoxOn" or "igMainMenuOptionCheckBoxOff")
+            if db.clicks then PlaySound(self:GetChecked() and "igMainMenuOptionCheckBoxOn" or "igMainMenuOptionCheckBoxOff") end
             ApplySettings()
         end)
         controls[#controls + 1] = function() box:SetChecked(get()) end
@@ -795,6 +832,17 @@ local function CreatePanel()
     Slider("Most cooldown bars", 210, -198, "maxBars", 1, 30, 1, "%d")
     Slider("Shortest cooldown shown", 20, -242, "minCooldown", 2, 120, 1, "%d s")
 
+    Text("GameFontNormalSmall", "Cooldown bars stack", 210, -230)
+    for i, way in ipairs({ { "auto", "Auto" }, { "down", "Down" }, { "up", "Up" } }) do
+        local button = Button(way[2], 58, 206 + (i - 1) * 60, -244, function()
+            db.grow = way[1]
+            ApplySettings()
+        end)
+        controls[#controls + 1] = function()
+            if db.grow == way[1] then button:LockHighlight() else button:UnlockHighlight() end
+        end
+    end
+
     local function Setting(key) return function() return db[key] end, function(on) db[key] = on end end
     Check("Target cast bar", 14, -272, Setting("showTarget"))
     Check("Global cooldown bar", 204, -272, Setting("showGCD"))
@@ -806,6 +854,11 @@ local function CreatePanel()
         if not on then Print("type /reload to restore the default cast bar.") end
     end)
     Check("Unlock to move the bars", 204, -324, function() return unlocked end, function(on) unlocked = on end)
+    Check("Click sounds on this page", 14, -376, Setting("clicks"))
+    -- The sound people hear while casting is ReadyWatch's, so it can be switched off here too.
+    if CooldownSound() ~= nil then
+        Check("Sound when a cooldown is ready (ReadyWatch)", 14, -402, CooldownSound, SetCooldownSound)
+    end
     Button("Reset positions", 130, 250, -352, function()
         db.positions = nil
         CopyDefaults(DEFAULTS, db)
@@ -831,8 +884,11 @@ local function CreatePanel()
     function panel.okay()
         before = nil        -- unlocked bars stay unlocked, so you can drag them now
     end
+    -- A bar you have dragged stays there, however the window is closed. Unlocked bars stay unlocked, too.
+    function panel.Moved(key, pos)
+        if before then before.positions[key] = { pos[1], pos[2], pos[3] } end
+    end
     function panel.cancel()
-        unlocked = false
         if before then
             wipe(db)
             for k, v in pairs(before) do db[k] = v end
@@ -866,6 +922,7 @@ local function Initialize()
     local sinceDraw = 0
     core:SetScript("OnUpdate", function(_, elapsed)
         local now = GetTime()
+        if unlocked and now > testUntil then Test() end       -- so that you see what you move
         if scanAt and now >= scanAt then
             scanAt = nil
             ScanCooldowns()
@@ -938,6 +995,19 @@ SlashCmdList["TEMPOBARS"] = function(msg)
             for i, other in ipairs(THEMES) do names[i] = other.key end
             Print("/tempo theme " .. table.concat(names, " | "))
         end
+    elseif cmd == "sound" then      -- all of them at once
+        db.clicks = not db.clicks
+        SetCooldownSound(db.clicks)
+        ApplySettings()
+        Print("sounds " .. (db.clicks and "on." or "off.") .. (CooldownSound() ~= nil and " That includes ReadyWatch's sound for cooldowns." or ""))
+    elseif cmd == "grow" then
+        if arg == "auto" or arg == "down" or arg == "up" then
+            db.grow = arg
+            ApplySettings()
+            Print("cooldown bars stack: " .. arg)
+        else
+            Print("/tempo grow auto | down | up")
+        end
     elseif TOGGLES[cmd] then
         local key = TOGGLES[cmd]
         db[key] = not db[key]
@@ -959,7 +1029,8 @@ SlashCmdList["TEMPOBARS"] = function(msg)
         end
     else
         Print("/tempo  (opens the options page) | unlock | lock | test | reset")
-        Print("/tempo theme <name> | target | gcd | cooldowns | latency | ticks | blizzard  (toggles)")
+        Print("/tempo theme <name> | target | gcd | cooldowns | latency | ticks | blizzard | sound  (toggles)")
         Print("/tempo width <100-600> | height <16-60> | scale <0.5-3> | min <seconds> | max <bars>")
+        Print("/tempo grow auto | down | up  (which way cooldown bars stack)")
     end
 end

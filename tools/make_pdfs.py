@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -17,6 +17,7 @@ DOCS = {
   features=[
     ("Themes", "Five metal and gem styles with rounded corners, plus a plain one. The art was drawn for this addon."),
     ("Options page", "Theme, size, scale and every switch under Interface, AddOns. Cancel puts everything back."),
+    ("Sounds off", "Switch off the click sounds of the options page, and ReadyWatch's sound for a ready cooldown, from the same page or with /tempo sound."),
     ("Tick marks", "Lines on channeled spells show when each tick lands. Covers 18 class spells and bandages, yours and other players'. Haste and damage pushback are taken into account."),
     ("Latency time", "In milliseconds, in the bottom right corner of your cast bar. If a cast could not be timed, the game's own reading is used."),
     ("Player cast bar", "Spell name, icon, time left and total time. Supports casts and channels."),
@@ -26,10 +27,11 @@ DOCS = {
     ("Global cooldown", "Thin bar under the player cast bar."),
     ("Cooldown bars", "Spells and equipped items, soonest first. Abilities with identical timers share one bar."),
     ("Death knight runes", "Rune recharges are filtered out."),
+    ("Moving", "Unlock, drag, and right-click a box to lock again. Sample bars show where everything goes. Cooldown bars stack upward in the lower half of the screen and downward in the upper half, so they stay on it. You can also choose the way."),
     ("Layout", "Three movable groups; adjustable width, scale, minimum cooldown and bar count.")],
   how="Latency zone width = bar width &times; (latency &divide; cast time). With 100 ms on a 3.0 s cast: 0.100 &divide; 3.0 = 3.3% of the bar. Any cooldown of 1.5 s or less is treated as the global cooldown.",
   commands=[("/tempo", "Open the options page"), ("/tempo theme gold, frost, fel, dragon, moon, plain", "Change the look"), ("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample bars for up to 15 s"),
-    ("/tempo target, gcd, cooldowns, latency, ticks", "Toggle each part"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
+    ("/tempo target, gcd, cooldowns, latency, ticks", "Toggle each part"), ("/tempo sound", "All sounds on or off"), ("/tempo grow auto, down, up", "Which way the cooldown bars stack"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
     ("/tempo width 100-600", "Bar width (default 275)"), ("/tempo height 16-60", "Cast bar height (default 29); the other bars follow"), ("/tempo scale 0.5-3", "Scale (default 1)"),
     ("/tempo min 2-600", "Shortest cooldown shown, seconds (default 3)"), ("/tempo max 1-30", "Most bars shown (default 8)"), ("/tempo reset", "Restore defaults")],
   limits=["Pet abilities are not tracked.", "Set bonuses that lengthen Evocation or Arcane Missiles are not known to the addon, so their marks would be slightly off.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],
@@ -513,15 +515,18 @@ DOCS['PullCheck'] = dict(
     ('Food and flasks', 'Food on, flasks off at first.'),
     ('Durability', 'Yours, and that of others who have PullCheck.'),
     ('Opens by itself', 'On a ready check, or when you target a boss. Closes when the fight starts.'),
+    ('Ready check', 'Starts the game\'s ready check and shows who answered what. If you cannot start one, it says why.'),
     ('Tell the group', 'Posts the problems to the group.')],
   how='Buffs count whichever version was cast, single or group.',
   commands=[
     ('/pullcheck', 'Open or close'),
     ('/pullcheck food, flask', 'Turn each check on or off'),
     ('/pullcheck auto, boss', 'Turn opening by itself on or off'),
+    ('/pullcheck ready', 'Start a ready check'),
     ('/pullcheck tell', 'Post the problems')],
   limits=[
-    'Warrior shouts and paladin auras are not checked.'],
+    'Warrior shouts and paladin auras are not checked.',
+    'Only the group leader, and assistants in a raid, can start a ready check and see the answers. That is a rule of the game.'],
   tests=list(t_pullcheck.values()))
 DOCS['RepPlanner'] = dict(
   lead='What gives reputation with each faction, and how much is left.',
@@ -564,13 +569,13 @@ DOCS['DungeonGuide'] = dict(
   tests=list(t_dungeonguide.values()))
 DOCS["FightMeter"] = dict(
   lead="Damage, healing and damage taken for each fight and the whole instance, with a graph over time.",
-  shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_menu", "Right-click the meter for every measurement."), ("fightmeter_fights", "Right-click the Fight button for your fights."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
+  shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_menu", "Right-click the meter for every measurement."), ("fightmeter_fights", "Click the Fight button for your fights."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
          ("fightmeter_player", "One player, colored by spell."), ("fightmeter_both", "Damage done above the line and damage taken below it, here for the tank."), ("fightmeter_deaths", "The last seconds before a death."), ("fightmeter_uptime", "How long each effect stayed up."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
   features=[
     ("Small meter", "Everyone in your group, the most first, with total, per second and share."),
     ("Spells", "Point at a name to see which spells did it, with critical hits. Pets and totems count for their owner."),
     ("Right-click menu", "Right-click anywhere on the meter to choose from 25 measurements, everything that Recount has and more."),
-    ("Fight or instance", "One click switches between the last fight and everything since you entered. Right-click it for a list of your fights with their times."),
+    ("Fight or instance", "The Fight button lists everything since you entered, the last fight, and your earlier fights with their times."),
     ("Healing", "Real healing, with overhealing shown apart."),
     ("Damage taken", "Which enemy and attack hit each player."),
     ("Report", "To party or raid chat. Right-click the button for guild, say, a whisper to your target or only you. Shift-click a name to report that player's spells."),
@@ -639,7 +644,7 @@ DOCS["PartyPins"] = dict(
   tests=list(t_pins.values()))
 DOCS["BestInSlot"] = dict(
   lead="The best whole set of gear for your class, role and level, with the raids you choose.",
-  shots=[("bestinslot", "A Fury warrior getting ready for the Ruby Sanctum, with 10-player loot. Icons and the figure are placeholders."), ("bestinslot_totals", "The totals of the same set."), ("bestinslot_gems", "The gems and enchants for the same set.")],
+  shots=[("bestinslot", "A Fury warrior getting ready for the Ruby Sanctum, with 10-player loot. Icons and the figure are placeholders."), ("bestinslot_menu", "Click a button with an arrow for all choices at once."), ("bestinslot_totals", "The totals of the same set."), ("bestinslot_gems", "The gems and enchants for the same set.")],
   features=[
     ("Like the character screen", "Your own character wears the set, with the slots around it. Drag to turn it. A check marks pieces you already wear."),
     ("The whole set at once", "Gear, gems and enchants for all 17 slots are chosen together, because the best helmet depends on what the other pieces already give."),
