@@ -594,6 +594,9 @@ end
 -- Reading the numbers
 ---------------------------------------------------------------------------
 
+-- 13945, never 13.9k. Only the scale of the graph is short.
+local function Full(value) return string.format("%d", value + 0.5) end
+
 local function Short(value)
     if value >= 1e6 then return string.format("%.2fm", value / 1e6) end
     if value >= 1e4 then return string.format("%.1fk", value / 1e3) end
@@ -618,8 +621,7 @@ local function Seconds(set, player, kind)
     return time > 0 and time or Length(set)
 end
 
--- 147.1, but 1523 and 12.3k
-local function PerSecond(value) return value < 1000 and string.format("%.1f", value) or Short(value) end
+local function PerSecond(value) return string.format("%.1f", value) end
 
 local function SetTitle(set)
     if set == fight then return FightName(set) end
@@ -694,7 +696,7 @@ local function EffectTime(set, name, effect, entry)
 end
 
 local function Amount(kind)
-    return function(player) return player[kind].total, Short(player[kind].total) end
+    return function(player) return player[kind].total, Full(player[kind].total) end
 end
 
 local function Times(list)
@@ -722,12 +724,12 @@ local function Dispelled(what) return not string.find(what, "^Interrupted") end
 local SINGLE = {
     dps = function(player, set)
         local rate = player.damage.total / Seconds(set, player, "dps")
-        return rate, string.format("%s  (%s)", PerSecond(rate), Short(player.damage.total))
+        return rate, string.format("%s  (%s)", PerSecond(rate), Full(player.damage.total))
     end,
     friendly = Amount("friendly"), absorbs = Amount("absorbs"), mana = Amount("mana"), energy = Amount("energy"), rage = Amount("rage"), runic = Amount("runic"),
     overheal = function(player)
         local over = player.healing.over
-        return over, string.format("%s  (%.0f%% of all)", Short(over), Percent(over, over + player.healing.total))
+        return over, string.format("%s  (%.0f%% of all)", Full(over), Percent(over, over + player.healing.total))
     end,
     dots = Longest(false), hots = Longest(true),
     dispels = function(player)
@@ -738,7 +740,7 @@ local SINGLE = {
     dispelled = Times("removed"), ress = Times("ress"), ccbreak = Times("breaks"),
     avoidable = function(player)
         local sum = Avoidable(player)
-        return sum, string.format("%s  (%.0f%% of all)", Short(sum), Percent(sum, player.taken.total))
+        return sum, string.format("%s  (%.0f%% of all)", Full(sum), Percent(sum, player.taken.total))
     end,
     deaths = function(player) return player.deaths, tostring(player.deaths) end,
     activity = function(player, set)
@@ -775,7 +777,7 @@ local function RankBests()
                 end
             end
         end
-        local right = string.format("%s/s", Short(best.rate))
+        local right = string.format("%s/s", PerSecond(best.rate))
         list[#list + 1] = { name = boss, total = newest, right = right, report = right .. " " .. (best.kind or "") }
     end
     return list
@@ -807,8 +809,8 @@ local function Rank(set, id)
     end
     local list, sum = Ranking(set, id)
     for _, entry in ipairs(list) do
-        entry.right = string.format("%s  (%s, %.0f%%)", Short(entry.total), PerSecond(entry.rate), entry.share * 100)
-        entry.report = string.format("%s  (%d per second, %.0f%%)", Short(entry.total), entry.rate, entry.share * 100)
+        entry.right = string.format("%s  (%s, %.1f%%)", Full(entry.total), PerSecond(entry.rate), entry.share * 100)
+        entry.report = string.format("%s  (%.1f per second, %.1f%%)", Full(entry.total), entry.rate, entry.share * 100)
     end
     return list, sum
 end
@@ -842,7 +844,7 @@ end
 local function OwnSpells(kind)
     return function(set, _, name)
         local list = Spells(set, kind, name)
-        for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Short(row.total), row.share * 100) end
+        for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Full(row.total), row.share * 100) end
         return list
     end
 end
@@ -867,7 +869,7 @@ local DETAILS = {
         local list = {}
         for _, row in ipairs(Spells(set, "healing", name)) do
             local entry = row.entry
-            if entry.over > 0 then list[#list + 1] = { spell = row.spell, total = entry.over, right = string.format("%s  %.0f%%", Short(entry.over), Percent(entry.over, entry.over + entry.total)) } end
+            if entry.over > 0 then list[#list + 1] = { spell = row.spell, total = entry.over, right = string.format("%s  %.0f%%", Full(entry.over), Percent(entry.over, entry.over + entry.total)) } end
         end
         return SortDetails(list)
     end,
@@ -875,7 +877,7 @@ local DETAILS = {
         local list = {}
         for _, row in ipairs(Spells(set, "taken", name)) do
             if account.avoid[Attack(row.spell)] then
-                row.right = Short(row.total)
+                row.right = Full(row.total)
                 list[#list + 1] = row
             end
         end
@@ -890,7 +892,7 @@ local DETAILS = {
                 for n = #death.log, 1, -1 do
                     local entry = death.log[n]
                     list[#list + 1] = { spell = string.format("%.1f s before: %s", entry.before, entry.text), recap = entry,
-                        right = (entry.amount > 0 and Color("40ff40", "+" .. Short(entry.amount)) or Color("ff6060", "-" .. Short(-entry.amount)))
+                        right = (entry.amount > 0 and Color("40ff40", "+" .. Full(entry.amount)) or Color("ff6060", "-" .. Full(-entry.amount)))
                             .. (entry.health and string.format("  %3.0f%%", entry.health * 100) or "") }
                 end
             end
@@ -930,7 +932,7 @@ local function Details(set, id, name)
         local list = {}
         for character, mine in pairs(account.bests[name] or {}) do
             for _, kind in ipairs({ "damage", "healing" }) do
-                if mine[kind] then list[#list + 1] = { spell = character .. ", " .. kind, total = mine[kind].rate, right = Short(mine[kind].rate) .. "/s", best = mine[kind] } end
+                if mine[kind] then list[#list + 1] = { spell = character .. ", " .. kind, total = mine[kind].rate, right = PerSecond(mine[kind].rate) .. "/s", best = mine[kind] } end
             end
         end
         return SortDetails(list)
@@ -944,7 +946,7 @@ local function Details(set, id, name)
         return DETAILS[id](set, set.players[name], name)
     end
     local list = Spells(set, id, name)
-    for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Short(row.total), row.share * 100) end
+    for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Full(row.total), row.share * 100) end
     return list
 end
 
@@ -959,12 +961,12 @@ local function PlayerTip(set, kind, name, count)
     if #list > (count or 10) then GameTooltip:AddLine("and " .. #list - (count or 10) .. " more", 0.6, 0.6, 0.6) end
     local player = set.players[name]
     if kind == "healing" and player and player.healing.over > 0 then
-        GameTooltip:AddDoubleLine("Overhealing", string.format("%s  %.0f%%", Short(player.healing.over),
+        GameTooltip:AddDoubleLine("Overhealing", string.format("%s  %.0f%%", Full(player.healing.over),
             player.healing.over / (player.healing.over + player.healing.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
     end
     if player and RATED[kind] then
         local total, seconds = player[kind == "healing" and "healing" or "damage"].total, Seconds(set, player, kind)
-        GameTooltip:AddDoubleLine(string.format("%s in %.1f s", Short(total), seconds), PerSecond(total / seconds) .. " per second", 0.6, 0.8, 1, 0.6, 0.8, 1)
+        GameTooltip:AddDoubleLine(string.format("%s in %.1f s", Full(total), seconds), PerSecond(total / seconds) .. " per second", 0.6, 0.8, 1, 0.6, 0.8, 1)
     end
     if player and player.deaths > 0 and kind ~= "deaths" then GameTooltip:AddLine(player.deaths == 1 and "Died once" or "Died " .. player.deaths .. " times", 1, 0.4, 0.4) end
 end
@@ -996,7 +998,7 @@ local function Report(set, kind, channel, target)
     end
     local head = kind == "bests" and TITLES[kind] or string.format("%s: %s (%s)", TITLES[kind], SetTitle(set), Clock(Length(set)))
     local rate = GroupRate(set, kind)
-    if rate and kind == "dps" then head = head .. string.format(", %d per second", rate) elseif rate then head = head .. string.format(", %s, %d per second", Short(sum), rate) end
+    if rate and kind == "dps" then head = head .. string.format(", %.1f per second", rate) elseif rate then head = head .. string.format(", %s, %.1f per second", Full(sum), rate) end
     local lines = { head }
     for i = 1, math.min(db.lines, #list) do lines[#lines + 1] = string.format("%d. %s  %s", i, list[i].name, list[i].report) end
     Send(lines, channel, target)
@@ -1011,7 +1013,7 @@ local function ReportPlayer(set, kind, name)
     for i = 1, math.min(db.lines + (kind == "deaths" and 1 or 0), #list) do
         -- Chat refuses some color codes, so reports are plain.
         local right = string.gsub(string.gsub(list[i].right, "|c%x%x%x%x%x%x%x%x", ""), "|r", "")
-        lines[#lines + 1] = (list[i].entry and i .. ". " or "") .. list[i].spell .. (right ~= "" and "  " .. (list[i].entry and list[i].share and string.format("%s  (%.0f%%)", Short(list[i].total), list[i].share * 100) or right) or "")
+        lines[#lines + 1] = (list[i].entry and i .. ". " or "") .. list[i].spell .. (right ~= "" and "  " .. (list[i].entry and list[i].share and string.format("%s  (%.0f%%)", Full(list[i].total), list[i].share * 100) or right) or "")
     end
     Send(lines)
 end
@@ -1073,7 +1075,7 @@ local function DrawMeter()
     if not meter:IsShown() then return end
     local set = MeterSet()
     local list, sum = Rank(set, db.kind)
-    meter.title:SetText(set and SetTitle(set) .. Color("9d9d9d", "  " .. Clock(Length(set))) or "No fight yet")
+    meter.title:SetText(set and SetTitle(set) .. Color("9d9d9d", "  " .. Clock(Length(set))) .. (RATED[db.kind] and not db.recount and Color("ff9040", "  fight time") or "") or "No fight yet")
     meter.total:SetText(sum > 0 and GroupRate(set, db.kind) and PerSecond(GroupRate(set, db.kind)) .. "/s" or "")
     meter.kind.label:SetText(db.kind == "interrupts" and "Interrupts" or db.kind == "bests" and "Bests" or TITLES[db.kind])
     meter.view.label:SetText(db.view == "instance" and "Instance" or picked and "Old fight" or "Fight")
@@ -1502,14 +1504,14 @@ local function PartsTip(bar, count, plain)
     end)
     for i = 1, math.min(count, #names) do
         local color = plain or PALETTE[graph.colored[names[i]] or TOP + 1]
-        GameTooltip:AddDoubleLine(names[i], string.format("%s  %.0f%%", Short(bar.parts[names[i]]), bar.parts[names[i]] / bar.total * 100), color[1], color[2], color[3], 1, 1, 1)
+        GameTooltip:AddDoubleLine(names[i], string.format("%s  %.0f%%", Full(bar.parts[names[i]]), bar.parts[names[i]] / bar.total * 100), color[1], color[2], color[3], 1, 1, 1)
     end
 end
 
 local function BarTip(bar)
     GameTooltip:SetText(bar.name and bar.name .. (bar.killed and " (killed)" or "") or Clock(bar.from) .. " to " .. Clock(bar.to))
     local function Total(title, total, color)
-        GameTooltip:AddDoubleLine(title, Short(total) .. "  (" .. Short(total / math.max(1, bar.seconds)) .. "/s)", color[1], color[2], color[3], color[1], color[2], color[3])
+        GameTooltip:AddDoubleLine(title, Full(total) .. "  (" .. PerSecond(total / math.max(1, bar.seconds)) .. "/s)", color[1], color[2], color[3], color[1], color[2], color[3])
     end
     if db.both and bar.taken then
         Total("Damage done", bar.total, DONE_COLOR)
@@ -1739,8 +1741,8 @@ local function CreateWindow()
             local entry = row.entry
             if entry then
                 Line("Hits", entry.hits)
-                Line("Average", Short(entry.total / entry.hits))
-                Line("Largest", Short(entry.most))
+                Line("Average", Full(entry.total / entry.hits))
+                Line("Largest", Full(entry.most))
                 Line("Critical", string.format("%.0f%%", entry.crits / entry.hits * 100))
                 if entry.over > 0 then
                     GameTooltip:AddDoubleLine("Overhealing", string.format("%.0f%%", entry.over / (entry.over + entry.total) * 100), 1, 0.5, 0.4, 1, 0.5, 0.4)
@@ -1753,7 +1755,7 @@ local function CreateWindow()
             elseif row.how then
                 GameTooltip:AddLine((row.how == "DODGE" or row.how == "PARRY") and "Expertise lowers this. Attacks from behind cannot be parried." or "Hit rating lowers this.", 0.6, 0.6, 0.6, true)
             elseif row.best then
-                Line("Total", Short(row.best.total))
+                Line("Total", Full(row.best.total))
                 Line("Length", Clock(row.best.length))
                 Line("When", date("%d %b %Y", row.best.stamp))
             end
@@ -1861,6 +1863,8 @@ core:SetScript("OnEvent", function(_, event, ...)
         if ... ~= ADDON then return end
         if type(FightMeterDB) ~= "table" then FightMeterDB = {} end
         db = FightMeterDB
+        -- It was easy to switch off without noticing, so version 1.6 switches it on once more.
+        if not db.timeShown then db.recount, db.timeShown = true, true end
         for key, value in pairs(DEFAULTS) do if db[key] == nil then db[key] = value end end
         db.fights = db.fights or {}
         if type(FightMeterAccountDB) ~= "table" then FightMeterAccountDB = {} end
@@ -1932,7 +1936,11 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         local key = SWITCHES[msg]
         db[key] = not db[key]
         EnterPlace()
-        Print(msg .. (db[key] and " on." or " off."))
+        if key == "recount" then
+            Print(db.recount and "DPS is over each player's own active time, like Recount." or "DPS is over the length of the fight, the same for everyone. Recount shows other numbers.")
+        else
+            Print(msg .. (db[key] and " on." or " off."))
+        end
         Refresh()
     elseif msg == "lock" then
         db.locked = not db.locked
