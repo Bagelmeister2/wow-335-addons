@@ -14,7 +14,7 @@ For the 3.3.5a client. There is a [PDF of this guide](pdf/Macros-Guide.pdf), too
 
 A macro is a button that types for you. Anything you can type in chat, such as `/meter`, can go into one.
 
-Type `/macro` to open this window.
+Type `/macro` to open this window. The numbers and arrows in the pictures belong to the steps below them.
 
 ![The macro window after pressing New, with the steps 1 to 5](screenshots/macros/new-macro.png)
 
