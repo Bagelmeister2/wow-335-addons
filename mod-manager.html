@@ -50,6 +50,10 @@ button:disabled { opacity: .45; cursor: default; }
 .end + .end { border-left: 1px solid var(--line); }
 .end p { color: var(--dim); overflow-wrap: anywhere; }
 .end .fact { color: var(--ink); }
+.where { display: grid; gap: 6px; }
+.where label { font-weight: 600; }
+.where div { display: flex; gap: 8px; }
+.where input { font: 14px/1.2 ui-monospace, Consolas, monospace; color: inherit; background: var(--ice); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; flex: 1; min-width: 0; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
 
 .note { margin-top: 16px; padding: 14px 18px; border-radius: 6px; background: var(--lake-wash); display: grid; gap: 8px; }
@@ -137,6 +141,11 @@ dialog label { display: flex; gap: 10px; padding: 6px 0; }
       <h2 id="dirh">Game folder</h2>
       <p class="fact" id="dirfact"></p>
       <p id="dirhelp"></p>
+      <div class="where" id="where" hidden>
+        <label for="path">Suggested: World of Warcraft &gt; Interface</label>
+        <div><input type="text" id="path" spellcheck="false" autocomplete="off" aria-describedby="pathhelp"><button type="button" id="copypath">Copy</button></div>
+        <p id="pathhelp" aria-live="polite"></p>
+      </div>
       <div class="acts">
         <button type="button" class="main" id="reopen" hidden></button>
         <button type="button" id="pick">Choose folder</button>
@@ -953,6 +962,21 @@ const MM = (() => {
     log(`Opened ${app.label}.`);
   }
 
+  /* A page cannot open the folder window at a path, or read one from it. So the path is there to copy, and yours is remembered. */
+  const SUGGESTED = "C:\\Games\\World of Warcraft\\Interface";
+  function pathHelp(text) {
+    $("pathhelp").textContent = text || (/^[a-z]:\\(program files|windows)|\\appdata(\\|$)/i.test($("path").value.trim())
+      ? "Chrome and Edge refuse folders under Program Files, Windows and AppData. Move the game to a folder such as C:\\Games first."
+      : "Change it if your game is somewhere else. Press Copy, then Choose folder, paste it into the address bar at the top of the window and press Enter.");
+  }
+  async function copyPath() {
+    const box = $("path");
+    let done = false;
+    try { await navigator.clipboard.writeText(box.value.trim()); done = true; }
+    catch (_) { box.focus(); box.select(); try { done = document.execCommand("copy"); } catch (_) { /* the text is selected, so Ctrl+C works */ } }
+    pathHelp(done ? "Copied. Press Choose folder, paste it into the address bar at the top of the window and press Enter." : "Press Ctrl+C to copy it.");
+  }
+
   async function pick() {
     let handle;
     try { handle = await window.showDirectoryPicker({ id: "wow-interface", mode: "readwrite" }); }
@@ -1148,6 +1172,7 @@ const MM = (() => {
     $("dirhelp").textContent = app.practice ? "Kept in the browser, apart from your game."
       : app.root ? "Close the game before you change addons, and start it again afterwards."
         : CAN_PICK ? "Choose the game's Interface folder. The browser asks you to allow editing." : "This browser cannot edit a folder. Use Chrome or Edge on a computer, or download the addons as a ZIP.";
+    $("where").hidden = !CAN_PICK || !!app.root && !app.practice || !!app.saved && !app.practice;
     $("pick").hidden = !CAN_PICK; $("pick").disabled = app.busy; $("pick").className = app.root || app.saved ? "" : "main";
     $("pick").textContent = app.root && !app.practice ? "Open another folder" : "Choose folder";
     $("reopen").hidden = !(app.saved && !app.root); $("reopen").disabled = app.busy;
@@ -1200,6 +1225,8 @@ const MM = (() => {
   $("check").addEventListener("click", check);
   $("pick").addEventListener("click", pick);
   $("reopen").addEventListener("click", reopen);
+  $("copypath").addEventListener("click", copyPath);
+  $("path").addEventListener("input", () => { pathHelp(); db.set("path", $("path").value); });
   $("practice").addEventListener("click", practice);
   $("reread").addEventListener("click", () => work("Reading the folder", async () => {
     const l = await MM.leftover(app.root); app.pending = l && l.pending || null; await scan();
@@ -1209,6 +1236,8 @@ const MM = (() => {
   $("search").addEventListener("input", e => { app.find = e.target.value.trim(); draw(); });
 
   (async () => {
+    $("path").value = await db.get("path") || SUGGESTED;
+    pathHelp();
     draw();
     if (CAN_PICK) app.saved = await db.get("folder") || null;
     await check();

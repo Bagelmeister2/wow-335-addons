@@ -7,7 +7,9 @@ addons of this repository in the game's `Interface\AddOns` folder. There is noth
 
 1. Download `mod-manager.html` and open it in Chrome or Edge on the computer that has the game.
 2. Close the game.
-3. Press **Choose folder**, choose the game's `Interface` folder, and allow editing.
+3. Press **Copy** next to the suggested path, `C:\Games\World of Warcraft\Interface`. If your game is somewhere else, change it first; the page remembers it.
+   Then press **Choose folder**, paste the path into the address bar at the top of the window, press Enter, choose the folder and allow editing.
+   A page cannot open that window at a path by itself.
 4. Press **Install** or **Update** on an addon, or select several and use the button above the list.
 5. Start the game again.
 
