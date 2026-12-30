@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-7 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+8 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -70,7 +70,7 @@ quickest way to get it fixed.
 
 ## In a city or out in the world
 
-- [ ] **BestInSlot**, save as `bestinslot.jpg`
+- [x] **BestInSlot**, save as `bestinslot.jpg`
   - Do: Type `/bis` and choose your raid step.
   - Show: The set, caps and choices for one slot.
 - [ ] **BloomMap**, save as `bloommap.jpg`

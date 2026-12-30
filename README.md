@@ -52,14 +52,14 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-32 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+31 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
 <table>
 <tr>
 <td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
-<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
+<td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><img src="docs/screenshots/in-game/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
