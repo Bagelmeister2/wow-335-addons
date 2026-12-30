@@ -17,22 +17,44 @@ local _, UI = ...
 local Solver = {}
 UI.Solver = Solver
 
+-- A trinket can give much of a capped stat for a moment. In c is what that comes to on average, but while it runs, less
+-- is needed to reach the cap. pulses = { { amount, share of the time }, ... }. Returns how much of the total is wasted on average.
+local function Capped(total, amount, pulses, i)
+    if i == 0 then return math.min(total, amount) end
+    local much, share = pulses[i][1], pulses[i][2]
+    return share * Capped(total + much, amount, pulses, i - 1) + (1 - share) * Capped(total, amount, pulses, i - 1)
+end
+local function Wasted(total, amount, pulses, count)
+    local always, peak = total, total
+    for i = 1, count do
+        always = always - pulses[i][1] * pulses[i][2]
+        peak = peak + pulses[i][1] * (1 - pulses[i][2])
+    end
+    if count == 0 or peak <= amount then return 0 end
+    return math.min(total, amount) - Capped(always, amount, pulses, count)
+end
+
+-- caps.pulse is the number of the cap that the pulses of items are for.
 local function Worth(state, caps)
     local worth, totals = 0, {}
+    local pulse, pulses = caps.pulse, {}
     for k = 1, #caps do totals[k] = 0 end
     for i = 1, #state do
         local item = state[i].item
         if item then
             worth = worth + item.b
             for k = 1, #caps do totals[k] = totals[k] + item.c[k] end
+            if pulse and item.pulse then pulses[#pulses + 1] = item.pulse end
         end
     end
     for k, cap in ipairs(caps) do
         worth = worth + cap.before * math.min(totals[k], cap.amount) + cap.after * math.max(totals[k] - cap.amount, 0)
     end
-    return worth, totals
+    local wasted = pulse and Wasted(totals[pulse], caps[pulse].amount, pulses, #pulses) or 0
+    if wasted > 0 then worth = worth - (caps[pulse].before - caps[pulse].after) * wasted end
+    return worth, totals, wasted
 end
-Solver.Worth = Worth
+Solver.Worth, Solver.Wasted = Worth, Wasted
 
 -- Two items that cannot be worn together: the same one, or two of a group that allows one.
 local function Clash(a, b) return a and b and a.key == b.key and (a.only or b.only) end
@@ -147,6 +169,7 @@ function PruneAlike(items, caps, wanted)
                     break
                 end
             end
+            if caps.pulse and other.pulse and not item.pulse then better = false end
             if better then
                 beaten, by = beaten + 1, other.key
                 if beaten >= wanted then break end
@@ -242,13 +265,28 @@ local function Improve(state, caps, pause)
         end
         return v
     end
+    -- What the pulses of all places but two cost, together with those of two items.
+    local pulse, pulses = caps.pulse, {}
+    local steep = pulse and caps[pulse].before - caps[pulse].after or 0
+    local function Cost(total, i, j, x, y)
+        local count = 0
+        for m = 1, #state do
+            local item = state[m].item
+            if m == i then item = x elseif m == j then item = y end
+            if item and item.pulse then
+                count = count + 1
+                pulses[count] = item.pulse
+            end
+        end
+        return count > 0 and steep * Wasted(total, caps[pulse].amount, pulses, count) or 0
+    end
     local none = { b = 0, c = {}, key = "" }
     for k = 1, n do none.c[k] = 0 end
     local again = true
     while again do
         again = false
         local _, totals = Worth(state, caps)
-        local now, try = Value(totals), {}
+        local now, try = Value(totals) - (pulse and Cost(totals[pulse]) or 0), {}
         for i = 1, #state do
             local p = state[i]
             for j = i, #state do
@@ -258,11 +296,13 @@ local function Improve(state, caps, pause)
                     if j == i then
                         for k = 1, n do try[k] = totals[k] - old.c[k] + x.c[k] end
                         local gain = x.b - old.b + Value(try) - now
+                        if pulse and gain > best then gain = gain - Cost(try[pulse], i, i, x) end
                         if gain > best and Allowed(p, x) then best, bestP = gain, x end
                     elseif x ~= p.item then
                         for _, y in ipairs(q.try) do
                             for k = 1, n do try[k] = totals[k] - old.c[k] + x.c[k] - oldQ.c[k] + y.c[k] end
                             local gain = x.b - old.b + y.b - oldQ.b + Value(try) - now
+                            if pulse and gain > best then gain = gain - Cost(try[pulse], i, j, x, y) end
                             if gain > best then
                                 local fits
                                 if p.mate == q then fits = not Clash(x, y) else fits = Allowed(p, x) and Allowed(q, y) end
@@ -275,7 +315,7 @@ local function Improve(state, caps, pause)
                     p.item = bestP
                     if bestQ then q.item = bestQ end
                     _, totals = Worth(state, caps)
-                    now, again = Value(totals), true
+                    now, again = Value(totals) - (pulse and Cost(totals[pulse]) or 0), true
                 end
                 count = count + 1
                 if pause and count % 15 == 0 then pause() end
@@ -337,7 +377,7 @@ end
 
 -- problem = { groups = { { slots, items, must } or { slots, forms = { { main, off }, ... } } }, caps = { { amount, before, after } } }
 -- Returns the set, its worth, the limit nothing can pass, and the prices. pause is called now and then.
-function Solver.Solve(problem, pause)
+local function Solve(problem, pause)
     local caps, prices = problem.caps, {}
     for k, cap in ipairs(caps) do prices[k] = cap.before end
     local best, worth, limit, bestPrices, starts = nil, -1, math.huge, prices, {}
@@ -374,6 +414,52 @@ function Solver.Solve(problem, pause)
         if value > worth then best, worth = state, value end
     end
     return best, worth, limit, bestPrices
+end
+
+-- The search fills a cap to the brim, as if every effect were always on by its average. Where the best set then wastes
+-- some, it also tries the room that is left while the effects last, and sets with none of them.
+function Solver.Solve(problem, pause)
+    local state, worth, limit, prices = Solve(problem, pause)
+    local caps = problem.caps
+    if not caps.pulse or select(3, Worth(state, caps)) == 0 then return state, worth, limit, prices end
+    local rooms, all = { 0 }, 0
+    for _, place in ipairs(state) do
+        local pulse = place.item and place.item.pulse
+        if pulse then
+            rooms[#rooms + 1], all = pulse[1], all + pulse[1]
+        end
+    end
+    if #rooms > 2 then rooms[#rooms + 1] = all end
+    local function Calm(items)
+        local calm = {}
+        for _, item in ipairs(items or {}) do
+            if not item.pulse then calm[#calm + 1] = item end
+        end
+        return calm
+    end
+    for i, room in ipairs(rooms) do
+        local other = { groups = problem.groups, caps = {}, gems = problem.gems }
+        for k, cap in ipairs(caps) do other.caps[k] = { amount = math.max(cap.amount - (k == caps.pulse and room or 0), 0), before = cap.before, after = cap.after } end
+        if i == 1 then
+            other.groups = {}
+            for n, group in ipairs(problem.groups) do
+                local forms
+                for f, form in ipairs(group.forms or {}) do
+                    forms = forms or {}
+                    forms[f] = { Calm(form[1]), Calm(form[2]), Calm(form[3]), Calm(form[4]), whole = form.whole }
+                end
+                other.groups[n] = { slots = group.slots, forms = forms, items = group.items and Calm(group.items), must = group.must }
+            end
+        end
+        local found, _, _, theirs = Solve(other, pause)
+        other.caps, other.groups = caps, problem.groups
+        Shortlist(found, other, theirs)
+        Improve(found, caps, pause)
+        if problem.gems then Solver.Regem(found, problem, problem.gems.list, pause) end
+        local value = Worth(found, caps)
+        if value > worth then state, worth, prices = found, value, theirs end
+    end
+    return state, worth, limit, prices
 end
 
 -- Two rewards of the same quest choice in a set: that choice, and the groups they are in.

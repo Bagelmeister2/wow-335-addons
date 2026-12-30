@@ -56,7 +56,7 @@ for _, healer in ipairs(HEALERS) do
             local r, shared = Solve(class, spec, level, step)
             if not split then Load(shared) end
             local Solver, what = shared.Solver, name .. ", level " .. level .. ", step " .. step .. ": "
-            assert(#r.caps == 0, what .. "a healer has no capped stat, and so no use for hit")
+            for k, cap in ipairs(r.caps) do assert(r.codes[k] == "F" and (k > 1 or cap.limits), what .. "a healer has a limit for haste, but no cap, and so no use for hit") end
             for _, slot in ipairs(SLOTS) do assert(r.set[slot], what .. "slot " .. slot .. " is empty") end
             local main, off = raw[r.set[16].id], r.set[17] and raw[r.set[17].id]
             assert(main.place ~= "Off Hand" and (main.place == "Two-Hand") == (off == nil), what .. "weapon and off hand do not fit together")
@@ -74,6 +74,7 @@ for _, healer in ipairs(HEALERS) do
             if r.meta then assert(Solver.Colors(r.state, r.gems.need) == 0, what .. "meta gem not active") end
             local sum = 0
             for _, place in ipairs(r.state) do sum = sum + (place.item and place.item.b or 0) end
+            for k, cap in ipairs(r.caps) do sum = sum + cap.before * math.min(r.totals[k], cap.amount) + cap.after * math.max(r.totals[k] - cap.amount, 0) end
             assert(math.abs(sum - r.worth) < 0.01, what .. "the score is not the sum of the pieces")
             -- Put every other item in its slot: none may make the set better, whether it has hit or not.
             local taken = {}
