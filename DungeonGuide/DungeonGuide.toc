@@ -1,10 +1,13 @@
 ## Interface: 30300
 ## Title: DungeonGuide
-## Notes: Bosses, loot, quests and lockouts for every dungeon and raid. /dungeon
-## Version: 1.0.0
+## Notes: Bosses with their spells and timers, loot, quests and lockouts for every dungeon and raid. /dungeon
+## Version: 1.1.0
 ## SavedVariables: DungeonGuideDB
 
 Style.lua
 Window.lua
+Extra.lua
 Guide.lua
+Journal.lua
+Boss.lua
 DungeonGuide.lua
