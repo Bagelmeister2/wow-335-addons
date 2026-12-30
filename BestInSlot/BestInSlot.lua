@@ -173,6 +173,13 @@ local CRIT_RATING = 45.906      -- for 1% at level 80
 local AVOID = { WARRIOR = { 0.956, 88.129, 84.6, 47.004 }, PALADIN = { 0.956, 88.129, 59.9, 47.004 },
     DEATHKNIGHT = { 0.956, 88.129, 84.6, 47.004 }, DRUID = { 0.972, 116.891, 47.9 } }
 
+-- Dodge and parry without gear, talents and group, and what the usual group adds to agility (gift of the wild and the
+-- totem), at level 80. In Icecrown Citadel bosses ignore 20% of the dodge.
+local TABLE = { WARRIOR = { 5, 5 }, PALADIN = { 5, 5 } }
+local GROUP_AGILITY, ICECROWN = 207, 4
+-- What these give in armor penetration while their effect lasts. Their lines have the average.
+local PULSES = { [21670] = 144, [28121] = 85, [30450] = 142, [32505] = 42, [37723] = 291, [40256] = 612, [45931] = 665, [50198] = 678, e3225 = 120 }
+
 local db, chardb, class, side
 local window, doll, model, sideList, sideTitle, statText, pieceText
 local buttons, tabs, slotButtons = {}, {}, {}
@@ -226,6 +233,7 @@ end
 -- "3% from your talents (Precision 3)", or nil for nothing.
 local function FromTalents(code, unit)
     if counted[code] == 0 then return end
+    if code == "Z" and counted.from.Z[1].place == "0.0.0" then return counted.Z .. unit .. " from Battle Stance" end
     local parts = {}
     for i, talent in ipairs(counted.from[code]) do parts[i] = (counted.names[talent.place] or "talent") .. " " .. talent.rank end
     return counted[code] .. unit .. " from " .. counted.whose .. " (" .. table.concat(parts, ", ") .. ")"
@@ -234,7 +242,8 @@ end
 -- Haste and crit rating beyond which a point is worth less. Unlike a cap, a limit is nothing to reach.
 -- Raid effects of others count here: without them the limits would be too high in most raids, and points far above
 -- a limit cost more than points missing below it.
-local function AddLimits(raid, scale)
+-- sums = the stats of the set without limits, for those that depend on the rest of the gear.
+local function AddLimits(raid, scale, sums)
     local spec = Spec()
     local mine = chardb.group[spec[1]] or {}
     local function Limit(code, amounts, keeps, limit)
@@ -276,8 +285,7 @@ local function AddLimits(raid, scale)
             miss = 27 - (caps[1] and capCodes[1] == "H" and caps[1].amount / (10 * scale) or 0) - counted.H - counted.E
             most = 100 - 24 + 4.8 - math.max(miss, 0)
         end
-        local share = counted.factor[crit.by] or 1
-        if not mine.crit then share = share * 1.1 end           -- Blessing of Kings
+        local share = (counted.factor[crit.by] or 1) * 1.1          -- with Blessing of Kings
         local other = crit.base + counted.Q + (mine.crit or crit.others)
         local per = CRIT_RATING / crit.per * share
         local part = math.min(per * weights.C, weights[crit.by])        -- of its weight, for crit
@@ -286,10 +294,50 @@ local function AddLimits(raid, scale)
                 .. string.format(". Counted beside your gear: %.1f%% from level, talents, %s%s", other, crit.spell and "the eclipse and " or "stance and ", mine.crit and "your group, set with /bis crit" or "raid effects") })
         apart[crit.by] = weights[crit.by] - part
     end
+    -- A boss has 14% to parry, 0.25% less for each expertise.
+    for k = 1, #caps do
+        if capCodes[k] == "X" and caps[k].after > 0 then
+            local half, amount = caps[k].after, (56 - counted.X) * 2.5 * scale
+            caps[k].before, caps[k].after = caps[k].before - half, 0
+            caps[k].why = string.format("%s. Above it a point counts half, because a boss parries less, and from %d on nothing", caps[k].why, math.ceil(amount))
+            caps[#caps + 1] = { amount = math.ceil(amount), before = half, after = 0, limits = { amount }, keeps = { 0 }, why = "Here a raid boss can't parry any more either, with 56 expertise" }
+            capCodes[#capCodes + 1] = "X"
+        end
+    end
+    -- Every attack of a boss is missed, dodged, parried or blocked from 102.4% on: 100 and 0.6 for each, because it is 3
+    -- levels above. More block does nothing then, and more dodge or parry only takes the place of blocks.
+    local bare = TABLE[class]
+    if bare and spec[3] == "tank" and raid and weights.B > 0 and sums then
+        local k, most, agility, parry = unpack(AVOID[class])
+        local per = 5 * scale
+        local skill = (sums.D or 0) / PointRating() * 0.04
+        local factor = (counted.factor.A or 1) * 1.1 / (agility * scale / Scale(80))
+        local dodge = (sums.O or 0) / (13.8 * scale) + skill + ((sums.A or 0) + GROUP_AGILITY * scale / Scale(80)) * factor
+        local parried = (sums.Y or 0) / (13.8 * scale) + skill
+        local function After(x, top) return x * top / (x + k * top), k * top * top / (x + k * top) ^ 2 end   -- and how much more for a bit more
+        local dodged, dodgeMore = After(dodge, most)
+        local parries, parryMore = After(parried, parry)
+        local missed, missMore = After(skill, 16)
+        local chill = Level() == 80 and Step() == ICECROWN and 20 or 0
+        local mix = { O = dodgeMore / 13.8 * 5, Y = parryMore / 13.8 * 5, A = dodgeMore * factor * per, D = (dodgeMore + parryMore + missMore + 1) * 0.04 / PointRating() * per }
+        local all = 5 + bare[1] + bare[2] + 5 + counted.G + dodged + parries + missed + skill - chill
+        local other = all
+        for code, part in pairs(mix) do other = other - (sums[code] or 0) * part / per end
+        Limit("B", { (102.4 - other) * per }, { 0 }, { other = other, per = per, mix = mix, all = "Avoid or block",
+            why = "Here every attack of a raid boss is missed, dodged, parried or blocked, so more block does nothing. More dodge and parry still help. Counted beside your gear: level, raid effects, "
+                .. (FromTalents("G", "%") or "no talents") .. (chill > 0 and ", less 20% dodge in Icecrown Citadel" or "") })
+        for code, part in pairs(mix) do
+            local much = weights.B * part
+            if code ~= "D" then apart[code] = math.max(weights[code] - much, 0) end
+            for i = 1, #caps do
+                if capCodes[i] == code then caps[i].before, caps[i].after = math.max(caps[i].before - much, 0), math.max(caps[i].after - much, 0) end
+            end
+        end
+    end
 end
 
 -- What is needed against a raid boss, 3 levels above you. While leveling, against enemies of your level.
-local function BuildWeights(withoutLimits)
+local function BuildWeights(withoutLimits, result)
     local spec, level = Spec(), Level()
     local raid, scale = Steps() ~= nil, Scale(level)
     local own = chardb.weights[spec[1]] or {}
@@ -327,14 +375,15 @@ local function BuildWeights(withoutLimits)
             all .. "% for " .. enemy .. (less and ", less " .. less or ""))
     end
     if weights.X > 0 then
-        -- Tanks also gain from fewer parries above the cap.
+        -- Tanks also gain from fewer parries above the cap. Other enemies parry no more than they dodge.
         local all, less = raid and 26 or 20, FromTalents("X", "")
-        Cap("X", (all - counted.X) * 2.5 * scale, weights.X, spec[3] == "tank" and weights.X * 0.5 or 0,
+        Cap("X", (all - counted.X) * 2.5 * scale, weights.X, raid and spec[3] == "tank" and weights.X * 0.5 or 0,
             all .. " expertise for " .. enemy .. (less and ", less " .. less or ""))
     end
     if weights.Z > 0 then
         local less = FromTalents("Z", "%")
         Cap("Z", (100 - counted.Z) * 4.26923 * scale, weights.Z, 0, "100%" .. (less and ", less " .. less or ""))
+        if not withoutLimits then caps.pulse = #caps end
     end
     if spec[3] == "tank" then
         -- Below this, a boss can land critical hits. A point of defense takes 0.04% from that chance. The death knight's
@@ -347,23 +396,25 @@ local function BuildWeights(withoutLimits)
             if capCodes[#caps] == "D" then caps[#caps].rune = rune end
         end
     end
-    if not withoutLimits then AddLimits(raid, scale) end
+    if not withoutLimits then AddLimits(raid, scale, result and result.sums) end
 end
 
 ---------------------------------------------------------------------------
 -- Items
 ---------------------------------------------------------------------------
 
+-- The average effects of an item, if the role of the spec can trigger them.
+local function Average(moving)
+    local role = Spec()[3]
+    local who, average = string.match(moving, "^(%u*):(.*)$")
+    return average and (who == "" or string.find(who, role == "healing" and "H" or "D", 1, true) or role == "tank" and string.find(who, "T", 1, true)) and average or ""
+end
+
 -- Value without the capped stats, and the amounts of those. hand: 1 main, 2 off, 3 ranged.
 local function Rate(stats, moving, hand)
     local value, amounts = 0, {}
     for k = 1, #caps do amounts[k] = 0 end
-    local role = Spec()[3]
-    local who, average = string.match(moving, "^(%u*):(.*)$")
-    if average and (who == "" or string.find(who, role == "healing" and "H" or "D", 1, true) or role == "tank" and string.find(who, "T", 1, true)) then
-        stats = stats .. average
-    end
-    for code, number in string.gmatch(stats, "([%a=^])(%-?[%d.]+)") do
+    for code, number in string.gmatch(stats .. Average(moving), "([%a=^])(%-?[%d.]+)") do
         number = tonumber(number)
         local capped
         for k = 1, #caps do
@@ -386,6 +437,12 @@ local function Rate(stats, moving, hand)
         end
     end
     return value, amounts
+end
+
+-- The armor penetration that an item or enchant gives for a moment, and for which share of the time.
+local function Pulse(id, moving)
+    local much, average = PULSES[id], string.match(moving, "Z(%d+)")
+    return much and average and { much, average / much } or nil
 end
 
 local function CanUse(kind, place)
@@ -454,7 +511,7 @@ local function Read(place, hand, own, pause, into, only)
                     local b, c = Rate(bonus, "", 0)
                     part = { b = b, c = c, raw = { bonus, "", 0 } }
                 end
-                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, raw = { stats, moving, hand }, key = limit ~= "" and limit or name,
+                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, raw = { stats, moving, hand }, pulse = Pulse(id, moving), key = limit ~= "" and limit or name,
                     choice = string.match(limit, "^q%d+$"),
                     only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where),
                     g = g, meta = string.find(sockets, "M", 1, true) and true, bonus = part, bonusKey = bonus, extra = place == "Waist" and level >= 70 and 1 or nil, kind = kind }
@@ -511,7 +568,7 @@ local function ReadEnchants(slotCode, own, hand)
         if string.find("," .. slots .. ",", "," .. slotCode .. ",", 1, true) and (need == "" or tonumber(need) <= level) and (base == "" or tonumber(base) <= level)
             and (tonumber(era) <= mine or not (Steps() and db.era)) and (not Steps() or tonumber(era) ~= mine or phase <= Phase() and step < Step()) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
             local b, c = Rate(stats, moving, hand or 0)
-            found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, raw = { stats, moving, hand or 0 }, key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
+            found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, raw = { stats, moving, hand or 0 }, pulse = Pulse("e" .. id, moving), key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
         end
     end
     return UI.Solver.Prune(found, caps, 1)
@@ -683,8 +740,26 @@ local function SolveSet(pause)
     for _, place in ipairs(state) do
         if place.form then lists[16], lists[17] = place.form.whole[1], place.form.whole[2] end
     end
-    result.totals = select(2, UI.Solver.Worth(state, caps))
+    result.totals, result.wasted = select(2, UI.Solver.Worth(state, caps))
     return result
+end
+
+-- Every stat of a set together: gear, gems, socket bonuses and enchants. With average effects of items only if asked.
+local function Sums(result, average)
+    local sums = {}
+    local function Add(stats)
+        for code, number in string.gmatch(stats or "", "([%a=^])(%-?[%d.]+)") do sums[code] = (sums[code] or 0) + tonumber(number) end
+    end
+    for _, item in pairs(result.set) do
+        local raw = (item.base or item).raw
+        Add(raw[1] .. (average and Average(raw[2]) or ""))
+        for _, gem in ipairs(item.gems or {}) do Add(gem.stats) end
+        if item.fits then Add(item.bonusKey) end
+        if item.meta and result.gems.meta then Add(result.gems.meta.stats) end
+    end
+    for _, enchant in pairs(result.enchants) do Add(enchant.stats) end
+    sums.G = nil        -- damage per second of three weapons says nothing together
+    return sums
 end
 
 -- Rates a finished set, and everything it was chosen from, with the weights and caps of now.
@@ -714,23 +789,23 @@ local function RateAgain(result)
     end
     for k = #result.prices + 1, #caps do result.prices[k] = caps[k].before end
     result.caps, result.codes = caps, capCodes
-    result.worth, result.totals = UI.Solver.Worth(result.state, caps)
+    result.worth, result.totals, result.wasted = UI.Solver.Worth(result.state, caps)
 end
 
 -- A set that stays below every limit without them is the best one with them too, because limits only take away.
 local function SolveAll(pause)
     BuildWeights(true)
     local result, known = SolveSet(pause), #caps
-    BuildWeights()
-    if #caps == known then return result end
+    result.sums = Sums(result, true)
+    BuildWeights(false, result)
+    if #caps == known and not caps.pulse then return result end
     RateAgain(result)
-    for k = known + 1, #caps do
-        if result.totals[k] > caps[k].amount then
-            local other = SolveSet(pause)
-            return other.worth > result.worth and other or result
-        end
-    end
-    return result
+    local past = result.wasted > 0
+    for k = known + 1, #caps do past = past or result.totals[k] > caps[k].amount end
+    if not past then return result end
+    local other = SolveSet(pause)
+    other.sums = result.sums
+    return other.worth > result.worth and other or result
 end
 UI.SolveAll = SolveAll
 
@@ -767,11 +842,12 @@ local function EnchantOf(link) return link and tonumber(string.match(link, "item
 
 -- The gems and enchant that are really on an item you wear.
 local function RateExtras(link, number, state)
-    local function Add(b, c) state[#state + 1] = { item = { b = b, c = c } } end
+    local function Add(b, c, pulse) state[#state + 1] = { item = { b = b, c = c, pulse = pulse } } end
     local enchant = enchantByID[EnchantOf(link) or 0]
     if enchant then
         local _, _, _, stats, moving = UI.Split(enchant)
-        Add(Rate(stats, moving, number == 16 and 1 or number == 17 and 2 or number == 18 and 3 or 0))
+        local b, c = Rate(stats, moving, number == 16 and 1 or number == 17 and 2 or number == 18 and 3 or 0)
+        Add(b, c, Pulse("e" .. EnchantOf(link), moving))
     end
     local sockets, bonus = "", ""
     if byID[LinkID(link)] then sockets, bonus = select(18, UI.Split(byID[LinkID(link)])) end
@@ -799,7 +875,7 @@ local function Worn()
         local link = GetInventoryItemLink("player", entry[1])
         if link then
             local value, amounts = RateLink(link, entry[1])
-            state[#state + 1] = { item = { b = value, c = amounts } }
+            state[#state + 1] = { item = { b = value, c = amounts, pulse = byID[LinkID(link)] and Pulse(LinkID(link), (select(10, UI.Split(byID[LinkID(link)])))) } }
             RateExtras(link, entry[1], state)
             local _, _, _, level, _, _, _, _, place = GetItemInfo(link)
             if level then
@@ -900,25 +976,22 @@ end
 
 -- Every stat of the whole set together: gear, gems, socket bonuses and enchants. Capped stats come first.
 local function TotalEntries()
-    local sums, entries, capped = {}, {}, {}
-    local function Add(stats)
-        for code, number in string.gmatch(stats or "", "([%a=^])(%-?[%d.]+)") do sums[code] = (sums[code] or 0) + tonumber(number) end
-    end
-    for _, item in pairs(best.set) do
-        Add((select(9, UI.Split(byID[item.id]))))
-        for _, gem in ipairs(item.gems or {}) do Add(gem.stats) end
-        if item.fits then Add(item.bonusKey) end
-        if item.meta and best.gems.meta then Add(best.gems.meta.stats) end
-    end
-    for _, enchant in pairs(best.enchants) do Add(enchant.stats) end
-    sums.G = nil        -- damage per second of three weapons says nothing together
+    local sums, entries, capped = Sums(best), {}, {}
     for k, cap in ipairs(best.caps) do
         local code, have = best.codes[k], best.totals[k]
         capped[code] = true
-        if cap.limits then
+        if cap.limits and code == "X" and have <= cap.amount then
+            -- Its first cap has a row, and this one only needs one if you are past it.
+        elseif cap.limits then
             entries[#entries + 1] = { stat = code, amount = cap.other and sums[code] or cap.other and 0 or have, limit = cap, have = have }
         elseif cap.amount > 0 and cap.why then
             entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why, rune = cap.rune }
+            for _, item in pairs(code == "Z" and best.set or {}) do
+                if item.pulse then
+                    entries[#entries].pulses = entries[#entries].pulses or {}
+                    table.insert(entries[#entries].pulses, { item.name, item.pulse[1], item.pulse[2] * 100, math.max(cap.amount - item.pulse[1], 0) })
+                end
+            end
         end
     end
     for i = 1, #STAT_ORDER do
@@ -1064,7 +1137,7 @@ local function SideEntries()
 end
 
 -- An amount at a limit: haste as rating, crit as the percent it comes to, with talents and raid effects.
-local function LimitText(cap, amount) return cap.other and string.format("%.1f%%", cap.other + amount / CRIT_RATING) or string.format("%d", amount) end
+local function LimitText(cap, amount) return cap.other and string.format("%.1f%%", cap.other + amount / (cap.per or CRIT_RATING)) or string.format("%d", amount) end
 
 local function ItemText(item) return Color(UI.QUALITY[item.quality], item.name) .. (item.heroic and Color(GREEN, " H") or "") end
 local function Mark(id)
@@ -1089,7 +1162,9 @@ local function DrawStats()
     local lines = { string.format("Best set %d, yours %d: %s", best.worth / 100, worth / 100, Color("ffd100", string.format("%.0f%%", best.worth > 0 and worth / best.worth * 100 or 0))) }
     for k, cap in ipairs(best.caps) do
         local function Show(value, goal) return Color(value >= goal and GREEN or "ff6060", string.format("%d", value)) end
-        if cap.limits and math.max(best.totals[k], totals[k]) > cap.amount then
+        if cap.all then     -- it depends on all the gear together, so it says nothing about yours
+            if best.totals[k] > cap.amount then lines[#lines + 1] = string.format("%s %s, limit %s", cap.all, LimitText(cap, best.totals[k]), LimitText(cap, cap.limits[1])) end
+        elseif cap.limits and math.max(best.totals[k], totals[k]) > cap.amount then
             lines[#lines + 1] = string.format("%s %s, limit %s, you %s", CAP_NAMES[best.codes[k]], LimitText(cap, best.totals[k]), LimitText(cap, cap.amount), LimitText(cap, totals[k]))
         elseif cap.amount > 0 and cap.why and best.codes[k] == "D" then
             -- As in the character window, so with the rune: the set always has it, you only if it is on your weapon.
@@ -1222,7 +1297,7 @@ function Start()
     status = "Working..."
     dressTries = 0
     if best then
-        BuildWeights()
+        BuildWeights(false, best)
         dressAt = GetTime()
     else
         work = coroutine.create(function()
@@ -1341,8 +1416,8 @@ local function DrawRow(row, entry)
         end
         row.icon:SetTexture("Interface\\Icons\\INV_Misc_Note_01")
         row.name:SetText(StatName(entry.stat))
-        row.text:SetText((limit.other and LimitText(limit, entry.have) .. " in a raid, " or "") .. (above and "past the limit of " or "below the limit of ") .. LimitText(limit, limit.amount)
-            .. (above and ": more counts " .. keep * 100 .. "%" or ""))
+        row.text:SetText((limit.other and LimitText(limit, entry.have) .. (limit.all and " with miss, dodge, parry, " or " in a raid, ") or "") .. (above and "past the limit of " or "below the limit of ") .. LimitText(limit, limit.other and limit.limits[1] or limit.amount)
+            .. (above and (keep > 0 and ": more counts " .. keep * 100 .. "%" or ": more counts nothing") or ""))
         row.right:SetText(string.format("%d", entry.amount))
     elseif entry.stat then
         local amount, cap, rating = entry.amount, entry.cap, ""
@@ -1545,9 +1620,15 @@ local function CreateWindow()
                 if entry.limit then
                     local limit = entry.limit
                     for i, amount in ipairs(limit.limits) do
-                        GameTooltip:AddLine("Past " .. LimitText(limit, math.max(math.ceil(amount), 0)) .. " a point counts " .. limit.keeps[i] * 100 .. "%.", 1, 1, 1, true)
+                        GameTooltip:AddLine("Past " .. LimitText(limit, math.max(math.ceil(amount), 0)) .. " a point counts " .. (limit.keeps[i] > 0 and limit.keeps[i] * 100 .. "%." or "nothing."), 1, 1, 1, true)
                     end
                     GameTooltip:AddLine(limit.why .. ".", 1, 1, 1, true)
+                end
+                for _, pulse in ipairs(entry.pulses or {}) do
+                    GameTooltip:AddLine(string.format("%s gives %d more while its effect lasts, %.0f%% of the time. Then all past %d from the rest is wasted.", unpack(pulse)), 1, 1, 1, true)
+                end
+                if code == "J" and Spec()[3] == "tank" and Steps() then
+                    GameTooltip:AddLine(string.format("Armor stops at 75%% less damage. Against a raid boss that takes %d, with form, talents and raid effects. The best sets stay below that, so it is no limit in the score.", 3 * (467.5 * (Level() + 3) - 22167.5)), 1, 1, 1, true)
                 end
                 if entry.curve then
                     GameTooltip:AddLine(string.format("With defense%s from gear: %.1f%% before the game's diminishing returns, %.1f%% after. 100 more rating add %.1f%%.",
@@ -1657,7 +1738,7 @@ core:SetScript("OnEvent", function(_, event, name)
 end)
 
 local function ListWeights()
-    BuildWeights()
+    BuildWeights(false, best)
     local parts = {}
     for code, names in pairs(STATS) do
         if weights[code] > 0 then parts[#parts + 1] = { names[1], weights[code] } end

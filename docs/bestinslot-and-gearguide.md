@@ -17,6 +17,8 @@
 | Level 80 talents counted for a level 60 character | Each spec had one fixed number for hit and expertise from talents, and one set of weights | Read from the character's own talents, for the targets and for the worth of every stat (1.5.0). See "Your talents" in the [stats guide](stats-guide.md) |
 | Dark Advisor's Pendant, which has shadow damage, first for a healer | The list has the standard 3.3.5 items, where it has 16 spell power for everything. The server has the items as they once were | A second list for such servers, which the addon picks by itself (1.6.0). See "Original items" below |
 | Haste, crit and dodge count the same however much you have | Only defense, hit, expertise and armor penetration had a cap | Haste of casters and healers counts less from the limit of their spec, and so does crit for five melee specs and Balance (1.7.0). Dodge has none, because it does not lose worth. See "Limits" in the [stats guide](stats-guide.md) |
+| Expertise, armor penetration and block count past the point where they do nothing | Parries, the moments of trinkets and a full table of attacks were not looked at | Tanks: a second expertise stop at 56, and while leveling one at 20. Armor penetration knows what a trinket gives while it lasts. Block stops at 102.4% with miss, dodge and parry (1.7.0) |
+| The armor penetration cap of Arms is 1,400 | Battle Stance gives 10% | 1,260, and 385 and 606 at level 60 and 70 (1.7.0) |
 | The defense cap reads 140 at level 60 and at 80 | Only the points on top of the level were shown | The number of the character window: 440 at level 60, 540 at 80 (1.7.0). The caps are the same |
 
 Quests, tokens and recipes that need a raid now count as loot of that raid. "Caps by value" switches
@@ -107,8 +109,8 @@ All ran in a simulated client with the real item list. None ran in the real game
 | Test | Result |
 |---|---|
 | Window, buttons, commands | 86 of 86 checks |
-| Limits of haste and crit | 23 of 23 checks: the numbers of the guides, 120 random problems solved exactly, 32 level 80 sets without a better swap, and what the window says |
-| 1.7.0 against 1.6.0, 736 sets at 60 to 80, 384 with original items and 548 leveling sets | 62, 6 and 3 changed. Each was past a limit before, all others are the same to the last gem |
+| Limits | 40 of 40 checks: the numbers of the guides, 240 random problems solved exactly, 32 level 80 sets without a better swap, block of a paladin worked out by hand, and what the window says |
+| 1.7.0 against 1.6.0, 736 sets at 60 to 80, 384 with original items and 548 leveling sets | 64, 6 and 7 changed. Each was past a limit before, all others are the same to the last gem |
 | Set building, all ten classes | 29 of 29 checks, 188 sets |
 | Preparing for Molten Core, every spec | Nothing from Molten Core, Zul'Gurub, Ahn'Qiraj, Blackwing Lair or Dire Maul |
 | Your own talents | 28 of 28 checks: places of all talents, targets of 32 real builds at 60 and 80 worked out by hand, weights, fallbacks, and changes while the window is open |
@@ -140,7 +142,7 @@ or paladin tank gets 404 of 440 defense (157 of 210 rating).
 | Your own talents | Not counted | Counted, for the caps and the weights |
 | Compared with | The piece you wear | The best possible set |
 | Hit, expertise and defense caps | Not counted | Counted, and reached first |
-| Limits of haste and crit | Not counted | Counted at 70 and 80 |
+| Limits of haste, crit, expertise, armor penetration and block | Not counted | Counted |
 | Gems, enchants, socket bonuses | A socket counts as a typical gem | Chosen for you |
 | Raid progress | Filters, such as "small group" or "raids only" | Only what you can have before the raid you pick |
 | Release phases | No | Yes |

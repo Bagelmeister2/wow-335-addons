@@ -13,19 +13,20 @@ local _, UI = ...
 -- Effects, with the stats as in BestInSlot.lua:
 --   H1 = 1% hit, X2 = 2 expertise, Z3 = 3% armor penetration, U2 = 2% less chance to be hit by a critical strike
 --   F2 = 2% faster casts, B5 = 5% faster casts for a moment after a proc, Q1 = 1% crit, E2 = 2% hit with weapons only
+--   G5 = 5% more dodge, parry or block
 --   L1 = 1% haste of the kind that Swift Retribution gives, O5 = 5% of the kind of the Wrath of Air Totem
 --   S+3 = 3% more strength, P+4/7/10 = that much spirit at rank 1, 2 and 3
 --   I>W4 = 4% of intellect counts as spell power too
--- "0.0.0" is no talent, but what the class always gets: S>K200 = 2 attack power for each strength.
+-- "0.0.0" is no talent, but what the class always gets: S>K200 = 2 attack power for each strength. Z10 of Arms is Battle Stance.
 -- P>M is mana regeneration while casting: half of 0.0167 x the square root of 1200 intellect, at level 80.
 -- The usual builds are the presets of the WoWSims simulator, github.com/wowsims/wotlk (MIT License). Hit and
 -- expertise talents that those leave to other raid members are filled up to what the guides count.
 -- Unholy has Bladed Armor, because its weight for armor can come from nothing else.
 local TALENTS = {
-    WARRIOR = { "0.0.0 S>K200,S>V50 1 1 1",
+    WARRIOR = { "0.0.0 S>K200,S>V50 1 1 1", "0.0.0 Z10 1 0 0", "1.1.2 G1 - - 5", "3.1.2 G1 - - 5", "3.2.3 G1 - - 5",
         "1.6.1 X4 1 0 0", "1.7.3 X2,S+2,T+2 2 0 0", "2.1.1 J>K0.926 3 3 3", "2.1.3 Q1 - 5 -", "2.5.1 H1 0 3 0", "2.8.4 S+4 - 5 -",
         "3.3.3 V+15 0 0 2", "3.3.4 J+2 0 0 5", "3.8.2 X2,S+2,T+3 0 0 3" },
-    PALADIN = { "0.0.0 S>K200,S>V50 1 1 1",
+    PALADIN = { "0.0.0 S>K200,S>V50 1 1 1", "2.2.3 G1 - 5 -", "2.7.2 G30 - 1 -", "3.1.2 G1 - 5 -",
         "1.2.2 I+2 5 0 5", "1.8.3 I>W4 5 0 0", "1.9.3 F3 5 - -", "2.1.3 S+3 0 5 5", "2.3.3 J+2 0 5 0", "2.6.1 T+2 0 2 0", "2.8.1 V+10 0 3 0",
         "2.8.3 X2,T+2 0 3 0", "3.9.3 K>W10 0 0 3" },
     HUNTER = { "0.0.0 A>R100 1 1 1",
@@ -88,7 +89,7 @@ end
 -- the factor for each stat, and what a point of it gives of others. ranks = your own, or nil for the usual build as far
 -- as the points of that level reach. from = the talents behind each.
 function Talents.Sum(class, spec, level, ranks)
-    local sum = { H = 0, X = 0, Z = 0, U = 0, F = 0, B = 0, Q = 0, E = 0, L = 0, O = 0, factor = {}, gives = {}, from = {}, key = "" }
+    local sum = { H = 0, X = 0, Z = 0, U = 0, F = 0, B = 0, Q = 0, E = 0, L = 0, O = 0, G = 0, factor = {}, gives = {}, from = {}, key = "" }
     for _, line in ipairs(TALENTS[class]) do
         local place, effects, usual = string.match(line, "^(%S+) (%S+) (.+)$")
         for _ = 2, spec do usual = string.match(usual, "^%S+ (.+)$") end

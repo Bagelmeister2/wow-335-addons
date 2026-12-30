@@ -62,7 +62,7 @@ haste, `gtOCTClassCombatRatingScalar.dbc`.
 | Spell hit | 17% | 136 / 215 / 446 |
 | Expertise, so bosses can't dodge | 26 points | not used / 103 / 214 |
 | Defense, so bosses can't crit a tank (bears: see "Your talents") | 140 points above the normal maximum | 210 / 332 / 689 |
-| Armor penetration, more has no effect | 100% | 427 / 674 / 1400 |
+| Armor penetration, more has no effect | 100%, for Arms 90% because Battle Stance gives 10% | 427 / 674 / 1400, Arms 385 / 606 / 1260 |
 
 **Defense** is shown as the character window has it, with the rating from gear in brackets. A level gives 5
 points, and the cap is 140 on top of that at every level. Only the rating for a point changes:
@@ -72,6 +72,7 @@ points, and the cap is 140 on top of that at every level. Only the rating for a 
 | 60 | 300 | 440 | Defense 440 of 440 (210 rating) |
 | 70 | 350 | 490 | Defense 490 of 490 (332 rating) |
 | 80 | 400 | 540 | Defense 540 of 540 (689 rating) |
+| 80, death knight | 400 + 25 from the Rune of the Stoneskin Gargoyle | 540 | Defense 540 of 540 (566 rating) |
 
 A boss 3 levels above has 5% + 15 x 0.04% = 5.6% crit against a tank without defense from gear, and 140 x 0.04% = 5.6%.
 
@@ -89,14 +90,18 @@ already stops boss crits. Armor penetration isn't part of **Caps first**: it onl
 
 ## Limits: where a point is worth less
 
-Since 1.7.0 haste and crit have limits. A limit is not a cap: nothing to reach, and a point past it still
-counts, only for less. In **Totals**, point at Haste or Crit to see yours. Once the best set or your own gear is past
-a limit, there is a line for it under the character.
+Since 1.7.0 the stats below have limits. A limit is not a cap: nothing to reach. Past it a point counts for less, or
+for nothing. In **Totals**, point at a stat to see its limit. Once the best set is past one, there is a line for it
+under the character.
 
 | Stat | Limit in the addon | Why |
 |---|---|---|
 | Haste | Casters and healers, except arcane mages | Casts and the global cooldown can't get shorter than 1 second |
 | Crit | Fury, rogues, Enhancement and Balance, at level 80 | Part of the attacks can't crit more often |
+| Expertise, tanks | A second stop at 56 points, 459 rating at 80 less your talents | A boss can't parry any more either |
+| Armor penetration | The cap, less what a trinket gives while its effect lasts | Points past that are wasted for that moment |
+| Block, warrior and paladin tanks | 102.4% together with miss, dodge and parry | Every attack of a boss is avoided or blocked |
+| Armor, tanks | 75% less damage. Shown, but not in the score | The best sets stay below it |
 | Dodge, parry | None. The Totals tab shows what they come to | See below |
 | Defense, hit, expertise, armor penetration | The caps above | |
 
@@ -171,6 +176,74 @@ your chance. When crit fills all the rest, more of it only helps special attacks
 - **Below level 80** there is no crit limit. By a rough estimate with generous raid effects, the sets for the raids of 60
   and 70 reach 59% at most (Fury), below its 61.8%.
 
+### Expertise against parries
+
+A raid boss parries 14% of attacks from the front, and each point of expertise takes off 0.25%. So parries end at
+14 / 0.25 = 56 points, as dodges end at 26. For tanks a point counts half between the two, and nothing past 56:
+
+| Level | 26 points | 56 points | With 6 points from talents |
+|---|---|---|---|
+| 70 | 103 | 221 | 79 and 198 |
+| 80 | 214 | 459 | 164 and 410 |
+
+No tested set gets there: the most is 253 rating, for a Protection paladin. **While leveling** it is different. Enemies of your own
+level parry 5%, no more than they dodge, so both end at 20 points. Until now a point past 20 still counted half for tanks.
+That was wrong, and it changed 4 of 548 leveling sets. Up to level 60 expertise has no score. Damage specs attack from
+behind, where nothing parries.
+
+### Armor penetration and trinkets
+
+Some trinkets give a lot of it for a moment. The addon counts the average, but while the effect lasts, less from the rest of
+the gear reaches the cap:
+
+| Item | Gives | Share of the time | Wasted from, with a cap of 1,400 |
+|---|---|---|---|
+| Needle-Encrusted Scorpion | 678 | 11% | 722 |
+| Mjolnir Runestone | 665 | 18% | 735 |
+| Grim Toll | 612 | 18% | 788 |
+| Incisor Fragment (use it) | 291 | 17% | 1,109 |
+| Warp-Spring Coil | 142 | 42% | 1,258 |
+| Enchant Weapon - Executioner | 120 | 22% | 1,280 |
+
+Icon of Unyielding Courage, Madness of the Betrayer and Badge of the Swarmguard work the same way with less. Two at once are
+counted too: each alone, both together, and neither. Point at Armor penetration in **Totals** for the number of your set.
+
+**None of 820 tested sets that use the stat gets there.** The closest is a Blood death knight before Trial of the Crusader with all
+raids: 573 + 665 = 1,238 of 1,260. So this changed no set yet. It matters if you give the stat more weight. *Deathbringer's
+Will* is not in the list: the addon counts it as strength or agility.
+
+### Block
+
+Miss, dodge, parry and block share one table. Against a boss 3 levels above you each is 0.6% lower, so 100% + 4 x 0.6% = 102.4%
+fills it. Then every attack is avoided or blocked. More block does nothing, and more dodge or parry only takes the place of a block:
+
+    miss 5 + 16 x d / (d + 15.3)      d = defense points above the normal maximum x 0.04
+    dodge 5 + talents + after(rating + d + agility)      after() is the curve of the next section
+    parry 5 + talents + after(rating + d)
+    block 5 + talents + d + rating
+
+- **Talents:** Anticipation, Deflection and Shield Specialization 5% each, and Holy Shield 30%, which a paladin can keep up all
+  the time. Shield Block and Redoubt come and go, and are not in it: while Shield Block is up, a warrior's table is full anyway.
+- **Paladins** get there without any block rating: 110.7% with the best gear of all raids. Two of their sets changed, only in gems.
+- **Warriors** don't: 88% with the same gear.
+- **In Icecrown** bosses take 20% off dodge, so a paladin going there has 85%.
+- **It isn't needed.** Raid bosses can't land crushing blows in this version, so this is a point where block stops, not a goal.
+
+### Armor
+
+Armor takes off armor / (armor + C) of a hit, but never more than 75%, so it stops at 3 x C:
+
+| Boss | C = 85 x (level + 4.5 x (level - 59)) + 400 | Armor for 75% |
+|---|---|---|
+| 63 | 7,285 | 21,855 |
+| 73 | 11,960 | 35,880 |
+| 83 | 16,635 | 49,905 |
+
+The tested tanks have at most 43,800 of 49,905 at level 80 (Blood death knight) and 42,600 (bear), with form or presence, talents,
+Devotion Aura and Gift of the Wild. Even a set chosen for nothing but armor stays below it at 70 and 80
+(`tools/bis/armor_most.py`): 49,600 at most. So the addon shows the number for tanks in **Totals**, and it changes no score.
+A trinket or potion for armor can pass it for some seconds in such a set.
+
 ### Dodge and parry
 
 The game gives less for each point, by its own formula (x = percent before, C = 88.13 for dodge and 47.00 for parry, k = 0.956;
@@ -200,7 +273,8 @@ which can happen to a Blood tank.
 
 ### Before and after
 
-Of 736 sets for level 60, 70 and 80 (10-player, and all raids at level 80), 62 changed. All of them were past a limit.
+Of 736 sets for level 60, 70 and 80 (10-player, and all raids at level 80), 64 changed: 62 through haste and crit, two through
+block. All of them were past a limit.
 Haste of the best set, compared with the lists that come with the WoWSims simulator:
 
 | Spec, getting ready for | 1.6.0 | 1.7.0 | WoWSims |
@@ -227,6 +301,8 @@ Sources: [Discipline](https://www.icy-veins.com/wotlk-classic/discipline-priest-
 [white hits and crit](https://www.engadget.com/2009/11/11/encrypted-text-armor-penetration-and-the-crit-cap-demystified/),
 [Chill of the Throne](https://warcraft.wiki.gg/wiki/Chill_of_the_Throne),
 [dodge and parry](https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Entities/Unit/StatSystem.cpp) (AzerothCore),
+[parry, the table of a boss's attacks and armor](https://github.com/azerothcore/azerothcore-wotlk/blob/master/src/server/game/Entities/Unit/Unit.cpp) (AzerothCore),
+[26 and 56 expertise, and Holy Shield](https://warcrafttavern.com/wotlk/guides/pve-protection-paladin-stat-priority),
 [spells, raid effects and gear lists](https://github.com/wowsims/wotlk) (WoWSims, MIT License).
 
 ## Your talents
@@ -263,7 +339,7 @@ Needed from gear = the cap in the table above, less your talents. These count, f
 | Serrated Blades / Blood Gorged | 3% / 2% armor penetration |
 | Survival of the Fittest, for bears | 50 points of defense, because it takes 2% off the boss's crit chance and a point takes 0.04% |
 
-- **Raid effects of others don't count** for these targets, for any spec. For the limits of haste and crit they do. The addon can't see who will be in the raid. Misery and
+- **Raid effects of others don't count** for these targets, for any spec. For the limits of haste, crit and block they do. The addon can't see who will be in the raid. Misery and
   Improved Faerie Fire are counted only if they are your own. Before 1.5.0 the Enhancement target had 3% of
   that kind in it. If your raid has one of the two, a spec with the spell hit cap needs 3% less.
 - **`/bis hit N` wins.** It sets the percent from talents and group together, for the spec you have chosen.
@@ -445,12 +521,12 @@ For hunters, attack power includes ranged attack power.
   damage spec until its cap, except that Fury puts expertise before it. Expertise counts a fifth
   more until its cap. For tanks other than bears, defense comes before everything until its cap.
 - **Above a cap:** more armor penetration counts for nothing. More expertise counts for nothing
-  either, except half for tanks. More hit still counts for a fifth to half of its weight for Fury,
+  either, except half for tanks in raids, until 56 points. More hit still counts for a fifth to half of its weight for Fury,
   rogues, Frost and Unholy death knights and Enhancement, and nothing for the others. Defense drops
   to its place in the list.
 - **Which hit cap:** rogues and Enhancement shamans go for the spell hit cap, the others in the
   damage list for the cap of their own attacks. Protection paladins have no hit cap in the addon.
-- **Above a limit:** haste and crit count for less, see "Limits".
+- **Above a limit:** haste, crit and block count for less or nothing, see "Limits".
 - **Weapon damage per second:** it has a weight too, but on another scale, so it isn't in the lists.
   For damage specs one point counts more than a point of any other stat, and half as much in the off
   hand. For hunters only the ranged weapon's counts. For cats and bears it counts as the attack power
@@ -477,7 +553,9 @@ module Individual Progression, the window says "Original level 60 and 70 items" 
 
 - A level 80 Discipline priest or Balance druid: the line "Haste ..., limit ..." under the character, and Haste in **Totals**
 - The real cast time of Wrath, or the global cooldown of a shield, near the limit, with and without the totem
-- A tank at 60 and 80: "Defense ... of 440" and "of 540", the same as in the character window
+- A tank at 60 and 80: "Defense ... of 440" and "of 540", the same as in the character window. For a death knight with the Rune of
+  the Stoneskin Gargoyle too
+- A Protection paladin in gear of the last raids: the line "Avoid or block ..., limit 102.4%", with Holy Shield up
 
 Then send:
 
