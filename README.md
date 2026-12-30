@@ -52,7 +52,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-30 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+18 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -66,27 +66,27 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 <td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><img src="docs/screenshots/in-game/craftfinder.png" alt="CraftFinder: Recipes and materials"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
+<td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><img src="docs/screenshots/in-game/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
 <td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><img src="docs/screenshots/in-game/dungeonpin.png" alt="DungeonPin: Dungeon map"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>EventBoard</b>: World events<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventboard_now.png" alt="EventBoard: World events"></td>
+<td width="50%" valign="top"><b>EventBoard</b>: World events<br><img src="docs/screenshots/in-game/eventboard.png" alt="EventBoard: World events"></td>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter_group.png" alt="FightMeter: Damage over time"></td>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><img src="docs/screenshots/in-game/fightmeter_graph.png" alt="FightMeter: Damage over time"></td>
 <td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/idlens_npc.png" alt="IDLens: NPC ID"></td>
-<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemcode.png" alt="ItemCode: Item ID"></td>
+<td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><img src="docs/screenshots/in-game/idlens.png" alt="IDLens: NPC ID"></td>
+<td width="50%" valign="top"><b>ItemCode</b>: Item ID<br><img src="docs/screenshots/in-game/itemcode.png" alt="ItemCode: Item ID"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/kickwatch.png" alt="KickWatch: When to interrupt"></td>
+<td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><img src="docs/screenshots/in-game/kickwatch.png" alt="KickWatch: When to interrupt"></td>
 <td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lootledger_boss.png" alt="LootLedger: Boss loot"></td>
+<td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><img src="docs/screenshots/in-game/lootledger.png" alt="LootLedger: Boss loot"></td>
 <td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/maplayers.png" alt="MapLayers: Map menu and services"></td>
 </tr>
 <tr>
@@ -99,19 +99,19 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><img src="docs/screenshots/in-game/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
-<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/questfinder_list.png" alt="QuestFinder: Quest places"></td>
+<td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><img src="docs/screenshots/in-game/questfinder.png" alt="QuestFinder: Quest places"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
 <td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/repplanner.png" alt="RepPlanner: Reputation"></td>
-<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/settracker.png" alt="SetTracker: An armor set"></td>
+<td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><img src="docs/screenshots/in-game/repplanner.png" alt="RepPlanner: Reputation"></td>
+<td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><img src="docs/screenshots/in-game/settracker.png" alt="SetTracker: An armor set"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/shopfinder_vendor.png" alt="ShopFinder: Vendor stock and prices"></td>
-<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/spellcode_spell.png" alt="SpellCode: Spell ID"></td>
+<td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><img src="docs/screenshots/in-game/shopfinder.png" alt="ShopFinder: Vendor stock and prices"></td>
+<td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><img src="docs/screenshots/in-game/spellcode.png" alt="SpellCode: Spell ID"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><img src="docs/screenshots/in-game/statsmith.png" alt="StatSmith: Stats and formulas"></td>

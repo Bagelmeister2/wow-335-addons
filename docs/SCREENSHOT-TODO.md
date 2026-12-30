@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-9 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+21 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -34,31 +34,31 @@ quickest way to get it fixed.
 - [x] **CraftFinder**, save as `craftfinder.jpg`
   - Do: Type `/craft arcanite reaper` and click the recipe.
   - Show: The recipe's materials on the right.
-- [ ] **DungeonGuide**, save as `dungeonguide.jpg`
+- [x] **DungeonGuide**, save as `dungeonguide.jpg`
   - Do: Type `/dungeon utgarde keep`.
   - Show: Entry rules, bosses and loot.
-- [ ] **EventBoard**, save as `eventboard.jpg`
+- [x] **EventBoard**, save as `eventboard.jpg`
   - Do: Type `/events` and click an event.
   - Show: The event's details on the right.
 - [ ] **GearGuide**, save as `gearguide.jpg`
   - Do: Type `/gear` and click a slot.
   - Show: Upgrades with percentages. Check that the spec at the top left is yours.
-- [ ] **ItemCode**, save as `itemcode.jpg`
+- [x] **ItemCode**, save as `itemcode.jpg`
   - Do: Point at an item in your bag.
   - Show: The Item ID line at the bottom of the tooltip.
-- [ ] **KickWatch**, save as `kickwatch.jpg`
+- [x] **KickWatch**, save as `kickwatch.jpg`
   - Do: Type `/kw test`.
   - Show: The bar in the middle of the screen.
-- [ ] **LootLedger**, save as `lootledger.jpg`
+- [x] **LootLedger**, save as `lootledger.jpg`
   - Do: Type `/bossloot`, then click Wrath, Ulduar and Freya.
   - Show: Item icons loaded. If some are blank, wait a moment.
 - [ ] **ReadyWatch**, save as `readywatch.jpg`
   - Do: Use three or four abilities with cooldowns of 10 seconds or more.
   - Show: Numbers on several buttons.
-- [ ] **RepPlanner**, save as `repplanner.jpg`
+- [x] **RepPlanner**, save as `repplanner.jpg`
   - Do: Type `/rep` and click a faction.
   - Show: Your standing and what gives reputation.
-- [ ] **SpellCode**, save as `spellcode.jpg`
+- [x] **SpellCode**, save as `spellcode.jpg`
   - Do: Open the spellbook with P and point at a spell.
   - Show: The Spell ID line.
 - [x] **TempoBars**, save as `tempobars.jpg`
@@ -79,10 +79,10 @@ quickest way to get it fixed.
 - [ ] **FightMeter**, save as `fightmeter.jpg`
   - Do: Fight something, then point at a name on the small meter.
   - Show: The meter and the list of spells.
-- [ ] **FightMeter**, save as `fightmeter_graph.jpg`
+- [x] **FightMeter**, save as `fightmeter_graph.jpg`
   - Do: After a longer fight, type `/meter graph`.
   - Show: The graph. Check that the bars line up with the colors below.
-- [ ] **IDLens**, save as `idlens.jpg`
+- [x] **IDLens**, save as `idlens.jpg`
   - Do: Point at any NPC.
   - Show: The NPC ID line.
 - [ ] **LodeMap**, save as `lodemap.jpg`
@@ -100,16 +100,16 @@ quickest way to get it fixed.
 - [ ] **PetFinder**, save as `petfinder.jpg`
   - Do: Type `/pets loque` and click the beast.
   - Show: The picture, food and places.
-- [ ] **QuestFinder**, save as `questfinder.jpg`
+- [x] **QuestFinder**, save as `questfinder.jpg`
   - Do: Type `/quests` in a questing zone and click a quest.
   - Show: Start, objectives and turn-in on the right.
 - [ ] **RareFinder**, save as `rarefinder.jpg`
   - Do: Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake.
   - Show: Details and spawn points on the right.
-- [ ] **SetTracker**, save as `settracker.jpg`
+- [x] **SetTracker**, save as `settracker.jpg`
   - Do: Type `/sets` and click a set you have pieces of.
   - Show: Bonuses, pieces and where they drop.
-- [ ] **ShopFinder**, save as `shopfinder.jpg`
+- [x] **ShopFinder**, save as `shopfinder.jpg`
   - Do: In a city, type `/shop` and click a vendor.
   - Show: Items with prices.
 - [x] **StatSmith**, save as `statsmith.jpg`
