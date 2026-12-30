@@ -52,7 +52,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-7 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+3 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -71,7 +71,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>EventBoard</b>: World events<br><img src="docs/screenshots/in-game/eventboard.png" alt="EventBoard: World events"></td>
-<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/fightmeter.png" alt="FightMeter: Damage by spell"></td>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><img src="docs/screenshots/in-game/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><img src="docs/screenshots/in-game/fightmeter_graph.png" alt="FightMeter: Damage over time"></td>
@@ -83,7 +83,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>KickWatch</b>: When to interrupt<br><img src="docs/screenshots/in-game/kickwatch.png" alt="KickWatch: When to interrupt"></td>
-<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/lodemap.png" alt="LodeMap: Ore locations"></td>
+<td width="50%" valign="top"><b>LodeMap</b>: Ore locations<br><img src="docs/screenshots/in-game/lodemap.png" alt="LodeMap: Ore locations"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><img src="docs/screenshots/in-game/lootledger.png" alt="LootLedger: Boss loot"></td>
@@ -94,7 +94,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 <td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/partypins_map.png" alt="PartyPins: Notes for your group"></td>
+<td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><img src="docs/screenshots/in-game/partypins.png" alt="PartyPins: Notes for your group"></td>
 <td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><img src="docs/screenshots/in-game/petfinder.png" alt="PetFinder: Tameable beasts"></td>
 </tr>
 <tr>
@@ -119,7 +119,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/tempobars_options.png" alt="TempoBars: Options page"></td>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>

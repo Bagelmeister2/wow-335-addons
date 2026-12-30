@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-32 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+36 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -64,7 +64,7 @@ quickest way to get it fixed.
 - [x] **TempoBars**, save as `tempobars.jpg`
   - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
   - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.
-- [ ] **TempoBars**, save as `tempobars_options.jpg`
+- [x] **TempoBars**, save as `tempobars_options.jpg`
   - Do: Type `/tempo`.
   - Show: The whole page, and TempoBars in the list on the left.
 
@@ -76,7 +76,7 @@ quickest way to get it fixed.
 - [x] **BloomMap**, save as `bloommap.jpg`
   - Do: Open the map of a zone with herbs. Best: stand on a herb you can see.
   - Show: Your arrow on a herb icon, and the list on the right.
-- [ ] **FightMeter**, save as `fightmeter.jpg`
+- [x] **FightMeter**, save as `fightmeter.jpg`
   - Do: Fight something, then point at a name on the small meter.
   - Show: The meter and the list of spells.
 - [x] **FightMeter**, save as `fightmeter_graph.jpg`
@@ -85,7 +85,7 @@ quickest way to get it fixed.
 - [x] **IDLens**, save as `idlens.jpg`
   - Do: Point at any NPC.
   - Show: The NPC ID line.
-- [ ] **LodeMap**, save as `lodemap.jpg`
+- [x] **LodeMap**, save as `lodemap.jpg`
   - Do: Open the map of a zone with ore. Best: stand on a vein you can see.
   - Show: Your arrow on a dot, and the list on the left.
 - [x] **MapLayers**, save as `maplayers.jpg`
@@ -94,7 +94,7 @@ quickest way to get it fixed.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
   - Do: Open the map with M and put the mouse on it.
   - Show: Both coordinates along the bottom of the map.
-- [ ] **PartyPins**, save as `partypins.jpg`
+- [x] **PartyPins**, save as `partypins.jpg`
   - Do: Leave a few notes with Ctrl-click, then click one of yours.
   - Show: Icons on the map and the note box.
 - [x] **PetFinder**, save as `petfinder.jpg`
