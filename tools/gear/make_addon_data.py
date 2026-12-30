@@ -1,4 +1,4 @@
-"""Writes GearGuide/Gear.lua and ItemGiver/Items.lua.
+"""Writes tools/gear/Gear.lua and ItemGiver/Items.lua.
 
     python tools/gear/make_addon_data.py path/to/data/sql/base/db_world path/to/Spell.dbc
 
@@ -153,7 +153,7 @@ def main():
             "-- id~name~quality~kind~item level~level needed~classes~side~stats~source~place\nlocal _, shared = ...\nshared.gear = {\n")
     for slot, lines in gear.items():
         text += f"[{lua(slot)}] = {{\n" + ",\n".join(lua(l) for l in lines) + "\n},\n"
-    write("GearGuide/Gear.lua", text + "}\nshared.places = {\n" + ",\n".join(map(lua, places)) + "\n}\n")
+    write("tools/gear/Gear.lua", text + "}\nshared.places = {\n" + ",\n".join(map(lua, places)) + "\n}\n")
     print({s: len(l) for s, l in gear.items()}, sum(map(len, gear.values())), "items,", len(places), "places")
 
     unused = {r["Item ID"] for r in sheet("WoW-335-Item-List.xlsx", "Test and unused")}

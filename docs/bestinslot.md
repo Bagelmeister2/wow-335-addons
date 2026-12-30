@@ -1,4 +1,51 @@
-# BestInSlot 1.7.0: changes, tests, and how it differs from GearGuide
+# BestInSlot: stat priorities, changes and tests
+
+## 2.0.0: one addon
+
+GearGuide and StatSmith are part of BestInSlot. **Delete the folders `GearGuide` and `StatSmith` from your AddOns folder**, or two
+addons answer `/gear` and `/stats`. BestInSlot says so at login if they are still on. Weights you set in GearGuide don't come along.
+
+| Before | Now |
+|---|---|
+| GearGuide, `/gear` | The view **Upgrades**, `/gear` or `/bis upgrades`. Its filters, levels ahead, best of each slot and tooltip line are there |
+| `/gear weight`, `/gear weights` | The same as `/bis weight` and `/bis weights`: one set of weights for everything |
+| StatSmith, `/stats` | The page **Stats and formulas**, `/stats` or `/bis stats` |
+
+Upgrades are better than GearGuide's in three ways: the caps count, so hit past its goal adds nothing. The number is what everything you wear
+gains, not the piece alone. A one-hander is compared with your two-hander together with the best off hand.
+
+## Stat priorities
+
+The best set follows the lists of "BiS Addon Stat Priority Lists" (`tools/bis/stat-priorities.txt`), for level 60, 70 and 80. Levels between take
+the next one. The view **Priorities** shows the order for your spec. **Guide: on** or `/bis guide` switches back to the built-in weights.
+
+A set is chosen by a sum, so an order has to become numbers. These rules are choices of the addon, not of the guide:
+
+- **Each place counts 80% of the one before it**, for the same share of an item. An item has 2 attack power, 1.5 stamina or half a mana per 5
+  seconds in the place of 1 strength, so a point of those counts less or more.
+- **Goals at the top come first:** until they are reached they count 3 times. Hit in third place, as for a Survival hunter at 70, does not.
+- **Past its goal** a stat counts as in its next place in the list, or else like a stat that the list leaves out.
+- **Left out by the list:** at most half of the last place.
+- **Talents count for hit**, as the guide asks at level 70. If the game needs less than the goal, the smaller number is the goal.
+
+| In the guide | In the addon |
+|---|---|
+| Weapon skill 308 | 8 expertise, 20 rating. This client has weapon skill as expertise |
+| Defense 140, 490 | 140 on top of the level: 440, 490 and 540 in the character window |
+| Expertise 6.5%, 4.5% | 26 and 18 expertise |
+| Health 4500, armor 7000 | Without buffs, with the usual body of the class at 60 and your talents. For a bear in bear form |
+| Total avoidance 102.4% | Dodge, parry and block share the place, and block stops at 102.4% |
+| Slower weapons better | Half of the damage of such a weapon counts by its speed, against 3.3 seconds for two hands and 2.4 for one |
+
+Where the guide leaves a question open:
+
+- **Blood death knights that deal damage** have no list. They keep the built-in weights.
+- **Death knights below 71** use their level 80 list, because the guide has none.
+- **Holy paladins at 80:** the list has no spell power, so it counts less than crit. **Arms at 80** has no attack power. Set either with `/bis weight`.
+- **Spell hit at level 60:** the guide has 9% for mages and 5% for shadow priests. This client needs 17% before talents, so spells still miss
+  at the goal. More hit counts a little up to the real cap.
+
+## Changes before 2.0.0
 
 ## What changed
 
@@ -100,14 +147,18 @@ Scores with the weights of a full build: 7 x 65 + 16 x 100 = 2,055, 7 x 65 = 455
   undead.
 - **The spell data** is that of the normal client. With the module's own client patches, healing gear from
   before Wrath has more healing than damage, and the list has to be made again with that `Spell.dbc`.
-- **GearGuide** still has the standard items.
+- **PvP gear** under Upgrades has the standard stats.
 
 ## Tests
 
-All ran in a simulated client with the real item list. None ran in the real game.
+All ran in a simulated client with the real item list. None ran in the real game. The rows below "Stats and formulas" are with the guide off.
 
 | Test | Result |
 |---|---|
+| Stat priorities | All 87 lists with 601 places are those of the PDF, in order and with their goals. 23 of 23 checks |
+| Sets by the priorities, every spec at 60, 70 and 80 | 186 sets. With every raid done, the goal in first place is reached in 68 of 72, and to 97% in the others |
+| Upgrades and tooltips | 33 of 33 checks. The gain is the same as after putting the piece on |
+| Stats and formulas | 31 of 31 checks |
 | Window, buttons, commands | 86 of 86 checks |
 | Limits | 40 of 40 checks: the numbers of the guides, 240 random problems solved exactly, 32 level 80 sets without a better swap, block of a paladin worked out by hand, and what the window says |
 | 1.7.0 against 1.6.0, 736 sets at 60 to 80, 384 with original items and 548 leveling sets | 64, 6 and 7 changed. Each was past a limit before, all others are the same to the last gem |
@@ -132,24 +183,3 @@ All ran in a simulated client with the real item list. None ran in the real game
 
 Not solved by the change: before Molten Core there is too little defense and spell hit gear. A warrior
 or paladin tank gets 404 of 440 defense (157 of 210 rating).
-
-## BestInSlot and GearGuide
-
-| | GearGuide `/gear` | BestInSlot `/bis` |
-|---|---|---|
-| Question it answers | What is an upgrade for this slot? | What is the best whole set I can wear? |
-| Works on | One slot at a time | All 17 slots together |
-| Your own talents | Not counted | Counted, for the caps and the weights |
-| Compared with | The piece you wear | The best possible set |
-| Hit, expertise and defense caps | Not counted | Counted, and reached first |
-| Limits of haste, crit, expertise, armor penetration and block | Not counted | Counted |
-| Gems, enchants, socket bonuses | A socket counts as a typical gem | Chosen for you |
-| Raid progress | Filters, such as "small group" or "raids only" | Only what you can have before the raid you pick |
-| Release phases | No | Yes |
-| Tooltips | Shows the gain on any item you point at | Only in its own window |
-| Tier sets | No | Can ask for 2 or 4 pieces |
-| Speed | At once | Works for a moment in the background |
-| Best for | Leveling and deciding on a drop | Planning for a raid at 60, 70 or 80 |
-
-Both use approximate stat weights, and neither counts set bonuses. They can disagree: GearGuide may
-call an item better because it has more hit, while BestInSlot knows that you are at the cap.

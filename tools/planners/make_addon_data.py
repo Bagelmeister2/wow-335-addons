@@ -1,4 +1,4 @@
-"""Writes the data of StatSmith, TalentPlanner, PetFinder, TrainerPlan, SetTracker and MorphBox.
+"""Writes the data of BestInSlot's stats page, TalentPlanner, PetFinder, TrainerPlan, SetTracker and MorphBox.
 
     python tools/planners/make_addon_data.py path/to/data/sql/base/db_world path/to/dbc path/to/GatherMate_Data path/to/pfQuest
 
@@ -61,7 +61,7 @@ def statsmith(folder):
     for number, name in CLASSES.items():
         row = lambda t: "{ " + ", ".join(f"{t[(number - 1) * 100 + level][-1]:.7g}" for level in range(80)) + " }"
         text += f"{name} = {{ {base[number - 1][-1]:.6g}, {spell_base[number - 1][-1]:.6g}, {factor[(number - 1) * 32 + 17][-1]:.3g}, {row(crit)}, {row(spell)}, {row(mana)} }},\n"
-    write("StatSmith/Growth.lua", text + "}\n")
+    write("BestInSlot/Growth.lua", text + "}\n")
     ratings = [r[-1] for r in DBC(folder, "gtCombatRatings").floats]
     # The addon calculates these. This makes sure it is right.
     for index, at60 in ((5, 10), (7, 8), (8, 14), (17, 10), (23, 2.5), (1, 1.5), (2, 13.8), (3, 13.8), (4, 5)):

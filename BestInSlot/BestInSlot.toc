@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: BestInSlot
-## Notes: The best whole set of gear for your class, role and level, with raid steps. /bis
-## Version: 1.8.0
+## Notes: The best whole set of gear for your class, role and level, upgrades for each slot, and what every stat does. /bis
+## Version: 2.0.0
 ## SavedVariables: BestInSlotDB
 ## SavedVariablesPerCharacter: BestInSlotCharDB
 
@@ -10,7 +10,12 @@ Window.lua
 Items.lua
 Extras.lua
 Original.lua
+More.lua
+Growth.lua
 Server.lua
 Talents.lua
+Guide.lua
 Solver.lua
+Stats.lua
 BestInSlot.lua
+Upgrades.lua

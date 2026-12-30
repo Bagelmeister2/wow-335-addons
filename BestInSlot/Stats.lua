@@ -1,9 +1,11 @@
--- StatSmith: what every stat is worth to you, and the formulas behind it, for 3.3.5a.
+-- The page "Stats and formulas": what every stat is worth to you, and the formulas behind it. It was the addon StatSmith.
 --
 -- Rating formulas are checked against the game's own tables when Growth.lua is written.
 -- Chances to hit and be hit follow AzerothCore's combat code.
 
-local ADDON, UI = ...
+local _, UI = ...
+local Stats = {}
+UI.Stats = Stats
 local Color, Print = UI.Color, UI.Print
 local GREEN, RED, GRAY, BLUE = "40ff40", "ff6060", "9d9d9d", "60c0ff"
 
@@ -39,8 +41,8 @@ local HIT_TALENTS = {
 local HEROIC_PRESENCE = 28878       -- 1% for a draenei and the party
 
 local db, class, growth
-local window, list, tabs, buttons, mathText, titleText, amountBox = nil, nil, {}, {}, nil, nil, nil
-local page, selected = "ratings", nil
+local page, list, tabs, buttons, mathText, titleText, amountBox = nil, nil, {}, {}, nil, nil, nil
+local shown, selected = "ratings", nil
 local core = CreateFrame("Frame")
 
 ---------------------------------------------------------------------------
@@ -295,11 +297,11 @@ local PAGES = { { "ratings", "Ratings", RatingPage }, { "stats", "Main stats", S
 ---------------------------------------------------------------------------
 
 local function Refresh(keep)
-    if not window:IsShown() then return end
+    if not page or not page:IsVisible() then return end
     local make
     for i, entry in ipairs(PAGES) do
-        if entry[1] == page then make = entry[3] end
-        UI.Mark(tabs[i], entry[1] == page)
+        if entry[1] == shown then make = entry[3] end
+        UI.Mark(tabs[i], entry[1] == shown)
     end
     local entries, name = make(), selected and selected.name
     selected = entries[1]
@@ -309,35 +311,40 @@ local function Refresh(keep)
     buttons.level.label:SetText(db.level > UnitLevel("player") and "For level " .. db.level or "Level " .. UnitLevel("player") .. " (yours)")
     buttons.target.label:SetText("Against: " .. TARGETS[db.target])
     buttons.front.label:SetText(db.front and "From the front" or "From behind")
-    UI.SetShown(buttons.front, page == "attack")
+    UI.SetShown(buttons.front, shown == "attack")
     list.Set(entries, keep)
     local amount = math.min(tonumber(amountBox:GetText()) or 0, 99999)
     titleText:SetText(selected.name)
     mathText:SetText(table.concat(selected.Math(amount > 0 and math.floor(amount) or 10), "\n"))
 end
 
-local function CreateWindow()
-    window = UI.Window(760, 508, db)
+-- window = that of the addon, back = what its button to the gear does.
+function Stats.Create(window, back)
+    page = CreateFrame("Frame", nil, window)
+    page:SetAllPoints(window)
+    page:SetFrameLevel(6)
+    page:Hide()
     for i, entry in ipairs(PAGES) do
-        tabs[i] = UI.PutButton(window, entry[2], 12 + (i - 1) * 112, -32, 108, function()
-            page, selected = entry[1], nil
+        tabs[i] = UI.PutButton(page, entry[2], 12 + (i - 1) * 112, -32, 108, function()
+            shown, selected = entry[1], nil
             Refresh()
         end)
     end
-    buttons.level = UI.PutButton(window, "", 470, -32, 120, function()
+    buttons.level = UI.PutButton(page, "", 470, -32, 124, function()
         local now = Level()
         db.level = now < 60 and 60 or now < 70 and 70 or now < 80 and 80 or 0
         Refresh(true)
     end)
-    buttons.target = UI.PutButton(window, "", 12, -56, 220, function()
+    UI.PutButton(page, "Back to the gear", 598, -56, 222, back)
+    buttons.target = UI.PutButton(page, "", 12, -56, 220, function()
         db.target = (db.target + 1) % 4
         Refresh(true)
     end)
-    buttons.front = UI.PutButton(window, "", 236, -56, 108, function()
+    buttons.front = UI.PutButton(page, "", 236, -56, 108, function()
         db.front = not db.front
         Refresh(true)
     end)
-    list = UI.List(window, { left = 12, top = -84, width = 360, rows = 13, height = 29, pager = true, rightWidth = 130,
+    list = UI.List(page, { left = 12, top = -92, width = 390, rows = 16, height = 30, pager = true, rightWidth = 130,
         selected = function(entry) return entry == selected end,
         draw = function(row, entry)
             row.name:SetText(entry.name)
@@ -348,30 +355,31 @@ local function CreateWindow()
             selected = entry
             Refresh(true)
         end })
-    UI.Panel(window, 384, -84, 364, 377, true)
-    titleText = UI.Text(window, "GameFontNormal", 396, -94, 220)
-    UI.Text(window, nil, 610, -95):SetText("If I add")
-    amountBox = UI.Box(window, "Amount", 664, -90, 72, function() Refresh(true) end)
+    UI.Panel(page, 416, -92, 404, 480, true)
+    titleText = UI.Text(page, "GameFontNormal", 428, -102, 240)
+    UI.Text(page, nil, 682, -103):SetText("If I add")
+    amountBox = UI.Box(page, "Amount", 736, -98, 72, function() Refresh(true) end)
     amountBox:SetText("100")
     amountBox:SetScript("OnTextChanged", function() if titleText then Refresh(true) end end)
-    mathText = UI.Lines(window, "GameFontHighlightSmall", 396, -122, 344, 330)
-    window:SetScript("OnShow", function() Refresh() end)
+    mathText = UI.Lines(page, "GameFontHighlightSmall", 428, -130, 384, 430)
+    page:SetScript("OnShow", function() Refresh() end)
 end
 
-core:RegisterEvent("ADDON_LOADED")
+function Stats.Show(on)
+    UI.SetShown(page, on)
+    Refresh()
+end
+Stats.Refresh = Refresh
+
 core:RegisterEvent("PLAYER_LOGIN")
 core:SetScript("OnEvent", function(_, event, name)
-    if event == "ADDON_LOADED" then
-        if name ~= ADDON then return end
-        if type(StatSmithDB) ~= "table" then StatSmithDB = {} end
-        db = StatSmithDB
+    if event == "PLAYER_LOGIN" then          -- BestInSlot.lua comes later, and makes the window at this event too
+        BestInSlotDB.stats = BestInSlotDB.stats or {}
+        db = BestInSlotDB.stats
         db.level, db.target = db.level or 0, db.target or 3
         if db.front == nil then db.front = false end
-    elseif event == "PLAYER_LOGIN" then
         class = select(2, UnitClass("player"))
         growth = UI.growth[class]
-        CreateWindow()
-        UI.Options(ADDON, "What every stat is worth to you, and the formulas behind it.", "/stats", db, { { "Show attacks from the front, with parry and block", "front", "front" } })
         for _, other in ipairs({ "UNIT_STATS", "UNIT_INVENTORY_CHANGED", "UNIT_AURA", "COMBAT_RATING_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_TALENT_UPDATE" }) do core:RegisterEvent(other) end
     elseif event == "COMBAT_RATING_UPDATE" or event == "PLAYER_TALENT_UPDATE" or event == "PLAYER_LEVEL_UP" or name == "player" then
         core.dirty = true
@@ -386,18 +394,18 @@ core:SetScript("OnUpdate", function(self)       -- one update for many events
     self:Hide()
 end)
 
-SLASH_STATSMITH1 = "/stats"
-SLASH_STATSMITH2 = "/statsmith"
-SlashCmdList["STATSMITH"] = function(msg)
+SLASH_BESTINSLOTSTATS1 = "/stats"
+SLASH_BESTINSLOTSTATS2 = "/statsmith"
+SlashCmdList["BESTINSLOTSTATS"] = function(msg)
     msg = string.lower(UI.Trim(msg))
     if msg == "" then
-        UI.SetShown(window, not window:IsShown())
-    elseif msg == "center" then
-        window.Center()
+        UI.Toggle("stats")
     elseif msg == "front" then
         db.front = not db.front
         Print("showing attacks from " .. (db.front and "the front." or "behind."))
         Refresh(true)
+    elseif msg == "center" then
+        SlashCmdList["BESTINSLOT"]("center")
     else
         Print("/stats | front | center")
     end

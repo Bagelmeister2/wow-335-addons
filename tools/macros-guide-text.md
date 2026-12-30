@@ -90,7 +90,7 @@ Copy the text into the large box. Change the names to your own.
 /craft tips
 /bossloot tips
 /shop tips
-/gear tips
+/bis tips
 /alts tips
 ```
 

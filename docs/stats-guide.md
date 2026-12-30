@@ -2,6 +2,9 @@
 
 A short guide for testing the BestInSlot addon (`/bis`), version 1.7.0.
 
+**From 2.0.0** the best set follows the [stat priorities](bestinslot.md#stat-priorities) of a guide. The caps and limits here still
+hold. The weights here, and the sets counted with them, are those with **Guide: off**.
+
 ## Do healers need hit?
 
 **No.** Heals on friendly players can't miss. For every healing spec the addon counts hit as zero

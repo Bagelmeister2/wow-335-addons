@@ -90,7 +90,7 @@ Copy the text into the large box. Change the names to your own.
 /craft tips
 /bossloot tips
 /shop tips
-/gear tips
+/bis tips
 /alts tips
 ```
 
@@ -274,7 +274,7 @@ Each of these turns over with every use, so a macro with only this line is an on
 | CraftFinder | Crafting | `/craft tips` |
 | LootLedger | Which boss drops it | `/bossloot tips` |
 | ShopFinder | Who sells it | `/shop tips` |
-| GearGuide | How much better it is | `/gear tips` |
+| BestInSlot | How much better it is | `/bis tips` |
 | AltTracker | Which character has one | `/alts tips` |
 | ItemCode | Item ID | `/itemcode toggle` |
 | SpellCode | Spell ID | `/spellcode toggle` |
@@ -287,6 +287,7 @@ Each of these turns over with every use, so a macro with only this line is an on
 |---|---|---|
 | BestInSlot | Crafted gear, gear for emblems, world drops | `/bis crafted`, `/bis tokens`, `/bis world` |
 | BestInSlot | Reach caps first, or by value | `/bis caps` |
+| BestInSlot | Follow the stat priorities of the guide | `/bis guide` |
 | BestInSlot | Gear that needs a PvP rank | `/bis ranks` |
 
 ## Every command
@@ -315,6 +316,11 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | Command | What it does |
 |---|---|
 | `/bis` | Open or close the window |
+| `/gear`, `/bis upgrades` | Better gear for each slot. All other /bis commands work with /gear too |
+| `/stats`, `/bis stats` | Stats and formulas |
+| `/stats front` | Attacks from the front or from behind |
+| `/bis guide` | Follow the stat priorities of the guide, or the built-in weights |
+| `/bis tips` | The line in item tooltips, on or off |
 | `/bis crafted`, `/bis tokens`, `/bis world` | Count crafted gear, gear for emblems, or rare world drops |
 | `/bis caps` | Defense, hit and expertise caps first, or by value |
 | `/bis era` | At level 60 and 70: only gear of that expansion, or newer too |
@@ -400,17 +406,6 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/meter outside`, `/meter dungeons`, `/meter pvp`, `/meter bossonly`, `/meter askgroup` | Where to count, which fights to keep, and whether to ask about clearing in a new group |
 | `/meter lock`, `/meter center` | Lock it, or bring it back |
 | `/meter reset` | Clear all numbers |
-
-#### GearGuide
-
-| Command | What it does |
-|---|---|
-| `/gear` | Open the window |
-| `/gear weights` | List the weights |
-| `/gear weight STAT NUMBER` | Change one, for example /gear weight hit 80 |
-| `/gear weights reset` | Back to the originals |
-| `/gear tips` | Turn the tooltip line on or off |
-| `/gear center` | Move the window back to the middle |
 
 #### IDLens
 
@@ -614,14 +609,6 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/spellcode NUMBER` | Print the spell that has that ID |
 | `/spellcode auras` | List buff and debuff IDs |
 | `/spellcode toggle` | Turn the tooltip line on or off |
-
-#### StatSmith
-
-| Command | What it does |
-|---|---|
-| `/stats` | Open or close the window |
-| `/stats front` | Attacks from the front or from behind |
-| `/stats center` | Move the window back to the middle |
 
 #### StepOut
 

@@ -18,7 +18,7 @@ GM = ["EventHost", "ItemGiver", "MorphBox", "PlayerCard", "PortFinder", "StaffPa
 OTHER_NAMES = {"/alts": "/alttracker", "/bis": "/bestinslot", "/kw": "/kickwatch", "/meter": "/fightmeter", "/pullcheck": "/pch"}
 # Commands that the feature PDFs leave out.
 MORE = {"ReadyWatch": [("/rwatch auto", "Icons for every longer cooldown, or only for pinned ones"), ("/rwatch test", "Show a sample pop-up and play the sound")],
-        "AltTracker": [("/alts center", "Move the window back to the middle")], "GearGuide": [("/gear center", "Move the window back to the middle")],
+        "AltTracker": [("/alts center", "Move the window back to the middle")],
         "EventHost": [("/host center", "Move the window back to the middle")], "KickWatch": [("/kw center", "Move the bar back to the middle")],
         "PullCheck": [("/pullcheck center", "Move the window back to the middle")], "PlayerCard": [("/card center", "Move the window back to the middle")]}
 
@@ -44,10 +44,10 @@ SWITCHES = [
         ("DungeonPin", "Open the dungeon map by itself", "/dpin auto")]),
     ("Tooltip lines", [
         ("MatFinder", "What a material is used for", "/mats tips"), ("CraftFinder", "Crafting", "/craft tips"), ("LootLedger", "Which boss drops it", "/bossloot tips"), ("ShopFinder", "Who sells it", "/shop tips"),
-        ("GearGuide", "How much better it is", "/gear tips"), ("AltTracker", "Which character has one", "/alts tips"), ("ItemCode", "Item ID", "/itemcode toggle"), ("SpellCode", "Spell ID", "/spellcode toggle"),
+        ("BestInSlot", "How much better it is", "/bis tips"), ("AltTracker", "Which character has one", "/alts tips"), ("ItemCode", "Item ID", "/itemcode toggle"), ("SpellCode", "Spell ID", "/spellcode toggle"),
         ("ObjectCode", "Object ID", "/objectcode toggle"), ("IDLens", "NPC ID, quest ID", "/idlens npc|/idlens quest")]),
     ("Gear planning", [
-        ("BestInSlot", "Crafted gear, gear for emblems, world drops", "/bis crafted|/bis tokens|/bis world"), ("BestInSlot", "Reach caps first, or by value", "/bis caps"), ("BestInSlot", "Gear that needs a PvP rank", "/bis ranks")]),
+        ("BestInSlot", "Crafted gear, gear for emblems, world drops", "/bis crafted|/bis tokens|/bis world"), ("BestInSlot", "Reach caps first, or by value", "/bis caps"), ("BestInSlot", "Follow the stat priorities of the guide", "/bis guide"), ("BestInSlot", "Gear that needs a PvP rank", "/bis ranks")]),
 ]
 WINDOWS = ["/alts", "/bis", "/craft", "/dungeon", "/events", "/gear", "/bossloot", "/mats", "/pets", "/pins", "/planner", "/pullcheck", "/quests", "/rares", "/rep", "/sets", "/shop", "/stats", "/train"]
 
