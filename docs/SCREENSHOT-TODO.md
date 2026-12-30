@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-0 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+7 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -61,7 +61,7 @@ quickest way to get it fixed.
 - [ ] **SpellCode**, save as `spellcode.jpg`
   - Do: Open the spellbook with P and point at a spell.
   - Show: The Spell ID line.
-- [ ] **TempoBars**, save as `tempobars.jpg`
+- [x] **TempoBars**, save as `tempobars.jpg`
   - Do: Type `/tempo test`, close chat, and take it within 10 seconds.
   - Show: Your bar with the latency time, the channel bar with tick marks, and the cooldown bars.
 - [ ] **TempoBars**, save as `tempobars_options.jpg`
@@ -112,13 +112,13 @@ quickest way to get it fixed.
 - [ ] **ShopFinder**, save as `shopfinder.jpg`
   - Do: In a city, type `/shop` and click a vendor.
   - Show: Items with prices.
-- [ ] **StatSmith**, save as `statsmith.jpg`
+- [x] **StatSmith**, save as `statsmith.jpg`
   - Do: Type `/stats` and click Melee hit.
   - Show: Your rating, the formula and what is missing.
-- [ ] **TalentPlanner**, save as `talentplanner.jpg`
+- [x] **TalentPlanner**, save as `talentplanner.jpg`
   - Do: Type `/planner` on a character with talents.
   - Show: All three trees with your points.
-- [ ] **TrainerPlan**, save as `trainerplan.jpg`
+- [x] **TrainerPlan**, save as `trainerplan.jpg`
   - Do: Type `/train` on a leveling character.
   - Show: Spells, cost and nearest trainers.
 
@@ -139,7 +139,7 @@ quickest way to get it fixed.
 - [ ] **PlayerCard**, save as `playercard.jpg`
   - Do: Target a player and type `/card`.
   - Show: The server's answer. No email or IP address should be in it.
-- [ ] **PortFinder**, save as `portfinder.jpg`
+- [x] **PortFinder**, save as `portfinder.jpg`
   - Do: Type `/ports` and click a place.
   - Show: The Go there button on the right.
 - [ ] **StaffPanel**, save as `staffpanel.jpg`
@@ -148,9 +148,9 @@ quickest way to get it fixed.
 
 ## Needs some preparation
 
-- [ ] **DungeonPin**, save as `dungeonpin.jpg`
+- [x] **DungeonPin**, save as `dungeonpin.jpg`
   - Do: Enter a dungeon and walk through a few rooms. Type `/dpin` if the map is closed.
   - Show: Your arrow, and the map or trail.
-- [ ] **PullCheck**, save as `pullcheck.jpg`
+- [x] **PullCheck**, save as `pullcheck.jpg`
   - Do: Join a group and type `/pullcheck`.
   - Show: Everyone with what they are missing.
