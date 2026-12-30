@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-21 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+32 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -28,7 +28,7 @@ quickest way to get it fixed.
 
 ## Anywhere, a few minutes
 
-- [ ] **AltTracker**, save as `alttracker.jpg`
+- [x] **AltTracker**, save as `alttracker.jpg`
   - Do: Log in to two characters once, then type `/alts`.
   - Show: Both characters and the gold total.
 - [x] **CraftFinder**, save as `craftfinder.jpg`
@@ -40,7 +40,7 @@ quickest way to get it fixed.
 - [x] **EventBoard**, save as `eventboard.jpg`
   - Do: Type `/events` and click an event.
   - Show: The event's details on the right.
-- [ ] **GearGuide**, save as `gearguide.jpg`
+- [x] **GearGuide**, save as `gearguide.jpg`
   - Do: Type `/gear` and click a slot.
   - Show: Upgrades with percentages. Check that the spec at the top left is yours.
 - [x] **ItemCode**, save as `itemcode.jpg`
@@ -73,7 +73,7 @@ quickest way to get it fixed.
 - [x] **BestInSlot**, save as `bestinslot.jpg`
   - Do: Type `/bis` and choose your raid step.
   - Show: The set, caps and choices for one slot.
-- [ ] **BloomMap**, save as `bloommap.jpg`
+- [x] **BloomMap**, save as `bloommap.jpg`
   - Do: Open the map of a zone with herbs. Best: stand on a herb you can see.
   - Show: Your arrow on a herb icon, and the list on the right.
 - [ ] **FightMeter**, save as `fightmeter.jpg`
@@ -88,7 +88,7 @@ quickest way to get it fixed.
 - [ ] **LodeMap**, save as `lodemap.jpg`
   - Do: Open the map of a zone with ore. Best: stand on a vein you can see.
   - Show: Your arrow on a dot, and the list on the left.
-- [ ] **MapLayers**, save as `maplayers.jpg`
+- [x] **MapLayers**, save as `maplayers.jpg`
   - Do: Open the map in a city and click **Map layers**.
   - Show: The menu, and icons where the NPCs really stand.
 - [ ] **MapReadout**, save as `mapreadout.jpg`
@@ -97,13 +97,13 @@ quickest way to get it fixed.
 - [ ] **PartyPins**, save as `partypins.jpg`
   - Do: Leave a few notes with Ctrl-click, then click one of yours.
   - Show: Icons on the map and the note box.
-- [ ] **PetFinder**, save as `petfinder.jpg`
+- [x] **PetFinder**, save as `petfinder.jpg`
   - Do: Type `/pets loque` and click the beast.
   - Show: The picture, food and places.
 - [x] **QuestFinder**, save as `questfinder.jpg`
   - Do: Type `/quests` in a questing zone and click a quest.
   - Show: Start, objectives and turn-in on the right.
-- [ ] **RareFinder**, save as `rarefinder.jpg`
+- [x] **RareFinder**, save as `rarefinder.jpg`
   - Do: Type `/rares`, then click Northrend, The Storm Peaks and Time-Lost Proto Drake.
   - Show: Details and spawn points on the right.
 - [x] **SetTracker**, save as `settracker.jpg`
@@ -124,25 +124,25 @@ quickest way to get it fixed.
 
 ## Needs a GM account
 
-- [ ] **EventHost**, save as `eventhost.jpg`
+- [x] **EventHost**, save as `eventhost.jpg`
   - Do: Type `/host` and add a few names.
   - Show: The list and the buttons.
-- [ ] **ItemGiver**, save as `itemgiver.jpg`
+- [x] **ItemGiver**, save as `itemgiver.jpg`
   - Do: Type `/give epic plate head` and click an item.
   - Show: The item and the give buttons on the right.
-- [ ] **MorphBox**, save as `morphbox.jpg`
+- [x] **MorphBox**, save as `morphbox.jpg`
   - Do: Type `/morph murloc` and click a look.
   - Show: The list and the picture.
 - [ ] **ObjectCode**, save as `objectcode.jpg`
   - Do: Stand next to a mailbox or chest, type `/objectcode near 10`, then point at it within a minute.
   - Show: The Object ID line.
-- [ ] **PlayerCard**, save as `playercard.jpg`
+- [x] **PlayerCard**, save as `playercard.jpg`
   - Do: Target a player and type `/card`.
   - Show: The server's answer. No email or IP address should be in it.
 - [x] **PortFinder**, save as `portfinder.jpg`
   - Do: Type `/ports` and click a place.
   - Show: The Go there button on the right.
-- [ ] **StaffPanel**, save as `staffpanel.jpg`
+- [x] **StaffPanel**, save as `staffpanel.jpg`
   - Do: Type `/staff`.
   - Show: The My buttons page. Check that all button text fits.
 

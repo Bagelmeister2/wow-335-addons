@@ -52,17 +52,17 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-18 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+7 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/alttracker.png" alt="AltTracker: All characters"></td>
+<td width="50%" valign="top"><b>AltTracker</b>: All characters<br><img src="docs/screenshots/in-game/alttracker.png" alt="AltTracker: All characters"></td>
 <td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><img src="docs/screenshots/in-game/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
+<td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><img src="docs/screenshots/in-game/bloommap.png" alt="BloomMap: Herb locations"></td>
 <td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><img src="docs/screenshots/in-game/craftfinder.png" alt="CraftFinder: Recipes and materials"></td>
 </tr>
 <tr>
@@ -75,7 +75,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><img src="docs/screenshots/in-game/fightmeter_graph.png" alt="FightMeter: Damage over time"></td>
-<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/gearguide.png" alt="GearGuide: Better gear"></td>
+<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><img src="docs/screenshots/in-game/gearguide.png" alt="GearGuide: Better gear"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><img src="docs/screenshots/in-game/idlens.png" alt="IDLens: NPC ID"></td>
@@ -87,7 +87,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>LootLedger</b>: Boss loot<br><img src="docs/screenshots/in-game/lootledger.png" alt="LootLedger: Boss loot"></td>
-<td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/maplayers.png" alt="MapLayers: Map menu and services"></td>
+<td width="50%" valign="top"><b>MapLayers</b>: Map menu and services<br><img src="docs/screenshots/in-game/maplayers.png" alt="MapLayers: Map menu and services"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
@@ -95,14 +95,14 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/partypins_map.png" alt="PartyPins: Notes for your group"></td>
-<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+<td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><img src="docs/screenshots/in-game/petfinder.png" alt="PetFinder: Tameable beasts"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><img src="docs/screenshots/in-game/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
 <td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><img src="docs/screenshots/in-game/questfinder.png" alt="QuestFinder: Quest places"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/rarefinder_list.png" alt="RareFinder: Rare spawns"></td>
+<td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><img src="docs/screenshots/in-game/rarefinder.png" alt="RareFinder: Rare spawns"></td>
 <td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
 </tr>
 <tr>
@@ -130,16 +130,16 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/eventhost.png" alt="EventHost: Run an event"></td>
-<td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/itemgiver.png" alt="ItemGiver: Give items"></td>
+<td width="50%" valign="top"><b>EventHost</b>: Run an event<br><img src="docs/screenshots/in-game/eventhost.png" alt="EventHost: Run an event"></td>
+<td width="50%" valign="top"><b>ItemGiver</b>: Give items<br><img src="docs/screenshots/in-game/itemgiver.png" alt="ItemGiver: Give items"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
-<td width="50%" valign="top"><b>PlayerCard</b>: One player<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/playercard.png" alt="PlayerCard: One player"></td>
+<td width="50%" valign="top"><b>MorphBox</b>: Creature looks (GM)<br><img src="docs/screenshots/in-game/morphbox.png" alt="MorphBox: Creature looks (GM)"></td>
+<td width="50%" valign="top"><b>PlayerCard</b>: One player<br><img src="docs/screenshots/in-game/playercard.png" alt="PlayerCard: One player"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PortFinder</b>: Teleport list<br><img src="docs/screenshots/in-game/portfinder.png" alt="PortFinder: Teleport list"></td>
-<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/staffpanel_buttons.png" alt="StaffPanel: GM buttons"></td>
+<td width="50%" valign="top"><b>StaffPanel</b>: GM buttons<br><img src="docs/screenshots/in-game/staffpanel.png" alt="StaffPanel: GM buttons"></td>
 </tr>
 </table>
 <!-- screenshots end -->
