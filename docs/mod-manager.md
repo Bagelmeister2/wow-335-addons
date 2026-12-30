@@ -13,8 +13,6 @@ addons of this repository in the game's `Interface\AddOns` folder. There is noth
 4. Press **Install** or **Update** on an addon, or select several and use the button above the list.
 5. Start the game again.
 
-To try it first, press **Try it on a practice folder**. That folder is kept inside the browser, apart from the game.
-
 | Button | What it does |
 |---|---|
 | Install, Update | Downloads the addon, checks every file, backs up the current folder, then replaces it |
@@ -87,7 +85,7 @@ Stopping before step 3 has changed nothing. After it, the page finds the journal
 |---|---|---|
 | Install, update, on and off, rollback, removal, unknown addons, CRLF copies, unsafe names, damaged records | `tests/test_mod_manager.mjs`: the page's own code on a made-up folder on a Linux disk | 41 of 41 checks pass |
 | Stopping at every disk step of six kinds of change, 249 steps, each then undone, finished, or failed with an error | The same test | The old or the new version is always complete, and a half-written addon is never loadable |
-| Reading GitHub, install, update, rollback, off, and leaving the page during a bulk install | A Chromium browser, on the practice folder | Works |
+| Reading GitHub, install, update, rollback, off, and leaving the page during a bulk install | A Chromium browser, on a made-up folder | Works |
 | All 37 addons installed, and packed as a ZIP | A simulated browser page and a Linux disk | Works |
 
 Not tested: Windows, the browser's folder window and its permission question, the page opened as a local file (`file://`), and the game client.
