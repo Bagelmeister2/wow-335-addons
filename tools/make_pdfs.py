@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_dropdowns, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -27,10 +27,11 @@ DOCS = {
     ("Global cooldown", "Thin bar under the player cast bar."),
     ("Cooldown bars", "Spells and equipped items, soonest first. Abilities with identical timers share one bar."),
     ("Death knight runes", "Rune recharges are filtered out."),
+    ("Moving", "Unlock, drag, and right-click a box to lock again. Sample bars show where everything goes. Cooldown bars stack upward in the lower half of the screen and downward in the upper half, so they stay on it. You can also choose the way."),
     ("Layout", "Three movable groups; adjustable width, scale, minimum cooldown and bar count.")],
   how="Latency zone width = bar width &times; (latency &divide; cast time). With 100 ms on a 3.0 s cast: 0.100 &divide; 3.0 = 3.3% of the bar. Any cooldown of 1.5 s or less is treated as the global cooldown.",
   commands=[("/tempo", "Open the options page"), ("/tempo theme gold, frost, fel, dragon, moon, plain", "Change the look"), ("/tempo unlock, lock", "Show or hide the drag boxes"), ("/tempo test", "Show sample bars for up to 15 s"),
-    ("/tempo target, gcd, cooldowns, latency, ticks", "Toggle each part"), ("/tempo sound", "All sounds on or off"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
+    ("/tempo target, gcd, cooldowns, latency, ticks", "Toggle each part"), ("/tempo sound", "All sounds on or off"), ("/tempo grow auto, down, up", "Which way the cooldown bars stack"), ("/tempo blizzard", "Toggle hiding the default cast bar"),
     ("/tempo width 100-600", "Bar width (default 275)"), ("/tempo height 16-60", "Cast bar height (default 29); the other bars follow"), ("/tempo scale 0.5-3", "Scale (default 1)"),
     ("/tempo min 2-600", "Shortest cooldown shown, seconds (default 3)"), ("/tempo max 1-30", "Most bars shown (default 8)"), ("/tempo reset", "Restore defaults")],
   limits=["Pet abilities are not tracked.", "Set bonuses that lengthen Evocation or Arcane Missiles are not known to the addon, so their marks would be slightly off.", "Restoring the default cast bar needs /tempo blizzard and then /reload."],

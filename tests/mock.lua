@@ -4,7 +4,7 @@ now=1000; frames={}; chat={}; sounds={}; opened=nil
 function GetTime() return now end
 local M={}; 
 local function obj(kind,parent,name) local o=setmetatable({kind=kind,parent=parent,name=name,shown=true,scripts={},events={},w=200,h=100,level=1,scale=1},{__index=M}); if name then _G[name]=o end; return o end
-for _,m in ipairs{"SetPoint","ClearAllPoints","SetAllPoints","SetTexCoord","SetJustifyH","SetMovable","SetClampedToScreen","SetFrameStrata","EnableMouse","RegisterForDrag","StartMoving","StopMovingOrSizing","SetStatusBarTexture","SetStatusBarColor","SetTextColor"} do M[m]=function(s) end end
+for _,m in ipairs{"SetPoint","ClearAllPoints","SetAllPoints","SetTexCoord","SetJustifyH","SetMovable","SetClampedToScreen","SetUserPlaced","SetFrameStrata","EnableMouse","RegisterForDrag","StartMoving","StopMovingOrSizing","SetStatusBarTexture","SetStatusBarColor","SetTextColor"} do M[m]=function(s) end end
 function M:SetStatusBarColor(r,g,b) assert(r and g and b); self.color={r,g,b} end
 function M:SetPoint(p,a) assert(type(p)=="string"); if type(a)=="table" then assert(a~=self) end end
 function M:SetWidth(v) assert(type(v)=="number") self.w=v end; function M:SetHeight(v) assert(type(v)=="number") self.h=v end

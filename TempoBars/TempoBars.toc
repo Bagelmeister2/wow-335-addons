@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: TempoBars
 ## Notes: Cast bar with latency zone, global cooldown bar and cooldown timer bars. /tempo
-## Version: 2.2.0
+## Version: 2.3.0
 ## SavedVariables: TempoBarsDB
 
 Ticks.lua
