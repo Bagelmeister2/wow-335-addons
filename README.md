@@ -268,9 +268,14 @@ testing in the game.
 ## Server mods
 
 The mods for an AzerothCore server, such as flying in the old world and exact dungeon
-positions, moved from here to a private repository on 29 December 2026. No addon needs them.
-DungeonPin is the only addon that uses one of them: on a server with `mod-dungeon-pin` its
-positions are exact in every instance. Ask whoever runs your server whether it has the module.
+positions, moved from here to a private repository on 29 December 2026. No addon needs them,
+but two of them add something:
+
+- `mod-dungeon-pin`: the positions of DungeonPin are exact in every instance.
+- `mod-creature-pictures`: DungeonGuide, PetFinder and MorphBox can show every creature. Without it, the
+  game only draws those your client has met.
+
+Ask whoever runs your server whether it has them.
 
 ## Documentation
 
