@@ -4,7 +4,7 @@ function IsInInstance() return true,"party" end; function GetInstanceInfo() retu
 party=2; units.player.guid="P0"; units.player.hp,units.player.hpm=8000,10000; units.party1={name="Ann",class="PRIEST",level=80,guid="P1",on=true,hp=900,hpm=1000}; units.party2={name="Bob",class="WARRIOR",level=80,guid="P2",on=true,hp=300,hpm=1000}
 -- saved by version 1.1
 FightMeterDB={fights={{name="Old",length=10,stamp=1,deaths={{name="Bob",at=3}},players={Bob={class="WARRIOR",deaths=1,damage={total=50,over=0,spells={Slam={total=50,hits=1,crits=0,most=50,over=0,times={[1]=50}}}},healing={total=0,over=0,spells={}},taken={total=0,over=0,spells={}}}}}}}
-boot("FightMeter"); local D,A=FightMeterDB,FightMeterAccountDB; local S=SlashCmdList.FIGHTMETER; local ME,ANN,BOB,FOE={"P0","Me",0x511},{"P1","Ann",0x512},{"P2","Bob",0x512},{"M1","Ingvar",0x10a48}
+boot("FightMeter"); local D,A=FightMeterDB,FightMeterAccountDB; D.recount=false; local S=SlashCmdList.FIGHTMETER; local ME,ANN,BOB,FOE={"P0","Me",0x511},{"P1","Ann",0x512},{"P2","Bob",0x512},{"M1","Ingvar",0x10a48}
 S("graph"); for _,k in ipairs{"healed","avoidable","deaths","activity","interrupts","uptime","misses","bests","damage"} do S(k) end; ok(FightMeterWindow.shown and D.kind=="damage","fights saved by the last version open in every view"); S("healed"); ok(text("Healing taken"),"names")
 local function log(e,s,d,...) fire("COMBAT_LOG_EVENT_UNFILTERED",1,e,s[1],s[2],s[3],d[1],d[2],d[3],...) end
 local function hit(s,name,n,d) log("SPELL_DAMAGE",s,d or FOE,1,name,4,n,0,4,0,0,0) end; local function aura(e,s,d,name,kind) log("SPELL_AURA_"..e,s,d,1,name,4,kind) end

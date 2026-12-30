@@ -1,17 +1,31 @@
 -- FightMeter: damage, healing and damage taken, per fight and per instance, for 3.3.5a.
 --
--- Per second always means over the whole length of the fight, the same for
--- everyone, so the rates add up to the group's rate.
+-- Per second is over the time a player was active, counted the way Recount does, or over the
+-- whole length of the fight, the same for everyone. "/meter recount" switches between the two.
 
 local ADDON, UI = ...
 local Color, Print = UI.Color, UI.Print
 local KINDS = { "damage", "healing", "taken", "healed" }        -- these have amounts, spells and a graph
-local TITLES = { damage = "Damage", healing = "Healing", taken = "Damage taken", healed = "Healing taken", avoidable = "Avoidable damage", deaths = "Deaths",
+local TITLES = { damage = "Damage", healing = "Healing", taken = "Damage taken", healed = "Healing taken", dps = "DPS", friendly = "Friendly fire",
+    absorbs = "Absorbs", overheal = "Overhealing", dots = "DoT uptime", hots = "HoT uptime", dispels = "Dispels", dispelled = "Dispelled", ress = "Resurrections",
+    ccbreak = "Crowd control broken", mana = "Mana gained", energy = "Energy gained", rage = "Rage gained", runic = "Runic power gained", avoidable = "Avoidable damage", deaths = "Deaths",
     activity = "Activity", interrupts = "Interrupts and dispels", uptime = "Effect uptime", misses = "Misses", bests = "Personal bests" }
 local CYCLE = { "damage", "healing", "taken", "healed", "deaths", "activity", "interrupts" }     -- the small meter's button
-local MORE = { "healed", "avoidable", "deaths", "activity", "interrupts", "uptime", "misses", "bests" }     -- the window's list
+local MORE = { "healed", "avoidable", "deaths", "activity", "interrupts", "uptime", "misses", "bests",
+    "dps", "friendly", "absorbs", "overheal", "dots", "hots", "dispels", "dispelled", "ress", "ccbreak", "mana", "energy", "rage", "runic" }     -- the window's list
+local MENU = { "damage", "dps", "friendly", "taken", "avoidable", "healing", "absorbs", "healed", "overheal", "deaths", "dots", "hots", "uptime", "activity", "interrupts", "dispels",
+    "dispelled", "ress", "ccbreak", "misses", "mana", "energy", "rage", "runic", "bests" }       -- the small meter's right-click menu
+local AMOUNTS = { "friendly", "absorbs", "mana", "energy", "rage", "runic" }     -- these have amounts and spells, but no graph
+local POWER = { [0] = "mana", [1] = "rage", [3] = "energy", [6] = "runic" }      -- the game's numbers for them
+local RATED = { damage = true, healing = true, dps = true }       -- per second over a player's active time
+-- Shields that absorb damage. The combat log only gives their names, so other ranks are found as well.
+local SHIELDS = { 17, 47753, 58597, 64413, 11426, 1463, 543, 6143, 6229, 7812, 62606, 48707, 69069 }
+local SACRED = 58597            -- its buff has the same name, but absorbs nothing itself
+local GAP = 3.5                 -- seconds that Recount adds at most between two actions, and before the first
 -- What the graph shows for measurements without a graph of their own.
-local GRAPH_KIND = { avoidable = "avoidable", deaths = "taken", activity = "damage", interrupts = "damage", uptime = "damage", misses = "damage", bests = "damage" }
+local GRAPH_KIND = { avoidable = "avoidable", deaths = "taken", activity = "damage", interrupts = "damage", uptime = "damage", misses = "damage", bests = "damage",
+    dps = "damage", friendly = "damage", absorbs = "healing", overheal = "healing", dots = "damage", hots = "healing", dispels = "damage", dispelled = "taken",
+    ress = "healing", ccbreak = "damage", mana = "damage", energy = "damage", rage = "damage", runic = "damage" }
 local ACTIVE = 3                -- seconds that one action counts as being busy
 local RECAP, RECAP_SECONDS = 25, 10     -- what is kept of the moments before a death
 local SHORT_BUFF = 120          -- longer buffs than this are not tracked if they were up before the fight
@@ -33,6 +47,10 @@ local fight                     -- the one going on
 local lastSet                   -- the newest fight, also after it has ended
 local here                      -- key of the instance you are in, or "world"
 local owners, classes, unitOf = {}, {}, {}      -- pet GUID -> owner's name, player's name -> class, player's name -> unit
+local counting = true           -- whether fights count in this kind of place
+local lastAct = {}              -- player's name, or player~pet -> when they last did something
+local shieldNames, shields = {}, {}     -- names of absorbing shields, and target's GUID -> { { name, who }, ... } the oldest first
+local picked                    -- an older fight chosen for the small meter
 local recent = {}               -- player's name -> the last hits and heals
 local difficultyName
 local core = CreateFrame("Frame")
@@ -49,6 +67,9 @@ local function NewSet(name) return { name = name, length = 0, players = {}, stam
 -- Gives a player everything that is measured. Fights saved by older versions lack some of it.
 local function Fill(player)
     for _, kind in ipairs(KINDS) do player[kind] = player[kind] or { total = 0, over = 0, spells = {} } end
+    for _, kind in ipairs(AMOUNTS) do player[kind] = player[kind] or { total = 0, over = 0, spells = {} } end
+    for _, kind in ipairs({ "removed", "ress", "breaks", "pets" }) do player[kind] = player[kind] or {} end
+    player.clock = player.clock or 0
     player.deaths, player.active, player.tries = player.deaths or 0, player.active or 0, player.tries or 0
     player.lost, player.stops, player.effects = player.lost or {}, player.stops or {}, player.effects or {}
     return player
@@ -107,6 +128,20 @@ end
 
 local function Both(name) return Player(fight, name), Player(db[fight.whole], name) end
 
+-- The time that Recount divides by: up to 3.5 seconds before every action. Pets have a clock of their own.
+local function Tick(who, pet)
+    local now, key = GetTime(), pet and who .. "~" .. pet or who
+    local more = lastAct[key] and math.min(now - lastAct[key], GAP) or GAP
+    lastAct[key] = now
+    for _, player in ipairs({ Both(who) }) do
+        if pet then player.pets[pet] = (player.pets[pet] or 0) + more else player.clock = player.clock + more end
+    end
+end
+
+local function Count(who, list, what)
+    for _, player in ipairs({ Both(who) }) do player[list][what] = (player[list][what] or 0) + 1 end
+end
+
 local function Act(name)
     local now, unit = GetTime(), unitOf[name]
     local stop = now + ACTIVE
@@ -157,13 +192,47 @@ local function EffectOff(who, name, guid)
     end
 end
 
+-- Remembers that an effect does damage or heals over time. One from before the fight counts from here on.
+local function OverTime(who, name, guid, buff)
+    local live = fight.live[who .. "~" .. name]
+    if not live or not live.on[guid] then EffectOn(who, name, guid, buff) end
+    for _, player in ipairs({ Both(who) }) do player.effects[name].tick = true end
+end
+
+---------------------------------------------------------------------------
+-- Absorbs. The log says how much was absorbed, but not by whose shield: it is the one that was just
+-- used up, or else the oldest one on the target.
+---------------------------------------------------------------------------
+
+local function Shield(what, id, name, who, guid)
+    if not shieldNames[name] or id ~= SACRED and name == shieldNames[SACRED] then return end
+    local list = shields[guid] or {}
+    shields[guid] = list
+    for i = #list, 1, -1 do
+        if list[i].name == name and list[i].who == who then
+            if what == "SPELL_AURA_REFRESH" then return end
+            table.remove(list, i)
+        end
+    end
+    if what == "SPELL_AURA_REMOVED" then list.gone = { name = name, who = who, at = GetTime() } else list[#list + 1] = { name = name, who = who } end
+end
+
+local Record
+local function Absorbed(guid, amount)
+    local list = fight and (amount or 0) > 0 and shields[guid]
+    if not list then return end
+    local shield = list.gone and GetTime() - list.gone.at < 0.3 and list.gone or list[1]
+    if shield then Record("absorbs", shield.who, shield.name, amount, nil, 0) end
+end
+
 -- Short buffs that were already up when the fight began.
 function ScanBuffs()
     for _, unit in pairs(unitOf) do
         for i = 1, 40 do
-            local name, _, _, _, _, duration, _, caster = UnitBuff(unit, i)
+            local name, _, _, _, _, duration, _, caster, _, _, id = UnitBuff(unit, i)
             if not name then break end
             local who = caster and UnitName(caster)
+            if who and unitOf[who] then Shield("SPELL_AURA_REFRESH", id, name, who, UnitGUID(unit)) end      -- does nothing for a known one
             if who and unitOf[who] and duration and duration > 0 and duration <= SHORT_BUFF then EffectOn(who, name, UnitGUID(unit), true) end
         end
     end
@@ -232,7 +301,7 @@ local function EndFight()
     local set = fight
     fight = nil
     set.length = math.max(1, set.last - set.start)
-    set.name, set.stamp = FightName(set), time()
+    set.name, set.stamp = FightName(set), time() - math.floor(GetTime() - set.last)
     local whole = db[set.whole]
     fight = set                                 -- the two loops below still add to it
     for _, live in pairs(set.live) do
@@ -252,6 +321,7 @@ local function EndFight()
     whole.bars[#whole.bars + 1] = bar
     if #whole.bars > MAX_BARS then table.remove(whole.bars, 1) end
     set.enemies, set.whole, set.start, set.last, set.live, set.busy, set.casts = nil, nil, nil, nil, nil, nil, nil
+    if db.bossOnly and not set.boss then return end
     table.insert(db.fights, 1, set)
     if #db.fights > MAX_FIGHTS then
         local drop = #db.fights
@@ -297,7 +367,7 @@ local function Source(guid, name, flags)
     return name
 end
 
-local function Record(kind, name, spell, amount, crit, over)
+function Record(kind, name, spell, amount, crit, over)
     if amount <= 0 and over <= 0 then return end
     Add(fight, kind, name, spell, amount, crit, over, math.floor(GetTime() - fight.start) + 1)
     Add(db[fight.whole], kind, name, spell, amount, crit, over)
@@ -306,6 +376,8 @@ end
 local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, spell, amount, crit, direct)
     local who, pet = Source(srcGUID, srcName, srcFlags)
     local victimInGroup = bit.band(dstFlags, GROUP) ~= 0
+    if not fight and not counting then return end
+    if fight and who and victimInGroup and srcGUID ~= dstGUID then Record("friendly", who, spell .. " on " .. (dstName or "?"), amount, crit, 0) end
     if who and not victimInGroup then
         if not fight then
             if bit.band(dstFlags, REACTION_HOSTILE) == 0 then return end
@@ -313,6 +385,7 @@ local function Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, sp
         end
         fight.last = GetTime()
         fight.enemies[dstName or "?"] = (fight.enemies[dstName or "?"] or 0) + amount
+        Tick(who, pet)
         Record("damage", who, pet and pet .. ": " .. spell or spell, amount, crit, 0)
         if not pet then
             local unit = unitOf[who]
@@ -336,7 +409,9 @@ end
 -- An attack that did not land.
 local function Missed(srcGUID, srcName, srcFlags, dstFlags, spell, how)
     local who, pet = Source(srcGUID, srcName, srcFlags)
-    if not fight or not who or pet or not LOST[how] or bit.band(dstFlags, GROUP) ~= 0 then return end
+    if not fight or not who or bit.band(dstFlags, GROUP) ~= 0 then return end
+    Tick(who, pet)
+    if pet or not LOST[how] then return end
     Act(who)
     for _, player in ipairs({ Both(who) }) do
         player.tries = player.tries + 1
@@ -366,11 +441,18 @@ end
 local SPELLS = { SPELL_DAMAGE = true, SPELL_PERIODIC_DAMAGE = true, RANGE_DAMAGE = true, DAMAGE_SHIELD = true, DAMAGE_SPLIT = true, SPELL_BUILDING_DAMAGE = true }
 
 local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, a, b, c, d, e, f, g, h, i, j)
+    if what == "SWING_DAMAGE" then Absorbed(dstGUID, f)
+    elseif SPELLS[what] then Absorbed(dstGUID, i)
+    elseif what == "ENVIRONMENTAL_DAMAGE" then Absorbed(dstGUID, g)
+    elseif what == "SWING_MISSED" and a == "ABSORB" then Absorbed(dstGUID, b)
+    elseif (what == "SPELL_MISSED" or what == "RANGE_MISSED" or what == "SPELL_PERIODIC_MISSED") and d == "ABSORB" then Absorbed(dstGUID, e)
+    elseif (what == "SPELL_AURA_APPLIED" or what == "SPELL_AURA_REFRESH" or what == "SPELL_AURA_REMOVED") and srcName and unitOf[srcName] then Shield(what, a, b, srcName, dstGUID) end
     if what == "SWING_DAMAGE" then          -- amount, overkill, school, resisted, blocked, absorbed, critical
         Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, "Melee", a, g, true)
     elseif SPELLS[what] then                -- spell ID, name, school, then the same as above
         Damage(srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, what == "SPELL_PERIODIC_DAMAGE" and b .. " (over time)" or b, d, j,
             what == "SPELL_DAMAGE" or what == "RANGE_DAMAGE")
+        if fight and what == "SPELL_PERIODIC_DAMAGE" and srcName and unitOf[srcName] and bit.band(dstFlags, GROUP) == 0 then OverTime(srcName, b, dstGUID, false) end
     elseif what == "ENVIRONMENTAL_DAMAGE" then      -- type, amount
         if fight and dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then
             local cause = string.upper(string.sub(a, 1, 1)) .. string.lower(string.sub(a, 2))
@@ -386,12 +468,31 @@ local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstF
                 Record("healed", dstName, who .. ": " .. name, d - (e or 0), g, e or 0)
                 Remember(dstName, who .. ": " .. name, d)
             end
+            if d - (e or 0) > 0 then Tick(who, pet) end
             if not pet and what == "SPELL_HEAL" then Act(who) end
+            if what == "SPELL_PERIODIC_HEAL" and unitOf[srcName] and bit.band(dstFlags, GROUP) ~= 0 then OverTime(srcName, b, dstGUID, true) end
         end
     elseif what == "SWING_MISSED" then
         Missed(srcGUID, srcName, srcFlags, dstFlags, "Melee", a)
     elseif what == "SPELL_MISSED" or what == "RANGE_MISSED" then
         Missed(srcGUID, srcName, srcFlags, dstFlags, b, d)
+    elseif what == "SPELL_ENERGIZE" or what == "SPELL_PERIODIC_ENERGIZE" then       -- spell ID, name, school, amount, kind of power
+        if fight and POWER[e] and dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then Record(POWER[e], dstName, b, d, nil, 0) end
+    elseif what == "SPELL_LEECH" or what == "SPELL_PERIODIC_LEECH" then     -- the same, then what the other side gained
+        if fight and POWER[e] and srcName and bit.band(srcFlags, GROUP) ~= 0 and bit.band(srcFlags, PET) == 0 then Record(POWER[e], srcName, b, f or 0, nil, 0) end
+    elseif what == "SPELL_AURA_BROKEN" or what == "SPELL_AURA_BROKEN_SPELL" then    -- the broken spell, then the one that broke it
+        local who, pet = Source(srcGUID, srcName, srcFlags)
+        if fight and who and bit.band(dstFlags, GROUP) == 0 then
+            Count(who, "breaks", b .. " with " .. (pet and pet .. ": " or "") .. (what == "SPELL_AURA_BROKEN_SPELL" and e or "Melee"))
+        end
+    elseif what == "SPELL_RESURRECT" then
+        local who = Source(srcGUID, srcName, srcFlags)
+        for _, set in ipairs(who and { fight or lastSet or db.fights[1] or false, Overall() } or {}) do     -- mostly after a fight
+            if set then
+                local list = Player(set, who).ress
+                list[dstName or "?"] = (list[dstName or "?"] or 0) + 1
+            end
+        end
     elseif what == "SPELL_CAST_START" or what == "SPELL_CAST_SUCCESS" then
         if not fight then return end
         local who, pet = Source(srcGUID, srcName, srcFlags)
@@ -411,6 +512,9 @@ local function OnLog(_, what, srcGUID, srcName, srcFlags, dstGUID, dstName, dstF
         end
     elseif what == "SPELL_INTERRUPT" or what == "SPELL_DISPEL" or what == "SPELL_STOLEN" then      -- your spell, then the ID and name of the other one
         local who = Source(srcGUID, srcName, srcFlags)
+        if fight and what ~= "SPELL_INTERRUPT" and dstName and bit.band(dstFlags, GROUP) ~= 0 and bit.band(dstFlags, PET) == 0 then
+            Count(dstName, "removed", (e or "?") .. " by " .. (srcName or "?"))
+        end
         if fight and who then
             if what == "SPELL_INTERRUPT" then fight.casts[dstGUID] = nil end
             Stopped(who, what == "SPELL_INTERRUPT" and "Interrupted" or what == "SPELL_STOLEN" and "Stole" or "Dispelled", e or "?")
@@ -451,6 +555,7 @@ end
 
 local function EnterPlace()
     local _, kind = IsInInstance()
+    counting = db[(kind == "party" or kind == "raid") and "dungeons" or (kind == "pvp" or kind == "arena") and "pvp" or "outside"]
     if kind ~= "party" and kind ~= "raid" then
         here, difficultyName = "world", nil
         return
@@ -480,6 +585,19 @@ local function Clock(seconds)
 end
 local function Length(set) return math.max(1, set.length + (fight and set == db[fight.whole] and fight.length or 0)) end
 
+-- What a player's damage or healing is divided by. Fights saved by older versions only know their length.
+local function Seconds(set, player, kind)
+    local time = 0
+    if db.recount and RATED[kind] then
+        time = player.clock
+        for _, pet in pairs(player.pets) do time = math.max(time, pet) end
+    end
+    return time > 0 and time or Length(set)
+end
+
+-- 147.1, but 1523 and 12.3k
+local function PerSecond(value) return value < 1000 and string.format("%.1f", value) or Short(value) end
+
 local function SetTitle(set)
     if set == fight then return FightName(set) end
     return set.name
@@ -500,7 +618,7 @@ local function Ranking(set, kind)
         return a.name < b.name
     end)
     for _, entry in ipairs(list) do
-        entry.share, entry.rate = sum > 0 and entry.total / sum or 0, entry.total / Length(set)
+        entry.share, entry.rate = sum > 0 and entry.total / sum or 0, entry.total / Seconds(set, entry.player, kind)
     end
     return list, sum
 end
@@ -552,8 +670,49 @@ local function EffectTime(set, name, effect, entry)
     return entry.time + (live and live.count > 0 and GetTime() - live.since or 0)
 end
 
+local function Amount(kind)
+    return function(player) return player[kind].total, Short(player[kind].total) end
+end
+
+local function Times(list)
+    return function(player)
+        local count = Sum(player[list])
+        return count, tostring(count)
+    end
+end
+
+-- The effect over time that was up the longest.
+local function Longest(buff)
+    return function(player, set, name)
+        local most, best = 0, nil
+        for effect, entry in pairs(player.effects) do
+            local share = entry.tick and (entry.buff and true or false) == buff and Percent(EffectTime(set, name, effect, entry), Length(set)) or 0
+            if share > most or share == most and best and share > 0 and effect < best then most, best = share, effect end
+        end
+        return most, best and string.format("%s  %.0f%%", best, most) or ""
+    end
+end
+
+local function Dispelled(what) return not string.find(what, "^Interrupted") end
+
 -- Measurements with one number per player: the number to sort by, and how it is written.
 local SINGLE = {
+    dps = function(player, set)
+        local rate = player.damage.total / Seconds(set, player, "dps")
+        return rate, string.format("%s  (%s)", PerSecond(rate), Short(player.damage.total))
+    end,
+    friendly = Amount("friendly"), absorbs = Amount("absorbs"), mana = Amount("mana"), energy = Amount("energy"), rage = Amount("rage"), runic = Amount("runic"),
+    overheal = function(player)
+        local over = player.healing.over
+        return over, string.format("%s  (%.0f%% of all)", Short(over), Percent(over, over + player.healing.total))
+    end,
+    dots = Longest(false), hots = Longest(true),
+    dispels = function(player)
+        local count = 0
+        for what, times in pairs(player.stops) do if Dispelled(what) then count = count + times end end
+        return count, tostring(count)
+    end,
+    dispelled = Times("removed"), ress = Times("ress"), ccbreak = Times("breaks"),
     avoidable = function(player)
         local sum = Avoidable(player)
         return sum, string.format("%s  (%.0f%% of all)", Short(sum), Percent(sum, player.taken.total))
@@ -603,7 +762,7 @@ local function Rank(set, id)
     if SINGLE[id] then
         local list = {}
         for name, player in pairs(set and set.players or {}) do
-            local total, right = SINGLE[id](player, set)
+            local total, right = SINGLE[id](player, set, name)
             if total > 0 then list[#list + 1] = { name = name, class = player.class, total = total, right = right, report = right } end
         end
         if id == "interrupts" and set and set.through and next(set.through) then
@@ -625,10 +784,18 @@ local function Rank(set, id)
     end
     local list, sum = Ranking(set, id)
     for _, entry in ipairs(list) do
-        entry.right = string.format("%s  (%s, %.0f%%)", Short(entry.total), Short(entry.rate), entry.share * 100)
+        entry.right = string.format("%s  (%s, %.0f%%)", Short(entry.total), PerSecond(entry.rate), entry.share * 100)
         entry.report = string.format("%s  (%d per second, %.0f%%)", Short(entry.total), entry.rate, entry.share * 100)
     end
     return list, sum
+end
+
+-- What everyone does per second together, or nil for measurements that are not a rate.
+local function GroupRate(set, kind)
+    if kind ~= "dps" and (SINGLE[kind] or kind == "bests") then return nil end
+    local rate = 0
+    for _, entry in ipairs((Ranking(set, kind == "dps" and "damage" or kind))) do rate = rate + entry.rate end
+    return rate
 end
 
 local function SortDetails(list)
@@ -639,7 +806,48 @@ local function SortDetails(list)
     return list
 end
 
+local function Tally(list, keep)
+    return function(_, player)
+        local rows = {}
+        for what, count in pairs(player[list]) do
+            if not keep or keep(what) then rows[#rows + 1] = { spell = what, total = count, right = "x" .. count } end
+        end
+        return SortDetails(rows)
+    end
+end
+
+local function OwnSpells(kind)
+    return function(set, _, name)
+        local list = Spells(set, kind, name)
+        for _, row in ipairs(list) do row.right = string.format("%s  %.0f%%", Short(row.total), row.share * 100) end
+        return list
+    end
+end
+
+local function OwnTicks(buff)
+    return function(set, player, name)
+        local list = {}
+        for effect, entry in pairs(player.effects) do
+            if entry.tick and (entry.buff and true or false) == buff then
+                local share = Percent(EffectTime(set, name, effect, entry), Length(set))
+                list[#list + 1] = { spell = effect, total = share, right = string.format("%.0f%%", share), effect = entry }
+            end
+        end
+        return SortDetails(list)
+    end
+end
+
 local DETAILS = {
+    dps = OwnSpells("damage"), friendly = OwnSpells("friendly"), absorbs = OwnSpells("absorbs"), mana = OwnSpells("mana"), energy = OwnSpells("energy"), rage = OwnSpells("rage"),
+    runic = OwnSpells("runic"), dots = OwnTicks(false), hots = OwnTicks(true), dispels = Tally("stops", Dispelled), dispelled = Tally("removed"), ress = Tally("ress"), ccbreak = Tally("breaks"),
+    overheal = function(set, _, name)
+        local list = {}
+        for _, row in ipairs(Spells(set, "healing", name)) do
+            local entry = row.entry
+            if entry.over > 0 then list[#list + 1] = { spell = row.spell, total = entry.over, right = string.format("%s  %.0f%%", Short(entry.over), Percent(entry.over, entry.over + entry.total)) } end
+        end
+        return SortDetails(list)
+    end,
     avoidable = function(set, player, name)
         local list = {}
         for _, row in ipairs(Spells(set, "taken", name)) do
@@ -738,29 +946,33 @@ end
 -- Reporting
 ---------------------------------------------------------------------------
 
-local function Send(lines)
-    local channel = db.channel
+-- channel and target are for one report. Without them it goes where the options say.
+local function Send(lines, channel, target)
+    channel = channel or db.channel
     if channel == "GROUP" then
         channel = GetNumRaidMembers() > 0 and "RAID" or GetNumPartyMembers() > 0 and "PARTY" or nil
     elseif channel == "PARTY" and GetNumPartyMembers() == 0 or channel == "GUILD" and not IsInGuild() then
         channel = nil
+    elseif channel == "SELF" then
+        channel = nil
     end
     for _, line in ipairs(lines) do
-        if channel then SendChatMessage(string.sub(line, 1, 250), channel) else Print(line) end
+        if channel then SendChatMessage(string.sub(line, 1, 250), channel, nil, target) else Print(line) end
     end
 end
 
-local function Report(set, kind)
+local function Report(set, kind, channel, target)
     local list, sum = Rank(set, kind)
     if sum == 0 then
         Print("nothing to report yet.")
         return
     end
     local head = kind == "bests" and TITLES[kind] or string.format("%s: %s (%s)", TITLES[kind], SetTitle(set), Clock(Length(set)))
-    if not SINGLE[kind] and kind ~= "bests" then head = head .. string.format(", %s, %d per second", Short(sum), sum / Length(set)) end
+    local rate = GroupRate(set, kind)
+    if rate and kind == "dps" then head = head .. string.format(", %d per second", rate) elseif rate then head = head .. string.format(", %s, %d per second", Short(sum), rate) end
     local lines = { head }
     for i = 1, math.min(db.lines, #list) do lines[#lines + 1] = string.format("%d. %s  %s", i, list[i].name, list[i].report) end
-    Send(lines)
+    Send(lines, channel, target)
 end
 
 local function ReportPlayer(set, kind, name)
@@ -783,7 +995,105 @@ end
 
 local function MeterSet()
     if db.view == "instance" then return Overall() end
-    return lastSet or db.fights[1]
+    return picked or lastSet or db.fights[1]
+end
+
+---------------------------------------------------------------------------
+-- Menus of the small meter
+---------------------------------------------------------------------------
+
+local menu
+
+-- entries: { text, function to run, picked }. Opens next to the mouse, and closes a moment after the mouse has left.
+local function OpenMenu(entries)
+    if not menu then
+        menu = CreateFrame("Frame", "FightMeterMenu", UIParent)
+        menu.rows = {}
+        menu:SetFrameStrata("FULLSCREEN_DIALOG")
+        menu:SetClampedToScreen(true)
+        menu:EnableMouse(true)
+        menu:SetBackdrop(UI.INSET)
+        menu:SetBackdropColor(0.03, 0.03, 0.08, 0.95)
+        menu:SetBackdropBorderColor(0.8, 0.8, 0.8)
+        menu:SetScript("OnUpdate", function(self, elapsed)
+            self.away = MouseIsOver(self) and 0 or self.away + elapsed
+            if self.away > 1.5 then self:Hide() end
+        end)
+        tinsert(UISpecialFrames, "FightMeterMenu")      -- Escape closes it
+    end
+    local wide = 120
+    for i, entry in ipairs(entries) do
+        local row = menu.rows[i]
+        if not row then
+            row = UI.Button(menu, 100, 16, "", function(self)
+                menu:Hide()
+                self.pick()
+            end, "LEFT")
+            row:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 16)
+            row.label:SetPoint("LEFT", 20, 0)
+            row.check = row:CreateTexture(nil, "ARTWORK")
+            row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+            row.check:SetWidth(18)
+            row.check:SetHeight(18)
+            row.check:SetPoint("LEFT", 0, 0)
+            menu.rows[i] = row
+        end
+        row.label:SetText(entry[1])
+        row.pick = entry[2]
+        UI.SetShown(row.check, entry[3])
+        row:Show()
+        wide = math.max(wide, row.label:GetStringWidth() + 32)
+    end
+    for i = #entries + 1, #menu.rows do menu.rows[i]:Hide() end
+    for i = 1, #entries do menu.rows[i]:SetWidth(wide) end
+    menu:SetWidth(wide + 12)
+    menu:SetHeight(#entries * 16 + 12)
+    menu.away = -2              -- time enough to get there
+    local x, y = GetCursorPosition()
+    local scale = UIParent:GetEffectiveScale()
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - 12, y / scale + 6)
+    menu:Show()
+end
+
+local function KindMenu()
+    local entries = {}
+    for i, kind in ipairs(MENU) do
+        entries[i] = { TITLES[kind], function()
+            db.kind, db.both = kind, false
+            Refresh()
+        end, kind == db.kind }
+    end
+    OpenMenu(entries)
+end
+
+local AskToClear
+local function FightMenu()
+    local function Pick(view, set)
+        return function()
+            db.view, picked = view, set
+            Refresh()
+        end
+    end
+    local whole = Overall()
+    local entries = { { "Everything" .. (whole and ": " .. whole.name or ""), Pick("instance"), db.view == "instance" },
+        { "Current or last fight", Pick("fight"), db.view ~= "instance" and not picked } }
+    for i, set in ipairs(db.fights) do
+        entries[#entries + 1] = { string.format("%d. %s  %s-%s", i, set.name, date("%H:%M:%S", set.stamp - set.length), date("%H:%M:%S", set.stamp)), Pick("fight", set), db.view ~= "instance" and picked == set }
+    end
+    entries[#entries + 1] = { Color("ff6060", "Clear all numbers"), function() AskToClear() end }
+    OpenMenu(entries)
+end
+
+local function ReportMenu()
+    local function To(channel, target)
+        return function() Report(MeterSet(), db.kind, channel, target) end
+    end
+    local entries = { { "Party or raid", To("GROUP") }, { "Guild", To("GUILD") }, { "Say", To("SAY") } }
+    local target = UnitIsPlayer("target") and UnitName("target")
+    if target and target ~= UnitName("player") then entries[#entries + 1] = { "Whisper to " .. target, To("WHISPER", target) } end
+    entries[#entries + 1] = { "Only me", To("SELF") }
+    OpenMenu(entries)
 end
 
 local function DrawMeter()
@@ -791,9 +1101,9 @@ local function DrawMeter()
     local set = MeterSet()
     local list, sum = Rank(set, db.kind)
     meter.title:SetText(set and SetTitle(set) .. Color("9d9d9d", "  " .. Clock(Length(set))) or "No fight yet")
-    meter.total:SetText(sum > 0 and not SINGLE[db.kind] and db.kind ~= "bests" and Short(sum / Length(set)) .. "/s" or "")
+    meter.total:SetText(sum > 0 and GroupRate(set, db.kind) and PerSecond(GroupRate(set, db.kind)) .. "/s" or "")
     meter.kind.label:SetText(db.kind == "interrupts" and "Interrupts" or db.kind == "bests" and "Bests" or TITLES[db.kind])
-    meter.view.label:SetText(db.view == "instance" and "Instance" or "Fight")
+    meter.view.label:SetText(db.view == "instance" and "Instance" or picked and "Old fight" or "Fight")
     if meter.offset >= #list then meter.offset = 0 end
     for i, row in ipairs(meter.rows) do
         local entry = i <= db.rows and list[meter.offset + i]
@@ -829,6 +1139,24 @@ local function LayoutMeter()
     DrawMeter()
 end
 
+local function CloseMeter()
+    db.shown = false
+    LayoutMeter()
+    Print("hidden, but still counting. /meter shows it again.")
+end
+
+local OpenOptions
+local function Hint(button, title, ...)
+    local lines = { ... }
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(title)
+        for _, line in ipairs(lines) do GameTooltip:AddLine(line, 1, 1, 1) end
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
 local function CreateMeter()
     meter = CreateFrame("Frame", "FightMeterFrame", UIParent)
     meter.rows, meter.offset = {}, 0
@@ -856,10 +1184,28 @@ local function CreateMeter()
     end)
     meter.title = UI.Label(meter, "GameFontNormalSmall")
     meter.title:SetPoint("TOPLEFT", 9, -7)
-    meter.title:SetPoint("RIGHT", meter, "RIGHT", -58, 0)
+    meter.title:SetPoint("RIGHT", meter, "RIGHT", -88, 0)
     meter.title:SetHeight(12)
     meter.total = UI.Label(meter, nil, "RIGHT")
-    meter.total:SetPoint("TOPRIGHT", -9, -7)
+    meter.total:SetPoint("TOPRIGHT", -39, -7)
+    meter:SetScript("OnMouseUp", function(_, mouse) if mouse == "RightButton" then KindMenu() end end)
+    local function Icon(x, texture, size, onClick)
+        local icon = CreateFrame("Button", nil, meter)
+        icon:SetWidth(size)
+        icon:SetHeight(size)
+        icon:SetPoint("CENTER", meter, "TOPRIGHT", x, -13)
+        icon:SetNormalTexture(texture)
+        icon:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        icon:SetScript("OnClick", function()
+            PlaySound("igMainMenuOption")
+            onClick()
+        end)
+        return icon
+    end
+    meter.close = Icon(-13, "Interface\\Buttons\\UI-Panel-MinimizeButton-Up", 22, CloseMeter)
+    Hint(meter.close, "Close", "It keeps counting. Type /meter to show it again.")
+    meter.gear = Icon(-29, "Interface\\Buttons\\UI-OptionsButton", 14, function() OpenOptions() end)
+    Hint(meter.gear, "Options")
     for i = 1, 15 do
         local row = CreateFrame("StatusBar", nil, meter)
         row:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
@@ -874,7 +1220,11 @@ local function CreateMeter()
         row:RegisterForDrag("LeftButton")
         row:SetScript("OnDragStart", function() meter:GetScript("OnDragStart")() end)
         row:SetScript("OnDragStop", function() meter:GetScript("OnDragStop")() end)
-        row:SetScript("OnMouseUp", function(self)
+        row:SetScript("OnMouseUp", function(self, mouse)
+            if mouse == "RightButton" then
+                KindMenu()
+                return
+            end
             if not self.who then return end
             if IsShiftKeyDown() then ReportPlayer(MeterSet(), db.kind, self.who) else OpenWindow(MeterSet(), self.who) end
         end)
@@ -884,6 +1234,7 @@ local function CreateMeter()
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
             PlayerTip(set, db.kind, self.who)
             GameTooltip:AddLine("Click for the graph, Shift-click to report", 0.6, 0.6, 0.6)
+            GameTooltip:AddLine("Right-click to measure something else", 0.6, 0.6, 0.6)
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -891,17 +1242,30 @@ local function CreateMeter()
     end
     local function Button(onClick) return UI.Button(meter, 50, 18, "", onClick) end
     meter.kind = Button(function(_, mouse)
-        local now = 1
+        if mouse == "RightButton" then
+            KindMenu()
+            return
+        end
+        local now = 0
         for i, kind in ipairs(CYCLE) do if kind == db.kind then now = i end end
         db.both = false
-        db.kind = CYCLE[(now - 1 + (mouse == "RightButton" and #CYCLE - 1 or 1)) % #CYCLE + 1]
+        db.kind = CYCLE[now % #CYCLE + 1]
         Refresh()
     end)
-    meter.view = Button(function()
-        db.view = db.view == "instance" and "fight" or "instance"
+    Hint(meter.kind, "What to measure", "Click for the next one, right-click for all of them.")
+    meter.view = Button(function(_, mouse)
+        if mouse == "RightButton" then
+            FightMenu()
+            return
+        end
+        db.view, picked = db.view == "instance" and "fight" or "instance", nil
         Refresh()
     end)
-    meter.report = Button(function() Report(MeterSet(), db.kind) end)
+    Hint(meter.view, "Which fight", "Click to switch between the last fight and everything.", "Right-click for a list of your fights.")
+    meter.report = Button(function(_, mouse)
+        if mouse == "RightButton" then ReportMenu() else Report(MeterSet(), db.kind) end
+    end)
+    Hint(meter.report, "Report", "Click to report to where the options say.", "Right-click to choose who gets it.")
     meter.report.label:SetText("Report")
     meter.graph = Button(function()
         if window:IsShown() then window:Hide() else OpenWindow(MeterSet()) end
@@ -1157,12 +1521,19 @@ local HEADINGS = {
     damage = function(name) return name .. "'s spells" end, taken = function(name) return "What hit " .. name end, healed = function(name) return "Who healed " .. name end,
     avoidable = function(name) return "What " .. name .. " could have avoided" end, deaths = function(name) return "Before " .. name .. " died, latest first" end,
     activity = function(name) return name .. "'s time" end, interrupts = function(name) return name == THROUGH and "Casts nobody stopped" or "What " .. name .. " stopped" end,
-    uptime = function(name) return name .. "'s effects" end, misses = function(name) return "How " .. name .. "'s attacks failed" end, bests = function(name) return name end,
+    uptime = function(name) return name .. "'s effects" end, misses = function(name) return "How " .. name .. "'s attacks failed" end,
+    friendly = function(name) return "Who " .. name .. " hit" end, absorbs = function(name) return name .. "'s shields" end, overheal = function(name) return "Too much healing by " .. name end,
+    dots = function(name) return name .. "'s damage over time" end, hots = function(name) return name .. "'s healing over time" end, dispels = function(name) return "What " .. name .. " removed" end,
+    dispelled = function(name) return "Removed from " .. name end, ress = function(name) return "Brought back by " .. name end, ccbreak = function(name) return "What " .. name .. " broke" end,
+    mana = function(name) return "Where " .. name .. "'s mana came from" end, energy = function(name) return "Where " .. name .. "'s energy came from" end,
+    rage = function(name) return "Where " .. name .. "'s rage came from" end, runic = function(name) return "Where " .. name .. "'s runic power came from" end, bests = function(name) return name end,
 }
 local HINTS = {
     taken = "Right-click an attack to mark it as avoidable.", avoidable = "Right-click an attack to unmark it.", interrupts = "Interrupts / dispels.",
     deaths = "The health is the last your game knew of.", activity = "Each action counts as " .. ACTIVE .. " seconds, or until the cast is over.",
-    uptime = "Up on at least one target.", misses = "Missed: more hit helps. Dodged or parried: more expertise, or stand behind.",
+    uptime = "Up on at least one target.", dots = "The one that was up the longest. Up on at least one target.", hots = "The one that was up the longest. Up on at least one target.",
+    absorbs = "Estimated: the combat log does not say whose shield it was.", mana = "Only from spells and effects, not normal regeneration.", energy = "Only from spells and effects, not normal regeneration.",
+    rage = "Only from spells and effects, not from hitting or being hit.", misses = "Missed: more hit helps. Dodged or parried: more expertise, or stand behind.",
 }
 local EMPTY = {
     avoidable = "Nothing marked was taken. Open Taken and right-click an attack to mark it.", deaths = "Nobody died.", interrupts = "Nobody interrupted or dispelled.",
@@ -1388,19 +1759,41 @@ end
 ---------------------------------------------------------------------------
 
 local function Reset()
-    fight, lastSet, shownSet, shownName = nil, nil, nil, nil
+    fight, lastSet, shownSet, shownName, picked = nil, nil, nil, nil, nil
     db.instance, db.world, db.fights = nil, nil, {}
     EnterPlace()
     Refresh()
 end
 
-local DEFAULTS = { shown = true, locked = false, kind = "damage", view = "fight", rows = 6, width = 260, scale = 100, lines = 5, channel = "GROUP", meterX = 420, meterY = -160 }
+-- Asks in the middle of the screen, once for the button and once for a new group.
+function AskToClear(why)
+    StaticPopupDialogs["FIGHTMETER_CLEAR"] = StaticPopupDialogs["FIGHTMETER_CLEAR"]
+        or { button1 = YES, button2 = NO, OnAccept = Reset, timeout = 0, whileDead = 1, hideOnEscape = 1 }
+    StaticPopupDialogs["FIGHTMETER_CLEAR"].text = (why or "") .. "Clear all of FightMeter's numbers?"
+    StaticPopup_Show("FIGHTMETER_CLEAR")
+end
+
+local function CheckGroup()
+    local grouped = GetNumRaidMembers() > 0 or GetNumPartyMembers() > 0
+    if grouped and not db.grouped and db.askGroup and (db.instance or db.world) then AskToClear("You are in a new group. ") end
+    db.grouped = grouped
+end
+
+local SWITCHES = { recount = "recount", outside = "outside", dungeons = "dungeons", pvp = "pvp", bossonly = "bossOnly", askgroup = "askGroup" }
+local DEFAULTS = { recount = true, outside = true, dungeons = true, pvp = true, bossOnly = false, askGroup = false, shown = true, locked = false, kind = "damage", view = "fight", rows = 6, width = 260, scale = 100, lines = 5, channel = "GROUP", meterX = 420, meterY = -160 }
 local CHANNELS = { "GROUP", "PARTY", "GUILD", "SAY" }
 local CHANNEL_NAMES = { GROUP = "party or raid", PARTY = "party", GUILD = "guild", SAY = "say" }
 
 local function CreatePage()
     local page = UI.Options(ADDON, "Damage and healing for each fight and instance.", "/meter", db, {
-        { "Show the small meter", "shown", "show" }, { "Lock the small meter in place", "locked", "lock" } })
+        { "Show the small meter", "shown", "show" }, { "Lock the small meter in place", "locked", "lock" },
+        { "Count time like Recount, so that DPS is the same", "recount", "recount" }, { "Count outside of dungeons", "outside", "outside" }, { "Count in dungeons and raids", "dungeons", "dungeons" },
+        { "Count in battlegrounds and arenas", "pvp", "pvp" }, { "Keep only boss fights in the list", "bossOnly", "bossonly" },
+        { "Ask to clear the numbers when you join a group", "askGroup", "askgroup" } })
+    function OpenOptions()
+        InterfaceOptionsFrame_OpenToCategory(page)
+        InterfaceOptionsFrame_OpenToCategory(page)      -- the first time, the game only opens the window
+    end
     page.AddButton("Open the graph", 130, 16, -66, function()
         HideUIPanel(InterfaceOptionsFrame)
         HideUIPanel(GameMenuFrame)
@@ -1413,11 +1806,11 @@ local function CreatePage()
             LayoutMeter()
         end)
     end
-    Slider("Rows", "Players shown", 20, -178, { 3, 15 }, "rows")
-    Slider("Width", "Width", 210, -178, { 220, 420 }, "width")
-    Slider("Scale", "Size, percent", 20, -224, { 60, 180 }, "scale")
-    Slider("Lines", "Lines in a report", 210, -224, { 3, 15 }, "lines")
-    local channel = page.AddButton("", 180, 16, -264, function()
+    Slider("Rows", "Players shown", 20, -334, { 3, 15 }, "rows")
+    Slider("Width", "Width", 210, -334, { 220, 420 }, "width")
+    Slider("Scale", "Size, percent", 20, -380, { 60, 180 }, "scale")
+    Slider("Lines", "Lines in a report", 210, -380, { 3, 15 }, "lines")
+    local channel = page.AddButton("", 180, 16, -420, function()
         for i, name in ipairs(CHANNELS) do
             if name == db.channel then
                 db.channel = CHANNELS[i % #CHANNELS + 1]
@@ -1473,6 +1866,10 @@ core:SetScript("OnEvent", function(_, event, ...)
     elseif event == "PLAYER_LOGIN" then
         EnterPlace()
         ReadRoster()
+        for _, id in ipairs(SHIELDS) do
+            local name = GetSpellInfo(id)
+            if name then shieldNames[name], shieldNames[id] = true, name end
+        end
         CreatePage()        -- before the window, because /meter opens the small meter instead
         CreateMeter()
         CreateWindow()
@@ -1493,6 +1890,7 @@ core:SetScript("OnEvent", function(_, event, ...)
         if db.instance and here == "world" and ... == string.format(INSTANCE_RESET_SUCCESS, db.instance.name) then db.instance.key = nil end
     else
         ReadRoster()
+        if event ~= "UNIT_PET" then CheckGroup() end
     end
 end)
 
@@ -1501,9 +1899,12 @@ SLASH_FIGHTMETER2 = "/fightmeter"
 SlashCmdList["FIGHTMETER"] = function(msg)
     msg = string.lower(UI.Trim(msg))
     if msg == "" or msg == "show" then
-        db.shown = not db.shown
-        LayoutMeter()
-        if not db.shown then Print("hidden, but still counting. /meter shows it again.") end
+        if db.shown then
+            CloseMeter()
+        else
+            db.shown = true
+            LayoutMeter()
+        end
     elseif msg == "graph" then
         if window:IsShown() then window:Hide() else OpenWindow(MeterSet()) end
     elseif msg == "report" then
@@ -1515,7 +1916,13 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         db.kind, db.both = "damage", true
         OpenWindow(MeterSet())
     elseif msg == "fight" or msg == "instance" then
-        db.view = msg
+        db.view, picked = msg, nil
+        Refresh()
+    elseif SWITCHES[msg] then
+        local key = SWITCHES[msg]
+        db[key] = not db[key]
+        EnterPlace()
+        Print(msg .. (db[key] and " on." or " off."))
         Refresh()
     elseif msg == "lock" then
         db.locked = not db.locked
@@ -1532,5 +1939,7 @@ SlashCmdList["FIGHTMETER"] = function(msg)
     else
         Print("/meter  (show or hide) | graph | report | damage | healing | taken | both | fight | instance | lock | center | reset")
         Print("/meter healed | avoidable | deaths | activity | interrupts | uptime | misses | bests")
+        Print("/meter dps | friendly | absorbs | overheal | dots | hots | dispels | dispelled | ress | ccbreak | mana | energy | rage | runic")
+        Print("/meter recount | outside | dungeons | pvp | bossonly | askgroup")
     end
 end
