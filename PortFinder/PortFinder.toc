@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: PortFinder
 ## Notes: Teleport anywhere: places, doorways and graveyards. For GMs. /ports
-## Version: 1.1.1
+## Version: 1.2.0
 ## OptionalDeps: QuestFinder, RareFinder
 ## SavedVariables: PortFinderDB
 

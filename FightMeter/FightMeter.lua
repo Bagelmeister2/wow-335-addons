@@ -10,7 +10,6 @@ local TITLES = { damage = "Damage", healing = "Healing", taken = "Damage taken",
     absorbs = "Absorbs", overheal = "Overhealing", dots = "DoT uptime", hots = "HoT uptime", dispels = "Dispels", dispelled = "Dispelled", ress = "Resurrections",
     ccbreak = "Crowd control broken", mana = "Mana gained", energy = "Energy gained", rage = "Rage gained", runic = "Runic power gained", avoidable = "Avoidable damage", deaths = "Deaths",
     activity = "Activity", interrupts = "Interrupts and dispels", uptime = "Effect uptime", misses = "Misses", bests = "Personal bests" }
-local CYCLE = { "damage", "healing", "taken", "healed", "deaths", "activity", "interrupts" }     -- the small meter's button
 local MORE = { "healed", "avoidable", "deaths", "activity", "interrupts", "uptime", "misses", "bests",
     "dps", "friendly", "absorbs", "overheal", "dots", "hots", "dispels", "dispelled", "ress", "ccbreak", "mana", "energy", "rage", "runic" }     -- the window's list
 local MENU = { "damage", "dps", "friendly", "taken", "avoidable", "healing", "absorbs", "healed", "overheal", "deaths", "dots", "hots", "uptime", "activity", "interrupts", "dispels",
@@ -1002,61 +1001,7 @@ end
 -- Menus of the small meter
 ---------------------------------------------------------------------------
 
-local menu
-
--- entries: { text, function to run, picked }. Opens next to the mouse, and closes a moment after the mouse has left.
-local function OpenMenu(entries)
-    if not menu then
-        menu = CreateFrame("Frame", "FightMeterMenu", UIParent)
-        menu.rows = {}
-        menu:SetFrameStrata("FULLSCREEN_DIALOG")
-        menu:SetClampedToScreen(true)
-        menu:EnableMouse(true)
-        menu:SetBackdrop(UI.INSET)
-        menu:SetBackdropColor(0.03, 0.03, 0.08, 0.95)
-        menu:SetBackdropBorderColor(0.8, 0.8, 0.8)
-        menu:SetScript("OnUpdate", function(self, elapsed)
-            self.away = MouseIsOver(self) and 0 or self.away + elapsed
-            if self.away > 1.5 then self:Hide() end
-        end)
-        tinsert(UISpecialFrames, "FightMeterMenu")      -- Escape closes it
-    end
-    local wide = 120
-    for i, entry in ipairs(entries) do
-        local row = menu.rows[i]
-        if not row then
-            row = UI.Button(menu, 100, 16, "", function(self)
-                menu:Hide()
-                self.pick()
-            end, "LEFT")
-            row:SetPoint("TOPLEFT", 6, -6 - (i - 1) * 16)
-            row.label:SetPoint("LEFT", 20, 0)
-            row.check = row:CreateTexture(nil, "ARTWORK")
-            row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-            row.check:SetWidth(18)
-            row.check:SetHeight(18)
-            row.check:SetPoint("LEFT", 0, 0)
-            menu.rows[i] = row
-        end
-        row.label:SetText(entry[1])
-        row.pick = entry[2]
-        UI.SetShown(row.check, entry[3])
-        row:Show()
-        wide = math.max(wide, row.label:GetStringWidth() + 32)
-    end
-    for i = #entries + 1, #menu.rows do menu.rows[i]:Hide() end
-    for i = 1, #entries do menu.rows[i]:SetWidth(wide) end
-    menu:SetWidth(wide + 12)
-    menu:SetHeight(#entries * 16 + 12)
-    menu.away = -2              -- time enough to get there
-    local x, y = GetCursorPosition()
-    local scale = UIParent:GetEffectiveScale()
-    menu:ClearAllPoints()
-    menu:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x / scale - 12, y / scale + 6)
-    menu:Show()
-end
-
-local function KindMenu()
+local function KindMenu(button)
     local entries = {}
     for i, kind in ipairs(MENU) do
         entries[i] = { TITLES[kind], function()
@@ -1064,11 +1009,11 @@ local function KindMenu()
             Refresh()
         end, kind == db.kind }
     end
-    OpenMenu(entries)
+    UI.Menu(entries, button)
 end
 
 local AskToClear
-local function FightMenu()
+local function FightMenu(button)
     local function Pick(view, set)
         return function()
             db.view, picked = view, set
@@ -1082,10 +1027,10 @@ local function FightMenu()
         entries[#entries + 1] = { string.format("%d. %s  %s-%s", i, set.name, date("%H:%M:%S", set.stamp - set.length), date("%H:%M:%S", set.stamp)), Pick("fight", set), db.view ~= "instance" and picked == set }
     end
     entries[#entries + 1] = { Color("ff6060", "Clear all numbers"), function() AskToClear() end }
-    OpenMenu(entries)
+    UI.Menu(entries, button)
 end
 
-local function ReportMenu()
+local function ReportMenu(button)
     local function To(channel, target)
         return function() Report(MeterSet(), db.kind, channel, target) end
     end
@@ -1093,7 +1038,7 @@ local function ReportMenu()
     local target = UnitIsPlayer("target") and UnitName("target")
     if target and target ~= UnitName("player") then entries[#entries + 1] = { "Whisper to " .. target, To("WHISPER", target) } end
     entries[#entries + 1] = { "Only me", To("SELF") }
-    OpenMenu(entries)
+    UI.Menu(entries, button)
 end
 
 local function DrawMeter()
@@ -1241,29 +1186,12 @@ local function CreateMeter()
         meter.rows[i] = row
     end
     local function Button(onClick) return UI.Button(meter, 50, 18, "", onClick) end
-    meter.kind = Button(function(_, mouse)
-        if mouse == "RightButton" then
-            KindMenu()
-            return
-        end
-        local now = 0
-        for i, kind in ipairs(CYCLE) do if kind == db.kind then now = i end end
-        db.both = false
-        db.kind = CYCLE[now % #CYCLE + 1]
-        Refresh()
-    end)
-    Hint(meter.kind, "What to measure", "Click for the next one, right-click for all of them.")
-    meter.view = Button(function(_, mouse)
-        if mouse == "RightButton" then
-            FightMenu()
-            return
-        end
-        db.view, picked = db.view == "instance" and "fight" or "instance", nil
-        Refresh()
-    end)
-    Hint(meter.view, "Which fight", "Click to switch between the last fight and everything.", "Right-click for a list of your fights.")
-    meter.report = Button(function(_, mouse)
-        if mouse == "RightButton" then ReportMenu() else Report(MeterSet(), db.kind) end
+    meter.kind = Button(function(self) KindMenu(self) end)
+    Hint(meter.kind, "What to measure")
+    meter.view = Button(function(self) FightMenu(self) end)
+    Hint(meter.view, "Which fight")
+    meter.report = Button(function(self, mouse)
+        if mouse == "RightButton" then ReportMenu(self) else Report(MeterSet(), db.kind) end
     end)
     Hint(meter.report, "Report", "Click to report to where the options say.", "Right-click to choose who gets it.")
     meter.report.label:SetText("Report")
@@ -1810,14 +1738,16 @@ local function CreatePage()
     Slider("Width", "Width", 210, -334, { 220, 420 }, "width")
     Slider("Scale", "Size, percent", 20, -380, { 60, 180 }, "scale")
     Slider("Lines", "Lines in a report", 210, -380, { 3, 15 }, "lines")
-    local channel = page.AddButton("", 180, 16, -420, function()
+    local channel = UI.Drop(page.AddButton("", 180, 16, -420), function()
+        local texts, current = {}, nil
         for i, name in ipairs(CHANNELS) do
-            if name == db.channel then
-                db.channel = CHANNELS[i % #CHANNELS + 1]
-                break
-            end
+            texts[i] = "Report to: " .. CHANNEL_NAMES[name]
+            if name == db.channel then current = i end
         end
-        page.Sync()
+        return texts, current, function(number)
+            db.channel = CHANNELS[number]
+            page.Sync()
+        end
     end)
     page.syncs[#page.syncs + 1] = function() channel:SetText("Report to: " .. CHANNEL_NAMES[db.channel]) end
     page.default = function()

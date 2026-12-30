@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: CraftFinder
 ## Notes: Every crafting recipe: materials, skill and where to learn it. /craft
-## Version: 1.1.1
+## Version: 1.2.0
 ## SavedVariables: CraftFinderDB
 ## SavedVariablesPerCharacter: CraftFinderCharDB
 

@@ -114,9 +114,12 @@ end
 local function CreateWindow()
     window = UI.Window(820, 520, db)
     search = UI.Search(window, "Search", 170, function() Refresh() end)
-    buttons.kind = UI.PutButton(window, "", 12, -32, 150, function()
-        kind, family = kind % #KINDS + 1, nil
-        Refresh()
+    buttons.kind = UI.PutButton(window, "", 12, -32, 150)
+    UI.Drop(buttons.kind, function()
+        return KINDS, kind, function(number)
+            kind, family = number, nil
+            Refresh()
+        end
     end)
     buttons.mine = UI.PutButton(window, "", 166, -32, 130, function()
         db.mine = not db.mine

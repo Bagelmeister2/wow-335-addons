@@ -90,6 +90,9 @@ local function load_(a)
   fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2)
   return shared
 end
+openMenus = true          -- lists stay open
+function MouseIsOver() return true end
+function M:IsVisible() return vis(self) end
 local kind, file, level, facing, speed, iname = "none", nil, 0, 0, 0, ""
 function GetMapInfo() return file end
 function GetCurrentMapDungeonLevel() return level end
@@ -121,9 +124,9 @@ for _, name in ipairs{"gold","frost","fel","dragon","moon"} do S["tempotheme_" .
   TempoBarsDB = { theme = name, version = 2 }; S.tempobars(); crop = {490, 512, 300, 84}
 end end
 function S.tempobars_options()
-  load_("TempoBars"); InterfaceOptionsFrame_OpenToCategory(TempoBarsOptions)
-  local P = TempoBarsOptions; P:ClearAllPoints(); P:SetPoint("TOPLEFT", 430, -150); P:SetWidth(420); P:SetHeight(400); P:SetFrameStrata("DIALOG")
-  P:SetBackdrop({ bgFile = "Tooltip", edgeFile = "Tooltip" }); P:SetBackdropBorderColor(.5, .5, .5); crop = {410, 130, 460, 440}
+  ReadyWatchDB = { sound = true }; SlashCmdList.READYWATCH = function() end; load_("TempoBars"); InterfaceOptionsFrame_OpenToCategory(TempoBarsOptions)
+  local P = TempoBarsOptions; P:ClearAllPoints(); P:SetPoint("TOPLEFT", 430, -150); P:SetWidth(420); P:SetHeight(440); P:SetFrameStrata("DIALOG")
+  P:SetBackdrop({ bgFile = "Tooltip", edgeFile = "Tooltip" }); P:SetBackdropBorderColor(.5, .5, .5); crop = {410, 130, 460, 480}
 end
 function S.mapreadout() file = "Sample"; load_("MapReadout"); WorldMapFrame:Show(); function GetCursorPosition() return 760, 420 end; tick(.3); back = "map" end
 function IsAddOnLoaded() return false end
@@ -362,6 +365,7 @@ function S.pullcheck()
   local function u(n, c, b, x) local t = { name = n, class = c, level = 80, hp = 100, hpm = 100, mp = 100, mpm = 100, on = true, near = true, buffs = b }; for k, v in pairs(x or {}) do t[k] = v end return t end
   units.player = u("You", "WARRIOR", { F, K, W }); units.party1 = u("Ann", "PRIEST", { F, S_, K, W }); units.party2 = u("Bob", "DRUID", { S_, K }, { mp = 52 }); units.party3 = u("Cat", "MAGE", { F, S_, K, W }, { near = false }); units.party4 = u("Eli", "ROGUE", { F, K, W })
   fire("CHAT_MSG_ADDON", "PullCheck", "18", "PARTY", "Bob"); tick(1.2); crop = {361, 148, 558, 428}
+  function IsPartyLeader() return true end; function GetReadyCheckStatus(u) return ({ player = "ready", party1 = "ready", party2 = "waiting", party3 = "ready", party4 = "notready" })[u] end; fire("READY_CHECK", "You", 30); tick(1.2)
 end
 function S.repplanner()
   local list = { { "Argent Crusade", 7, 30500 }, { "Kirin Tor", 6, 12200 }, { "Knights of the Ebon Blade", 6, 9800 }, { "The Wyrmrest Accord", 7, 24100 }, { "The Kalu'ak", 5, 5200 }, { "Timbermaw Hold", 4, 900 }, { "Stormwind", 8, 42500 }, { "Ironforge", 7, 33000 }, { "The Sons of Hodir", 4, 0 }, { "Argent Dawn", 5, 4100 } }
@@ -376,7 +380,7 @@ local function partypins()
   function IsInGuild() end; function GetNumIgnores() return 0 end; function date(_, t) return ({ "27 Dec", "28 Dec", "29 Dec" })[t] or "29 Dec" end; function SendAddonMessage() end; function M:GetChildren() end; function M:IsVisible() return vis(self) end
   world("PartyPins"); function GetNumPartyMembers() return 2 end
   local list = { { "Bob", 8, "Westfall", 4250, 7180, "Deadmines run at 8, meet here", 1 }, { "Me", 1, "Westfall", 5630, 4750, "Free mailbox and inn", 1 }, { "Ann", 3, "Westfall", 6120, 6700, "Good spot for linen cloth", 2 }, { "Bob", 7, "Westfall", 3050, 4480, "Careful, elite patrol", 2 }, { "Me", 4, "Tanaris", 3870, 2010, "Zul'Farrak door", 2 }, { "Ann", 6, "Winterspring", 6120, 3700, "Leather farm", 3 } }
-  local notes = PartyPinsDB.realms.x.notes
+  local notes = select(2, next(PartyPinsDB.realms)).notes
   for i, n in ipairs(list) do local o = n[1] == "Me" and PartyPinsDB.owner or n[1]; notes[o .. ":" .. i] = { owner = o, id = i, rev = 1, by = n[1], icon = n[2], file = n[3], level = 0, x = n[4], y = n[5], text = n[6], at = n[7], to = i == 5 and "me" or "group" } end
 end
 function S.partypins_list()
@@ -388,7 +392,7 @@ function S.partypins_map()
 end
 local function bestinslot()
   function GetTalentTabInfo(i) return "", nil, ({ 5, 60, 6 })[i] end; function GetNumTalents() return 0 end; function GetActiveTalentGroup() return 1 end; function GetNumSkillLines() return 0 end; function GetItemStats() return {} end; function GetItemCount() return 0 end
-  for _, m in ipairs{"SetBlendMode","SetTexCoord","SetUnit","Undress","TryOn","SetRotation"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
+  for _, m in ipairs{"SetBlendMode","SetTexCoord","SetUnit","Undress","TryOn","SetRotation","SetOwner","SetHyperlink"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
   function GetInventorySlotInfo(n) return 1, "PaperDoll-" .. n end; function GetSpellInfo(i) return "", "", "spell" .. i end
   BestInSlotCharDB = { raid = { [80] = 5 }, size = 2 }
   local worn = { [1] = "47717:3817", [2] = 47607, [3] = "46037:3808", [5] = "45712:3832", [6] = 47614, [7] = 47830, [8] = 45330, [9] = 47680, [10] = 47609, [11] = 47703, [12] = 47578, [13] = 47726, [14] = 46312, [15] = 46032, [16] = 49299, [17] = 46067, [18] = 49305 }
@@ -399,6 +403,7 @@ local function bestinslot()
   tick(20); crop = {184, 33, 912, 666}
 end
 function S.bestinslot() bestinslot(); press(function(f) return f.slot == 5 and f.kind == "Button" and vis(f) end) end
+function S.bestinslot_menu() bestinslot(); press(function(f) return f.label and f.arrow and vis(f) and f.label.text_:find("Getting ready") end); crop = {184, 33, 912, 330} end
 function S.bestinslot_totals() bestinslot(); press(function(f) return f.view == "totals" and vis(f) end) end
 function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
 local function extras()
@@ -421,7 +426,7 @@ function S.petfinder()
 end
 function S.trainerplan()
   extras(); function GetNumSpellTabs() return 1 end; function GetSpellTabInfo() return "", "", 0, 3 end; function GetSpellLink(i) return "|Hspell:" .. ({ 6673, 100, 772 })[i] .. "|h" end; function GetNumSkillLines() return 1 end; function GetSkillLineInfo() return "Mining", nil, nil, 60 end; function GetMoney() return 14250 end
-  world("TrainerPlan", "WARRIOR", 18); press(function(f) return f.label and f.label.text_ == "Show: Now" and vis(f) end); crop = {216, 60, 848, 610}
+  world("TrainerPlan", "WARRIOR", 18); press(function(f) return f.label and f.label.text_ == "Show: Now" and vis(f) end); press(function(f) return f.pick and vis(f) and f.label.text_ == "Next 10 levels" end); crop = {216, 60, 848, 610}
 end
 function S.settracker()
   extras(); function GetItemCount(i) return i == 16905 and 1 or 0 end; M.NumLines = function() return 0 end; world("SetTracker", "ROGUE", 60)
@@ -796,6 +801,7 @@ for _, o in ipairs(list) do
     elseif a:find("Tracking") then
       local n = a:match("(%w+)$"); local L = ({ FlightMaster={"&#9992;","#7ec8ff"}, Innkeeper={"&#8962;","#ffd27a"}, Mailbox={"&#9993;","#fff"}, Repair={"&#9874;","#ffb060"}, Banker={"$","#ffe14d"}, Auctioneer={"&#9878;","#c0ff8a"}, StableMaster={"&#9816;","#e0b0ff"}, Class={"&#9733;","#ff8a8a"}, Profession={"&#9881;","#9ff0e0"} })[n] or {"?","#fff"}
       io.write('<div class="t" style="', st, 'justify-content:center;border-radius:50%;background:#14100a;box-shadow:0 0 0 1.5px #b8923f;font:900 ', math.floor(w * .72), 'px sans-serif;color:', L[2], '">', L[1], '</div>\n')
+    elseif a:find("ScrollDownButton") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 13px sans-serif;color:#ffd100">&#9662;</div>\n')
     elseif a:find("UI%-CheckBox%-Check") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 14px sans-serif;color:#ffd100">&#10003;</div>\n')
     elseif a:find("ReadyCheck") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 18px sans-serif;color:#40ff40">&#10003;</div>\n')
     elseif a:find("QuestIcon") then io.write('<div class="t" style="', st, 'justify-content:center;font:900 19px serif;color:#ffd100;-webkit-text-stroke:3px #000;paint-order:stroke fill">', a:find("Available") and "!" or "?", '</div>\n')

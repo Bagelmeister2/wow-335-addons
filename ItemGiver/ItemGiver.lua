@@ -269,9 +269,12 @@ local function CreateWindow()
             if not UI.ItemClick(entry.id, entry.name, entry.quality) then Select(entry) end
         end,
         tip = function(entry) UI.ItemTip(entry.id) end })
-    qualityButton = UI.PutButton(window, "", 148, -30, 150, function()
-        db.quality = db.quality % #MIN_QUALITY + 1
-        Refresh()
+    qualityButton = UI.PutButton(window, "", 148, -30, 150)
+    UI.Drop(qualityButton, function()
+        return MIN_QUALITY, db.quality, function(number)
+            db.quality = number
+            Refresh()
+        end
     end)
 
     local left, wide = 554, 236

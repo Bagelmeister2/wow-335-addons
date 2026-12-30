@@ -380,12 +380,14 @@ end
 
 local function CreateWindow()
     window = UI.Window(828, 612, db)
-    buttons.class = UI.PutButton(window, "", 12, -30, 160, function()
-        local next_ = 1
+    buttons.class = UI.PutButton(window, "", 12, -30, 160)
+    UI.Drop(buttons.class, function()
+        local texts, current = {}, nil
         for i, key in ipairs(CLASSES) do
-            if key == plan.class then next_ = i % #CLASSES + 1 end
+            texts[i] = NAMES[key]
+            if key == plan.class then current = i end
         end
-        Open({ class = CLASSES[next_], points = { {}, {}, {} }, glyphs = {} })
+        return texts, current, function(number) Open({ class = CLASSES[number], points = { {}, {}, {} }, glyphs = {} }) end
     end)
     UI.PutButton(window, "My talents", 176, -30, 96, function() Open(Import()) end)
     UI.PutButton(window, "Clear", 276, -30, 70, function() Open({ class = plan.class, points = { {}, {}, {} }, glyphs = {} }) end)

@@ -17,6 +17,9 @@ function M:SetDesaturated(v) self.desat=v end; function M:SetAlpha(a) assert(a>=
 function M:SetMinMaxValues(a,b) self.max=b end; function M:SetValue(v) self.value=v end
 function M:SetCooldown(a,b) self.cdv={a,b} end
 function M:Show() if not self.shown then self.shown=true; if self.scripts.OnShow then self.scripts.OnShow(self) end end end
+-- A drop-down list takes the entry after the current one, as the buttons did before there were lists. Tests of the lists set openMenus.
+function MouseIsOver() return rawget(_G,"mouseOver")~=false end; function M:IsVisible() local f=self; while f do if not f.shown then return false end f=f.parent end return true end
+do local show=M.Show; function M:Show() show(self); if self.choices and self.owner and not rawget(_G,"openMenus") then local at=0; for i,c in ipairs(self.choices) do if c[3] then at=i end end; local r=self.rows[at%#self.choices+1]; r.scripts.OnClick(r,"LeftButton") end end end
 function M:Hide() if self.shown then self.shown=false; if self.scripts.OnHide then self.scripts.OnHide(self) end end end
 function M:IsShown() return self.shown end
 function M:SetScript(k,f) self.scripts[k]=f end; M.HookScript=M.SetScript
