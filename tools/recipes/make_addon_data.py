@@ -15,6 +15,16 @@ def lua(text):
     return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
+def copy_for_matfinder():
+    """MatFinder shows the same recipes. Its copy is private to the addon, so both can be installed."""
+    text = (ROOT / "CraftFinder/Recipes.lua").read_text()
+    for name in ("Professions", "Places", "Materials", "Recipes"):
+        assert text.count(f"\nCraftFinder{name} = ") == 1, name
+        text = text.replace(f"\nCraftFinder{name} = ", f"\nshared.{name.lower()} = ")
+    first, rest = text.split("\n", 1)
+    (ROOT / "MatFinder/Recipes.lua").write_text(first + "\nlocal _, shared = ...\n" + rest)
+
+
 def main():
     book = load_workbook(ROOT / "docs/WoW-335-Recipe-List.xlsx", data_only=True, read_only=True)
 
@@ -52,6 +62,7 @@ def main():
     text = "\n".join(out + ["}", ""])
     text.encode("ascii")
     (ROOT / "CraftFinder/Recipes.lua").write_text(text)
+    copy_for_matfinder()
     print(len(recipes), "recipes,", len(places), "places,", len(names), "materials,", len(text) // 1024, "KB")
 
 

@@ -1,0 +1,11 @@
+## Interface: 30300
+## Title: MatFinder
+## Notes: What every material is used for: point at an item, or type /mats
+## Version: 1.0.0
+## SavedVariables: MatFinderDB
+## SavedVariablesPerCharacter: MatFinderCharDB
+
+Style.lua
+Window.lua
+Recipes.lua
+MatFinder.lua
