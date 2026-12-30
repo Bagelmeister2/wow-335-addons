@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from boss_scripts import SMART_IGNORED, Scripts, cast, smart
-from common import ROOT, lua, spells, table, write
+from common import ROOT, lua, sheet, spells, table, write
 from spell_text import Spells, dbc, seconds
 
 # Fights that have no creature of the same name.
@@ -23,12 +23,15 @@ GROUPS = {
     "Faction Champions": [34460, 34461, 34463, 34465, 34466, 34467, 34468, 34469, 34470, 34471, 34472, 34473, 34474, 34475],
     "Escape from Arthas": [36954],
 }
-JUNK = re.compile(r"visual|dummy|trigger|emote|timer\b|marker|clearall|dual wield|deactivat|\btest|^zz|hit chance|cosmetic|credit|controller|periodic check|^death$|"
+# These four share one script. Which spells belong to whom:
+ONLY = {16064: {28832, 28884, 26662}, 16065: {28833, 57374, 28863, 57381, 26662}, 30549: {28834, 28882, 26662}, 16063: {28835, 57376, 28883, 57377, 26662}}
+JUNK = re.compile(r"visual|target search|eject all|bunny|mirror name|immune$|^suicide|^slip$|you slipped|look around|returntotank|^possess|brief stun|^stoned|full heal|clone$|(sinful|sinister|vile|wicked|val'kyr) periodic$|bounce protection|dummy|trigger|emote|timer\b|marker|clearall|dual wield|deactivat|\btest|^zz|hit chance|cosmetic|credit|controller|periodic check|^death$|"
                   r"invisib|(?<!frost )beam channel|despawn|spawn effect|\bspawn$|transform \d|ride vehicle|plague cloud$|taunt immun|hover|submerge$|feign|"
                   r"^(self )?root|^teleport|birth|sleep visual|reset|^kill |hardcoded|script effect|instant possess|\bcam\b|camera|unused|dnd|serverside|\bintro\b|"
                   r"\bsit\b|stand state|^clear|^cancel|^remove|summon .*(trigger|target|visual)|strip aura|no attack|pacify|\(copy|link(ed)? credit|damage immunity|^immun", re.I)
+HELPER = re.compile(r"bunny|trigger|stalker|\(\d+\)|dummy|\btarget\b|visual|invis|controller|dnd|\bcredit|generic|marker|vehicle|focus$|tirion|terenas", re.I)
 WHO = {"tank": "the tank", "random": "a random player", "far": "the player farthest away", "near": "the nearest player"}
-WHEN = {"pull": "at the start", "kill": "when it kills someone", "interrupt": "when someone casts", "heal": "when an ally is hurt", "behind": "at someone behind it", "always": "all the time"}
+WHEN = {"pull": "at the start", "kill": "when it kills someone", "interrupt": "when someone casts", "heal": "when an ally is hurt", "behind": "at someone behind it", "always": "all the time", "follow": "follows from another spell"}
 TYPES = {1: "Beast", 2: "Dragonkin", 3: "Demon", 4: "Elemental", 5: "Giant", 6: "Undead", 7: "Humanoid", 8: "Critter", 9: "Mechanical"}
 
 
@@ -108,24 +111,45 @@ def main():
             said.append(str(round(base[f"basehp{max(e['exp'], 0)}"] * e["HealthModifier"])) if base else "0")
         return ",".join(said if len(set(said)) > 1 else said[:1])
 
+    MAPS = {r["Dungeon or Raid"]: r["Map ID"] for r in sheet("AzerothCore-Voted-Lists.xlsx", "Dungeon access")}
+    here = defaultdict(set)         # map -> the creatures that stand there
+    for r in table(world, "creature"):
+        here[r["map"]].add(r["id1"] if "id1" in r else r["id"])
+    # Creatures that help the players: friendly to them, and not hostile.
+    sides = dbc(folder / "FactionTemplate.dbc")
+    friends = {i for i, f in sides.items() if f[4] & 7 and not f[5] & 1}
     used, dropped = {}, Counter()
+
+    alone = {path for path, names in in_file.items() if sum(n.startswith("boss_") for n in names) == 1 and path.name.startswith("boss_")}
+    every_name = {}
+
+    def follow(i):
+        """Spells that no creature of the script casts, but another spell of the fight does."""
+        script = creatures[i]["ScriptName"]
+        if not script.startswith("boss_") or script not in script_file or script_file[script].path not in alone: return []
+        file = script_file[script]
+        if file.path not in every_name:
+            every_name[file.path] = {book.name(s) for n in in_file[file.path] for c in scripts.casts(n) or [] for s in c["spells"] if s in rows}
+        return [cast([s], when="follow") for s in scripts.others(file) if s in rows and book.name(s) not in every_name[file.path] and book.describe(s)]
 
     def abilities(i, modes):
         """name -> its best row"""
         found = {}
-        for order, c in enumerate(casts(i)):
+        for order, c in enumerate(casts(i) + follow(i)):
             first = c["spells"][0]
-            if first not in rows: continue
+            if first not in rows or first not in ONLY.get(i, (first,)): continue
             name = book.name(first)
             says = book.describe(first)
             timed = c["every"] or c["first"] or c["health"]
-            if not name or JUNK.search(name) or "NPC" in says or re.search(r"[a-z]\dn?$|^[a-z]", name): dropped[name] += 1; continue
+            if not name or JUNK.search(name) or "NPC" in says or says.startswith("Stuns itself") or re.search(r"[a-z]\dn?$|^[a-z]", name): dropped[name] += 1; continue
             if not says and not timed: dropped[name] += 1; continue
             if c["when"] == "always" and not says: continue
             ids = list(c["spells"])
             if len(ids) == 1 and modes > 1:
                 all_ = versions.get(first)
-                if all_: ids = [x if x and x in rows else first for x in all_[:modes]]
+                if all_:
+                    ids = [x if x in rows else 0 for x in all_[:modes]]
+                    ids = [x or (ids[n - 2] if n > 1 else 0) or first for n, x in enumerate(ids)]
             elif len(ids) == 2 and modes == 4: ids = [ids[0], ids[1], ids[0], ids[1]]
             ids = ids[:modes] or [first]
             if len(set(ids)) == 1: ids = ids[:1]
@@ -158,7 +182,7 @@ def main():
         for name in names:
             options = GROUPS.get(name) or by_name.get(name.lower(), [])
             if options and name not in GROUPS:
-                options = [max(options, key=lambda i: (bool(creatures[i]["ScriptName"]), (i, 0) in lines, creatures[i]["lootid"] > 0, creatures[i]["HealthModifier"]))]
+                options = [max(options, key=lambda i: (creatures[i]["ScriptName"].startswith("boss_"), i in here.get(MAPS[place], ()), len({c["spells"][0] for c in casts(i)}), creatures[i]["HealthModifier"]))]
             main_of[name] = [i for i in options if i in creatures]
             listed |= set(main_of[name])
         for name in names:
@@ -167,7 +191,7 @@ def main():
             helpers = []
             for i in chosen:
                 script = creatures[i]["ScriptName"]
-                if script in script_file:
+                if script in script_file and script_file[script].path.name.startswith("boss_"):
                     for other in in_file[script_file[script].path]:
                         for x in by_script[other][:2]:
                             if x not in listed and x not in helpers: helpers.append(x)
@@ -177,10 +201,9 @@ def main():
                         if r["action_type"] == 12 and x in creatures and x not in listed and x not in helpers: helpers.append(x)
             blocks, seen = [], set()
             for i, adds in [(i, False) for i in chosen] + [(i, True) for i in helpers]:
-                known = abilities(i, modes)
-                if adds and (not known or creatures[i]["name"] in seen or len(seen) > 9 or JUNK.search(creatures[i]["name"])): continue
+                known, c = abilities(i, modes), creatures[i]
+                if adds and (not known or c["faction"] in friends or creatures[i]["name"] in seen or len(seen) > 9 or HELPER.search(creatures[i]["name"])): continue
                 seen.add(creatures[i]["name"])
-                c = creatures[i]
                 level = "??" if c["rank"] == 3 else c["minlevel"] if c["minlevel"] == c["maxlevel"] else f"{c['minlevel']}-{c['maxlevel']}"
                 block = [f"{'+' if adds else '='}{i}~{c['name']}~{level}~{TYPES.get(c['type'], '')}~{health(i, modes)}"]
                 for ability, r in known:

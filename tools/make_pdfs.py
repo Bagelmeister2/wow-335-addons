@@ -549,22 +549,30 @@ DOCS['RepPlanner'] = dict(
     'English clients only, because factions are matched by name.'],
   tests=list(t_repplanner.values()))
 DOCS['DungeonGuide'] = dict(
-  lead='Bosses, loot, quests, entry rules and lockouts of every dungeon and raid.',
-  shots=[('dungeonguide', 'One dungeon. Icons are placeholders.')],
+  lead='Every boss with a picture, its spells and their timers. Plus loot, quests, entry rules and lockouts of every dungeon and raid.',
+  shots=[('dungeonguide_boss', 'A boss: the creature on the left, its spells and when it casts them on the right. The game draws the creature.'), ('dungeonguide', 'Its loot. Icons are placeholders.')],
   features=[
     ('74 places', 'From Ragefire Chasm to the Ruby Sanctum.'),
+    ('Boss page', 'The creature as the game draws it, which you can turn and zoom, with its level and health.'),
+    ('Spells', 'What each one does, whether it can be interrupted, and if it is magic, a curse, poison or disease.'),
+    ('Timers', 'When it comes first and how often after that, or at which health. Also who it is aimed at, where that is known.'),
+    ('Adds', 'The creatures of the fight and their spells. Click one to see it.'),
+    ('Difficulties', 'Health and spells change with the difficulty you choose.'),
     ('Entry rules', 'Entrance, level, item level, and quests or keys needed.'),
     ('Loot', 'Green and better gear for each boss and difficulty, with chances.'),
     ('Quests', 'For your side, marked if done or in your log.'),
     ('Lockouts', 'Marks places you are saved to, with the time left.'),
-    ('Opens where you are', 'Shows the dungeon you are in.')],
-  how='Built from the same AzerothCore data as LootLedger and QuestFinder. Click a quest to open it in QuestFinder.',
+    ('Opens where you are', 'Shows the dungeon you are in, and the boss you have targeted.')],
+  how='Timers are read from the scripts that run the bosses in AzerothCore, and texts and numbers from the spell table of the game. Loot and quests come from the same data as LootLedger and QuestFinder. Click a quest to open it in QuestFinder.',
   commands=[
     ('/dungeon', 'Open the window'),
     ('/dungeon NAME', 'Open a place, or search'),
     ('/dungeon center', 'Center the window')],
   limits=[
-    'No boss tactics.',
+    'No tactics: it says what a boss does, not what to do about it.',
+    'A timer is the earliest time. A boss that is busy casts later. No fixed time means that something else sets the spell off.',
+    'Your server may differ if you changed its boss scripts or use a different version.',
+    'Three events have no boss page: chess, the gunship and the tribute chest.',
     'Recipes, mounts and other non-gear loot are in LootLedger.'],
   tests=list(t_dungeonguide.values()))
 DOCS["FightMeter"] = dict(

@@ -88,6 +88,8 @@ def constants(text):
         found[m[1]] = int(m[2]) if m[2].strip().isdigit() else m[2].strip()
     for m in re.finditer(r"\bconst(?:expr)?\s+(?:static\s+)?(?:auto|\w+)\s+(\w+)\s*=\s*([^;]+);", text):
         found[m[1]] = int(m[2]) if m[2].strip().isdigit() else m[2].strip()
+    for m in re.finditer(r"\b(\w+)\s*\[\w*\]\s*=\s*\{([^{}]*SPELL_[^{}]*)\}", text):        # a list of spells, one of which is cast
+        found[m[1]] = "RAND(" + m[2].strip().rstrip(",") + ")"
     return found
 
 
@@ -318,6 +320,10 @@ class Script:
             if isinstance(value, int):
                 return [[value]] if "SPELL" in text.upper() or depth else []
             return self.spells(value, depth + 1) if value else []
+        listed = re.fullmatch(r"(\w+)\s*\[[^\]]*\]", text)
+        if listed:
+            value = self.names.get(listed[1])
+            return self.spells(value, depth + 1) if isinstance(value, str) else []
         call = re.fullmatch(r"(\w+)\s*(?:<[^<>]*>)?\s*\((.*)\)", text, re.S)
         if call and call[1] in ("RAID_MODE", "DUNGEON_MODE"):
             ids = [self.spells(a, depth + 1) for a in split(call[2])]
@@ -461,6 +467,15 @@ class Scripts:
         if name not in self.cache:
             self.cache[name] = self.find(name)
         return self.cache[name]
+
+    def others(self, file):
+        """Spells cast anywhere in a file, for example by the script of another spell."""
+        script = Script(file, [(0, len(file.text))])
+        found = []
+        for m in CAST.finditer(script.text):
+            for part in split(script.text[m.end():close(script.text, m.end() - 1) - 1]):
+                found += [i for ids in script.spells(part) for i in ids]
+        return list(dict.fromkeys(found))
 
     def find(self, name):
         if name in self.classes:

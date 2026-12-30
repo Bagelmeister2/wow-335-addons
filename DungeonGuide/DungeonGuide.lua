@@ -1,7 +1,7 @@
--- DungeonGuide: bosses, loot, quests, entry rules and your lockout for every dungeon and raid, for 3.3.5a.
+-- DungeonGuide: bosses, their spells, loot, quests, entry rules and your lockout for every dungeon and raid, for 3.3.5a.
 
 local ADDON, UI = ...
-local WIDTH, HEIGHT = 830, 490
+local WIDTH, HEIGHT = 996, 536
 local Color, Print = UI.Color, UI.Print
 local ERAS = { "Classic", "TBC", "Wrath" }
 -- What the game calls places this list names differently.
@@ -12,11 +12,11 @@ local ALIASES = {
 }
 
 local db, side
-local window, placeList, bossList, detailList, search, titleText, infoText, modeButton, lootButton, questButton
+local window, placeList, bossList, detail, detailList, search, titleText, infoText, modeButton, bossButton, lootButton, questButton, bossPage
 local eraButtons = {}
 local era, place, boss = 3, nil, nil
 local mode = 1                  -- which difficulty of the boss
-local view = "loot"
+local view = "boss"             -- boss, loot or quests
 local locks = {}                -- place -> list of { difficulty, ends, id }
 local done
 local core = CreateFrame("Frame")
@@ -150,16 +150,25 @@ local function Refresh(keep)
         detailList.empty = "Nothing found"
         detailList.Set(SearchAll(words), keep)
         UI.SetShown(modeButton, false)
+        bossPage.frame:Hide()
+        detail:Show()
         return
     end
-    titleText:SetText(place[1])
-    infoText:SetText(Access())
+    titleText:SetText(place[1] .. (view == "boss" and Color("9d9d9d", "   Entrance: " .. place[4]) or ""))
+    infoText:SetText(view == "boss" and "" or Access())
     bossList.Set(place[6], true)
     local modes = boss and (#boss - 1) / 2 or 0
-    UI.SetShown(modeButton, view == "loot" and modes > 0)
+    UI.SetShown(modeButton, view ~= "quests" and modes > 0)
     if modes > 0 then modeButton.label:SetText(boss[mode * 2]) end
+    UI.SetShown(bossPage.frame, view == "boss")
+    UI.SetShown(detail, view ~= "boss")
+    UI.Mark(bossButton, view == "boss")
     UI.Mark(lootButton, view == "loot")
     UI.Mark(questButton, view == "quests")
+    if view == "boss" then
+        bossPage.Set(place[1] .. "~" .. (boss and boss[1] or ""), modes > 0 and boss[mode * 2], place[3])
+        return
+    end
     detailList.empty = view == "loot" and "No gear on this boss" or "No quests for this place"
     detailList.Set(view == "loot" and Loot() or Quests(), keep)
 end
@@ -192,7 +201,7 @@ local function CreateWindow()
             Refresh()
         end, 18)
     end
-    placeList = UI.List(window, { left = 12, top = -56, width = 186, rows = 27, height = 15.4, rightWidth = 14,
+    placeList = UI.List(window, { left = 12, top = -56, width = 186, rows = 30, height = 15.4, rightWidth = 14,
         selected = function(entry) return entry == place and #search.Words() == 0 end,
         draw = function(row, entry)
             row.name:SetText(entry.heading and Color("ffd100", entry.heading) or entry[1])
@@ -204,31 +213,43 @@ local function CreateWindow()
             ChoosePlace(entry)
             Refresh()
         end })
-    bossList = UI.List(window, { left = 210, top = -56, width = 180, rows = 27, height = 15.4, rightWidth = 5,
-        selected = function(entry) return entry == boss and view == "loot" end,
+    bossList = UI.List(window, { left = 210, top = -56, width = 180, rows = 30, height = 15.4, rightWidth = 5,
+        selected = function(entry) return entry == boss and view ~= "quests" end,
         draw = function(row, entry) row.name:SetText(entry[1]) end,
         click = function(entry)
             ChooseBoss(entry)
-            view = "loot"
+            if view == "quests" then view = "boss" end
             Refresh()
         end })
-    titleText = UI.Text(window, "GameFontNormal", 404, -36, 200)
-    infoText = UI.Lines(window, nil, 404, -56, 414, 84)
-    lootButton = UI.PutButton(window, "Loot", 404, -146, 80, function()
+    titleText = UI.Text(window, "GameFontNormal", 404, -36, 580)
+    infoText = UI.Lines(window, nil, 404, -84, 580, 84)
+    bossButton = UI.PutButton(window, "Boss", 404, -56, 80, function()
+        view = "boss"
+        search.Clear()
+        Refresh()
+    end)
+    lootButton = UI.PutButton(window, "Loot", 488, -56, 80, function()
         view = "loot"
         search.Clear()
         Refresh()
     end)
-    questButton = UI.PutButton(window, "Quests", 488, -146, 80, function()
+    questButton = UI.PutButton(window, "Quests", 572, -56, 80, function()
         view = "quests"
         search.Clear()
         Refresh()
     end)
-    modeButton = UI.PutButton(window, "", 612, -146, 206, function()
-        mode = mode % ((#boss - 1) / 2) + 1
-        Refresh()
+    modeButton = UI.Drop(UI.PutButton(window, "", 778, -56, 206), function()
+        local texts = {}
+        for m = 1, (#boss - 1) / 2 do texts[m] = boss[m * 2] end
+        return texts, mode, function(number)
+            mode = number
+            Refresh()
+        end
     end)
-    detailList = UI.List(window, { left = 404, top = -174, width = 414, rows = 9, height = 30, icon = true, pager = true, aged = true, rightWidth = 70,
+    bossPage = UI.BossPage(window, 404, -84, 580, 440)
+    detail = CreateFrame("Frame", nil, window)
+    detail:SetAllPoints(window)
+    detailList = UI.List(detail, { left = 404, top = -174, width = 580, rows = 10, height = 30, icon = true, pager = true, aged = true, rightWidth = 70,
         draw = function(row, entry)
             if entry.quest then
                 row.icon:SetTexture(entry.done and "Interface\\RaidFrame\\ReadyCheck-Ready" or entry.now and "Interface\\GossipFrame\\ActiveQuestIcon"
@@ -268,6 +289,10 @@ local function CreateWindow()
         local _, kind = IsInInstance()
         local here = (kind == "party" or kind == "raid") and (FindPlace((GetInstanceInfo())) or FindPlace(GetRealZoneText()))
         if here and here ~= place then ChoosePlace(here) end
+        local target = here and UnitName("target")
+        for _, entry in ipairs(target and here[6] or {}) do
+            if entry[1] == target and entry ~= boss then ChooseBoss(entry) end
+        end
         Refresh()
     end)
 end

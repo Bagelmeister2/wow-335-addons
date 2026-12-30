@@ -9,7 +9,7 @@ shared.spells = {
 [568]="~~Deals 4,050-4,950 Arcane damage to all enemies within 10 yards, reducing their movement speed by 70% and knocking them back.",
 [747]="~~Summons 2 copies of the caster.",
 [785]="~0.5 sec cast~Converted by the powers of the Prophet Skeram, the target is converted and filled with divine power. While converted, the target's spells are cast instantly, damage is increased by 300%, all resistances increased by 50 and movement speed is increased by 40%.Lasts 20 sec.",
-[800]="~~Stuns itself for 0.2 sec.",
+[799]="~~",
 [802]="~~Increases the health and damage of a nearby scarab.",
 [804]="~~Infuses a scarab with energy, causing it to explode after 3 sec.",
 [865]="M~~33-37 Frost damage to all enemies within 10 yards. Roots all enemies within 10 yards for 8 sec.",
@@ -18,6 +18,7 @@ shared.spells = {
 [1557]="~~Increase movement speed by 300",
 [1604]="~~A concussive strike dismounts the target and reduces movement speed by 50%.",
 [1834]="~~Increases movement speed",
+[1881]="~~Summons Hive'Zara Hatchling.",
 [1953]="~~Teleports the caster 20 yards forward, unless something is in the way. Also frees the caster from stuns and bonds.",
 [2148]="~~Periodically casts Shadow Storm.",
 [2767]="M~~A word of darkness that causes 330 Shadow damage over 18 sec.",
@@ -107,7 +108,6 @@ shared.spells = {
 [8599]="E~~Enrages, increasing physical damage and attack speed for 2 min.",
 [8600]="ID~4.5 sec cast~Inflicts 250 Nature damage to an enemy, then an additional 11 damage every 5 sec. for 3 min.",
 [8814]="I~3 sec cast~Calls down a pillar of flame, burning all enemies in a selected area for 93-107 Fire damage and an additional 50 damage every 3 sec. for 9 sec.",
-[8858]="~2 sec cast~Bombs all enemies in a selected area, inflicting Fire damage.",
 [8876]="~~Adds a chance to do two additional attacks",
 [8988]="IM~1.5 sec cast~Silences nearby enemies, preventing them from casting spells for 10 sec.",
 [8989]="~channeled~Attacks nearby enemies in a whirlwind of steel that lasts 10 sec., inflicting weapon damage plus 1 every 2 sec. Grants the caster temporary magic immunity.",
@@ -135,7 +135,6 @@ shared.spells = {
 [10341]="~~Deals Nature damage to nearby enemies. Damage: 50.",
 [10405]="~~Itself: 640 more armor.",
 [10461]="~~",
-[10772]="~~Place near the Troll Door.",
 [10887]="~~Pummels nearby enemies for normal damage plus 10 and interrupts any spell being cast 75% of the time for 5 sec.",
 [10966]="~~Inflicts normal damage plus 50 to an enemy, knocking it back.",
 [11082]="~2 sec cast~Inflicts 5 Nature damage to enemies in a cone in front of the caster.",
@@ -173,7 +172,6 @@ shared.spells = {
 [12098]="IM~1 sec cast~Puts an enemy to sleep for up to 20 sec. Any damage caused will awaken the target. Only one target can be asleep at a time.",
 [12167]="I~3 sec cast~Blasts an enemy with lightning, inflicting Nature damage. Damage: 96-128.",
 [12169]="~~Increases the caster's chance to block by 75% for 5 sec., but will only block 1 attack.",
-[12170]="~~Instantly counterattack an enemy for 16-20 damage. Revenge must follow a block, dodge, or parry.",
 [12252]="~~Immobilizes enemies in a cone in front of the caster for 10 sec.",
 [12255]="C~~Reduces the casting speed of nearby enemies by 15%, and increases the time between their attacks by 18%. Lasts 15 min.",
 [12466]="I~3 sec cast~Inflicts Fire damage to an enemy. Damage: 128-172.",
@@ -248,7 +246,6 @@ shared.spells = {
 [15043]="IM~3 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 96-128.",
 [15044]="M~~Surrounds the caster with a shield that lasts 1 min. and can absorb a fixed amount of Frost damage.",
 [15062]="~~Reduces the Physical and magical damage taken by the caster by 75% for 10 sec.",
-[15064]="~~",
 [15087]="~~Increases the rogue's chance to dodge by 50% for 15 sec.",
 [15089]="M~~Inflicts Frost damage to an enemy and reduces its movement speed for 8 sec. Damage: 89-95.",
 [15090]="M~~Dispels magic on the target, removing 1 harmful spell from an ally or 1 beneficial spell from an enemy.",
@@ -275,7 +272,6 @@ shared.spells = {
 [15503]="~~Uses a Holy elixir to heal the caster.",
 [15504]="~~Uses a Holy elixir to heal the caster.",
 [15507]="M~~Surrounds the caster with 3 balls of lightning that have a 50% chance of striking melee or ranged attackers for Nature damage. Each time the lightning shield strikes, a ball of lightning dissipates. Thus, the shield expires after 10 min. or after it has struck 3 times.",
-[15529]="I~channeled~Periodically inflicting 160-240 Fire damage to enemies in a cone in front of the caster.",
 [15530]="IM~3 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 167-225.",
 [15531]="M~~Inflicts Frost damage to nearby enemies, immobilizing them for up to 8 sec. Damage: 111-129.",
 [15534]="IM~1.5 sec cast~Transforms an enemy into a sheep, forcing it to wander around for up to 20 sec. While wandering, the sheep cannot attack or cast spells. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on beasts, dragons, giants, humanoids, and critters.",
@@ -285,6 +281,7 @@ shared.spells = {
 [15570]="M~~Burns an enemy, then inflicts additional Fire damage every 3 sec. for 21 sec. Damage: 42.",
 [15572]="~~Hacks at an enemy's armor, reducing it more per Sunder Armor. Can be applied up to 5 times. Lasts 30 sec.",
 [15577]="~~Attacks nearby enemies in a whirlwind of steel that inflicts normal damage plus 200.",
+[15578]="~~Attacks nearby enemies in a whirlwind of steel that inflicts normal damage plus 100.",
 [15580]="~~Strikes at an enemy, inflicting increased melee damage.",
 [15581]="~~Inflicts normal damage plus a bonus to an enemy.",
 [15582]="~~Inflicts normal damage plus 30 to an enemy, but only if attacking from behind.",
@@ -335,7 +332,10 @@ shared.spells = {
 [16337]="M~~Increasing the hit chance of Gyth and Rend by 20% and reduces their damage taken by 25% for 5 min.",
 [16350]="M~~Sends out an ice blast that stuns and damages enemies in a cone in front of the caster, then inflicts additional Frost damage every 3 sec. for 10 sec. Damage: 139-161.",
 [16359]="~~Shoots a cloud of acidic breath at enemies in a cone in front of the caster, reducing their armor and inflicting Nature damage every 5 sec. for 30 sec. Damage: 15.",
+[16373]="~~Increases Fire resistance by 75 for 30 sec.",
 [16390]="I~2 sec cast~Inflicts 20 Fire damage to enemies in a cone in front of the caster.",
+[16391]="~~The target: 75 more resistance for 30 sec.",
+[16392]="~~The target: 75 more resistance for 30 sec.",
 [16419]="I~2.5 sec cast~Calls down a pillar of flame, burning all enemies in a selected area and inflicting additional damage every 2 sec. for 8 sec. Damage: 342-396.",
 [16467]="~~Transforms Kirtonos into the form of a vampire.",
 [16468]="P~~Poisons nearby enemies. Until the poison is entirely removed from the bloodstream by a knowledgeable medical professional, it will periodically immobilize a poisoned individual and any nearby allies.",
@@ -365,8 +365,6 @@ shared.spells = {
 [17228]="~~Hurls missiles of dark magic, inflicting Shadow damage to nearby enemies. Damage: 128-172.",
 [17235]="~1 sec cast~Summons an Undead Scarab.",
 [17238]="IM~channeled~Drains health from an enemy over 5 sec, transferring it to the caster.",
-[17244]="~~Takes control of a humanoid enemy up to level 100 for 2 min. and increases its maximum health by 2,000%.",
-[17246]="~~The target: deals 100% more damage for 2 min.",
 [17274]="I~6 sec cast~Inflicts Fire damage to an enemy, then additional damage every 3 sec. for 12 sec. Damage: 637-739.",
 [17277]="~~Unleashes a wave of flame, inflicting Fire damage to nearby enemies and reducing their movement speed for 6 sec. Damage: 81-93.",
 [17279]="~~Calls for the Crimson Riflemen to assist Cannon Master Willey.",
@@ -381,7 +379,6 @@ shared.spells = {
 [17470]="~~Drains 925-1,075 health from an enemy, transferring it to the caster.",
 [17492]="~~Inflicts Fire damage to an enemy, stunning it for 5 sec. Damage: 240.",
 [17503]="IM~2 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 167-225.",
-[17683]="~~",
 [17695]="~~Surrounds the caster with an aura that periodically reduces the Shadow resistance of nearby enemies by 100. The aura lasts until cancelled.",
 [17773]="~~Summons 15 illusions to aid the caster in combat and distract the enemy. Illusions last 30 sec.",
 [17820]="IC~1.5 sec cast~Reduces healing effects for nearby enemies by 75% for 15 sec.",
@@ -423,6 +420,8 @@ shared.spells = {
 [19492]="~~Dispels magic on nearby enemies, removing 1 beneficial spell effect.",
 [19496]="M~~Reduces the movement speed of nearby enemies by 60% for 15 sec.",
 [19497]="~~Deals 1,850-2,150 Fire damage to all nearby enemies, knocking them back.",
+[19516]="~~Increases the caster's attack speed.",
+[19593]="~~Explode, hurting all nearby enemies for damage proportional to distance.",
 [19595]="~~Reflect Shadow and Frost spells back at their caster",
 [19632]="~~Inflicts normal damage plus 50 to an enemy and its nearest allies, affecting up to 10 targets.",
 [19659]="M~~Burns 400 mana from nearby enemies every 3 sec. for 5 min. Each point of mana that is destroyed also damages the target from which it is consumed.",
@@ -471,6 +470,8 @@ shared.spells = {
 [21049]="M~~Increases an ally's attack speed by 30% for 30 sec.",
 [21060]="~~Blinds the target, causing it to wander confused for up to 10 sec. Any damage caused will remove the effect.",
 [21075]="~~Causes 100 arcane damage to any creature that strikes a nearby minion.",
+[21086]="~~All enemies: deals 8% more damage for 30 min. Stacks up to 10 times.",
+[21095]="~~Itself: deals 200% more damage for 5 sec.",
 [21107]="~~Turns invisible.",
 [21154]="I~0.5 sec cast~Summons Flame of Ragnaros.",
 [21155]="~~2,000 Fire damage to all enemies within 20 yards. Knocks back all enemies within 20 yards.",
@@ -479,7 +480,6 @@ shared.spells = {
 [21401]="M~~Inflicts Frost damage to an enemy and reduces its movement speed for 8 sec. Damage: 178-190.",
 [21655]="~~Teleports the caster 20 yd. forward unless something is in the way. Also frees the caster from any bonds.",
 [21687]="P~~Inflicts Nature damage to an enemy. Damage: 75-125.",
-[21688]="~~Places the Goblin Land Mine on the ground. It will explode for 450 fire damage the next time a hostile creature passes near it.",
 [21707]="~~Summons 5 Noxxion Spawns.",
 [21793]="I~channeled~Deals nature damage to enemies in an area over 10 sec, slowing their movement by 70% and increasing the time between their attacks by 300%.",
 [21807]="I~2 sec cast~Hurls a bolt of lightning at an enemy, inflicting Nature damage. Damage: 85-115.",
@@ -493,6 +493,7 @@ shared.spells = {
 [22128]="M~~Thorns sprout from the friendly target causing 20 Nature damage to attackers when hit. Lasts 10 min.",
 [22187]="M~~Wraps an ally in a shield that lasts up to 30 sec., absorbing a maximum of 206 Physical or magical damage. While the shield holds, spells will not be interrupted by Physical attacks.",
 [22191]="~~Deals 4,125-5,875 Fire damage every second to all enemies near the heated ground for 4 sec.",
+[22247]="~~Movement speed reduced by 80%. Time between attacks increased by 400%. Casting speed reduced by 80%.",
 [22419]="M~~85-115 Frost damage to all enemies within 10 yards. Knocks back all enemies within 10 yards. Disarms all enemies within 10 yards for 4 sec.",
 [22420]="M~~Reduces the Stamina of nearby enemies by 10 for 1 min.",
 [22421]="I~1.5 sec cast~Summons a massive geyser.",
@@ -574,6 +575,7 @@ shared.spells = {
 [23418]="~~Forces all Paladins within range of the caster to cast Blessing of Protection on Nefarian.",
 [23461]="I~2 sec cast~Inflicts 3,500-4,500 Fire damage to enemies in a cone in front of the caster.",
 [23462]="~~Inflicts Fire damage to nearby enemies. Damage: 555-645.",
+[23492]="~~Itself: deals 300% more damage for 5 sec.",
 [23511]="~~Reduces the melee attack power of nearby enemies for 30 sec.",
 [23513]="~~The blessing of Alexstrasza is applied to all allies nearby. Restores 500 Mana per second. Restores 50 Energy per second. Generates 20 Rage per second. Generates 20 Runic Power per second.",
 [23537]="~~Increases the caster's attack speed by 50% and the Physical damage it deals by 219-281 for 10 min.",
@@ -656,6 +658,11 @@ shared.spells = {
 [25104]="~~Summons an enemy player.",
 [25174]="~~Inflicts normal damage plus 30 to an enemy and its nearest allies, affecting up to 3 targets. Hits also reduce armor by 240.",
 [25176]="~~Itself: deals 300% more damage.",
+[25177]="~5 sec cast~All enemies within 30 yards: 100% less resistance for 45 sec. All enemies within 30 yards: takes 100% more damage for 45 sec.",
+[25178]="~5 sec cast~All enemies within 30 yards: 100% less resistance for 45 sec. All enemies within 30 yards: takes 100% more damage for 45 sec.",
+[25180]="~5 sec cast~All enemies within 30 yards: 100% less resistance for 45 sec. All enemies within 30 yards: takes 100% more damage for 45 sec.",
+[25181]="~5 sec cast~All enemies within 30 yards: 100% less resistance for 45 sec. All enemies within 30 yards: takes 100% more damage for 45 sec.",
+[25183]="~5 sec cast~All enemies within 30 yards: 100% less resistance for 45 sec. All enemies within 30 yards: takes 100% more damage for 45 sec.",
 [25188]="~~Knocks nearby enemies back.",
 [25189]="~~Surrounds an enemy with a cyclone for up to 10 sec. If the target takes any damage, it will break free of the imprisoning winds.",
 [25195]="C~~Forces nearby enemies to speak in Demonic, reducing their casting speed by 75% for 15 sec. Only one curse per warlock can be active on any one target.",
@@ -666,8 +673,8 @@ shared.spells = {
 [25646]="~~A punshing blow strikes the target, reducing the effectiveness of healing spells by 10%.",
 [25648]="~~",
 [25653]="~~Inflicts 450 damage on enemies in a cone behind the caster, knocking them back.",
+[25671]="~~Drains 500 mana from the target.",
 [25672]="~~3,063-3,937 Arcane damage to all enemies within 45 yards. Knocks back all enemies within 45 yards.",
-[25685]="~~Stuns itself. Itself: takes 50 less damage from each hit.",
 [25698]="~~Sacrifices the caster's life in order to inflict Fire damage to nearby enemies. Damage: 4,688-5,312.",
 [25721]="~~Kills the target. Summons Hive'Zara Hornet. Kills itself.",
 [25725]="~~Stuns the target for 10 sec.",
@@ -681,7 +688,6 @@ shared.spells = {
 [25812]="P~~Inflicts Nature damage to an enemy. Damage: 450-750.",
 [25814]="~~Inflicts normal damage plus 500 to enemies in a cone in front of the caster.",
 [25852]="~~Stuns an enemy for 2 sec. and has a chance to disarm.",
-[25937]="~~Stuns itself for 15 sec.",
 [25991]="P~~Shoots poison at an enemy, inflicting Nature damage, then additional damage every 2 sec. for 10 sec. Damage: 1,313-1,687.",
 [25993]="~~Splashes all targets in front of the caster with poison, dealing 1,050-1,350 Nature damage.",
 [26006]="I~1 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 3,600-4,400.",
@@ -712,7 +718,6 @@ shared.spells = {
 [26192]="IM~1 sec cast~Sends out a blast wave of magic, inflicting Arcane damage to nearby enemies. Damage: 388-474.",
 [26194]="~~Shocks an enemy with concussive force, inflicting Nature damage and interrupting the spell being cast for 2 sec. Damage: 654-722.",
 [26211]="~~Inflicts weapon damage plus 657-843 to an enemy, reducing its movement speed by 70% for 10 sec.",
-[26332]="~~Stuns itself for 3.8 sec. Summons Giant Tentacle Portal.",
 [26350]="~~Inflicts weapon damage plus 200 to an enemy and its nearest allies, affecting up to 3 targets.",
 [26476]="~~Deals 150 damage every 5 sec.",
 [26478]="~~2,250-2,750 Nature damage to all enemies within 15 yards. Knocks back all enemies within 15 yards.",
@@ -759,6 +764,7 @@ shared.spells = {
 [27687]="~~",
 [27688]="M~~Absorbs 2,500 damage for 5 min. 100 Shadow damage to anyone who hits itself for 5 min.",
 [27695]="~~",
+[27696]="~~Summons Bone Mage.",
 [27808]="~~Stuns the target, dealing 26% of the target's maximum health in Frost damage every second for 4 sec.",
 [27810]="~~Summons a Shadow Fissure on a nearby enemy player.",
 [27819]="~~Destroys a portion of the target's mana, causing damage to enemies around the target based upon the amount of mana destroyed.",
@@ -781,6 +787,7 @@ shared.spells = {
 [28240]="~~A poison cloud appears which grows in area over 75 sec.",
 [28280]="~1 sec cast~Bombards the area below with a Sewage Slime.",
 [28299]="~1 sec cast~Inflicts 17,500-22,500 Nature damage to the enemy target.",
+[28308]="~~Deals 19,975-27,025 damage to a threatening target with the highest health within melee range.",
 [28337]="~~Pulls the target in.",
 [28371]="E~~Decreases the time between your attacks by 25% for 8 sec.",
 [28374]="~~Reduce the current health of all nearby units to 5% of their maximum health.",
@@ -805,7 +812,16 @@ shared.spells = {
 [28794]="~~Calls down a molten rain, burning all enemies in a selected area for 2,313-2,687 Fire damage every 2 sec. for 6 sec.",
 [28796]="P~~Shoots poison at all enemies, inflicting 2,625-3,375 Nature damage, then additional damage every 2 sec. for 8 sec.",
 [28798]="~~Increases the caster's attack speed by 50% and the Physical damage it deals by 150 for 30 min.",
+[28832]="~~Inflicts damage on all nearby enemies, and leaves a mark. The damage inflicted is increased by the number of mark stacks on the enemy.",
+[28833]="~~Inflicts damage on all nearby enemies, and leaves a mark. The damage inflicted is increased by the number of mark stacks on the enemy.",
+[28834]="~~Inflicts damage on all nearby enemies, and leaves a mark. The damage inflicted is increased by the number of mark stacks on the enemy.",
+[28835]="~~Inflicts damage on all nearby enemies, and leaves a mark. The damage inflicted is increased by the number of mark stacks on the enemy.",
+[28863]="~~Summon a Void Zone that deals Shadow damage to enemies that stand within it.",
+[28864]="~~Summons Corpse Scarab.",
 [28873]="~~Slaps the target with a cold hand, dealing 875-1,125 Shadow damage and knocking them back.",
+[28882]="~~Shadowy energy lashes out, inflicting 2,160-2,640 Shadow damage and a further 600 damage every 1 sec. for 8 sec.",
+[28883]="~~Sends bolts of holy power in all directions, causing 900-1,100 Holy damage to the target and other nearby enemy targets, increasing by 50% between each jump.",
+[28884]="~1.5 sec cast~Deals 13,775-15,225 Fire damage, split between all enemies within 8 yards of the impact crater.",
 [29060]="~~Taunts the target to attack you.",
 [29061]="~~Reduces the Physical and magical damage taken by the caster by 75% for 20 sec.",
 [29105]="~~Summons Corpse Scarab.",
@@ -841,6 +857,7 @@ shared.spells = {
 [29904]="M~~Inflicts normal damage plus 2,188-2,812 on nearby enemies, preventing them from spellcasting for 5 sec. Damage: 2,188-2,812.",
 [29905]="~1 sec cast~Inflicts 1,050-1,350 damage to enemies in a cone in front of the caster, knocking them back.",
 [29906]="B~~Inflicts normal damage plus 500 to an enemy, causing it to bleed for 2,550-3,450 damage over 10 sec.",
+[29949]="~~Boom.",
 [29953]="I~2 sec cast~Inflicts 3,910-5,290 Fire damage to an enemy.",
 [29954]="IM~2 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 3,500-4,500.",
 [29955]="I~1 sec cast~Launches magical missiles at an enemy, inflicting Arcane damage each second for 5 sec. Damage: 1,260-1,540.",
@@ -858,13 +875,13 @@ shared.spells = {
 [30035]="M~~Reduces the attack speed of all enemies within 13 by 35% and slows its movement by 60% for 10 sec.",
 [30053]="I~1 sec cast~Increases the Fire damage taken by an enemy by 500 for 25 sec.",
 [30055]="I~1.5 sec cast~Hurls missiles of dark magic, inflicting Shadow damage to nearby enemies. Damage: 3,188-4,312.",
+[30065]="~~All damage taken increased by 25%.",
 [30066]="~~Summons an Imp to accompany the caster until dismissed.",
 [30115]="I~1 sec cast~Sacrifices the target to the old gods, stunning it and leeching 1,500 health every 1 sec for 30 sec.",
 [30120]="~~Summons demonic chains that maintain the ritual of sacrifice.",
 [30129]="IM~1 sec cast~Chars the ground, setting it flame, dealing 21,880-28,120 to the inflamed area over 30 sec.",
 [30130]="IM~1 sec cast~Reduces the chance to hit with spells and abilities by 30%.",
 [30131]="~~Inflicts normal damage plus 50 to an enemy and its nearest allies, affecting up to 2 targets.",
-[30168]="~~Stuns itself. Itself: takes 100% more damage.",
 [30170]="~~Summons Restless Skeleton.",
 [30171]="~2 sec cast~Summons Fiendish Portal.",
 [30206]="~~Visual Effect",
@@ -876,7 +893,7 @@ shared.spells = {
 [30383]="~1 sec cast~Deals 4,435-5,999 Arcane damage to a very threatening target with high health.",
 [30403]="~1 sec cast~Imbues the caster with Arcane damage, causing 1,500-2,500 Arcane damage to targets hit by melee swings.",
 [30407]="~~Increases Arcane damage taken by all enemy targets by 500%. Game over.",
-[30478]="~~Deals weapon damage plus 100 and increases the Physical damage taken by an enemy by 15 for 10 sec.",
+[30410]="~channeled~Shadowy forces writhe out of the Mantricon Cube, entangling the soul of the caster with its target.",
 [30485]="E~~Enrages, increasing physical damage and attack speed for 1 min.",
 [30495]="~~Inflicts weapon damage plus 275 to an enemy and its nearest allies, affecting up to 3 targets.",
 [30496]="~~Summon a Void Zone that deals shadow damage to creatures that stand within it",
@@ -890,7 +907,6 @@ shared.spells = {
 [30616]="~2 sec cast~Deals Fire damage to all enemies within range. Damage: 2,188-2,812.",
 [30618]="~1 sec cast~",
 [30619]="~~Deals 150% weapon damage to up to three nearby targets.",
-[30621]="~~Finishing move that stuns the target.",
 [30631]="~~87,500-112,500 Physical damage to all enemies within 8 yards.",
 [30633]="IM~1 sec cast~Inflicts 938-1,062 Nature damage to nearby enemies, reducing their attack speed by 35% and slowing their movement by 35% for 10 sec.",
 [30641]="~~Inflicts 150% weapon damage to an enemy and leaves it wounded, reducing the effectiveness of any healing by 5% for 20 sec.",
@@ -899,6 +915,8 @@ shared.spells = {
 [30695]="IC~2 sec cast~Causes the target to automatically inflict 360-440 Shadow damage every 1 sec. to nearby friends. Lasts 15 sec.",
 [30707]="~1 sec cast~Summons a Fiending Hound.",
 [30738]="~~Allows the caster to move at extremely high speeds and perform devastating weapon attacks for a short time.",
+[30739]="~~Deals weapon damage to all enemy targets within 15 yards.",
+[30751]="~~Charges a Blade Dance target.",
 [30752]="M~~Causes nearby enemies to flee in fear for 3 sec.",
 [30755]="~~Attracts the Big Bad Wolf to Little Red Riding Hood.",
 [30761]="~~Stuns all enemes in front of the caster for 4 sec.",
@@ -911,7 +929,6 @@ shared.spells = {
 [30843]="~~Healing effects reduced by 100%. Health regeneration reduced by 100%.",
 [30852]="~2 sec cast~Dark magic is unleashed, causing 3,000 Shadow damage and knocking back all enemies within 30 yds.",
 [30854]="M~~Utters a word of darkness, inflicting Shadow damage to an enemy every 3 sec. for 18 sec. Damage: 1,500.",
-[30857]="~~Stuns itself for 3 sec.",
 [30859]="I~channeled~875-1,125 Fire damage to all enemies within 20 yards every 1 sec.",
 [30878]="I~2.5 sec cast~Calls upon Holy magic to heal an ally.",
 [30887]="M~~Increases the Physical damage dealt by the caster by 50% and the caster's attack speed by 50% for 10 sec.",
@@ -931,20 +948,11 @@ shared.spells = {
 [30938]="M~~Corrupts nearby enemies, inflicting Shadow damage every 3 sec. for 24 sec. Damage: 463-537.",
 [30940]="M~~Banishes self, preventing all action but making it invulnerable for up to 5 sec.",
 [30952]="~2 sec cast~",
-[31012]="I~1.5 sec cast~Hurls a watery bolt at an enemy, inflicting 2,025-2,475 Frost damage.",
-[31013]="~~Lets out a scream, causing up to 3 nearby enemies to flee for 2 sec.",
-[31015]="~~Pacifies and silences an enemy, rendering it unable to attack or cast spells for 2 sec.",
-[31041]="B~~Rake the target for 1,600-2,400 damage and an additional 2,500 damage over 15 sec.",
-[31042]="~~Shreds an enemy's armor, reducing it by 5,000 for 8 sec.",
-[31043]="~~Inflicts Physical damage to an enemy and its nearest allies, affecting up to 3 targets.",
-[31046]="~~Bashes the target, knocking its lights out for 3 sec.",
-[31069]="~~The target forgets what he was going to say, becoming silenced for 4 sec.",
-[31075]="~~You're on fire!",
-[31086]="~~Causes Tinhead to rust, slowing his movement speed by 10 for 30 sec.",
 [31249]="~~Fires a bolt of ice at the target, stunning them and causing 4,250-5,750 Frost damage immediately and 10,000 Frost damage over 4 sec.",
 [31250]="M~~Inflicts Frost damage to nearby enemies, immobilizing them for up to 10 sec. Damage: 2,775-3,225.",
 [31256]="~~Encases the caster in a layer of frost that lasts 10 sec. The thick ice increases armor by 3,000, slows melee attackers' movement to 50%, and increases the time between their attacks by 25%.",
 [31258]="I~1 sec cast~Invokes the malignant power of death and decay, inflicting Shadow damage to all enemies in a selected area for 15 sec.",
+[31285]="~~Melee attacks heal you for 300% of the damage dealt.",
 [31298]="~~Puts enemies in a small area to sleep for up to 10 sec. Any damage caused will awaken sleeping targets.",
 [31299]="~3.5 sec cast~Summons a Towering Infernal for 5 min.",
 [31302]="~~Deals 2,500 Fire damage and stuns all enemies within 10 yards of the target for 2 sec.",
@@ -976,6 +984,7 @@ shared.spells = {
 [31623]="~5 sec cast~An aimed shot that increases ranged damage by 200.",
 [31673]="M~channeled~Drains 400-600 health from all enemies within 15 yards every 1 sec. Roots itself for 11 sec.",
 [31698]="~~",
+[31703]="~~Pull somebody towards you. This spell is meant for general use on creature scripts.",
 [31704]="~channeled~Psychic forces levitates the target in the air, leaving them helplessly suspended.",
 [31715]="~~Charges an enemy with energy, inflicting 4,500 Nature damage over 12 sec. While the target is affected, the static periodically zaps its nearby allies with Nature damage as well.",
 [31717]="I~3 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting greater Nature damage to each successive target. Damage: 278-322.",
@@ -1006,8 +1015,8 @@ shared.spells = {
 [32300]="~~",
 [32302]="~~Inflicts Fire damage to nearby enemies. Damage: 1,585-1,665.",
 [32309]="P~~Shoots poison at an enemy, inflicting Nature damage, then additional damage every 3 sec. for 6 sec. Damage: 8,325-9,675.",
+[32323]="~~Charges an enemy, inflicting normal damage plus 75 and stuns the opponent for 2 sec.",
 [32325]="~0.5 sec cast~Deals 1,663-2,137 Shadow damage to the target, knocking it back.",
-[32334]="~~Periodically triggers a Cyclone knockup.",
 [32337]="I~2 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting greater Nature damage to each successive target. Damage: 2,775-3,225.",
 [32346]="~1 sec cast~Rips the target's soul from its body. The dark side of the soul forms a ghostly being bound to the caster's will. Lasts 2 min.",
 [32358]="~1 sec cast~Reflects spells back to caster. Deals 750 shadow damage to melee attackers. Lasts 6 sec.",
@@ -1116,6 +1125,7 @@ shared.spells = {
 [35008]="I~1.5 sec cast~Hurls a watery bolt at all nearby enemies within 45, inflicting 1,619-1,881 Frost damage.",
 [35010]="I~3 sec cast~Blasts an enemy with lightning, inflicting Nature damage. Damage: 255-345.",
 [35032]="M~~Increases the time between nearby enemies' attacks by 60% and slows their movement by 60% for 8 sec.",
+[35054]="~~Inflicts 250% weapon damage and leaves the target wounded, reducing the effectiveness of any healing by 50% for 5 sec.",
 [35059]="~~Hurl magical bolts at nearby enemies, inflicting Arcane damage. Damage: 1,619-1,881.",
 [35107]="~0.5 sec cast~Immobilizes an enemy for 6 sec. and shocks it with electricity, inflicting Nature damage. Damage: 602-698.",
 [35158]="~1.6 sec cast~Surrounds the caster with a protective shield that reflects 100% of harmful spells for 10 sec.",
@@ -1128,7 +1138,6 @@ shared.spells = {
 [35280]="~~Takes control of a humanoid enemy up to level 70 for 10 sec.",
 [35285]="~~Summons Nether Wraith.",
 [35289]="~~Increases the target's attack speed by 60% and the Physical damage it deals by 75 for 5 min.",
-[35301]="~~Kills all enemies.",
 [35311]="P~~Reduces an enemy's attack speed by 35% for 10 sec. Reduces an enemy's armor by 35% for 10 sec.",
 [35314]="~~Blasts an enemy with Arcane magic, inflicting normal damage plus 875-1,125 and knocking the enemy back. Damage: 875-1,125.",
 [35318]="B~~1,758-1,942 Physical damage to the target and up to 4 more. 523-577 Physical damage every 2 sec to the target and up to 4 more for 8 sec.",
@@ -1202,6 +1211,7 @@ shared.spells = {
 [37370]="~~Draw all enemies to you.",
 [37429]="~~A spout of water spews forth, dealing 1 Frost damage and knocking back any enemies in a cone in front of the caster.",
 [37478]="~~Spit a geyser of water at a group of enemies within a 10 yd radius, dealing 3,238-3,762 Frost damage and knocking them back.",
+[37548]="~~Taunts the target to attack you, but has no effect if the target is already attacking you.",
 [37605]="E~~Decreases the time between your attacks by 50% for 8 sec.",
 [37640]="~~Attacks nearby enemies in a whirlwind of steel that lasts 12 sec. and inflicts normal damage plus 50. Damage: 3,000.",
 [37660]="~~Whirls around, dealing damage to nearby enemies and knocking them back. Damage: 4,375-5,625.",
@@ -1229,10 +1239,10 @@ shared.spells = {
 [38304]="~~Summons an Earthbind Totem that lasts 45 sec. and periodically reduces the movement speed of nearby enemies to 50% of normal.",
 [38306]="~~Summons Greater Poison Cleansing Totem.",
 [38310]="~~Fires a volley of missiles at an enemy and its nearby allies, striking up to 5 targets for normal damage plus 6,475-7,525. Damage: 6,475-7,525.",
+[38313]="~~Pummels an enemy for 15 damage and interrupts the spell being cast for 5 sec.",
 [38316]="~~Entangles an enemy in roots, inflicting Nature damage every 2 sec. and immobilizing it for up to 10 sec. Damage: 500.",
 [38330]="I~0.9 sec cast~Calls upon Nature magic to heal an ally.",
 [38335]="~~Hurls a watery bolt at all nearby enemies within 45, inflicting 2,775-3,225 Frost damage.",
-[38337]="~~Summons a cyclone that moves around randomly. Enemies near the cyclone will be thrown up in the air.",
 [38358]="~~Unleashes the power of the tides on nearby enemies, knocking them up in the air and encasing them in ice for 3 sec.",
 [38361]="I~2.3 sec cast~Inflicts Fire damage to enemies in a cone in front of the caster. Damage: 150.",
 [38366]="~~Fires a volley of missiles at an enemy and its nearby allies, striking up to 3 targets.",
@@ -1250,6 +1260,7 @@ shared.spells = {
 [38528]="~~Grants protection from attacks.",
 [38540]="~~Pulls all enemies within 50 yards in.",
 [38549]="~3 sec cast~Damage done is increased by 200%.",
+[38574]="~~Summons Spore Drop Trigger.",
 [38592]="~~Encases the caster in a magical shield, causing spells to be reflected back upon their target 100% of the time.",
 [38595]="IM~1.5 sec cast~Strikes fear in an enemy, causing it to flee in terror for 4 sec. Only 1 target can be feared at a time.",
 [38618]="~2 sec cast~200% weapon damage to all enemies within 8 yards.",
@@ -1262,6 +1273,8 @@ shared.spells = {
 [39016]="I~1.5 sec cast~Hurls a bolt of dark magic at an enemy, inflicting 2,250-2,750 Shadow damage.",
 [39020]="I~2 sec cast~Burns 1,425-1,575 mana of the target.",
 [39061]="~~Inflicts Physical damage to an enemy every 3 sec. for 12 sec. Damage: 750.",
+[39088]="~~2,000 Nature damage to its allies within 10 yards every 5 sec.",
+[39091]="~~2,000 Nature damage to its allies within 10 yards every 5 sec.",
 [39095]="~~Increases all forms of damage taken by an enemy by 100% for 10 sec.",
 [39096]="~3 sec cast~",
 [39117]="~~Visual transform for High Astromancer Solarian.",
@@ -1277,9 +1290,12 @@ shared.spells = {
 [39635]="~~Throws the glaives of Azzinoth.",
 [39813]="~~Summons Tidewalker Lurker.",
 [39833]="~~",
+[39835]="~~Fires a needle spine at an enemy target, dealing 2,890-3,910 damage to the target and an additional 2,280-2,520 damage to nearby enemies.",
 [39837]="~~Fires a massive spine, impaling the target.",
 [39855]="~~Summons a Flame of Azzinoth.",
+[39869]="~~Separated from the blade, the spirits of Azzinoth enrage, dealing 500% additional damage and increase their movement speed by 200%.",
 [39872]="~~Protects the caster from most attacks and spells. In addition, the caster regenerates health.",
+[39878]="~~Deals massive damage to enemies. Damage: 8,500.",
 [39945]="I~3 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting greater Nature damage to each successive target. Damage: 555-645.",
 [39992]="~~Picks targets for Needle Spine.",
 [40126]="~~Summons Supremus Punch Invis Stalker.",
@@ -1293,6 +1309,9 @@ shared.spells = {
 [40241]="~~Its allies within 30 yards: attacks 25% faster for 6 sec.",
 [40243]="~~Afflicts enemy targets, increasing Shadow damage dealt to them by 60% for 15 sec.",
 [40251]="~1.5 sec cast~The shadow of death looms. Kills the target after 55 sec.",
+[40266]="~~Summons Vengeful Spirit.",
+[40268]="~channeled~Your spirit seeks vengeance.",
+[40270]="~~Summons Shadowy Construct.",
 [40276]="~~Summons a volcanic eruption to harm nearby enemies.",
 [40303]="C~~Curses a target, causing them to lose mana and take damage when they cast spells.",
 [40308]="~~",
@@ -1303,13 +1322,13 @@ shared.spells = {
 [40401]="~channeled~Slows the target by 30%.",
 [40403]="~~Summons Maiev Shadowsong.",
 [40409]="~~Heals itself for 5% of its health every 1 sec for 20 sec. Stuns itself for 20 sec.",
-[40447]="~channeled~Stuns itself.",
 [40474]="~~Summons Ashtongue Defender.",
 [40476]="~~Summons Ashtongue Sorcerer.",
 [40484]="~~When it is triggered: 300 Nature damage every 3 sec to the target for 1 min. When it is triggered: the target: 500 less armor for 1 min.",
 [40491]="~~A powerful blow that deals damage and confuses the target for 8 sec.",
 [40504]="~~Inflicts 110% of normal melee damage to an enemy and its nearest allies, affecting up to 3 targets.",
 [40505]="~~Inflicts 110% of normal melee damage to an enemy and its nearest ally.",
+[40506]="~~Itself: deals 500% more damage. 1,000 Shadow damage to all enemies within 15 yards every 2 sec. All enemies within 15 yards: takes 30% more damage for 10 sec every 2 sec.",
 [40535]="~~Uses a Holy elixir to heal the caster.",
 [40536]="I~1.5 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting greater Nature damage to each successive target. Damage: 6,938-8,062.",
 [40569]="~~Roots the target for 2 sec. Summons Fel Geyser.",
@@ -1329,10 +1348,11 @@ shared.spells = {
 [40631]="~~Deals 7,000-9,000 Fire damage to all enemies in front of the caster.",
 [40637]="~~Summons Blaze.",
 [40647]="~~Using the magic of Karabor, all enemies within the Black Temple are stunned for 30 sec.",
+[40652]="~~Inflicts 20% normal melee damage and reduces the enemy target's movement speed by 30% for 10 sec.",
 [40683]="~1.3 sec cast~Itself: deals 50% more damage for 20 sec. Itself: attacks 30% faster for 20 sec.",
 [40685]="~~4,375-5,625 Shadow damage every 3 sec to the target for 12 sec.",
+[40693]="~~",
 [40694]="~1.3 sec cast~Summons Cage Trap Disturb Trigger.",
-[40760]="~~Stuns itself for 4 sec.",
 [40810]="~~Deals damage to up to 3 enemies, divided up evenly among all those affected. Damage: 76,000-84,000.",
 [40823]="~~A shout of command that silences all nearby enemies for 10 sec.",
 [40832]="~1.3 sec cast~Deals 925-1,075 Fire damage to the target and leaves a blaze upon the ground.",
@@ -1345,16 +1365,17 @@ shared.spells = {
 [40891]="~~Reduces damage done by Arcane spells and effects by 25%, but increases damage done by Nature spells and effects by 25%.",
 [40896]="~~Reduces damage done by Frost spells and effects by 25%, but increases damage done by Fire spells and effects by 25%.",
 [40897]="~~Reduces damage done by Holy spells and effects by 25%, but increases damage done by Shadow spells and effects by 25%.",
+[40903]="~~Heals the target for 100,000.",
 [40904]="~1.5 sec cast~Deals 4,500-5,500 Shadow damage to any targets in front of the caster, healing for a portion of the damage dealt.",
 [40980]="~~3,325-3,675 Fire damage to itself every 1 sec.",
 [41078]="~2 sec cast~8,750-11,250 Shadow damage to all enemies within 20 yards.",
+[41080]="~~Consumes the soul of the target, killing it instantly.",
 [41105]="~~Decreases damage taken from all sources by 25%.",
 [41106]="~~Increases attack speed by 25%.",
 [41107]="~~Increases damage done by 25%.",
 [41117]="~1.3 sec cast~Summons a Shadow Demon. The Shadow Demon will stun a target, then pursue it until death.",
 [41126]="~~Deals Fire damage to nearby enemies.",
 [41152]="~1 sec cast~5,400-6,600 Physical damage to the target.",
-[41290]="~~Caster is diseased.",
 [41292]="~~Healing effects reduced by 100%. Regeneration effects reduced by 100%. Armor reduced by 100%. Defense reduced by 500.",
 [41296]="~~Itself: 100% less critical chance.",
 [41303]="M~1 sec cast~Deals 2,625-3,375 damage every 3 sec. Drains 2,625-3,375 mana every 3 sec.",
@@ -1373,6 +1394,7 @@ shared.spells = {
 [41453]="~~Increases the resistance of nearby group members to all schools of magic by 250 for 30 sec.",
 [41455]="I~2.5 sec cast~Invokes Holy magic to heal nearby party members.",
 [41459]="~~All melee attacks deal additional Holy damage equal to normal weapon damage. Unleashing this Seal's energy will judge an enemy, periodically causing Holy damage. Damage: 800.",
+[41466]="~~Summons Blade of Azzinoth.",
 [41467]="~2 sec cast~Unleashes the energy of a Seal spell upon an enemy. Refer to individual Seals for Judgement effect.",
 [41468]="M~~Stuns an enemy, rendering it unable to move or attack for 6 sec.",
 [41469]="~~Gives the caster a chance to deal additional Holy damage equal to 36% of normal weapon damage. Lasts 30 sec. Judging this command deals 6,175-6,825 Holy damage.",
@@ -1395,6 +1417,7 @@ shared.spells = {
 [41581]="~~Charges a target, knocking them back.",
 [41602]="~~Adds a large amount of threat to the target.",
 [41625]="~~Cannot be made invulnerable by Divine Shield, Divine Protection, Blessing of Protection, or Ice Block.",
+[41915]="~~Summons Parasitic Shadowfiend.",
 [41917]="~~A parasitic shadowfiend burrows its way through the target, dealing 3,000 Shadow damage every 2 sec for 10 sec. When the shadowfiend is finished, it leaves the target and seeks new prey.",
 [41922]="~~Slows Supremus, reducing his movement speed by 70%.",
 [41924]="~~Increases the caster's attack speed by 100% and all damage it deals by 100% for 5 min.",
@@ -1402,9 +1425,6 @@ shared.spells = {
 [42003]="~~Charges the target.",
 [42005]="~~Causes the target's blood to boil, dealing 600 damage every 1 sec for 24 sec.",
 [42035]="~~Summons Ashtongue Elementalist. Summons Ashtongue Rogue. Summons Ashtongue Spiritbinder.",
-[42132]="~1 sec cast~Heals the target for 4% of its health every 2 sec. Heals the target for 100% of its health.",
-[42280]="~~Roots itself.",
-[42281]="~5 sec cast~Heals itself for 0% of its health.",
 [42354]="~~Banishes an enemy, preventing all action but making it invulnerable for up to 45 sec. Only one target can be banished at a time.",
 [42377]="~~Shapeshift into a bear for 30 sec, increasing damage but decreasing attack speed by 25%.",
 [42380]="~~Sets an enemy aflame, inflicting 16 Fire damage over 4 sec. and sending it into a state of panic. While the target is affected, the flames periodically scorch its nearby allies for 300 damage as well.",
@@ -1417,17 +1437,17 @@ shared.spells = {
 [42403]="~~Heals itself for 4% of its health every 1 sec.",
 [42405]="~~",
 [42471]="~1.5 sec cast~",
-[42514]="D~~Increases damage taken by 10% for 15 sec.",
 [42552]="~~Summons Pulsing Pumpkin.",
 [42556]="~~Immune to all damage. When it is triggered: 120% weapon damage to the target and up to 2 more.",
 [42583]="~~Charges a target, stunning them and dealing a flurry of rapid attacks.",
 [42587]="~~120% weapon damage to the target and up to 2 more.",
-[42621]="~~Stuns itself for 1 min.",
+[42630]="~~6,125-7,875 Fire damage to all enemies within 4 yards.",
 [42669]="~3 sec cast~Deals 13,125-16,875 Physical damage to all enemies within a 10 yard cone in front of the caster.",
 [42672]="~~Encases the target in a block of ice.",
 [42702]="D~~Decrepifies the target, reducing Strength by 100 and slowing movement by 30%.",
 [42705]="E~~Increases attack speed by 5% and size by 5% per cast. Stacks up to 50 times.",
 [42708]="~2 sec cast~Deals 2,188-2,812 damage to enemies within 60 yards, interrupting any spells being cast for 6 sec.",
+[42714]="~~Summons Frost Tomb.",
 [42723]="~3 sec cast~Deals 8,750-11,250 Shadow damage to all enemies within a 10 yard cone in front of the caster. In addition, deals 1,750-2,250 Shadow damage to all enemies, knocking them down.",
 [42724]="~~Inflicts 150% of normal melee damage to an enemy and its nearest ally.",
 [42729]="~2 sec cast~Deals 3,063-3,937 Shadow damage to enemies within 60 yards, interrupting any spells being cast for 8 sec. In addition, targets will take 5% more shadow damage. This effect can stack up to 40 times.",
@@ -1439,10 +1459,9 @@ shared.spells = {
 [43095]="M~~Affect all nearby players with a slow paralysis that stuns if not removed within 6 sec.",
 [43096]="~~",
 [43105]="~~Confuses itself.",
-[43112]="~~Summons a cyclone that moves around randomly. Enemies near the cyclone will be knocked away.",
 [43113]="~~3,063-3,937 Fire damage every 1 sec to all enemies within 3 yards for 15 sec.",
 [43116]="~~40% weapon damage to all enemies within 8 yards every 1 sec.",
-[43120]="~~Periodically triggers a Cyclone knock away.",
+[43137]="~~1,250 Nature damage to the target.",
 [43139]="E~~Decreases the time between your attacks by 100% for 6 sec.",
 [43140]="~1 sec cast~Inflicts 4,375-5,625 Fire damage to enemies in a cone in front of the caster.",
 [43143]="~~Summons Spirit of the Lynx.",
@@ -1468,9 +1487,8 @@ shared.spells = {
 [43651]="~~Charges an enemy, inflicting 35% of the caster's normal damage and stuns the opponent for 2 sec.",
 [43661]="~~Deals 3,800-4,200 Nature damage.",
 [43667]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 2,975-4,025.",
-[43978]="~~Heals itself for 5,000,000.",
-[43979]="~~Heals itself for 5,000,000.",
 [43983]="~~Creates a fierce energy storm that reacts to nearby enemy players, zapping them with electricity when they cast spells.",
+[44032]="~~The mental exhaustion of the Manticron Cube wearies even the most powerful of sorcerers.",
 [44054]="~~Transforms the caster, unleashing the powers of nature upon all nearby enemies, dealing 9,999,999 Nature damage.",
 [44120]="~~Charges your melee attacks with arcane power.",
 [44131]="~~Drains the power out of all nearby enemies, reducing their damage done by 1% and increasing your damage done by 1%.",
@@ -1481,8 +1499,14 @@ shared.spells = {
 [44174]="M~~Heals the target of 2,160 damage over 15 sec.",
 [44176]="~~Deals 438-562 Frost damage to an enemy target. Causes triple damage against Frozen targets.",
 [44178]="I~channeled~Ice shards pelt the target area doing 2,672 Frost damage over 8 sec.",
+[44189]="I~2 sec cast~Inflicts Fire damage to an enemy. Damage: 2,700-3,300.",
+[44192]="~~Summons Flame Strike Trigger (Kael - 5Man).",
+[44194]="~~Summons a phoenix to assist the caster.",
+[44218]="~~",
+[44224]="~2 sec cast~Reverses gravity within the area of effect.",
 [44256]="I~1.5 sec cast~Heals a friendly target for 2,590-3,010.",
 [44257]="~~Summons Fire Nova Totem VII.",
+[44265]="~~Summons Arcane Sphere.",
 [44267]="IM~2 sec cast~Burns the enemy for 490 Fire damage and then an additional 925 Fire damage over 15 sec.",
 [44268]="~~A vicious strike that deals weapon damage plus 320 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
 [44271]="~3 sec cast~Weapon damage to the target.",
@@ -1502,7 +1526,6 @@ shared.spells = {
 [44779]="~~Increases the caster's attack speed by 50% and the Physical damage it deals by 50 for 10 min.",
 [44799]="M~1 sec cast~Inflicts Frost damage to enemies in a cone in front of the caster, slowing their attack speed by 75% for 12 sec.",
 [44807]="~~Itself: deals 10% more damage for 10 min every 5 sec. Itself: attacks 10% faster for 10 min every 5 sec.",
-[44836]="~~Stuns itself. Immune to all damage.",
 [44843]="I~1 sec cast~340,000-460,000 Frost damage to the target.",
 [44844]="I~4 sec cast~Inflicts Fire damage to an enemy. Damage: 85,000-115,000.",
 [44863]="I~1.5 sec cast~A howling roar terrifies all targets within 35 yards, causing them to flee for 4 sec.",
@@ -1526,7 +1549,6 @@ shared.spells = {
 [45232]="~~Inflicts Fire damage to nearby enemies. Damage: 13,125-16,875.",
 [45235]="~2.5 sec cast~5,525-7,475 Fire damage to the target.",
 [45248]="~1.5 sec cast~2,550-3,450 Shadow damage to all enemies within 20 yards.",
-[45254]="~~Kills itself.",
 [45256]="~~Confounds the target, dealing Shadow damage and causing it to wander confused for up to 6 sec. Damage: 7,353-9,947.",
 [45329]="~3.5 sec cast~Inflicts Shadow damage to enemies in an area. Damage: 3,238-3,762.",
 [45342]="~3.5 sec cast~Sets an enemy aflame, inflicting 16,000 Fire damage over 10 sec. and sending it into a state of panic. While the target is affected, the flames periodically scorch its nearby allies for 300 damage as well.",
@@ -1540,10 +1562,15 @@ shared.spells = {
 [45661]="~1 sec cast~Encapsulates the target in an orb of energy for 7 sec.",
 [45664]="~1.5 sec cast~Strikes an enemy with Legion Lightning that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting diminishing Shadow damage to each successive target. Damage: 3,007-3,493.",
 [45737]="~1 sec cast~Launches magical fiery darts at enemies, dealing Fire damage. Damage: 1,663-1,837.",
+[45746]="M~~475-525 Fire damage to its allies within 5 yards.",
 [45800]="~~",
 [45825]="~~A Blue Flame Ring",
+[45836]="~~Summons Power of the Blue Flight.",
+[45839]="~channeled~The power of the Blue Flight courses through you.",
 [45855]="M~1 sec cast~A blast of fel-infused gas eminates from the caster, dealing 1,885-2,115 Nature damage and draining 3,000 health and 1,000 mana every 2 sec.",
 [45866]="~0.8 sec cast~Deals 9,425-10,575 Nature damage and increases Physical damage taken by 100%.",
+[45884]="~~Summons Brutallus Death Cloud.",
+[45891]="~~Summons Sinister Reflection.",
 [45892]="~~",
 [45921]="~1 sec cast~Summons Armageddon Target every 2 sec.",
 [45934]="M~~Conjures a creature of pure magic.",
@@ -1553,9 +1580,11 @@ shared.spells = {
 [46024]="~1 sec cast~Inflicts 330-770 Fire damage and stuns targets in a 5 yard radius for 2 sec. Any damage will break the effect. Unreliable against targets higher than level 76.",
 [46026]="~0.5 sec cast~Stuns up to 5 enemies within 8 yds for 2 sec.",
 [46143]="~~Summons Ahunite Coldwave.",
+[46145]="~~30 Frost damage to the target.",
 [46146]="~~",
 [46153]="IM~channeled~Drains up to 2,500 mana from an enemy over 5 sec. and transfers it to the caster.",
 [46154]="~~Summons Pure Energy. Stacks up to 99 times.",
+[46165]="~~Absorbs 10,000 damage for 10 sec.",
 [46176]="~~Summons Ahunite Hailstone.",
 [46177]="~~Opens a vast array of portals to the nether, unleashing all manner of voidspawn into the area.",
 [46182]="~~Kicks an enemy for 10% weapon damage, interrupting the spell being cast for 2 sec.",
@@ -1564,11 +1593,12 @@ shared.spells = {
 [46228]="~~Pulls all enemies within 7 yards in every 0.3 sec. 500 Shadow damage to all enemies within 3 yards every 0.3 sec.",
 [46269]="~~Summons a massive void zone around Entropius.",
 [46282]="~~Summons a singularity that draws in all nearby matter.",
+[46360]="~~10 Frost damage to all enemies within 3 yards. Knocks back all enemies within 3 yards.",
 [46382]="~~Summons Ahunite Frostwind.",
 [46394]="~~Deals increasing Fire damage over time. Spreads to nearby allies. Damage: 100.",
+[46396]="~~5 Physical damage to all enemies within 20 yards.",
 [46402]="~~1,000 Physical damage to all enemies within 20 yards. Knocks back all enemies within 20 yards.",
 [46410]="~~Anveena's powers are being drained into the Sunwell.",
-[46416]="~~Stuns itself.",
 [46430]="~~",
 [46474]="~~Anveena sacrifices herself, causing Kil'jaeden to take 25% increased Holy damage.",
 [46548]="~~When it is triggered: knocks back the target.",
@@ -1583,22 +1613,24 @@ shared.spells = {
 [47008]="~~Increases the caster's attack speed by 150% and all damage it deals by 900% for 30 min.",
 [47113]="~~Knocks back all enemies within 9 yards every 1 sec.",
 [47346]="~channeled~A field of arcane magic surrounds the caster, inflicting Arcane Damage and slowing enemies by 50%.",
+[47707]="~~Summons Grand Magus Telestra.",
+[47708]="~~Summons Grand Magus Telestra.",
+[47709]="~~Summons Grand Magus Telestra.",
 [47710]="~2 sec cast~",
 [47743]="~~Tears the fabric of space, opening a Chaotic Rift near Anomalus.",
 [47745]="~~Kills all enemies within 40 yards.",
+[47747]="~channeled~Anomalus channels his chaotic energy into nearby rifts, increasing their attack range and the rate at which they create Chaotic Wraiths.",
 [47748]="~~Channels energy from the caster to nearby Chaotic Rifts, charging them with energy. The caster is immune to damage while channeling.",
 [47751]="~~Hurls a magical bolt at an enemy, inflicting Arcane damage. Damage: 2,025-2,475.",
 [47756]="~channeled~Continuously pulls all players within 60 yards to the caster, rapidly dealing 75 Shadow damage for 6 sec.",
 [47772]="~2 sec cast~Deals 2,357-2,643 Frost damage to all enemies within 60 yards, stunning them for 3 sec.",
 [47773]="I~1.5 sec cast~Inflicts Fire damage to an enemy and enemies nearby. Damage: 1,700-2,300.",
-[47854]="~0.5 sec cast~Stuns itself.",
 [47944]="~0.2 sec cast~Deals 3,770-4,230 damage and knocks the targets up in the air.",
 [47958]="~~Summons a series of crystal spikes that radiate out in all directions from the caster. After a short time, they will erupt from the ground, dealing 3,770-4,230 damage to all nearby enemies and knocking them into the air.",
 [47981]="~2 sec cast~Magical spells will be reflected. 4 charges.",
 [48016]="~~Inflicts 2,357-2,643 Physical damage to nearby enemies.",
 [48017]="~~Increases the caster's Physical damage by 100%.",
 [48020]="~~Teleports you to your Demonic Circle and removes all snare effects.",
-[48025]="~1.5 sec cast~Summons and dismisses the Headless Horseman's steed. This mount changes depending on your Riding skill and location.",
 [48094]="~~Deals periodic damage and slows the attack and casting speeds of nearby enemies over time. Movement breaks the effect. Damage: 100.",
 [48096]="M~1 sec cast~Inflicts Frostfire damage to enemies in a cone in front of the caster, slowing their movement speed and dealing damage over time. Damage: 2,763-3,737.",
 [48105]="~~Charges an enemy, inflicting 750 damage per sec for 15 sec. This effect is removed if the target reaches full health.",
@@ -1622,27 +1654,23 @@ shared.spells = {
 [48291]="D~~Afflicts the target with Fetid Rot, dealing 1,414-1,586 Nature damage every 3 sec. and decreasing healing received by 25%. Lasts 9 sec.",
 [48292]="~~Slashes the target with darkness, dealing damage equal to half the target's current health.",
 [48294]="M~2 sec cast~Surrounds the caster with an aura of Bane, which deals 1,414-1,586 Shadow damage to nearby enemies whenever the caster is dealt direct damage. Lasts 5 sec.",
-[48363]="~0.5 sec cast~Grabs a helpless Wintergarde villager from the clutches of the hungering dead!",
 [48380]="~~Deals 1,414-1,586 Shadow damage to surrounding enemies every 1 sec.",
-[48397]="~0.5 sec cast~Drops off a rescued Wintergarde villager at the gryphon station in Wintergarde Keep.",
 [48400]="~channeled~Encases the target in a block of ice.",
 [48423]="~~Deals 925-1,075 damage and increases Physical damage taken by 250. Stacks up to 100 times. Lasts 10 sec.",
 [48529]="~0.5 sec cast~Deals 2,357-2,643 Shadow damage to all surrounding enemies.",
 [48583]="~~Inflicts 100% of normal weapon damage and knocks back the enemy.",
+[48639]="~~Inflicts 50% weapon damage to an enemy, reducing its movement speed by 60% for 5 sec.",
 [48849]="~~Reduces all damage done by nearby enemies by 125 for 8 sec.",
 [48873]="~1 sec cast~Slashes at an enemy, dealing 125% weapon damage and increasing the damage it takes from Bleed effects by 75%.",
 [48878]="~1 sec cast~Slashes at an enemy, dealing 125% weapon damage and reducing its armor by 75%.",
 [48920]="B~1 sec cast~A vicious attack that causes the target to bleed profusely until fully healed.",
 [49034]="I~1.5 sec cast~Calls down a blizzard that lasts 6 sec., inflicting 1,665-1,935 Frost damage every 2 sec. to all enemies in a selected area.",
 [49037]="IM~1.5 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 2,313-2,687.",
-[49080]="~~12,000-28,000 Fire damage every 1 sec to all enemies within 20 yards for 20 sec.",
 [49103]="~~Summons Fetid Troll Corpse.",
 [49104]="~~Summons Hulking Corpse.",
 [49105]="~~Summons Risen Shadowcaster.",
 [49179]="~~Summons Crystal Handler.",
 [49198]="~~Blasts an enemy with Arcane magic, inflicting normal damage plus 1,749-1,951 and knocking the enemy back. Damage: 1,749-1,951.",
-[49211]="~~600-1,400 Fire damage every 2 sec to all enemies within 20 yards for 10 sec.",
-[49329]="~~Summons Frigid Ghoul Attacker.",
 [49356]="~channeled~Burns an enemy, removing flesh from the target.",
 [49380]="~~Deals 1,885-2,115 Shadow damage to enemies within 50 yards. For every enemy damaged in this way, the caster gains a 2% damage increase.",
 [49456]="~~Summons Drakkari Invader.",
@@ -1675,6 +1703,7 @@ shared.spells = {
 [50834]="M~~1,000 Nature damage to all enemies within 10 yards every 2 sec.",
 [50838]="P~~Inflicts Nature damage to an enemy. Damage: 707-793.",
 [50843]="~1 sec cast~Hurls a boulder at an enemy, inflicting Physical damage. Damage: 2,380-3,220.",
+[50844]="~~Damage suffered is shared with whomever is mirrored.",
 [50846]="~~Deals Shadow damage to the target.",
 [50868]="~~Inflicts 2,375-2,625 Physical damage to nearby enemies.",
 [50883]="~~",
@@ -1715,6 +1744,7 @@ shared.spells = {
 [52443]="~~Molten Golems slow down as they cool.",
 [52451]="~1 sec cast~Summons two Ghoul Minions near the caster.",
 [52480]="~~Explodes a nearby ghoul, dealing 3,800-4,200 Fire damage to enemy targets within 10 yds.",
+[52509]="~~All enemies: 99,000 less resistance for 26 sec.",
 [52512]="~~Kills the target.",
 [52586]="I~channeled~Inflicts Shadow damage to an enemy and reduces its movement speed for 3 sec. Damage: 1,885-2,115.",
 [52592]="C~1 sec cast~Curses all enemies in a 5 radius around the target, dealing 2,828-3,172 Shadow damage, slowing movement speed by 30%, attack speed by 30%, and casting speed by 30%. Lasts 10 sec.",
@@ -1745,6 +1775,15 @@ shared.spells = {
 [53400]="~~Sprays acid at the location of the target, creating a cloud that deals 707-793 Nature damage per second to enemies inside of it. Lasts 90 sec.",
 [53406]="~~Shoots out sticky webs, dealing 2,357-2,643 damage and grabbing enemies, pulling them towards the caster.",
 [53418]="~~Reduces an enemy's armor by 50% for 8 sec.",
+[53456]="~~Fires a spike through the floor, impaling all targets within 4 yards, dealing 2,828-3,172 damage and knocking them up in the air. This attack ignores armor.",
+[53463]="~channeled~Returns the flesh to the target.",
+[53467]="~3 sec cast~Creates a swarm of locusts to protect the caster. These locusts deal 330-370 Nature damage per second to all enemies within 60 yards. Lasts 15 sec.",
+[53472]="~3.2 sec cast~Rears up and smashes down on all enemies in front of the caster within 15 yards, dealing 9,425-10,575 damage and pounding them into the floor for 6 sec.",
+[53520]="~channeled~Summons 2 Carrion Beetles every second for 4 sec.",
+[53599]="~~Summons Anub'ar Darter.",
+[53610]="~~Summons Anub'ar Assassin.",
+[53614]="~~Summons Anub'ar Guardian.",
+[53615]="~~Summons Anub'ar Venomancer.",
 [53757]="~~Causes nearby enemy targets to be immune to the Daze effect.",
 [53790]="~~A defensive combat stance.",
 [53791]="~~An aggressive stance.",
@@ -1754,7 +1793,6 @@ shared.spells = {
 [54121]="P~~Reduces healing by 75% for 30 sec.",
 [54123]="~~Increases the caster's attack speed by 50% and the Physical damage it deals by 50% for 10 min.",
 [54160]="~channeled~Increases the caster's attack and casting speed by 75% and the damage it deals by 75%.",
-[54170]="~~Flight speed increased by 350%.",
 [54202]="~~Launches missiles at enemies, causing 1,758-2,042 Arcane damage.",
 [54226]="M~~Inflicts 879-1,021 Arcane damage to an enemy and increases the Arcane damage it takes by 150 for 20 sec.",
 [54235]="~~Deals 1,890-2,310 Fire damage to the target.",
@@ -1795,6 +1833,7 @@ shared.spells = {
 [55102]="B~~Gores an enemy, inflicting Physical damage and causing it to bleed for additional damage over 21 sec. This attack cannot be blocked, dodged, or parried. Damage: 2,338-3,162.",
 [55104]="~~Stabs an enemy, inflicting Physical damage. This attack cannot be blocked, dodged, or parried. Damage: 2,338-3,162.",
 [55106]="~~A loud roar numbs the minds of enemies that hear it, reducing spell casting speed by 25% for 5 sec.",
+[55126]="~~Constricts the enemy, rendering the target unable to move for 3 sec. When the effect ends, the target will be encased in snakes, stunning them for 10 sec. If the snakes surrounding the targets are killed, the target will be released.",
 [55142]="~~The ground trembles, inflicting Physical damage to nearby enemies. Damage: 2,850-3,150.",
 [55163]="~~Increases the casting speed proportionally with the amount of damage taken.",
 [55218]="~1 sec cast~Summons a Rhino Spirit which charges your target, dealing 4,713-5,287 damage and knocking them into the air.",
@@ -1816,6 +1855,7 @@ shared.spells = {
 [55814]="I~1.5 sec cast~Eck spits toxic bile at enemies in a cone in front of him, inflicting 2,970 Nature damage and draining 220 mana every 1 sec for 3 sec.",
 [55815]="~1 sec cast~Eck leaps at a distant target.",
 [55816]="~~Eck goes berserk, increasing his attack speed by 150% and all damage he deals by 500%.",
+[55895]="~~Summons Flame Sphere.",
 [55926]="~~417-483 Fire damage to all enemies within 18 yards every 0.2 sec.",
 [55931]="~3 sec cast~Conjures a sphere of pure fire that floats through the air toward the target while firing searing beams at enemies that come within 18 yds.",
 [55947]="~~Despawn effect.",
@@ -1832,6 +1872,7 @@ shared.spells = {
 [56150]="~channeled~Itself: deals 200% more damage for 20 sec every 2 sec.",
 [56151]="~~Protects Swarmers in a large radius around the caster, reducing damage taken by 1%.",
 [56152]="~~Increases the target's damage done by 50%, sacrificing the caster in the process.",
+[56219]="~~Increases the caster's damage it deals by 200% for 20 sec.",
 [56272]="~1 sec cast~Deals 18,850-21,150 Arcane damage in a 40 yard cone in front of the caster. 5 sec after being damaged, the affected targets explode with energy, dealing 9,425-10,575 Arcane damage to nearby friends.",
 [56354]="~~Increases the caster's movement speed by 200% for 15 sec.",
 [56397]="~~",
@@ -1852,6 +1893,10 @@ shared.spells = {
 [57088]="~2 sec cast~Shoots poison at an enemy, inflicting Nature damage. Damage: 3,063-3,937.",
 [57094]="~~Inflicts 4,163-4,837 Physical damage to an enemy.",
 [57095]="M~~Entangles an enemy in roots, inflicting Nature damage every 2 sec. and immobilizing it for up to 10 sec. Damage: 1,850-2,150.",
+[57374]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 2,357-2,643.",
+[57376]="I~2 sec cast~Hurls a bolt of light magic at an enemy, inflicting Holy damage. Damage: 2,357-2,643.",
+[57377]="I~2 sec cast~Light magic lashes out at every enemy, inflicting 5,655-6,345 Holy damage.",
+[57381]="I~2 sec cast~Dark magic lashes out at every enemy, inflicting 5,655-6,345 Shadow damage.",
 [57430]="~~Summons a field of crackling energy at a random target's location. This field deals 9,425-10,575 Arcane damage per second to all enemies within 30 yards of that location.",
 [57432]="~~Lashes out with an instant pulse of arcane energy, inflicting 28,275-31,725 Arcane damage to enemies within 30 yards.",
 [57492]="~~Inflicts Fire damage to nearby enemies and drenches them with lava, dealing an additional Fire damage over time. Damage: 2,000.",
@@ -1861,6 +1906,7 @@ shared.spells = {
 [57598]="~~Jets of Lava shoot into the air and land on the battlefield, dealing Fire damage in an area.",
 [57688]="~~Enrages the caster when focused by attacks and spells, increasing damage and attack speed.",
 [57725]="I~2.5 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 3,150-3,850.",
+[57807]="~~Hacks at an enemy's armor, reducing it more per Sunder Armor. Can be applied up to 5 times. Lasts 30 sec.",
 [57941]="I~channeled~Inflicts Shadow damage to an enemy and reduces its movement speed for 3 sec. Damage: 2,828-3,172.",
 [57942]="~~Hurls missiles of dark magic, inflicting Shadow damage to nearby enemies. Damage: 850-1,150.",
 [57949]="C~~Deals 1,414-1,586 shadow damage when damaged. Jumps to nearby raid member.",
@@ -1894,10 +1940,12 @@ shared.spells = {
 [59463]="~2.5 sec cast~Breaks all nearby friends within 20 yards out of snares, crowd-control and stunning effects.",
 [59465]="E~~Enrages a Swarmer, increasing size and damage done.",
 [59466]="~2 sec cast~Inflicts 3,238-3,762 Fire damage to nearby enemies and increases the Fire damage it takes by 35% for 3 min.",
+[59516]="~~A splash of water drenches all nearby enemies, dealing 925-1,075 Frost damage and knocking them back.",
 [59723]="I~2 sec cast~Burns 2,660-2,940 mana of the target.",
 [59750]="~~A stone spike erupts below the current enemy target, dealing 5,550-6,450 Nature damage.",
 [59820]="~~Ichoron's water is drained.",
 [59910]="~1.5 sec cast~Summons an army of Fetid Troll Corpses to assist the caster.",
+[59933]="~1.5 sec cast~Summons Fetid Troll Corpse.",
 [60067]="~~Charges an enemy, inflicting normal damage plus 75 and stuns the opponent for 2 sec.",
 [60639]="~~Sartharion's attacks become increasingly frenzied as twilight drakes are killed, increasing Physical damage and attack speed by 25%.",
 [60708]="~~Reduces the armor of an enemy by 1,500 for 15 sec.",
@@ -1915,54 +1963,101 @@ shared.spells = {
 [61890]="~~Inflicts 1,500 Nature damage every 3 sec.",
 [61902]="~~Increases damage done by 25%.",
 [61903]="M~3 sec cast~An attack infused with energy that inflicts 18,850-21,150 Nature damage and an additional 15,000 Nature damage per second.",
+[61909]="M~3 sec cast~Hurls a fiery ball that causes 3,570-4,830 Fire damage and an additional 1,800 Fire damage over 6 sec.",
 [61911]="~1 sec cast~5,000 Nature damage to all enemies within 6 yards. All enemies within 5 yards: takes 75% more damage for 20 sec. Stacks up to 10 times.",
 [61915]="I~channeled~Spins around throwing off bolts of lightning at random enemy targets. Each bolt deals 3,770-4,230 Nature damage. Lasts 5 sec.",
+[61923]="I~2 sec cast~Inflicts Holy damage to an enemy. Damage: 3,400-4,600.",
+[61924]="~2.5 sec cast~You hurl molten lava at the target, dealing 4,250-5,750 Fire damage.",
+[61964]="I~2.5 sec cast~Invokes Holy magic to heal nearby party members.",
+[61967]="M~~Heals an ally for 46,250-53,750 every 3 sec. for 15 sec.",
+[61968]="~9 sec cast~Encases the target in a block of ice.",
 [61973]="~1.5 sec cast~Summons a Rune of Power under a random friendly target. This rune increases damage by 50% of all friendly and enemy targets within 5 yards. Lasts 1 min.",
+[62016]="~2.5 sec cast~Charges a nearby orb with electricity.",
 [62030]="~channeled~Inflicts 14,063-15,937 Nature damage every 1 sec and increases damage taken by 20% for 8 sec.",
+[62038]="~~Deals increasing periodic damage to stationary enemies. Movement diminishes this effect.",
+[62042]="~0.5 sec cast~Throws a stormhammer, dealing 2,451-2,551 damage to an enemy, knocking down and stunning the target for 2 sec, and causing a deafening thunderclap to all enemies nearby the target.",
 [62054]="~~Unleashes a large blast of lightning, dealing 9,425-10,575 Nature damage to all enemies within 30 yards of the caster but killing the caster in the process.",
+[62130]="~~Inflicts 200% weapon damage and leaves the target unbalanced, reducing their defense skill by 200 for 15 sec.",
+[62131]="~0.5 sec cast~Strikes an enemy with a blast of lightning that inflicts 3,700-4,300 Nature damage. The bolt will arc to additional nearby enemies, inflicting 100% more Nature damage to each successive target.",
 [62166]="~~",
 [62189]="~~Summons Black Hole.",
 [62207]="~~Increases damage dealt by 1% until the energy of the beam collapses.",
+[62226]="~~Frozen targets hit by Flash Freeze are killed instantly.",
+[62234]="~~Summons Icicle.",
+[62236]="~~14,000 Frost damage to all enemies within 4 yards every 1.7 sec. Knocks back all enemies within 4 yards every 1.7 sec.",
 [62239]="~~Increases damage dealt by 10%.",
 [62240]="~~Inflicts 7,863-9,137 Fire damage to a number of targets based on Brightleaf Flux.",
+[62241]="~~Traps careless trespassers in a paralytic field, rendering them immobile for 15 sec.",
 [62269]="~~Summons a Rune of Death at a random enemy target's location. This rune deals 2,750 Shadow damage every half-second to anyone within 13 yards of that location.",
 [62273]="~2 sec cast~Creates a Rune of Summoning near a random enemy. This rune will periodically summon Lightning Elementals, which will rush towards random enemies and explode.",
 [62274]="M~1.5 sec cast~Covers the caster in magic runes, absorbing up to 20,000 damage. If 20,000 damage is absorbed, this damage in converted into a powerful burst of energy, increasing the caster's damage by 50% for 15 sec.",
 [62275]="~~",
+[62276]="~~Encases the caster in a sheath of pure electrical energy, reducing all damage taken by 99%.",
 [62285]="~~Inflicts 8,325-9,675 Nature damage to enemies within 6 yards of the target.",
 [62292]="~~The flaming tar burns anything nearby.",
 [62301]="~~Calls an abyssal boulder from the sky, dealing Fire damage.",
 [62310]="~~Stuns and inflicts 16,650-19,350 Physical damage every 1 sec for 5 sec.",
+[62315]="~1 sec cast~Spews acidic bile at a target and nearby enemies, inflicting 6,000 Nature damage and 1,500 additional damage every 2 sec. for 18 sec.",
+[62316]="~~Sweeps at the legs of an enemy, dealing 3,500 damage and causing knockdown for 3 sec.",
+[62317]="~~Sunder the target's armor causing the Sunder Armor effect. In addition, causes 50% of weapon damage plus 90 for each application of Sunder Armor on the target. The Sunder Armor effect can stack up to 5 times.",
+[62318]="B~~Fires an arrow that pierces an enemy's flesh, inflicting 4,513-4,987 Physical damage and causing 500 damage per 3 sec. for 12 sec.",
+[62320]="~~Increases nearby allies' melee, ranged, and casting speed by 20%.",
+[62321]="M~0.5 sec cast~Surrounds the caster with a runic barrier, absorbing 40,000 magical damage and reducing all Physical damage taken by 50%.",
+[62322]="~~Strikes at an enemy with an electrified weapon, inflicting Nature damage equal to weapon damage plus 1,000.",
 [62325]="~2 sec cast~Deals 8,550-9,450 Physical damage to enemies within 100 yards, interrupting any spells being cast for 8 sec.",
+[62326]="~~Lands a cheap shot on an enemy, inflicting Physical damage and reducing the target's damage dealt by 3% for 20 sec.",
+[62327]="I~1.5 sec cast~Strikes an enemy with a blast of runic lightning, inflicting 6,563-8,437 Nature damage.",
+[62328]="IM~2 sec cast~Heals an ally for 6,938-8,062, then heals for an additional 3,000 every 3 sec. for 15 sec.",
+[62331]="B~~Deals a vicious attack that causes the target to bleed profusely until healed past 90% of its maximum health. Deals 1,125 damage every 2 sec. for 1 min or until removed via healing.",
+[62332]="~~Inflicts 5,088-5,912 Physical damage to an enemy, stunning it for 3 sec.",
+[62333]="M~~Heals a friendly target for 9,263-9,737 per 3 sec. for 15 sec.",
+[62334]="I~2 sec cast~Calls upon Holy magic to heal an ally.",
+[62335]="I~1.5 sec cast~Smites an enemy, inflicting 4,950-6,050 Holy damage.",
 [62337]="~2 sec cast~Melee attacks and abilities will be reflected for 30 sec. 60 charges.",
+[62338]="~~A shield of runic power surrounds the caster, reducing all damage taken by 50% and inflicting 2,000 Arcane damage to attackers.",
+[62339]="~3 sec cast~Deals 37,000-43,000 Physical damage to all enemies within a 10 yard cone in front of the caster.",
 [62344]="I~2.5 sec cast~The stone fists slow the caster's move speed by 20% and increase damage dealt by 250%. In addition the devastating attacks have a chance to break the bones of the target, reducing chance to block, dodge, or parry by 100% for 20 sec.",
-[62345]="~~Rams any enemies in front of the demolisher, dealing 22,501-27,501 Damage and knocking them back. Also deals 2,850-3,150 siege damage to buildings.",
-[62346]="~~Put the steam engine into overdrive for a short duration, rushing forward, dealing siege damage and knocking back enemies. Damage: 28,501-31,501.",
 [62373]="~~The caster becomes Molten, increasing haste by 100%. In addition, Flames errupt out from the caster every second, dealing 1,885-2,115 Fire damage to enemies within 7 yards.",
 [62374]="~~Causes the machine to re-evaluate his primary target.",
 [62375]="~~Increases movement speed",
 [62376]="~~Rams the target, dealing damage and knocking it forward.",
 [62382]="~~The cold water causes molten Iron Constructs to rapidly solidify, rendering them unable to act. In addition, if they are dealt more than 5000 damage during this state, they will shatter, dealing 18,850-21,150 damage to all enemies in a 10 yard radius.",
+[62383]="~~Deals 18,850-21,150 Physical damage to all enemies within 18,850-21,150 yards. Damage from this effect ignores armor.",
 [62386]="~~The essence of Elder Stonebark increases physical damage dealt by Freya by 50%.",
+[62393]="~~100,000 Nature damage to all enemies within 35 yards every 0.2 sec. Kills all enemies within 30 yards every 0.2 sec.",
 [62396]="~channeled~Inflicts 3,000 Fire damage to enemies around the caster.",
 [62400]="~~Fires a salvo of missiles into the air. These select a random nearby enemy target and slam into them, dealing 3,770-4,230 damage.",
 [62402]="~0.5 sec cast~Inflicts Fire damage to an enemy. Damage: 425-575.",
+[62411]="~~Inflicts 8,313-10,687 Physical damage to nearby enemies and knocks them back.",
 [62437]="~2 sec cast~Deals 5,250-6,750 Physical damage to enemies within 50,000 yards, interrupting any spells being cast for 8 sec.",
+[62444]="~~A strong attack that deals 3,938-5,062 additional Physical damage.",
 [62450]="~~Increases damage dealt by 1% until the energy of the beam collapses.",
+[62465]="~~Deals 9,425-10,575 Fire damage to nearby enemies.",
+[62466]="~~Absorbs a torrent of electrical energy, inflicting 17,344-20,156 Nature damage to enemies in a cone between the caster and the power source.",
 [62467]="~~The Elder is exhausted from lending its powers to Freya.",
+[62469]="M~~Inflicts Frost damage to nearby enemies, immobilizing them for up to 10 sec. Damage: 5,550-6,450.",
+[62478]="~~Physical damage reduced by 70%, but attacks deal 31,062 additional Frost damage. In addition, all enemies suffer 4,000 Frost damage every 2 sec. Lasts 20 sec.",
 [62488]="~1 sec cast~Fires a bolt of magma at a random deactivated Iron Construct, activating it and causing it to defend the caster.",
 [62494]="~~Contains liquid pyrite. Can be retrieved by demolisher mechanics.",
+[62501]="~~A shard of ice that shatters icy chests.",
+[62507]="~channeled~Subjugates the target to the will of Yogg-Saron, weakening it yet conferring a subtle control.",
 [62519]="~~Increases healing received by 8%.",
-[62522]="~~Shocks all targets within a 25 yard cone in front of the caster. It also interrupts spellcasting and prevents any spell in that school from being cast for 4 sec.",
+[62526]="~~Immobilizes a target with a runic ward that detonates after 4 sec to inflict 11,250-13,750 Fire damage around the target.",
 [62528]="~~The pressence of the Lifebinder heals Freya for 6,000 health every 1 sec.",
 [62532]="~5 sec cast~The grip of the Protector prevents attacking and casting spells.",
 [62533]="~~Deals 135,000-165,000 Frost damage to all nearby enemies, entombing them in ice.",
 [62541]="~~Its allies within 6 yards: deals 25% more damage for 2 sec every 0.5 sec.",
 [62546]="~channeled~Fires a jet of flame, burning all enemies in front of the caster within 30 yards, dealing 2,357-2,643 Fire damage every half-second for 3 sec. Additionally, the ground is scorched by this effect causing it to catch on fire, dealing 1,885-2,115 Fire damage every second to all enemies within 13 yards. Iron Constructs within this radius will begin to heat up, eventually becoming molten.",
+[62560]="~~Empowers allies with the full might of Thorim.",
 [62566]="~~Summons Extraplanar Spores Periodically.",
+[62577]="~2 sec cast~Creates a moving cloud of icy rain.",
+[62580]="M~~Inflicts Frost damage to nearby enemies, reducing their movement speed for 4 sec. Damage: 7,200-8,800.",
+[62583]="M~2 sec cast~Inflicts Frost damage to an enemy and reduces its movement speed for 4 sec. Damage: 5,250-6,750.",
 [62584]="~~Eonar's Gift heals Freya and all of her minions for 30% of their health.",
 [62589]="~~Infects an enemy for 10 sec., causing it to inflict Nature damage to its nearby allies every 2 sec. Damage: 3,413-3,587.",
+[62597]="IM~2.5 sec cast~Inflicts 7,069-7,931 Frost damage to nearby enemies, immobilizing them for up to 6 sec.",
 [62608]="~~The Lasher inflicts Fire damage equal to 150% of their melee damage.",
+[62613]="~~Charges an enemy, inflicting 4,625-5,375 Physical damage and knocking the enemy back.",
 [62619]="~~The Potent Pheromones ward off the Protector's Grip.",
 [62623]="I~1.5 sec cast~Inflicts 5,088-5,912 Nature damage to enemies within 8 yards of the target.",
 [62648]="~~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 3 targets, inflicting greater Nature damage to each successive target. Damage: 5,088-5,912.",
@@ -1987,15 +2082,24 @@ shared.spells = {
 [62717]="~~Charges and grabs a random enemy target, tossing them into the caster's slag pot. The target is unable to attack the caster and takes 4,500 Fire damage every second for 10 sec. If the target survives, they are imbued with the magical slag, increasing their haste by 100% for 10 sec.",
 [62776]="~2 sec cast~Deals 10% damage every 1 sec for 8 sec. Nearby enemies are also dazed for the duration.",
 [62789]="~~The heart overloads, causing nearby creatures to return to life.",
-[62794]="~~Stuns itself.",
+[62790]="~~Fires an energy orb at a random pile.",
+[62793]="I~1.5 sec cast~Blasts an enemy with lightning, inflicting Nature damage. Damage: 1,913-2,587.",
+[62807]="~~Envelops a location in starlight for 1 min, increasing attack and casting speed of friendly units within it.",
+[62809]="~1.5 sec cast~Calls upon Holy magic to heal all nearby allies.",
+[62821]="~~Warms nearby friendly creatures, preventing the effects of Freeze and Biting Cold, and increasing Spirit by 4. In addition, your Spells and Ranged attacks have a chance to singe enemies. Toasty fire can be extinguished by falling ice or Flash Freeze.",
+[62823]="~1 sec cast~Conjures a Toasty Fire nearby that warms friendly units. Toasty fire can be extinguished by falling ice or Flash Freeze.",
 [62832]="~~Consumes the scrapbot, repairing 1% of total health.",
 [62834]="~~Explodes on death, dealing Fire damage to all nearby units.",
 [62835]="~~Recharges a robot in the scrap pile, bringing it to life.",
+[62836]="~~Itself: attacks 100% faster for 10 sec.",
 [62862]="~~",
 [62899]="~~",
 [62906]="~~Deals 13,500-16,500 Natures damage to all nearby enemies and summons guardians of nature to surround the enemy.",
 [62909]="~~Deals 13,500-16,500 Fire damage to all nearby enemies and leaves a blaze on the ground.",
 [62911]="~~Deals 13,500-16,500 Stormstrike damage to all nearby enemies.",
+[62926]="~~Summons Dark Rune Guardian.",
+[62942]="~~Fortifies nearby allies.",
+[62976]="~~Lightning arcs onto nearby locations.",
 [62997]="~3 sec cast~A stream of plasma errupts from the cannon, dealing 17,000 Spellfire damage per second for 6 sec. This effect cannot be resisted.",
 [63010]="~~A charging attack that inflicts 8,500 damage and removes 1 layer of Defend from the opponent.",
 [63018]="~~Charges the target with divine energy, causing them to sear nearby allies for 9 sec.",
@@ -2003,19 +2107,22 @@ shared.spells = {
 [63031]="~~Summons Guardian of Yogg-Saron every 10 sec.",
 [63036]="~~Launches a rocket towards a random enemy. Once the rocket reaches the destination, it deals 5,000,000 Fire damage to all enemies within 3 yards.",
 [63038]="I~1.5 sec cast~Hurls missiles of dark magic, inflicting Shadow damage and wounding nearby enemies, reducing the effectiveness of any healing by 25% for 10 sec.",
-[63080]="~~Petrifies an enemy, leaving it invulnerable.",
 [63081]="~~Summons a cloud of Saronite vapor that lasts until destroyed... or something else happens.",
 [63120]="~~Yogg-Saron takes control of the target's mind. Damage is increased by 100% and health is increased by 300% for 1 min. The target dies horribly when this effect is removed.",
+[63135]="~~Summons Dark Rune Watcher.",
 [63145]="~2 sec cast~Summons Saronite Animus.",
 [63236]="~1.5 sec cast~Spits a Lava Bomb at an enemy, inflicting Fire damage.",
+[63238]="~~Lightning arcs onto nearby locations.",
 [63276]="~~Inflicts an ancient malediction on a target, siphoning 5,000 health every 1 sec. from enemies near the target, for 10 sec.",
 [63305]="~~All attacks against you cause 60% of the damage taken to the attacker as well.",
 [63317]="~2.5 sec cast~Inflicts 13,125-16,875 Fire damage to enemies in a cone in front of the caster.",
+[63338]="~~Converts life force into pure mana energy.",
 [63347]="~~The eyebeam blasts the nearby area, dealing Nature damage. Damage: 2,313-2,687.",
 [63356]="~~The massive attack Inflicts Physical damage and decreases armor by 20% for 6 sec.",
 [63364]="~~Creates a saronite barrier, reducing all damage taken by 99%.",
 [63414]="~channeled~Spins up the dual cannons for 4 sec before unleashing a spray of lasers in a random direction, dealing 20,000 Spellfire damage every 0.2 sec to all enemies caught inside. Lasts 10 sec.",
 [63420]="~~Inflicts 750 damage to all enemies, and increases Shadow damage taken by 10% per application.",
+[63499]="M~~Dispels magic on an ally, removing 1 harmful spell.",
 [63573]="~~The not so massive attack Inflicts Physical damage and decreases armor by 20% for 6 sec.",
 [63575]="~~The feedback from the explosion sends the passenger flying for a short time.",
 [63629]="~~543,855 Physical damage to the target.",
@@ -2040,6 +2147,7 @@ shared.spells = {
 [63883]="~~Blasts the target with Nature damage. Damage: 20,000.",
 [63891]="~1.5 sec cast~Unleashes four streams of deadly energy that destroy any enemy targets they touch.",
 [63894]="~~Protects the caster from all attacks and spells.",
+[63968]="~~",
 [64016]="~~Increases the Fire damage an enemy takes by 1,000 for 1 min.",
 [64022]="~~Knocks back all enemies within 14 yards every 1 sec.",
 [64059]="~~Drives all nearby targets insane, reducing Sanity by 100%.",
@@ -2051,6 +2159,7 @@ shared.spells = {
 [64144]="~~A tentacle bursts from the ground, dealing 1,488-2,012 physical damage to enemies in a small area and knocking them back.",
 [64145]="~1.5 sec cast~Weakens enemy units in a large area around the caster, reducing the damage they do by 20%. Channeled.",
 [64146]="~~When it is triggered: 15,200-16,800 Physical damage to everyone in front of it.",
+[64151]="~~Attacks the target with a spinning strike, knocking down and stunning them for 2 sec and inflicting increased weapon damage.",
 [64152]="P~1.5 sec cast~Inflicts 21,000 Nature damage to an enemy and drains 21,000 Mana over 18 sec.",
 [64153]="D~1.5 sec cast~Infects an enemy target with the plague, causing it to periodically retch uncontrollably.",
 [64156]="M~1.5 sec cast~Reduces the attack and casting speeds of an enemy target by 60% and slows its movement by 60%. Lasts 20 sec.",
@@ -2064,9 +2173,12 @@ shared.spells = {
 [64174]="~1.5 sec cast~Absorbs 100 damage.",
 [64187]="~~Shields the caster with electricity causing 250 Nature damage to attackers when hit. In addition, the caster is rendered immune to Stun effects.",
 [64189]="~2.3 sec cast~Deals 7,600-8,400 physical damage and silences enemies for 4 sec.",
+[64203]="~~Summon a Void Zone that deals Shadow damage to enemies that stand within it.",
+[64210]="~~Summon a Life Spark that deals damage to nearby enemies.",
 [64213]="~1 sec cast~Strikes an enemy with a blast of lightning that inflicts 4,625-5,375 Nature damage. The bolt will arc to additional nearby enemies, inflicting 50% more Nature damage to each successive target.",
 [64216]="~5 sec cast~Emit a pulse of energy that deals 20,813-24,187 Nature damage to enemies within 20 yards.",
 [64218]="~~Overloads a nearby Tempest Minion with a surge of storm energy.",
+[64219]="~~Causes the caster to explode, unleashing a pulse of energy that deals 9,250-10,750 Nature damage to enemies within 50,000 yards.",
 [64227]="~~Deals Nature damage to all enemies within 500 yards every 3 sec. Damage: 800.",
 [64230]="~~100% weapon damage to the target.",
 [64238]="~~Increases the caster's attack speed by 150% and all damage it deals by 900% for 30 min.",
@@ -2092,6 +2204,7 @@ shared.spells = {
 [64481]="~~Reduces chance to Crit to 0%.",
 [64487]="~2 sec cast~Inflicts 655,500-724,500 Arcane damage to enemies.",
 [64496]="~~Charges an enemy, dealing Shadow damage and interrupting spell cast for 6 sec. Damage: 927-973.",
+[64528]="M~1 sec cast~Attempts to melt a nearby Flash Freeze, inflicting Fire damage equal to 100% of its total health over 10 sec.",
 [64533]="~~Fires out a blast of heat, dealing 1,885-2,115 Fire damage instantly and an additional 10,000 Fire damage over 5 sec to all enemies.",
 [64561]="~~4,713-5,287 Fire damage to all enemies within 3 yards every 1 sec.",
 [64563]="~~Summons Flames (Initial).",
@@ -2102,24 +2215,24 @@ shared.spells = {
 [64619]="~~Shoots a powerful cone of water that douses any flames within 15 yards, and deals 18,850-21,150 Frost damage and knocks back any enemies caught in the spray.",
 [64623]="~2 sec cast~",
 [64627]="~~Summons Frost Bomb.",
-[64629]="~~",
 [64637]="~~The target becomes overwhelmed with power increasing damage done by 200% and causes a meltdown after 1 min.",
+[64646]="~~Corrupts enemies' insight into the holy arts to stifle their healing ability.",
 [64648]="~~",
-[64652]="~0.5 sec cast~Stomps the ground, knocking enemies within 50 yds. into the air and inflicting 12,000 Frost damage.",
 [64666]="B~~A savage pounce that inflicts 2,775-3,225 Physical damage and an additional 2,313-2,687 Physical damage every 1 sec for 5 sec.",
 [64709]="~~5,088-5,912 Fire damage to all enemies within 5 yards every 2 sec.",
-[64717]="~channeled~Inflicts 7,069-7,931 Fire damage to enemies in front of the caster within 15 yards.",
 [64757]="M~~Instantly attack with both weapons. In addition, the next 2 sources of Nature damage dealt to the target are increased by 20%. Lasts 12 sec.",
 [64758]="~1.5 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 5 targets, inflicting greater Nature damage to each successive target. Damage: 5,088-5,912.",
-[64776]="~channeled~A channeled attack that deals 1,885-2,115 damage every quarter-second to target enemy for 3 sec. This effect ignores armor.",
+[64774]="~~Reduces the armor, attack and movement speed of an enemy by 100% for 20 sec.",
 [64821]="~~The target: 20% less armor for 20 sec. The target: attacks 20% slower for 20 sec. Slows the target by 20% for 20 sec. Stacks up to 5 times.",
 [64840]="~~Summons Burst Target.",
+[64972]="~~Shocks trespassers on Thorim's platform.",
 [64994]="~~Summons Azeroth.",
 [65062]="~~Whips the target, dealing Nature damage.",
 [65096]="~~Knocks back all enemies within 10 yards every 2 sec.",
 [65146]="~~Changes threat every 2 sec.",
 [65192]="~~Sprays Flame Suppressant into the air, dousing all flames within 10 yards. In addition, any enemies affected will have their cast speed slowed by 50% for 8 sec.",
 [65206]="~~",
+[65280]="~~Singes the enemy, inflicting 3,000 Fire damage and increasing damage taken from magical spells and effects by 2% for 25 sec. Stacks up to 30 times.",
 [65347]="~~Summons Proximity Mine.",
 [65488]="I~channeled~Inflicts Shadow damage to an enemy and reduces its movement speed for 3 sec. Damage: 1,575-1,925.",
 [65490]="IM~1.5 sec cast~Causes 12,375-15,125 Shadow damage over 15 sec to your target.",
@@ -2156,7 +2269,6 @@ shared.spells = {
 [65856]="M~~Burns the enemy for 2,300-2,700 Arcane damage and then an additional 4,000 Arcane damage over 12 sec.",
 [65857]="IM~1.5 sec cast~Roots the target in place and causes 1,419-1,581 Nature damage over 10 sec. Damage caused may interrupt the effect.",
 [65858]="~~A Shield of Lights that protects the sister from harm absorbing 175,000 damage and prevents spell interruption for 16 sec.",
-[65859]="I~1.5 sec cast~Tosses the enemy target into the air, preventing all action but making them invulnerable for up to 6 sec. Only one target can be affected by your Cyclone at a time.",
 [65860]="M~~The druid's skin becomes as tough as bark. All damage taken is reduced by 40%. This spell is usable while stunned, frozen, incapacitated, feared or asleep. Usable in all forms. Lasts 12 sec.",
 [65861]="~~Summons 3 treants to attack enemy targets for 30 sec.",
 [65862]="I~1.5 sec cast~Causes 5,170-5,830 Nature damage to the target.",
@@ -2172,6 +2284,7 @@ shared.spells = {
 [65880]="~~Place a frost trap that creates an ice slick around itself for 30 sec when the first enemy approaches it. All enemies within 10 yards will be slowed by 50% while in the area of effect. Trap will exist for 30 sec. Only one trap can be active at a time.",
 [65883]="~~An aimed shot that increases ranged damage by 1,750 and reduces healing done to that target by 50%. Lasts 10 sec.",
 [65916]="~~The shared power of the Twins increases Physical damage dealt by 20% and allows the Twin to Dual Wield for 15 sec.",
+[65919]="~~Fires spikes up through the floor above Anub'arak, inflicting 14,138-15,862 Physical damage to anyone in their path. This attack ignores armor, but cannot penetrate Permafrost.",
 [65920]="~~Fires a spike through the floor, impaling all targets within 4 yards, dealing 2,828-3,172 damage and knocking them up in the air. This attack ignores armor.",
 [65924]="~~Instantly overpower the enemy, causing weapon damage plus 35. Only useable after the target dodges. The Overpower cannot be blocked, dodged or parried.",
 [65926]="~~A vicious strike that deals weapon damage plus 380 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
@@ -2193,8 +2306,6 @@ shared.spells = {
 [65973]="~~Instantly shocks the target with concussive force, causing 2,142-2,258 Nature damage. It also interrupts spellcasting and prevents any spell in that school from being cast for 2 sec.",
 [65974]="~~You charge your off-hand weapon with lava, instantly dealing 100% off-hand Weapon damage. Damage is increased by 25% if your off-hand weapon is enchanted with Flametongue.",
 [65980]="M~~Increases melee, ranged, and spell casting speed by 30% for all party members. Lasts 40 sec.",
-[65981]="~2 sec cast~Stuns itself.",
-[65982]="~~Stuns itself for 1 sec.",
 [65983]="M~~Increases melee, ranged, and spell casting speed by 30% for all party and raid members. Lasts 40 sec.",
 [65989]="~~Summons a Grounding Totem with 5 health at the feet of the caster that will redirect one harmful spell cast on a nearby party member to itself, destroying the totem. Will not redirect area of effect spells. Lasts 45 sec.",
 [65990]="~~Summons a Windfury Totem with 5 health at the feet of the caster. The totem provides 16% melee haste to all party and raid members within 30 yards. Lasts 5 min.",
@@ -2460,7 +2571,9 @@ shared.spells = {
 [67855]="~~Freezes the ground in a small area, preventing most creatures from burrowing through it and reducing movement speed over the area by 30%.",
 [67856]="~~Freezes the ground in a small area, preventing most creatures from burrowing through it and reducing movement speed over the area by 80%.",
 [67857]="~~Freezes the ground in a small area, preventing most creatures from burrowing through it and reducing movement speed over the area by 80%.",
-[67867]="~0.5 sec cast~Stuns itself for 15 sec.",
+[67858]="~~Fires spikes up through the floor above Anub'arak, inflicting 14,138-15,862 Physical damage to anyone in their path. This attack ignores armor, but cannot penetrate Permafrost.",
+[67859]="~~Fires spikes up through the floor above Anub'arak, inflicting 17,672-19,828 Physical damage to anyone in their path. This attack ignores armor, but cannot penetrate Permafrost.",
+[67860]="~~Fires spikes up through the floor above Anub'arak, inflicting 17,672-19,828 Physical damage to anyone in their path. This attack ignores armor, but cannot penetrate Permafrost.",
 [67874]="~channeled~Summons an entire legion of Ghouls to fight for the Death Knight. The Ghouls will swarm the area, taunting and fighting anything they can. The Black Knight will also occasionally cast Ghoul Explode on one!",
 [67875]="~~Inflicts 2,925-3,075 Shadowfrost damage to all enemies and increases magic damage taken by 5% for 15 sec.",
 [67877]="~~Causes desecrated ground at a targets location. Targets in the area are slowed by 50% by the grasping arms of the dead while standing on the unholy ground. Lasts 2 sec.",
@@ -2623,12 +2736,13 @@ shared.spells = {
 [68319]="I~1.5 sec cast~Strikes an enemy with a lightning bolt that arcs to another nearby enemy. The spell affects up to 3 targets, inflicting greater Nature damage to each successive target. Damage: 7,540-8,460.",
 [68335]="~~Increases damage dealt by 50%.",
 [68378]="~~Increases the caster's attack speed by 150% and all damage it deals by 900% for 30 min.",
-[68394]="~2 sec cast~Stuns itself.",
+[68415]="~~Corrupts enemies' insight into the shamanistic arts to stifle their healing ability.",
 [68504]="~0.2 sec cast~A ranged attack that inflicts 2,000 damage and removes one layer of Defend from the opponent.",
 [68505]="~~A melee attack that inflicts 8,000 damage.",
 [68509]="~~Penetrating cold sinks into several enemy targets, inflicting 6,000 Frost damage every 3 sec. Lasts 18 sec.",
 [68510]="~~Penetrating cold sinks into several enemy targets, inflicting 6,000 Frost damage every 3 sec. Lasts 18 sec.",
 [68607]="~channeled~3,150-3,850 Nature damage inflicted every 1 sec to enemies in a cone in front of the caster.",
+[68614]="~~Inflicts 2,375-2,625 Nature damage to an enemy every 1 sec..",
 [68621]="~~Cleanses a friendly target, removing 1 poison effect, 1 disease effect, and 1 magic effect.",
 [68622]="~~Cleanses a friendly target, removing 1 poison effect, 1 disease effect, and 1 magic effect.",
 [68623]="~~Cleanses a friendly target, removing 1 poison effect, 1 disease effect, and 1 magic effect.",
@@ -2661,6 +2775,7 @@ shared.spells = {
 [68785]="~4 sec cast~Forging an icebound weapon to trump all others.",
 [68788]="~2 sec cast~Throws a massive hunk of Saronite.",
 [68793]="~~Slash in a circular arc, inflicting 2,500 Physical damage to each target plus an additional amount equal to half the target's total mana. Cannot exceed 10,000 total damage.",
+[68798]="~~Inflicts 2,250-2,750 Nature damage to an enemy every 1 sec..",
 [68820]="~~The Devourer of Souls leaps towards a target, slamming the ground creating a Well of Souls.",
 [68821]="~3 sec cast~Inflicts 8,550-9,450 Fire damage to nearby enemies.",
 [68839]="I~channeled~Attempts to corrupt a portion of the target's soul and separate it from the target's body.",
@@ -2677,6 +2792,8 @@ shared.spells = {
 [68964]="~2 sec cast~Melee attacks cause an additional 25,000 Fire damage to all enemies within 5 yards of the target.",
 [68968]="~~Summons Onyxian Lair Guard.",
 [68970]="I~2 sec cast~Inflicts 28,275-31,725 Fire damage to enemies in a cone in front of the caster.",
+[68980]="~channeled~Attempts to harvest the target's soul, dealing 7,500 Shadow damage per second for 6 sec. If the target is still alive after the channel is completed, the target's soul will be transfered into Frostmourne to be devoured.",
+[68981]="~2.5 sec cast~Creates a massive winter storm, dealing 7,069-7,931 Frost damage per second to all surrounding enemies within 45 yards.",
 [68982]="M~2 sec cast~Inflicts 11,700-12,300 Shadow damage.",
 [68987]="~5 sec cast~The super zombie fixates on a random target.",
 [68989]="P~5 sec cast~Gushes a massive volley of poison, harming all nearby enemies. Lasts 21 sec.",
@@ -2684,12 +2801,15 @@ shared.spells = {
 [69021]="~~Inflicts 150% Weapon Damage to an enemy, knocking it back.",
 [69024]="~~Deals Nature damage to all enemies within the acid. Lasts 10 sec.",
 [69028]="I~3 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 2,125-2,875.",
+[69037]="~~Summons a Val'kyr Shadowguard.",
 [69050]="~~Slash in a circular arc, inflicting 5,500 Physical damage to each target plus an additional amount equal to half the target's total mana. Cannot exceed 15,000 total damage.",
 [69051]="~2 sec cast~The Devourer of Souls mirrors the targets soul! A percentage of damage from the Devourer of Souls is being mirrored with target.",
 [69055]="~~Splits 200% of normal melee damage to an enemy and its two nearest allies.",
 [69057]="~3 sec cast~Hurls a massive bone spike which impales any enemies in the way.",
 [69065]="B~~Impaled upon a bone spike.",
 [69076]="~3 sec cast~Attacks nearby enemies in a whirlwind of bone.",
+[69104]="~~Summons Ice Sphere.",
+[69108]="~~Deals 9,425-10,575 Frost damage to all enemies within 10 yards, knocking them back.",
 [69140]="~~Summons a line of frost that hits enemies in the way.",
 [69147]="~0.2 sec cast~6,000 Frost damage every 1 sec to enemies who stay in the area for 3 sec.",
 [69155]="~~Knocks an enemy back with a powerful blow, inflicting 28,275-31,725 Physical damage.",
@@ -2698,113 +2818,89 @@ shared.spells = {
 [69167]="~0.8 sec cast~Empowers the caster with dark might, increasing physical damage by 75% but reducing movement speed by 50% for 10 sec.",
 [69172]="~1 sec cast~Brands an enemy with the mark of Tyrannus, causing all damage dealt by the Branded foe to be mirrored to the caster's primary target, and all healing done by the Branded foe to be amplified and mirrored to the caster.",
 [69195]="~3 sec cast~Violently releases the Gaseous Blight, dealing 42,900-45,100 Shadow damage to all enemy players, releasing the deadly Blight back into the room.",
-[69222]="~~Hurl your shield at the enemy, dealing 7,400-8,600 damage and stunning them for 2 sec.",
-[69223]="~~",
+[69200]="~~Rips out a piece of the target's spirit, causing it to attack them.",
 [69232]="~1 sec cast~4,813-6,187 Frost damage to all enemies within 7 yards.",
 [69240]="~~Inflicts a Vile plague in targeted area, inflicting 3,900-4,100 damage every 2 sec for 6 sec. The plague causes the infected targets to vomit uncontrollably inflicting 3,900-4,100 damage to nearby allies.",
+[69242]="M~0.5 sec cast~Deals 18,850-21,150 Shadow damage to all enemies in a 15 yard cone in front of the caster, silencing them for 5 sec.",
 [69246]="~5 sec cast~Deals 4,813-6,187 Frost damage to enemies within 8 yards of the point of impact and stuns them for 5 sec.",
 [69278]="~~Unleashes a Gas Spore, inflicting 2 random targets with a gaseous spore. The Spore will explode after 12 seconds, inflicting 1,950-2,050 damage to all nearby friends. The damage from the Gas Spore builds the targets immune system, giving them a resistance to the blight.",
 [69286]="~~Inflicts 12,025-13,975 damage on enemies in a cone behind the caster, knocking them back.",
+[69291]="~~You have become resistant to the blight, decreasing Shadow damage taken by 25% for 2 min. Stacks up to 3 times.",
 [69293]="~0.5 sec cast~Inflicts 28,275-31,725 damage to enemies in a cone in front of the caster, knocking them back. This effect ignores armor.",
 [69325]="~channeled~Surrounds the caster in flames for 12 sec, pulsing 3,770-4,230 Fire damage to all enemies every 2 sec.",
-[69410]="~~The target: attacks 100% faster for 5 sec.",
+[69384]="~~Heals the caster for half of any damage dealt.",
+[69397]="IM~channeled~Deals increasing Shadow damage to your target every second for 8 sec.",
+[69409]="~~Strikes the target for 50% weapon damage and afflicts the target with Soul Reaper. This effect deals 50,000 Shadow damage after 5 sec and increases the caster's haste by 100% for 5 sec.",
 [69413]="~~Being strangulated.",
 [69508]="~1.5 sec cast~Raining Green Ooze. Deals 5,363-5,637 Nature to enemies in cone.",
 [69558]="~~Increases damage dealt by 20%.",
 [69627]="~~Knocks an enemy back with a powerful blow, inflicting 47,125-52,875 Physical damage.",
 [69629]="~0.8 sec cast~Empowers the caster with dark might, increasing physical damage by 100% for 10 sec.",
 [69674]="D~~The Mutated Infection inflicts 3,413-3,587 damage every 1 sec and reduces healing received by 50% for 12 sec. After the Infection is removed a small ooze is created at the target's location.",
-[69708]="~1.5 sec cast~Stuns the target, preventing all action but making it invulnerable.",
 [69712]="~1 sec cast~Conjures spheres of icy energy to entomb enemies in blocks of ice.",
 [69750]="~~The Radiating Ooze inflicts 3,413-3,587 damage to enemies within 10 yards, it will also cause the Little Ooze to merge with other nearby Ooze.",
 [69753]="~~Slaughter the slaves in front of you.",
 [69760]="~~The Radiating Ooze inflicts 2,438-2,562 damage to enemies within 10 yards, it will also cause the Big Ooze to merge with other nearby Ooze.",
 [69762]="~~Inflicts an arcane malediction on the target, causing any spells cast to result in a backlash of Arcane power after 5 sec. Multiple spellcasts by the afflicted target will intensify the backlash.",
+[69770]="~~Deals Arcane damage for each magical spell cast while afflicted with Unchained Magic.",
 [69774]="~1 sec cast~The Ooze sprays a puddle of Green Goo near the target. The Green Goo inflicts 2,925-3,075 damage every 1 sec and decreases move speed by 50%.",
 [69780]="~2 sec cast~Slows movement speed by 75%.",
 [69818]="~0.5 sec cast~Summons 6 Raging Ghouls over 3 sec.",
 [69835]="~~Summons Lumbering Abomination.",
 [69836]="~1 sec cast~Summons Risen Witch Doctor.",
+[69839]="~4 sec cast~Inflicts 9,750-10,250 damage to enemies within 6 yards.",
 [69846]="~1 sec cast~Summons Frost Bomb.",
-[69908]="~~Kills itself.",
-[69910]="M~~Reduces all damage taken by 40%.",
-[69929]="~channeled~Infuses the destination with spirit power.",
-[69933]="~~Pierces the soul, inflicting 2,025-2,475 damage.",
-[69963]="~2 sec cast~Heals a friendly target for 22,500-27,500.",
-[69967]="I~1.5 sec cast~Smites an enemy, inflicting 5,400-6,600 Holy damage.",
+[69889]="~~The two Little Ooze merge into a Big Ooze!",
 [70043]="I~1 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 2,828-3,172.",
 [70053]="~4 sec cast~Revives a Captain of the Argent Dawn to fight for you.",
 [70063]="~2.6 sec cast~Deals 1,000,000 Shadow damage to all enemies.",
 [70070]="~channeled~",
 [70078]="~~Overwhelms a target imbued with the Light, instantly killing them.",
-[70080]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 2,828-3,172.",
 [70084]="~~Deals 3,000 Frost damage to all nearby enemies every 3 sec.",
-[70089]="~~Reincarnates the target as Undead.",
 [70109]="~~Causes those who attack Sindragosa with physical attacks to be chilled to the bone, dealing 1,000 Frost damage per 2 sec for each application.",
-[70116]="M~1.5 sec cast~Inflicts 7,800-8,200 Frost damage to enemies in a 15 yard cone in front of the caster. In addition, the targets' attack speed is decreased by 20% for 6 sec.",
 [70117]="~~Extend tendrils of frigid wind to pull all nearby enemies to the caster.",
 [70123]="~5 sec cast~Deals 30,000 Frost damage to enemies within 25 yards.",
 [70126]="~~Marks a target for imprisonment in an Ice Tomb.",
 [70128]="~~Buffets all nearby foes with magic every 6 sec., increasing magical damage taken by 10% per application.",
-[70144]="C~~Dooms the target, inflicting 6,000 Shadow damage after 10 sec.",
-[70145]="I~2 sec cast~Hurls missiles of dark magic, inflicting Shadow damage to nearby enemies. Damage: 2,828-3,172.",
-[70150]="~~Leap behind the targeted friend or enemy.",
-[70176]="D~~Inflicts 6,938-8,062 Nature damage and increases damage taken by 20% for 8 sec.",
-[70181]="D~~Inflicts 9,250-10,750 Nature damage and increases damage taken by 20% for 8 sec.",
-[70182]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 4,242-4,758.",
-[70183]="C~~Dooms the target, inflicting 9,000 Shadow damage after 10 sec.",
-[70184]="I~2 sec cast~Hurls missiles of dark magic, inflicting Shadow damage to nearby enemies. Damage: 4,242-4,758.",
-[70194]="~~Stuns the target, preventing all action but making it invulnerable.",
-[70199]="~~Knocks back the target. Stuns the target for 3 sec.",
 [70215]="~~The Gas Cloud is fixated on the player with Gaseous Bloat. If he catches him it will cause him to cast Expunge Gas, inflicting damage to nearby players based on how bloated the player is.",
-[70299]="~channeled~Roots itself for 15 sec.",
 [70322]="M~2 sec cast~Inflicts 17,550-18,450 Shadow damage.",
 [70326]="~~A permanent air of cold surrounds the Forgemaster, causing all nearby living creatures to take Frost damage. Damage: 200.",
 [70333]="M~~A cascade of frozen water splashes over enemies in a 65 yd cone in front of the caster, dealing Frost damage. Damage: 2,000.",
 [70334]="~4 sec cast~Forging an icebound weapon, which will increase Frost damage by 100%.",
 [70335]="~4 sec cast~Forging an icebound weapon to trump all others.",
+[70337]="D~~Infests the target with a deadly plague, causing 50,000 Shadow damage every 5 sec for 15 sec. If the target dies while afflicted or the effect ends, this effect will gain an additional stack and jump to a nearby unit. If this effect is dispeled, it will lose a stack and jump to a nearby unit. Whenever this effect jumps, The Lich King's power will increase.",
 [70341]="~~Throws a vial of Mutated Slime, creating a puddle of slime at the targets location.",
 [70347]="~~Size increased by 20%.",
 [70351]="~2.5 sec cast~Professor Putricide begins to peform a wicked experiment on you all!",
 [70352]="~~You have the Ooze Variable! You will be targeted with things that also have the Ooze trait alsoyou are unable to harm Gaseous creatures.",
 [70353]="~~You have the Gas Variable! You will be targeted with things that also have the Gas trait and are unable to harm Ooze creatures.",
+[70358]="~0.5 sec cast~Summons 3 Drudge Ghouls over 3 sec.",
 [70360]="~~Eats nearby Mutated Slime decreasing the size of the pool, giving you 4 Ooze energy!",
-[70361]="~~Inflicts 120% weapon damage damage to an enemy and its nearest allies, affecting up to 3 targets.",
-[70362]="I~channeled~Calls down a blizzard that lasts 8 sec., inflicting 5,000 Frost damage every 2 sec. and slowing the movement speed of all enemies in a selected area by 30%.",
+[70372]="~1 sec cast~Summons a Shambling Horror.",
 [70381]="~2 sec cast~Chills a random target, reducing movement speed by 50% and dealing significant Frost damage after 14 sec.",
-[70400]="~~Pierces the soul, inflicting 4,500-5,500 damage.",
-[70407]="~~Unleashes a wave of flame, inflicting Fire damage to nearby enemies and reducing their movement speed for 4 sec. Damage: 4,625-5,375.",
-[70408]="M~~Amplifies magic used against an enemy, increasing damage taken from spells by up to 1,800 and healing spells by up to 3,600. Lasts 30 sec.",
-[70409]="IM~3 sec cast~Inflicts 8,325-9,675 Fire damage to the target.",
-[70410]="IM~1.5 sec cast~Transforms an enemy into a spider, forcing it to wander around for up to 12 sec. While wandering, the spider cannot attack or cast spells. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on beasts, dragons, giants, humanoids, and critters.",
-[70431]="~~Attempts to step through the shadows and reappear behind your enemy.",
-[70432]="~~Incapacitated. Deals 3,250 bleed damage every 2 seconds.",
+[70405]="D~~The diseases from the Mutated Abomination is inflicting damage to nearby players! Damage: 1,950-2,050.",
 [70434]="P~5 sec cast~Gushes a massive volley of poison, harming all nearby enemies. Lasts 21 sec.",
 [70436]="~~Deals Nature damage to all enemies within the acid. Lasts 10 sec.",
-[70437]="~~A brutal attack that instantly strikes the enemy, causing 150% weapon damage.",
 [70447]="~3 sec cast~The Volatile Ooze Adhesive bonds the target to the Volatile Ooze, inflicting 4,388-4,612 damage every 1 sec and rooting the target. The Volatile Ooze will move towards the target, exploding for 68,250-71,750 damage, split among all nearby targets.",
-[70450]="~~",
-[70460]="~2 sec cast~Deals Frost damage to anyone in the way.",
-[70475]="~channeled~A massive insect swarm fills the area, dealing 5% of maximum health every 1 sec.",
 [70492]="~~Inflicts 68,250-71,750 damage shared with nearby targets, knocking them back in all directions!",
+[70498]="~0.5 sec cast~Creates 10 Vile Spirits which will attack enemies after 30 seconds.",
+[70503]="~~Sacrifices the caster, dealing 18,850-21,150 Shadow damage to all enemies within 5 yards.",
 [70539]="~~The Regurgitated Ooze has a surprising effect on the target, slowing its movement speed by 50% and dealing 6,338-6,662 damage every 2 sec for 20 sec.",
+[70541]="~2 sec cast~Deals 6,598-7,402 Shadow damage to all enemy players within 50,000 yards. In addition, the targets will take increasing Shadow damage per second. This effect is removed when the target has more than 90% health.",
 [70542]="~~Inflicts 100% weapon damage instantly and reduces the target's resistance to physical damage by 4% for 20 sec. Stacks up to 5 times.",
-[70583]="~~Stuns the target for 1 min.",
 [70588]="~channeled~The target: is healed for 10% less.",
 [70594]="I~2 sec cast~Deals 6,938-8,062 Shadowfrost damage to an enemy target.",
 [70602]="~channeled~Slowly feeds corruption into the mind of the target, attempting to subvert them to the will of the Lich King.",
 [70608]="~~Deals massive Frost damage, split between all enemies struck. This spell is highly susceptible to Frost resistance.",
 [70633]="D~~Deals 2,000 Nature damage per second and increases Physical damage taken by 25% for 12 sec.",
-[70645]="IM~1 sec cast~Banishes an enemy, preventing all action but making it invulnerable for up to 10 sec. Only one target can be banished at a time.",
 [70653]="~~Knocks back the target.",
 [70659]="~~Strikes an enemy with a cursed blade, dealing 70% of weapon damage to the target and inflicting a lasting malady that negates the next 9,000 healing received.",
 [70670]="~~Inflicts 14,250-15,750 Shadow damage to enemies in front of the attacker.",
-[70671]="D~~Afflicts the target with Fetid Rot, dealing 4,242-4,758 Nature damage every 3 sec. and decreasing healing received by 25%. Lasts 9 sec.",
 [70672]="~3 sec cast~Inflicts 1,219-1,281 damage every 2 sec and if the Gas Cloud hits you it will expunge all of the remaining Gaseous Bloat and harm all nearby allies.",
 [70674]="M~~Empowers the caster with dark might, increasing all damage dealt by 25% and heals the caster for 300% of his damage dealt.",
+[70675]="~~Summons Rot Worm every 0.5 sec.",
 [70701]="~~The Gas Cloud's attack has expunged all of the gas from the target! Expunged Gas inflicts damage to all enemies based on the number of Gaseous Blight stacks that were remaining on the target when they were attacked.",
 [70704]="~~Marks the location under a random player target. After 2 seconds a column of frost errupts from this location, dealing 11,310-12,690 Frost damage to all enemies within 3 yards, knocking them into the air.",
-[70714]="~~Entombs Crok in a protective block of ice.",
 [70744]="~0.8 sec cast~The caster explodes, dealing 9,425-10,575 Nature damage instantly and 750 Nature damage per second to all enemies within 15 yards. Lasts 20 sec.",
 [70754]="~0.5 sec cast~Inflicts 3,299-3,701 Fire damage to an enemy.",
 [70759]="M~2 sec cast~Inflicts 2,828-3,172 Frost damage to nearby enemies, reducing their movement speed by 50% for 8 sec.",
@@ -2814,7 +2910,7 @@ shared.spells = {
 [70826]="~3 sec cast~Hurls a massive bone spike which impales any enemies in the way.",
 [70842]="~~Envelops the caster in a powerful barrier that continually replenishes any lost health, at the expense of the caster's mana.",
 [70852]="~~14,625-15,375 Nature and Shadow damage to all enemies within 5 yards.",
-[70862]="~~Summons Vegard the Unforgiven.",
+[70872]="~~Healed for 10% of all damage inflicted.",
 [70873]="~~Invigorates the target with dreams, regenerating 200 Mana every 3 sec. The target's damage and healing will also be increased by 10%. Stacks up to 100 times. Lasts 40 sec.",
 [70895]="~~",
 [70896]="~~",
@@ -2825,13 +2921,17 @@ shared.spells = {
 [70906]="I~2 sec cast~Deals 9,250-10,750 Shadowfrost damage to all enemies within 10 yards of the target.",
 [70911]="~~Inflicts damage every 1 sec, the damage is increased every second the Blight remains on you! If you get too near to a friendly target, you will transfer the Plague from you to them. Damage: 200.",
 [70917]="~~",
+[70923]="~~Charmed. Increases damage done by 100%. Health increased by 300%. Increases healing done by 1,000%.",
 [70952]="~~The Darkfallen Orb empowers Valanar, granting him more formidable abilities.",
+[70953]="~~Increases damage taken from Unbound Plague by 250%.",
 [70981]="~~The Darkfallen Orb empowers Keleseth, granting him more formidable abilities.",
 [70982]="~~The Darkfallen Orb empowers Taldaram, granting him more formidable abilities.",
 [70986]="~~An aura of sorrow and despair emanates from the caster, inflicting 4,000 Shadow damage every 2 sec. to nearby enemies.",
 [70994]="~~",
 [71001]="~~4,500 Shadow damage inflicted every 1 sec to all targets in the affected area for 10 sec.",
-[71020]="I~3.5 sec cast~Heals an ally with dark magic.",
+[71044]="~~Deals Arcane damage for each magical spell cast while afflicted with Unchained Magic.",
+[71045]="~~Deals Arcane damage to all allies within 20 yards for each magical spell cast while afflicted with Unchained Magic.",
+[71046]="~~Deals Arcane damage to all allies within 20 yards for each magical spell cast while afflicted with Unchained Magic.",
 [71047]="~5 sec cast~Deals 35,000 Frost damage to enemies within 25 yards.",
 [71048]="~5 sec cast~Deals 45,000 Frost damage to enemies within 25 yards.",
 [71049]="~5 sec cast~Deals 60,000 Frost damage to enemies within 25 yards.",
@@ -2839,13 +2939,8 @@ shared.spells = {
 [71051]="~~Deals 4,500 Frost damage to all nearby enemies every 3 sec.",
 [71052]="~~Deals 6,000 Frost damage to all nearby enemies every 3 sec.",
 [71077]="~1 sec cast~Inflicts 11,250-18,750 damage on enemies within 20 yards of the tail's impact point, knocking them back.",
-[71118]="I~channeled~Calls down a blizzard that lasts 8 sec., inflicting 8,000 Frost damage every 2 sec. and slowing the movement speed of all enemies in a selected area by 30%.",
 [71123]="~3 sec cast~Reduce the current health of all nearby units to 15% of their maximum health.",
 [71127]="~~A punshing blow strikes the target, reducing the effectiveness of healing spells by 10%.",
-[71131]="~2 sec cast~Heals a friendly target for 40,500-49,500.",
-[71146]="I~1.5 sec cast~Smites an enemy, inflicting 6,300-7,700 Holy damage.",
-[71151]="~~Unleashes a wave of flame, inflicting Fire damage to nearby enemies and reducing their movement speed for 4 sec. Damage: 5,550-6,450.",
-[71153]="IM~3 sec cast~Inflicts 11,100-12,900 Fire damage to the target.",
 [71159]="~~Summons 1 Plague Zombie to assist the caster.",
 [71179]="~~Summons a Mana Void at a random enemies location. This Mana Void burns 800 mana per second to all enemies within a 6 radius. Lasts 30 seconds.",
 [71189]="~3 sec cast~Deals 10,000,000 Nature damage to all surrounding enemies.",
@@ -2881,16 +2976,9 @@ shared.spells = {
 [71420]="IM~2 sec cast~Inflicts 40,950-43,050 Frost damage to an enemy and reduces its movement speed by 50% for 4 sec.",
 [71443]="~0.5 sec cast~Impales the target upon your spear.",
 [71463]="~~Protects the caster from most attacks and spells. In addition, the caster regenerates health.",
-[71488]="~~An unholy strike that deals 200% weapon damage as Shadow damage.",
-[71489]="~~112 more damage. 75% weapon damage to the target. Heals itself for 20% of its health.",
 [71494]="~~When it is triggered: 17,853-19,147 Frost and Shadow damage to the target.",
 [71516]="~4 sec cast~Siphons malignant Ooze to infuse Shadow's Edge with Unholy power.",
-[71549]="~~An instant strike that causes 110% weapon damage.",
-[71550]="M~~Protects the paladin from all damage and spells for 12 sec, but reduces all damage you deal by 50%. Once protected, the target cannot be protected by Divine Shield, Divine Protection or Hand of Protection again for 2 min. Cannot be used within 30 sec. of using Avenging Wrath.",
-[71551]="~~Judges the enemy for 3,325-3,675 Holy damage.",
-[71552]="~~A vicious strike that deals weapon damage plus 380 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
-[71553]="~~Charge an enemy and stun it for 1.5 sec.",
-[71554]="~~Sunders the target's armor, reducing it by 4% per Sunder Armor and causes a high amount of threat. Threat increased by attack power. Can be applied up to 5 times. Lasts 30 sec.",
+[71614]="~~Encases the target in ice, rendering them unable to act and causing them to be immune.",
 [71617]="~2.5 sec cast~Throws a vial of tear gas, stunning all targets in the room!",
 [71621]="~4 sec cast~Professor Putricide is rifling through the lab table, searching for a powerful potion!",
 [71623]="~~Inflicts 50% of weapon damage to an enemy and causes it to bleed for 4,500-5,500 damage per application every 3 sec. for 15 sec.",
@@ -2906,24 +2994,13 @@ shared.spells = {
 [71729]="~~Deals 10,175-11,825 damage to the target, granting them the Essence of the Vampyr Queen.",
 [71730]="~channeled~Surrounds the caster in flames for 12 sec, pulsing 5,655-6,345 Fire damage to all enemies every 2 sec.",
 [71733]="~0.8 sec cast~The caster explodes, dealing 14,138-15,862 Nature damage instantly and 1,000 Nature damage per second to all enemies within 15 yards. Lasts 20 sec.",
-[71736]="~~Melee attacks heal the attacker for 4,500-5,500.",
 [71741]="~~Summons a Mana Void at a random enemies location. This Mana Void burns 1,000 mana per second to all enemies within a 6 radius. Lasts 30 seconds.",
 [71747]="~~Marks the location under a random player target. After 2 seconds a column of frost errupts from this location, dealing 14,138-15,862 Frost damage to all enemies within 3 yards, knocking them into the air.",
 [71748]="~0.5 sec cast~Inflicts 4,713-5,287 Fire damage to an enemy.",
 [71756]="~~Itself: deals 3,520 more damage with each hit. Stacks up to 20 times.",
+[71769]="~channeled~Raises the dead back to life to serve as undead slaves to the Lich King.",
 [71772]="~channeled~Summons a maelstrom of whirling Bloodbolts.",
-[71778]="I~2 sec cast~Smites an enemy, inflicting 15,300-18,700 Holy damage.",
-[71779]="I~2 sec cast~Smites an enemy, inflicting 18,000-22,000 Holy damage.",
-[71780]="M~~Draws on the soul of the party member to shield them, absorbing 14,550 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-[71781]="M~~Draws on the soul of the party member to shield them, absorbing 145,500 damage. Lasts 30 sec. While the shield holds, spellcasting will not be interrupted by damage. Once shielded, the target cannot be shielded again for 15 sec.",
-[71782]="I~2 sec cast~Heals a friendly target for 83,250-96,750.",
-[71783]="I~2 sec cast~Heals a friendly target for 249,750-290,250.",
-[71784]="M~~Stuns the target for 6 sec.",
-[71785]="~~Sets an enemy aflame, inflicting 3,000 Fire damage over 10 sec. and sending it into a state of panic. While the target is affected, the flames periodically scorch its nearby allies for 300 damage as well.",
-[71786]="~~Fire a powerful rocket at the enemy that does 9,600-14,400 damage and stuns them for 3 sec. This thing has quite a kick though...",
-[71787]="~1 sec cast~Inflicts 3,300-7,700 Fire damage and stuns targets in a 5 yard radius for 2 sec. Any damage will break the effect. Unreliable against targets higher than level 76.",
-[71788]="I~channeled~Focuses the machine guns on the enemy. The machine gun will continue to track the enemy for 6 sec, even while moving.",
-[71789]="I~channeled~Focuses the machine guns on the enemy. The machine gun will continue to track the enemy for 6 sec, even while moving.",
+[71797]="~~Itself: moves 100% faster every 5 sec.",
 [71805]="~~The foul stench deals 1,500 Nature damage to all nearby enemies.",
 [71806]="~~",
 [71815]="~1.5 sec cast~Hurls a bolt of dark magic at an enemy, inflicting 78,000-82,000 Shadow damage.",
@@ -2960,8 +3037,6 @@ shared.spells = {
 [72039]="~4.5 sec cast~Creates force vortices on all nearby enemies, inflicting 5,000 Physical damage and knocking enemies near the target away.",
 [72040]="~3 sec cast~Conjures an empowered ball of flames that flies through the air toward the target and explodes on impact.",
 [72053]="~1.5 sec cast~Summons a Kinetic Bomb. The bomb drifts toward the ground and explodes on contact. Direct damage is absorbed by the bomb and converted into energy, propelling the bomb higher in the air with each hit.",
-[72057]="~1 sec cast~Slaps the target with a cold hand, dealing 7,000-9,000 Shadow damage and knocking them back.",
-[72066]="~~A targeted party member is protected from all magical attacks for 6 sec.",
 [72081]="~~The Frozen Orb inflicts 2,194-2,306 damage every 1 sec to enemies within 8 yards.",
 [72088]="~3 sec cast~Hurls a massive bone spike which impales any enemies in the way.",
 [72089]="~3 sec cast~Hurls a massive bone spike which impales any enemies in the way.",
@@ -2970,52 +3045,36 @@ shared.spells = {
 [72094]="~~Summons Frozen Orb every 5 sec.",
 [72095]="~2 sec cast~Creates a Frozen Orb at a nearby location.",
 [72096]="~2.5 sec cast~Inflicts 13,163-13,837 Frost damage to all nearby enemies and increases Frost damage taken by 15%.",
+[72101]="~~You have become resistant to the blight, decreasing Shadow damage taken by 25% for 2 min. Stacks up to 3 times.",
+[72102]="~~You have become resistant to the blight, decreasing Shadow damage taken by 25% for 2 min. Stacks up to 3 times.",
+[72103]="~~You have become resistant to the blight, decreasing Shadow damage taken by 25% for 2 min. Stacks up to 3 times.",
 [72104]="M~~Inflicts Frost damage to nearby enemies, immobilizing them for up to 5 sec. Damage: 4,625-5,375.",
-[72106]="IM~1.5 sec cast~Transforms an enemy into a spider, forcing it to wander around for up to 5 sec. While wandering, the spider cannot attack or cast spells. Any damage will transform the target back into its normal form. Only one target can be polymorphed at a time. Only works on beasts, dragons, giants, humanoids, and critters.",
 [72108]="~~4,500 Shadow damage inflicted every 1 sec to all targets in the affected area for 10 sec.",
 [72109]="~~6,000 Shadow damage inflicted every 1 sec to all targets in the affected area for 10 sec.",
 [72110]="~~6,000 Shadow damage inflicted every 1 sec to all targets in the affected area for 10 sec.",
-[72120]="~~The Frost Bite inflicts 975-1,025 Frost damage every 2 sec and reduces move speed by 5% for 10 sec.",
-[72121]="~~The Frost Bite inflicts 1,950-2,050 Frost damage every 2 sec and reduces move speed by 5% for 10 sec.",
 [72132]="~~Feeds Shadow's Edge with the blood of its owner. Inflicts 1,388-1,612 damage per second and weakens the victim, reducing their damage dealt by 10%.",
+[72133]="~0.5 sec cast~Deals 2,828-3,172 Shadow damage in a cone effect in front of the caster. In addition, the targets will take 500 Shadow damage per second for 3 sec.",
+[72143]="E~1 sec cast~Increases Physical damage by 200%.",
+[72144]="~~Leaves a lingering trace of exposure to Festergut's blight.",
 [72145]="~~Leaves a lingering trace of exposure to Rotface's blight.",
-[72163]="M~3 sec cast~Hurls a fiery ball that causes 5,225-5,775 Fire damage.",
-[72164]="M~2.5 sec cast~Inflicts 6,175-6,825 Fire damage to the target.",
-[72166]="M~2.5 sec cast~Launches a bolt of frost at the enemy, causing 4,750-5,250 Frost damage and slowing movement speed by 50% for 4 sec.",
-[72167]="M~2 sec cast~Launches a bolt of frost at the enemy, causing 5,225-5,775 Frost damage and slowing movement speed by 50% for 4 sec.",
-[72169]="~3 sec cast~Calls down a pillar of fire, burning all enemies within the area for 3,700-4,300 Fire damage and an additional 4,500 Fire damage over 6 sec.",
-[72170]="~3 sec cast~Calls down a pillar of fire, burning all enemies within the area for 3,932-4,568 Fire damage and an additional 5,400 Fire damage over 6 sec.",
+[72146]="E~1 sec cast~Increases Physical damage by 200%.",
+[72147]="E~1 sec cast~Increases Physical damage by 200%.",
+[72148]="E~1 sec cast~Increases Physical damage by 200%.",
+[72149]="~1.2 sec cast~Sends a wave of force in front of the caster, causing 150% weapon damage in a 20 yard cone.",
+[72154]="~~Shadow's Edge has slaked its bloodthirst and is ready to feast upon Lana'thel's soul.",
 [72172]="~~Saurfang calls forth a pair of blood beasts.",
 [72178]="~~Saurfang gains Blood Power from damage he inflicts with abilities and summoned creatures.",
-[72194]="~~Bashes an enemy with the caster's shield, inflicting Physical damage and interrupting the spell being cast.",
-[72196]="~~Bashes an enemy with the caster's shield, inflicting Physical damage and interrupting the spell being cast.",
-[72198]="~~A spectral swing that slices past armor, dealing 100% of normal weapon damage. This strike ignores all armor.",
-[72203]="E~~Increases melee attack speed by 100%.",
-[72208]="~1.5 sec cast~Shoots at an enemy, inflicting 2,775-3,225 Physical damage.",
-[72211]="~1.5 sec cast~Shoots at an enemy, inflicting 4,163-4,837 Physical damage.",
-[72215]="~~Place a frost trap that creates an ice slick around itself for 30 sec when the first enemy approaches it. All enemies within 10 yards will be slowed by 50% while in the area of effect. Trap will exist for 30 sec. Only one trap can be active at a time.",
 [72219]="~~Inflicts 9,750-10,250 damage and applies Gastric Bloat to the target, increasing damage done by 10% for 100 sec and will cause a Gastric Explosion at 10 stacks inflicting massive damage to nearby allies.",
-[72222]="C~~Shoots a cursed arrow, increasing the Magical damage taken by the target by 50%.",
+[72227]="~~The Gastric Bloat caused a Gastric Explosion, inflicting 29,250-30,750 damage to all nearby allies and instantly killing the caster.",
+[72228]="~~The Gastric Bloat caused a Gastric Explosion, inflicting 29,250-30,750 damage to all nearby allies and instantly killing the caster.",
+[72229]="~~The Gastric Bloat caused a Gastric Explosion, inflicting 48,750-51,250 damage to all nearby allies and instantly killing the caster.",
+[72230]="~~The Gastric Bloat caused a Gastric Explosion, inflicting 48,750-51,250 damage to all nearby allies and instantly killing the caster.",
 [72256]="~~Deathbringer Saurfang's melee attacks to splash to targets marked by the fallen champion, inflicting additional Physical damage.",
-[72268]="M~~Shoots an enemy, inflicting 4,275-4,725 Frost damage and stunning the target for 2 sec.",
-[72269]="M~~Shoots an enemy, inflicting 5,700-6,300 Frost damage and stunning the target for 2 sec.",
+[72262]="~1.5 sec cast~Sends out underground shockwaves, causing the edge of the platform to crumble.",
+[72290]="~~Shadow's Edge pulses with Frost energy and is prepared for Sindragosa's demise.",
+[72292]="~~Shadow's Edge absorbs Sindragosa's frost breath, making it painful to wield. Inflicts 463-537 damage per second.",
 [72296]="~~9,750-10,250 Nature and Shadow damage to all enemies within 5 yards.",
-[72318]="M~~Utters a word of darkness, inflicting Shadow damage to an enemy every 2 sec. for 8 sec. Damage: 1,200.",
-[72319]="M~~Utters a word of darkness, inflicting Shadow damage to an enemy every 2 sec. for 8 sec. Damage: 2,500.",
-[72320]="M~~A circle of destruction is unleashed, causing 1,369-1,631 Shadow damage and knockback to enemies within 10 yds of the target.",
-[72321]="M~1 sec cast~Strikes fear in an enemy, causing it to cower in terror for 4 sec.",
-[72322]="~2.5 sec cast~Heals an ally with dark magic for 32,375-37,625 health.",
-[72323]="M~~A circle of destruction is unleashed, causing 3,194-3,806 Shadow damage and knockback to enemies within 10 yds of the target.",
-[72324]="I~2.5 sec cast~Heals an ally with dark magic for 50,875-59,125 health.",
-[72326]="~~Steps through shadows, dealing 3,000 Shadow damage and teleporting behind the target.",
-[72327]="~~Steps through shadows, dealing 7,000 Shadow damage and teleporting behind the target.",
-[72329]="P~~Inflicts 465 Nature damage every 3 sec for 12 sec. Stacks up to 5 times on a single target.",
-[72330]="P~~Inflicts 1,065 Nature damage every 3 sec for 12 sec. Stacks up to 5 times on a single target.",
-[72333]="P~~Inflicts Nature damage every 3 sec and reduces movement speed by 15% for 12 sec.",
-[72334]="P~~Inflicts 1,065 Nature damage every 3 sec and reduces movement speed by 15% for 12 sec.",
-[72335]="~~A nasty strike targeting the enemy's vitals, stunning the current enemy target for 3 sec.",
-[72336]="M~~Amplifies magic used against an enemy, increasing damage taken from spells by up to 2,400 and healing spells by up to 3,600. Lasts 30 sec.",
-[72343]="~~Turns the caster invisible and stuns him for 6 sec.",
+[72350]="~2.6 sec cast~Deals 1,000,000 Shadow damage to all enemies and rendering them unable to release spirit or resurrect.",
 [72360]="~~A brutal instant attack that deals 18,000 damage.",
 [72362]="~~Corrupts targets within the circle, increasing their Shadow damage taken.",
 [72363]="~~Corrupts the flesh of nearby enemies, reducing their maximum health by 25% for 8 sec.",
@@ -3024,10 +3083,12 @@ shared.spells = {
 [72371]="~~Saurfang grows 1% larger and deals 1% more damage for each point of Blood Power he has.",
 [72378]="~1 sec cast~Blood explodes outward from a random enemy target, inflicting 1 Physical damage to nearby enemies.",
 [72385]="~~Boils the blood of an enemy, inflicting 5,000 Physical damage every 3 sec for 15 sec.",
+[72405]="~~Knocks back all enemies.",
 [72410]="~~Saurfang's melee attacks leech health from the target. Saurfang is healed for many times amount leeched.",
-[72421]="~1 sec cast~Slaps the target with a cold hand, dealing 10,500-13,500 Shadow damage and knocking them back.",
+[72420]="~~Summons Terenas Menethil.",
 [72422]="M~~A fearful strike lands on the enemy, dealing 60% of the damage of a normal melee swing and reducing the target's chance to dodge by 20% for 5 sec. This strike may not be avoided.",
 [72426]="M~~Inflicts an enemy with a sense of impending despair. The target will be stunned and cowering for 6 sec. if not dispelled before 6 sec.",
+[72429]="~3 sec cast~Resurrects all nearby fallen allies.",
 [72434]="~~A brutal instant attack that deals 26,000 damage.",
 [72435]="~~A blood curdling yell rings out, filling the minds of nearby enemy targets with Horror and dealing 2,500 Shadow damage every 1 sec. for 4 sec.",
 [72436]="~~Corrupts the flesh of nearby enemies, reducing their maximum health by 50% for 8 sec.",
@@ -3061,20 +3122,22 @@ shared.spells = {
 [72503]="M~2 sec cast~Inflicts 9,188-11,812 Shadow damage to an enemy.",
 [72504]="M~2 sec cast~Inflicts 11,375-14,625 Shadow damage to an enemy.",
 [72505]="~~Inflicts 165,750-174,250 damage shared with nearby targets, knocking them back in all directions!",
+[72508]="D~~The diseases from the Mutated Abomination is inflicting damage to nearby players! Damage: 1,950-2,050.",
+[72509]="D~~The diseases from the Mutated Abomination is inflicting damage to nearby players! Damage: 1,950-2,050.",
+[72510]="D~~The diseases from the Mutated Abomination is inflicting damage to nearby players! Damage: 1,950-2,050.",
 [72527]="~~Eats nearby Mutated Slime decreasing the size of the pool, giving you 4 Ooze energy!",
 [72551]="~~Inflicts 12,188-12,812 damage and applies Gastric Bloat to the target, increasing damage done by 10% for 100 sec and will cause a Gastric Explosion at 10 stacks inflicting massive damage to nearby allies.",
 [72552]="~~Inflicts 12,188-12,812 damage and applies Gastric Bloat to the target, increasing damage done by 10% for 100 sec and will cause a Gastric Explosion at 10 stacks inflicting massive damage to nearby allies.",
 [72553]="~~Inflicts 14,625-15,375 damage and applies Gastric Bloat to the target, increasing damage done by 10% for 100 sec and will cause a Gastric Explosion at 10 stacks inflicting massive damage to nearby allies.",
-[72585]="~~A soul erupts from the void.",
+[72595]="~2 sec cast~Returns the target's soul to their body, bringing them back to life.",
 [72624]="~~Inflicts 97,500-102,500 damage shared with nearby targets, knocking them back in all directions!",
 [72625]="~~Inflicts 243,750-256,250 damage shared with nearby targets, knocking them back in all directions!",
-[72641]="M~1.5 sec cast~Inflicts 11,700-12,300 Frost damage to enemies in a 15 yard cone in front of the caster. In addition, the targets' attack speed is decreased by 20% for 6 sec.",
 [72671]="~~Inflicts damage every 3 sec. Damage: 75.",
 [72672]="~~Inflicts damage every 3 sec. Damage: 75.",
-[72688]="~~A spectral swing that slices past armor, dealing 100% of normal weapon damage. This strike ignores all armor.",
-[72711]="~5 sec cast~This is a dummy aura that Lady Sylvanas Windrunner applies to herself when she begins the song, Lament of the Highborne\".",
+[72679]="~~The target: deals 100% more damage for 15 sec. Stacks up to 99 times.",
 [72723]="~~The skin of this creature is highly resistant. Damage from area of effect attacks is reduced by 95% and damage from Diseases is reduced by 70%.",
 [72737]="~~Saurfang goes into a frenzy, increasing his attack speed by 30%.",
+[72762]="~2 sec cast~Defiles the area under a random target. Any enemies got within this area will be dealt shadow damage and cause the area to grow. Lasts 30s.",
 [72769]="~~Saurfang's Blood Beasts catch the scent of blood, reducing all nearby enemies movement speed by 80% and increasing their damage by 300% for 10 sec.",
 [72782]="~~Itself: deals 3,200 more damage with each hit. Stacks up to 25 times.",
 [72783]="~~Itself: deals 5,280 more damage with each hit. Stacks up to 20 times.",
@@ -3093,7 +3156,6 @@ shared.spells = {
 [72836]="~3 sec cast~The Volatile Ooze Adhesive bonds the target to the Volatile Ooze, inflicting 6,338-6,662 damage every 1 sec and rooting the target. The Volatile Ooze will move towards the target, exploding for 68,250-71,750 damage, split among all nearby targets.",
 [72837]="~3 sec cast~The Volatile Ooze Adhesive bonds the target to the Volatile Ooze, inflicting 6,338-6,662 damage every 1 sec and rooting the target. The Volatile Ooze will move towards the target, exploding for 68,250-71,750 damage, split among all nearby targets.",
 [72838]="~3 sec cast~The Volatile Ooze Adhesive bonds the target to the Volatile Ooze, inflicting 7,313-7,687 damage every 1 sec and rooting the target. The Volatile Ooze will move towards the target, exploding for 68,250-71,750 damage, split among all nearby targets.",
-[72848]="~channeled~An icy breath that freezes targets in a cone in front of the caster, inflicting 16,000 Frost damage over 2 sec.",
 [72850]="~4 sec cast~Professor Putricide is rifling through the lab table, searching for a powerful potion!",
 [72851]="~30 sec cast~Professor Putricide is rifling through the lab table, searching for a powerful potion!",
 [72852]="~30 sec cast~Professor Putricide is rifling through the lab table, searching for a powerful potion!",
@@ -3105,18 +3167,15 @@ shared.spells = {
 [72860]="~~The Gas Cloud is fixated on the player with Gaseous Bloat. If he catches him it will cause him to cast Expunge Gas, inflicting damage to nearby players based on how bloated the player is.",
 [72875]="~~The Regurgitated Ooze has a surprising effect on the target, slowing its movement speed by 50% and dealing 8,288-8,712 damage every 2 sec for 20 sec.",
 [72876]="~~The Regurgitated Ooze has a surprising effect on the target, slowing its movement speed by 50% and dealing 9,263-9,737 damage every 2 sec for 20 sec.",
-[72879]="~~8,000 Nature damage to its allies within 8 yards every 15 sec.",
-[72884]="~~Lingering traces of the Death Plague prevent a one-time host from being reinfected for 35 sec.",
 [72905]="M~~Inflicts 8,550-10,450 Frost damage to nearby enemies, reducing their movement speed for 4 sec.",
 [72906]="M~~Inflicts 10,800-13,200 Frost damage to nearby enemies, reducing their movement speed for 4 sec.",
 [72907]="M~~Inflicts 10,800-13,200 Frost damage to nearby enemies, reducing their movement speed for 4 sec.",
 [72908]="M~~Inflicts 14,400-17,600 Frost damage to nearby enemies, reducing their movement speed for 4 sec.",
 [72930]="~2 sec cast~Chills a random target, reducing movement speed by 50% and dealing significant Frost damage after 14 sec.",
-[72960]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 8,325-9,675.",
-[72961]="I~2 sec cast~Hurls a bolt of dark magic at an enemy, inflicting Shadow damage. Damage: 11,100-12,900.",
 [72981]="~~An aura of sorrow and despair emanates from the caster, inflicting 4,000 Shadow damage every 2 sec. to nearby enemies.",
 [72982]="~~An aura of sorrow and despair emanates from the caster, inflicting 4,000 Shadow damage every 2 sec. to nearby enemies.",
 [72983]="~~An aura of sorrow and despair emanates from the caster, inflicting 4,000 Shadow damage every 2 sec. to nearby enemies.",
+[73017]="~~Summons Frostmourne Trigger.",
 [73019]="~~Inflicts a Vile plague in targeted area, inflicting 4,875-5,125 damage every 2 sec for 6 sec. The plague causes the infected targets to vomit uncontrollably inflicting 3,900-4,100 damage to nearby allies.",
 [73020]="~~Inflicts a Vile plague in targeted area, inflicting 6,338-6,662 damage every 2 sec for 6 sec. The plague causes the infected targets to vomit uncontrollably inflicting 3,900-4,100 damage to nearby allies.",
 [73022]="D~~The Mutated Infection inflicts 3,900-4,100 damage every 1 sec and reduces healing received by 75% for 12 sec. After the Infection is removed a small ooze is created at the target's location.",
@@ -3132,12 +3191,64 @@ shared.spells = {
 [73063]="~1.5 sec cast~37,000-43,000 Frost damage to everyone in front of it. Everyone in front of it: attacks 50% slower for 10 sec. Stacks up to 6 times.",
 [73064]="~1.5 sec cast~46,250-53,750 Frost damage to everyone in front of it. Everyone in front of it: attacks 50% slower for 10 sec. Stacks up to 6 times.",
 [73070]="M~~Strikes fear into enemies, causing them to flee in terror for up to 4 sec.",
-[73076]="~~Hurl your shield at the enemy, dealing 12,025-13,975 damage and stunning them for 2 sec.",
+[73117]="~~Increases damage taken from Unbound Plague by 250%.",
 [73120]="~4 sec cast~Professor Putricide starts to drink every potion on the table!",
 [73121]="~30 sec cast~Professor Putricide starts to drink every potion on the table!",
 [73122]="~20 sec cast~Professor Putricide starts to drink every potion on the table!",
+[73488]="~2 sec cast~Deals 1,850-2,150 Shadow damage to an enemy target, healing the caster for 10 times the damage dealt.",
+[73529]="~~Deals 23,563-26,437 Shadow damage to all enemies within 10 yards, knocking them back.",
+[73539]="~0.5 sec cast~Summons Shadow Trap.",
+[73576]="~~Deals 14,138-15,862 Shadow damage to all enemies within 10 yards.",
+[73581]="~~Summons Spirit Bomb every 1 sec.",
+[73654]="~channeled~2,000 Shadow damage every 1 sec to all enemies. Stuns all enemies.",
+[73655]="~~Slowly consumes the soul of the target, dealing 2,000 Shadow damage per second.",
+[73773]="~~Deals 14,138-15,862 Frost damage to all enemies within 10 yards, knocking them back.",
+[73774]="~~Deals 14,138-15,862 Frost damage to all enemies within 10 yards, knocking them back.",
+[73775]="~~Deals 28,275-31,725 Frost damage to all enemies within 10 yards, knocking them back.",
+[73779]="~2 sec cast~Deals 9,425-10,575 Shadow damage to all enemy players within 50,000 yards. In addition, the targets will take increasing Shadow damage per second. This effect is removed when the target has more than 90% health.",
+[73780]="~2 sec cast~Deals 11,782-13,218 Shadow damage to all enemy players within 50,000 yards. In addition, the targets will take increasing Shadow damage per second. This effect is removed when the target has more than 90% health.",
+[73781]="~2 sec cast~Deals 17,672-19,828 Shadow damage to all enemy players within 50,000 yards. In addition, the targets will take increasing Shadow damage per second. This effect is removed when the target has more than 90% health.",
+[73782]="~2 sec cast~Deals 1,850-2,150 Shadow damage to an enemy target, healing the caster for 10 times the damage dealt.",
+[73783]="~2 sec cast~Deals 1,850-2,150 Shadow damage to an enemy target, healing the caster for 10 times the damage dealt.",
+[73784]="~2 sec cast~Deals 4,625-5,375 Shadow damage to an enemy target, healing the caster for 10 times the damage dealt.",
+[73788]="~0.5 sec cast~Deals 4,713-5,287 Shadow damage in a cone effect in front of the caster. In addition, the targets will take 800 Shadow damage per second for 3 sec.",
+[73789]="~0.5 sec cast~Deals 4,713-5,287 Shadow damage in a cone effect in front of the caster. In addition, the targets will take 800 Shadow damage per second for 3 sec.",
+[73790]="~0.5 sec cast~Deals 7,540-8,460 Shadow damage in a cone effect in front of the caster. In addition, the targets will take 1,200 Shadow damage per second for 3 sec.",
+[73794]="~1.2 sec cast~Sends a wave of force in front of the caster, causing 150% weapon damage in a 20 yard cone.",
+[73795]="~1.2 sec cast~Sends a wave of force in front of the caster, causing 150% weapon damage in a 20 yard cone.",
+[73796]="~1.2 sec cast~Sends a wave of force in front of the caster, causing 150% weapon damage in a 20 yard cone.",
+[73797]="~~Strikes the target for 50% weapon damage and afflicts the target with Soul Reaper. This effect deals 60,000 Shadow damage after 5 sec and increases the caster's haste by 100% for 5 sec.",
+[73798]="~~Strikes the target for 50% weapon damage and afflicts the target with Soul Reaper. This effect deals 60,000 Shadow damage after 5 sec and increases the caster's haste by 100% for 5 sec.",
+[73799]="~~Strikes the target for 50% weapon damage and afflicts the target with Soul Reaper. This effect deals 70,000 Shadow damage after 5 sec and increases the caster's haste by 100% for 5 sec.",
+[73800]="M~0.5 sec cast~Deals 28,275-31,725 Shadow damage to all enemies in a 15 yard cone in front of the caster, silencing them for 5 sec.",
+[73801]="M~0.5 sec cast~Deals 28,275-31,725 Shadow damage to all enemies in a 15 yard cone in front of the caster, silencing them for 5 sec.",
+[73802]="M~0.5 sec cast~Deals 42,413-47,587 Shadow damage to all enemies in a 15 yard cone in front of the caster, silencing them for 5 sec.",
+[73803]="~~Deals 14,138-15,862 Shadow damage to all enemies within 10 yards.",
+[73804]="~~Deals 18,850-21,150 Shadow damage to all enemies within 10 yards.",
+[73805]="~~Deals 23,563-26,437 Shadow damage to all enemies within 10 yards.",
+[73806]="~~Sacrifices the caster, dealing 23,563-26,437 Shadow damage to all enemies within 5 yards.",
+[73807]="~~Sacrifices the caster, dealing 28,275-31,725 Shadow damage to all enemies within 5 yards.",
+[73808]="~~Sacrifices the caster, dealing 35,100-36,900 Shadow damage to all enemies within 5 yards.",
+[73912]="D~~Infests the target with a deadly plague, causing 100,000 Shadow damage every 5 sec for 15 sec. If the target dies while afflicted or the effect ends, this effect will gain an additional stack and jump to a nearby unit. If this effect is dispeled, it will lose a stack and jump to a nearby unit. Whenever this effect jumps, The Lich King's power will increase.",
+[73913]="D~~Infests the target with a deadly plague, causing 75,000 Shadow damage every 5 sec for 15 sec. If the target dies while afflicted or the effect ends, this effect will gain an additional stack and jump to a nearby unit. If this effect is dispeled, it will lose a stack and jump to a nearby unit. Whenever this effect jumps, The Lich King's power will increase.",
+[73914]="D~~Infests the target with a deadly plague, causing 150,000 Shadow damage every 5 sec for 15 sec. If the target dies while afflicted or the effect ends, this effect will gain an additional stack and jump to a nearby unit. If this effect is dispeled, it will lose a stack and jump to a nearby unit. Whenever this effect jumps, The Lich King's power will increase.",
+[74074]="~~The target: deals 2% more damage for 30 sec. Stacks up to 500 times.",
+[74086]="~~Kills all enemies.",
 [74118]="~~You have the Ooze Variable! You will be targeted with things that also have the Ooze trait alsoyou are unable to harm Gaseous creatures.",
 [74119]="~~You have the Gas Variable! You will be targeted with things that also have the Gas trait and are unable to harm Ooze creatures.",
+[74270]="~2.5 sec cast~Creates a massive winter storm, dealing 9,425-10,575 Frost damage per second to all surrounding enemies within 45 yards.",
+[74271]="~2.5 sec cast~Creates a massive winter storm, dealing 9,425-10,575 Frost damage per second to all surrounding enemies within 45 yards.",
+[74272]="~2.5 sec cast~Creates a massive winter storm, dealing 14,138-15,862 Frost damage per second to all surrounding enemies within 45 yards.",
+[74295]="~channeled~2,000 Shadow damage every 1 sec to all enemies. Stuns all enemies.",
+[74296]="~channeled~2,500 Shadow damage every 1 sec to all enemies. Stuns all enemies.",
+[74297]="~channeled~4,000 Shadow damage every 1 sec to all enemies. Stuns all enemies.",
+[74318]="~~The target: deals 200% more damage for 15 sec. Stacks up to 99 times.",
+[74319]="~~The target: deals 100% more damage for 15 sec. Stacks up to 99 times.",
+[74320]="~~The target: deals 500% more damage for 15 sec. Stacks up to 99 times.",
+[74325]="~channeled~Attempts to harvest the target's soul, dealing 15,000 Shadow damage per second for 6 sec. If the target is still alive after the channel is completed, the target's soul will be transfered into Frostmourne to be devoured.",
+[74326]="~channeled~Attempts to harvest the target's soul, dealing 10,000 Shadow damage per second for 6 sec. If the target is still alive after the channel is completed, the target's soul will be transfered into Frostmourne to be devoured.",
+[74327]="~channeled~Attempts to harvest the target's soul, dealing 20,000 Shadow damage per second for 6 sec. If the target is still alive after the channel is completed, the target's soul will be transfered into Frostmourne to be devoured.",
+[74361]="~~Summons a Val'kyr Shadowguard.",
 [74367]="~~Reduces an enemy's armor by 20% for 30 sec. Effect stacks up to 5 times.",
 [74384]="~1.5 sec cast~Roars at nearby enemies, paralyzing them with terror for 4 sec.",
 [74392]="~2.5 sec cast~Inflicts 5,688-7,312 Fire damage to nearby enemies.",
@@ -3148,9 +3259,10 @@ shared.spells = {
 [74403]="~2 sec cast~Inflicts 24,500-31,500 Fire damage to enemies in a cone in front of the caster.",
 [74404]="~2 sec cast~Inflicts 33,687-43,312 Fire damage to enemies in a cone in front of the caster.",
 [74452]="~1 sec cast~Conjures spheres of fiery energy to engulf enemies in a blazing conflagration.",
+[74453]="~~Marks a target for fiery conflagration.",
 [74502]="~~Brands an enemy target, siphoning power from the target and any allies within 12 yards of the target. This effect occurs every 2 sec, and reduces affected enemies' damage by 2% per application, while increasing the caster's damage accordingly.",
+[74507]="~~Siphons power from those marked with Enervating Brand to increase damage dealt by 2% per application.",
 [74509]="~1 sec cast~Knocks all nearby enemies back a great distance, dealing 4,163-4,837 Fire damage and stunning them for 3 sec.",
-[74511]="~~Summons Baltharus the Warborn.",
 [74524]="~~Inflicts 75% weapon damage to an enemy and its nearest allies, affecting up to 10 targets.",
 [74525]="~2 sec cast~Inflicts 17,500-22,500 Fire damage to enemies in a cone in front of the caster.",
 [74526]="~2 sec cast~Inflicts 26,250-33,750 Fire damage to enemies in a cone in front of the caster.",
@@ -3315,9 +3427,8 @@ shared.journal = {
 =36296~Apothecary Hummel~82~Humanoid~269620
 68607~every 3.5 sec~the tank~
 68821~every 25 sec~~
-+36565~Apothecary Baxter~82~Humanoid~269620
-68948~first after 7 sec, then every 4 sec~the tank~
-68821~first after 12 sec, then every 25 sec~the tank~
+68614~follows from another spell~~
+68798~follows from another spell~~
 ]],
 ["Gnomeregan~Viscous Fallout"]=[[
 =7079~Viscous Fallout~28~Elemental~2559
@@ -3494,16 +3605,6 @@ shared.journal = {
 42556~~~
 42403~~~
 43105~~~
-+23543~Shade of the Horseman~11~~2220
-42380~first after 6 sec, then every 12 sec~a random player~
-48149~first after 6 sec, then every 12 sec~a random player~
-42587~first after 7 sec, then every 8 sec~the tank~
-42132~first after 63 sec, then every 15 sec~~
-48025~~~
-+23694~Pulsing Pumpkin~80~~9348
-42514~all the time~~
-42280~all the time~~
-42281~~~
 ]],
 ["Razorfen Downs~Tuten'kash"]=[[
 =7355~Tuten'kash~37~Undead~10688
@@ -3703,14 +3804,6 @@ shared.journal = {
 8362~~~
 13704~~the tank~
 15537~~the tank~
-+7604~Sergeant Bly~45~Humanoid~18480
-11972~first after 5 sec, then every 15 sec~the tank~
-12170~first after 8 sec, then every 10 sec~the tank~
-+7607~Weegli Blastfuse~43~Humanoid~16645
-10772~every 1 sec~~
-8858~every 10 sec~the tank~
-21688~every 30 sec~~
-6660~~the tank~
 ]],
 ["Zul'Farrak~Chief Ukorz Sandscalp"]=[[
 =7267~Chief Ukorz Sandscalp~46~Humanoid~13433
@@ -3802,12 +3895,6 @@ shared.journal = {
 15588~after 12 sec~~
 14099~after 15 sec~the tank~
 15285~~~
-+8982~Ironhand Guardian~60~Elemental~9156
-15529~every 13-19 sec~~
-+9500~Mistress Nagmara~54~Demon~7599
-15064~at the start~~
-+9503~Private Rocknot~52-54~Humanoid~3293
-15064~at the start, then every 11-21 sec~~
 ]],
 ["Blackrock Depths~Ribbly Screwspigot"]=[[
 =9543~Ribbly Screwspigot~53~Humanoid~7359
@@ -4024,6 +4111,9 @@ shared.journal = {
 16350~first after 8-16 sec, then every 10-16 sec~~
 16390~first after 8-16 sec, then every 10-16 sec~~
 10101~first after 12-18 sec, then every 14-20 sec~the tank~
+16391~follows from another spell~~
+16373~follows from another spell~~
+16392~follows from another spell~~
 ]],
 ["Blackrock Spire~Lord Valthalak"]=[[
 =16042~Lord Valthalak~??~Dragonkin~119925
@@ -4277,6 +4367,7 @@ shared.journal = {
 20741~first after 10 sec, then every 15 sec~the tank~
 27687~first after 15 sec, then every 12 sec~~
 27695~at 25% health~~
+27696~follows from another spell~~
 ]],
 ["Stratholme~The Unforgiven"]=[[
 =10516~The Unforgiven~57~Undead~11136
@@ -4327,8 +4418,6 @@ shared.journal = {
 16565~at the start, then every 4 sec~the tank~
 16867~first after 11 sec, then every 18 sec~the tank~
 18327~every 13 sec~the tank~
-17244~first after 20-30 sec, then every 1 sec~a random player~
-17246~first after 20-30 sec, then every 1 sec~a random player~
 ]],
 ["Stratholme~Nerub'enkan"]=[[
 =10437~Nerub'enkan~60~Undead~30520
@@ -4358,10 +4447,18 @@ shared.journal = {
 ]],
 ["Stratholme~Baron Rivendare"]=[[
 =30549~Baron Rivendare~??~Undead~780920
+28834~first after 24 sec, then every 12-15 sec~~
+28882~first after 10-15 sec, then every 15 sec~the tank~
 26662~after 10 min~~
 +16063~Sir Zeliek~??~Undead~780920
+28835~first after 24 sec, then every 12-15 sec~~
+57376~first after 10-15 sec, then every 15 sec~the tank~
+28883~every 15 sec~the tank~
+57377~~~
 26662~after 10 min~~
 +16064~Thane Korth'azz~??~Undead~780920
+28832~first after 24 sec, then every 12-15 sec~~
+28884~first after 10-15 sec, then every 15 sec~the tank~
 26662~after 10 min~~
 ]],
 ["Stratholme~Jarien"]=[[
@@ -4418,6 +4515,8 @@ shared.journal = {
 =12057~Garr~??~Elemental~659538
 19492~first after 15 sec, then every 20 sec~~
 19496~first after 10 sec, then every 15 sec~~
+23492~follows from another spell~~
+19516~follows from another spell~~
 +12099~Firesworn~60~Elemental~61040
 19497~~~
 ]],
@@ -4455,7 +4554,6 @@ shared.journal = {
 13879~all the time~~
 18943~all the time~~
 +11672~Core Rager~62~Beast~80925
-17683~at 50% health~~
 19820~first after 7 sec, then every 10 sec~the tank~
 ]],
 ["Molten Core~Majordomo Executus"]=[[
@@ -4466,6 +4564,8 @@ shared.journal = {
 20620~at the start~~
 19773~~~
 19774~~~
+21086~follows from another spell~~
+21095~follows from another spell~~
 ]],
 ["Molten Core~Ragnaros"]=[[
 =11502~Ragnaros~??~Elemental~1099230
@@ -4495,9 +4595,9 @@ shared.journal = {
 ]],
 ["Ruins of Ahn'Qiraj~Moam"]=[[
 =15340~Moam~??~~346450
-25685~after 90 sec~~
 15550~first after 9 sec, then every 15 sec~~
 25672~~~
+25671~follows from another spell~~
 ]],
 ["Ruins of Ahn'Qiraj~Buru the Gorger"]=[[
 =15370~Buru the Gorger~??~~666250
@@ -4507,6 +4607,8 @@ shared.journal = {
 1834~first after 2 sec, then every 9 sec~~
 20512~every 6 sec~~
 25640~at the start~~
+1881~follows from another spell~~
+19593~follows from another spell~~
 ]],
 ["Ruins of Ahn'Qiraj~Ayamiss the Hunter"]=[[
 =15369~Ayamiss the Hunter~??~~333100
@@ -4525,6 +4627,11 @@ shared.journal = {
 25189~every 20 sec~the tank~
 25188~every 30 sec~~
 25176~at the start~~
+25177~follows from another spell~~
+25178~follows from another spell~~
+25180~follows from another spell~~
+25181~follows from another spell~~
+25183~follows from another spell~~
 +15355~Anubisath Guardian~62~~61503
 25698~at 10% health~~
 2148~~~
@@ -4573,7 +4680,6 @@ shared.journal = {
 25991~every 10-15 sec~~
 25993~every 7-12 sec~~
 26584~every 15-20 sec~a random player~
-25937~~~
 26036~~~
 26034~~~
 +15925~Toxic Slime~60~~4120
@@ -4614,7 +4720,6 @@ shared.journal = {
 ]],
 ["Temple of Ahn'Qiraj~C'Thun"]=[[
 =15727~C'Thun~??~~999300
-26332~every 14 sec~a random player~
 26476~every 14 sec~a random player~
 +15334~Giant Eye Tentacle~60~~36624
 26478~at the start~~
@@ -4640,7 +4745,7 @@ shared.journal = {
 26006~first after 4 sec, then every 2.5 sec~the tank~
 26607~first after 10-15 sec, then every 10-24 sec~a random player~
 568~at the start, then every 7-12 sec~~
-800~first after 30 sec, then every 30-40 sec~~
+799~first after 30 sec, then every 30-40 sec~~
 804~first after 5 sec, then every 4.5-10 sec~~
 27897~after 15 min~~
 7393~every 3.5 sec~~
@@ -4725,6 +4830,7 @@ shared.journal = {
 20691~at the start, then every 10-20 sec~the tank~
 24312~when it kills someone~~
 25104~~~
+19134~follows from another spell~~
 +11391~Vilebranch Speaker~61~Humanoid~3144
 13730~first after 2-4 sec, then every 22-30 sec~~
 15284~first after 5-8 sec, then every 6-9 sec~the tank~
@@ -4851,6 +4957,7 @@ shared.journal = {
 23331~first after 12 sec, then every 20-35 sec~the tank~
 24573~first after 20 sec, then every 25-35 sec~the tank~
 25778~first after 30 sec, then every 15-30 sec~the tank~
+22247~follows from another spell~~
 ]],
 ["Blackwing Lair~Firemaw"]=[[
 =11983~Firemaw~??~Dragonkin~999300
@@ -4909,10 +5016,6 @@ shared.journal = {
 22664~every 30-40 sec~~
 22663~~~
 16337~~~
-+14307~Black Drakonid Spawner~1~~42
-22680~~~
-+14309~Red Drakonid Spawner~1~~42
-22680~~~
 +14662~Corrupted Fire Nova Totem V~52~~2371
 11307~every 1 sec~~
 10405~every 1 sec~~
@@ -5033,18 +5136,6 @@ shared.journal = {
 40303~first after 5 sec, then every 16-24.5 sec~a random player~
 40321~first after 8 sec, then every 22-27 sec~a random player~
 42354~at 66 and 33% health~~
-+23134~Hawk Spirit~70~Beast~20958
-16245~every 2.5 sec~~
-40308~every 2.5 sec~~
-40237~~~
-40241~~~
-40240~~~
-+23135~Falcon Spirit~70~Beast~20958
-16245~every 2.5 sec~~
-40308~every 2.5 sec~~
-40237~~~
-40241~~~
-40240~~~
 ]],
 ["The Blood Furnace~The Maker"]=[[
 =17381~The Maker~62~Demon~38722,103320
@@ -5091,6 +5182,8 @@ shared.journal = {
 ["The Shattered Halls~Warchief Kargath Bladefist"]=[[
 =16808~Warchief Kargath Bladefist~72~Humanoid~167895,206640
 30738~first after 30 sec, then every 33-41.5 sec~~
+30751~follows from another spell~~
+30739~follows from another spell~~
 ]],
 ["The Shattered Halls~Shattered Hand Executioner"]=[[
 =17301~Shattered Hand Executioner~70~Humanoid~20259,27350
@@ -5124,19 +5217,12 @@ shared.journal = {
 46146~at the start~~
 45954~at the start~~
 46430~every 3 sec~~
-45254~every 3 sec~~
 46402~~~
-46416~~~
-+25745~[PH] Ahune Summon Loc Bunny~1~~42
-46143~every 8 sec~~
-46176~~~
-46382~~~
-46402~~~
+46360~follows from another spell~~
+46145~follows from another spell~~
+46396~follows from another spell~~
 +25865~Frozen Core~80~Elemental~504000
 46430~every 3 sec~~
-45254~every 3 sec~~
-+25985~Ahune Ice Spear Bunny~70~~4050
-46878~after 2.5 sec~~
 ]],
 ["The Steamvault~Hydromancer Thespia"]=[[
 =17797~Hydromancer Thespia~72~Humanoid~100351,141672
@@ -5188,6 +5274,7 @@ shared.journal = {
 31717~first after 6 sec, then every 9 sec~a random player~
 31715~every 10 sec~a random player~
 38755~every 10-15 sec~~H
+31703~follows from another spell~~
 ]],
 ["Old Hillsbrad Foothills~Epoch Hunter"]=[[
 =18096~Epoch Hunter~68~Dragonkin~98130,149445
@@ -5308,30 +5395,15 @@ shared.journal = {
 46227~first after 2 sec, then every 1 sec~~H
 ]],
 ["Magisters' Terrace~Kael'thas Sunstrider"]=[[
-=19622~Kael'thas Sunstrider~??~Humanoid~2549400
-36805~every 2.5-7.5 sec~the tank~
-36735~every 30-50.5 sec~a random player~
-36723~every 61.5-96.5 sec~~
-35941~every 90 sec~~
-35865~every 90 sec~~
-35869~every 3.5 sec~~
-36815~every 10 sec~~
-36797~every 23-26 sec~~
-36834~every 23-26 sec~~
-36819~every 4 sec~the tank~
-36450~~~
-+20060~Lord Sanguinar~??~Humanoid~191218
-44863~first after up to 2 sec, then every 30-40 sec~~
-+20062~Grand Astromancer Capernian~??~Humanoid~133837
-36971~at the start, then every 2.5 sec~the tank~
-37018~first after 7-10 sec, then every 18.5-20.5 sec~a random player~
-36970~first after up to 3 sec, then every 6 sec~a random player~
-+20063~Master Engineer Telonicus~??~Humanoid~191218
-37036~at the start, then every 3.5-7 sec~the tank~
-+20064~Thaladred the Darkener~??~Humanoid~191218
-36966~first after 4-19.5 sec, then every 15.5-49 sec~the tank~
-36965~first after 3-6 sec, then every 15.5-49 sec~the tank~
-30225~first after 3-6 sec, then every 3.5-15 sec~~
+=24664~Kael'thas Sunstrider~72~Humanoid~177090,236120
+44218~at 50% health~~
+44224~at 50% health~~
+44189~at the start, then every 3-4.5 sec~the tank~
+44194~first after up to 15 sec, then every 1 min~~
+44192~first after up to 22 sec, then every 25 sec~a random player~
+46165~first after up to 50 sec, then every 50 sec~~H
+36819~first after up to 50 sec, then every 50 sec~~
+44265~~~
 ]],
 ["Shadow Labyrinth~Ambassador Hellmaw"]=[[
 =18731~Ambassador Hellmaw~72~Demon~134685,184500
@@ -5439,6 +5511,8 @@ shared.journal = {
 39096~first after 15 sec, then every 30 sec~~H
 35159~first after 15 sec, then every 20 sec~~
 35158~first after 15 sec, then every 20 sec~~
+39088~follows from another spell~~
+39091~follows from another spell~~
 26662~after 3 min~~
 ]],
 ["The Mechanar~Nethermancer Sepethrea"]=[[
@@ -5451,7 +5525,6 @@ shared.journal = {
 ]],
 ["The Mechanar~Pathaleon the Calculator"]=[[
 =19220~Pathaleon the Calculator~72~Humanoid~100351,135474
-35301~at 20% health~~
 36992~at 20% health~~
 36021~first after 12 sec, then every 18 sec~a random player~
 36022~first after 16 sec, then every 15 sec~~
@@ -5519,13 +5592,14 @@ shared.journal = {
 30541~every 11-39 sec~~
 30657~every 56.5-64.5 sec~~
 30616~every 54.5-55.5 sec~~
-30168~~~
+44032~follows from another spell~~
+30410~follows from another spell~~
 27680~~~
 +17516~Magtheridon's Room~60~~2884
 30631~after 5 sec~~
 ]],
 ["Karazhan~Attumen the Huntsman"]=[[
-=16152~Attumen the Huntsman~??~Undead~265580
+=15550~Attumen the Huntsman~??~Undead~265580
 29832~every 15-25 sec~the tank~
 29833~every 25-45 sec~a random player~
 29770~at 25% health~~
@@ -5558,24 +5632,6 @@ shared.journal = {
 30755~first after 30 sec, then every 40 sec~~
 30752~every 25-35 sec~~
 30761~first after 5 sec, then every 25-30 sec~the tank~
-+17535~Dorothee~??~Undead~106225
-31012~at the start, then every 1.5 sec~a random player~
-31013~first after 15 sec, then every 30 sec~~
-+17543~Strawman~72~Mechanical~77490
-31046~first after 5 sec, then every 15 sec~the tank~
-31069~first after 7 sec, then every 20 sec~a random player~
-31075~~~
-+17546~Roar~??~Beast~77490
-31041~first after 5 sec, then every 5-8 sec~the tank~
-31042~first after 10 sec, then every 10-15 sec~the tank~
-31013~first after 15 sec, then every 20-30 sec~~
-+17547~Tinhead~72~Mechanical~77490
-31043~every 5 sec~the tank~
-31086~first after 15 sec, then every 6 sec~~
-+17548~Tito~73~Beast~26558
-31015~every 10 sec~the tank~
-+18412~Cyclone (The Crone)~??~~5312
-32334~~~
 ]],
 ["Karazhan~Romulo"]=[[
 =17533~Romulo~??~Undead~132790
@@ -5583,24 +5639,6 @@ shared.journal = {
 30841~first after 20 sec, then every 20-40 sec~~
 30817~first after 25 sec, then every 15-25 sec~a random player~
 30822~first after 10 sec, then every 10-20 sec~the tank~
-+17535~Dorothee~??~Undead~106225
-31012~at the start, then every 1.5 sec~a random player~
-31013~first after 15 sec, then every 30 sec~~
-+17543~Strawman~72~Mechanical~77490
-31046~first after 5 sec, then every 15 sec~the tank~
-31069~first after 7 sec, then every 20 sec~a random player~
-31075~~~
-+17546~Roar~??~Beast~77490
-31041~first after 5 sec, then every 5-8 sec~the tank~
-31042~first after 10 sec, then every 10-15 sec~the tank~
-31013~first after 15 sec, then every 20-30 sec~~
-+17547~Tinhead~72~Mechanical~77490
-31043~every 5 sec~the tank~
-31086~first after 15 sec, then every 6 sec~~
-+17548~Tito~73~Beast~26558
-31015~every 10 sec~the tank~
-+18412~Cyclone (The Crone)~??~~5312
-32334~~~
 ]],
 ["Karazhan~Julianne"]=[[
 =17534~Julianne~??~Undead~106225
@@ -5609,46 +5647,10 @@ shared.journal = {
 30889~first after 5 sec, then every 5-30 sec~a random player~
 30878~first after 25 sec, then every 45-60 sec~~
 30907~~~
-+17535~Dorothee~??~Undead~106225
-31012~at the start, then every 1.5 sec~a random player~
-31013~first after 15 sec, then every 30 sec~~
-+17543~Strawman~72~Mechanical~77490
-31046~first after 5 sec, then every 15 sec~the tank~
-31069~first after 7 sec, then every 20 sec~a random player~
-31075~~~
-+17546~Roar~??~Beast~77490
-31041~first after 5 sec, then every 5-8 sec~the tank~
-31042~first after 10 sec, then every 10-15 sec~the tank~
-31013~first after 15 sec, then every 20-30 sec~~
-+17547~Tinhead~72~Mechanical~77490
-31043~every 5 sec~the tank~
-31086~first after 15 sec, then every 6 sec~~
-+17548~Tito~73~Beast~26558
-31015~every 10 sec~the tank~
-+18412~Cyclone (The Crone)~??~~5312
-32334~~~
 ]],
 ["Karazhan~The Crone"]=[[
 =18168~The Crone~??~Humanoid~106225
 32337~every 8 sec~the tank~
-+17535~Dorothee~??~Undead~106225
-31012~at the start, then every 1.5 sec~a random player~
-31013~first after 15 sec, then every 30 sec~~
-+17543~Strawman~72~Mechanical~77490
-31046~first after 5 sec, then every 15 sec~the tank~
-31069~first after 7 sec, then every 20 sec~a random player~
-31075~~~
-+17546~Roar~??~Beast~77490
-31041~first after 5 sec, then every 5-8 sec~the tank~
-31042~first after 10 sec, then every 10-15 sec~the tank~
-31013~first after 15 sec, then every 20-30 sec~~
-+17547~Tinhead~72~Mechanical~77490
-31043~every 5 sec~the tank~
-31086~first after 15 sec, then every 6 sec~~
-+17548~Tito~73~Beast~26558
-31015~every 10 sec~the tank~
-+18412~Cyclone (The Crone)~??~~5312
-32334~~~
 ]],
 ["Karazhan~The Curator"]=[[
 =15691~The Curator~??~Mechanical~488635
@@ -5664,6 +5666,7 @@ shared.journal = {
 30055~first after 5 sec, then every 10 sec~the tank~
 30171~after 10 sec~~
 30066~all the time~~
+30065~follows from another spell~~
 32965~after 10 min~~
 +17229~Kil'rek~70~Demon~41076
 30053~first after 2 sec, then every 10-20 sec~the tank~
@@ -5688,6 +5691,7 @@ shared.journal = {
 30024~~~
 32265~at the start~~
 30035~at the start~~
+29949~follows from another spell~~
 ]],
 ["Karazhan~Netherspite"]=[[
 =15689~Netherspite~??~Dragonkin~782460
@@ -5701,7 +5705,6 @@ shared.journal = {
 ]],
 ["Karazhan~Prince Malchezaar"]=[[
 =15690~Prince Malchezaar~??~Demon~796740
-30857~at 60% health~~
 12787~at 60% health~~
 30901~below 60% health, every 5-10 sec~the tank~
 30891~at 30% health~~
@@ -5768,6 +5771,7 @@ shared.journal = {
 50923~first after up to 30 sec, then every 15-40 sec~~
 51280~every 6-15 sec~~
 50846~~~
+50844~follows from another spell~~
 +28232~Sanguine Spirit~70~Undead~4890
 50993~after 3 sec~~
 ]],
@@ -5793,6 +5797,7 @@ shared.journal = {
 37640~every 30-35 sec~~
 37676~~~
 37674~~the tank~
+37548~follows from another spell~~
 26662~~~
 +21857~Inner Demon~70~Demon~7274
 39309~every 6 sec~the tank~
@@ -5806,7 +5811,6 @@ shared.journal = {
 +21964~Fathom-Guard Caribdis~71~Humanoid~603120
 38335~first after 28 sec, then every 6-20 sec~~
 38358~first after 23 sec, then every 24-33 sec~~
-38337~first after 16 sec, then every 47-51.5 sec~a random player~
 38330~every 20 sec~~
 +21965~Fathom-Guard Tidalvess~71~Humanoid~603120
 38236~first after 16 sec, then every 13.5-24 sec~~
@@ -5839,12 +5843,15 @@ shared.journal = {
 38112~~~
 38310~~the tank~
 37770~~the tank~
+38574~follows from another spell~~
 ]],
 ["Black Temple~High Warlord Naj'entus"]=[[
 =22887~High Warlord Naj'entus~??~Humanoid~2655800
 39992~first after up to 10 sec, then every 15 sec~~
 39837~first after up to 21 sec, then every 20 sec~a random player~
 39872~first after up to 1 min, then every 1 min~~
+39835~follows from another spell~~
+39878~follows from another spell~~
 26662~at the start~~
 ]],
 ["Black Temple~Supremus"]=[[
@@ -5855,8 +5862,6 @@ shared.journal = {
 41581~at the start, then every 10 sec~a random player~
 41922~at the start~~
 26662~first after up to 15 min, then every 5 min~~
-+23095~Supremus Punch Invis Stalker~70~~4890
-40980~~~
 ]],
 ["Black Temple~Shade of Akama"]=[[
 =22841~Shade of Akama~??~Humanoid~701131
@@ -5866,7 +5871,6 @@ shared.journal = {
 39945~first after up to 2 sec, then every 10-15 sec~the tank~
 40874~first after up to 5 sec, then every 4-15 sec~the tank~
 34189~all the time~~
-40447~~~
 +23210~Creature Generator (Akama)~70~~4890
 42035~every 50-60 sec~~
 40474~every 30-40 sec~~
@@ -5882,6 +5886,9 @@ shared.journal = {
 40188~first after 5-10 sec, then every 35 sec~~
 40243~first after 17-22 sec, then every 10-26 sec~~
 40251~first after up to 10 sec, then every 30-50 sec~a random player~
+40266~follows from another spell~~
+40268~follows from another spell~~
+40270~follows from another spell~~
 45078~first after up to 10 min, then every 5 min~~
 +23109~Vengeful Spirit~70~Undead~4890
 40325~~~
@@ -5991,7 +5998,6 @@ shared.journal = {
 ]],
 ["Black Temple~Illidan Stormrage"]=[[
 =22917~Illidan Stormrage~??~Demon~4249280
-40760~every 45 sec~~
 40832~every 26-35 sec~the tank~
 40904~every 32 sec~the tank~
 41917~every 25-30 sec~a random player~
@@ -6001,10 +6007,17 @@ shared.journal = {
 41078~every 2.5 sec~the tank~
 41126~every 19.5 sec~~
 40683~every 100 sec~~
+40693~every 45 sec~~
 40647~~~
 40403~~~
 39635~~~
 40585~~a random player~
+40903~follows from another spell~~
+41915~follows from another spell~~
+41466~follows from another spell~~
+39869~follows from another spell~~
+40506~follows from another spell~~
+41080~follows from another spell~~
 45078~at the start~~
 +22996~Blade of Azzinoth~??~~4890
 39855~~~
@@ -6015,11 +6028,6 @@ shared.journal = {
 +23089~Akama~73~Humanoid~303500
 40536~first after 12-18 sec, then every 16-24 sec~the tank~
 40535~below 20% health, every 5-10 sec~~
-+23197~Maiev Shadowsong~??~Humanoid~63735
-41152~first after up to 7 sec, then every 30 sec~the tank~
-40685~first after up to 22 sec, then every 30 sec~the tank~
-40409~at 20% health~~
-40694~~~
 ]],
 ["Gruul's Lair~High King Maulgar"]=[[
 =18831~High King Maulgar~??~Humanoid~531160
@@ -6070,6 +6078,7 @@ shared.journal = {
 31298~first after 25-32 sec, then every 35-48 sec~a random player~
 31299~first after 30-48 sec, then every 50-55 sec~a random player~
 31302~~~
+31285~follows from another spell~~
 26662~first after 10 min, then every 5 min~~
 ]],
 ["Hyjal Summit~Kaz'rogal"]=[[
@@ -6098,9 +6107,6 @@ shared.journal = {
 31970~first after 40 sec, then every 42 sec~~
 32052~~~
 31945~~~
-+17946~Ancient Wisp~70~~19561
-32124~at 2% health~~
-39349~first after up to 1 sec, then every 1 sec~~
 ]],
 ["Sunwell Plateau~Sathrovarr the Corruptor"]=[[
 =24892~Sathrovarr the Corruptor~??~Demon~2018275
@@ -6108,29 +6114,20 @@ shared.journal = {
 45032~first after up to 40 sec, then every 40 sec~~
 45029~first after up to 20 sec, then every 9 sec~the tank~
 44807~~~
-44836~~~
 +24850~Kalecgos~??~Dragonkin~2018275
 45018~first after up to 8 sec, then every 8 sec~~
 44799~first after up to 15 sec, then every 15 sec~the tank~
 45122~first after up to 25 sec, then every 15 sec~the tank~
 44869~first after up to 13 sec, then every 20-30 sec~~
 44807~~~
-44836~~~
 ]],
 ["Sunwell Plateau~Brutallus"]=[[
 =24882~Brutallus~??~Demon~7351254
 45150~first after up to 11 sec, then every 12 sec~the tank~
 45185~first after up to 30 sec, then every 30 sec~the tank~
 46394~first after up to 20 sec, then every 20 sec~a random player~
+45884~follows from another spell~~
 26662~after 6 min~~
-+24895~Madrigosa~??~Dragonkin~424900
-45065~~~
-44872~~~
-44843~~~
-44844~~~
-44883~~~
-44884~~~
-45069~~~
 ]],
 ["Sunwell Plateau~Felmyst"]=[[
 =25038~Felmyst~??~Undead~4903346
@@ -6187,6 +6184,10 @@ shared.journal = {
 45825~at 85% health~~
 47113~all the time~~
 46548~all the time~~
+45891~follows from another spell~~
+45746~follows from another spell~~
+45836~follows from another spell~~
+45839~follows from another spell~~
 ]],
 ["Sunwell Plateau~Grand Warlock Alythess"]=[[
 =25166~Grand Warlock Alythess~??~Demon~2018275
@@ -6278,7 +6279,7 @@ shared.journal = {
 44779~at 20% health~~
 43140~first after up to 8 sec, then every 8 sec~a random player~
 43113~first after up to 30 sec, then every 20-40 sec~~
-42621~first after up to 30 sec, then every 20-40 sec~~
+42630~first after up to 30 sec, then every 20-40 sec~~
 43096~first after up to 30 sec, then every 20-40 sec~~
 45078~at the start~~
 +23818~Amani'shi Hatcher~70~Humanoid~4890
@@ -6317,15 +6318,14 @@ shared.journal = {
 43216~below 20% health, every 5-25 sec~a random player~
 43215~below 20% health, every 6-25 sec~~
 43983~~~
-43112~~~
+43137~follows from another spell~~
 45078~at the start~~
-+24136~Feather Vortex~1~~29
-43120~all the time~~
 ]],
 ["Utgarde Keep~Prince Keleseth"]=[[
 =23953~Prince Keleseth~72~Undead~192200,417056
 43667~at the start, then every 4-5 sec~the tank~
 42672~first after up to 28 sec, then every 15 sec~a random player~
+42714~follows from another spell~~
 +23965~Frost Tomb~70~~1929,3382
 48400~~~
 +23970~Vrykul Skeleton~70~Undead~2500,4534
@@ -6373,6 +6373,9 @@ shared.journal = {
 47773~every 3 sec~a random player~
 47772~first after 10 sec, then every 15 sec~~
 47756~first after 20 sec, then every 15 sec~~
+47707~follows from another spell~~
+47709~follows from another spell~~
+47708~follows from another spell~~
 ]],
 ["The Nexus~Anomalus"]=[[
 =26763~Anomalus~72~Elemental~192200,431392
@@ -6381,6 +6384,7 @@ shared.journal = {
 47743~every 15-25 sec~~
 47748~below 51% health, every 15-25 sec~~
 47745~all the time~~
+47747~follows from another spell~~
 ]],
 ["The Nexus~Ormorok the Tree-Shaper"]=[[
 =26794~Ormorok the Tree-Shaper~72~Elemental~192200,431392
@@ -6399,7 +6403,6 @@ shared.journal = {
 48179~every 11-20 sec~~H
 50997~every 11-20 sec~a random player~
 48094~at the start~~
-47854~all the time~~
 8599~at 26% health~~
 ]],
 ["The Nexus~Commander Kolurg"]=[[
@@ -6436,29 +6439,15 @@ shared.journal = {
 53336~first after 37-45 sec, then every 35-50 sec~the tank~
 ]],
 ["Azjol-Nerub~Anub'arak"]=[[
-=34564~Anub'arak~??~Undead~4183500,20917500
-65981~after 80 sec~~
-66118,67630~at 30% health~~
-66012~every 21-28 sec~the tank~
-66013,67700~first after 17-30 sec, then every 18-26 sec~~
-66332,67755~first after 11 sec, then every 45 sec~~
-66379~first after 30 sec, then every 30.5 sec~~
-65982~~~
-53757~at the start~~
-66169~~~
-66339~~~
-26662~after 10 min~~
-+34605~Swarm Scarab~80~Undead~18900,113400
-65774~all the time~~
-66092~~~
-+34606~Frost Sphere~80~Critter~3000,9000
-66193,67855~~~
-+34607~Nerubian Burrower~82~Undead~218392,655177
-67720~all the time~~
-66128~all the time~~
-65982~~~
-68394~~~
-43978~~~
+=29120~Anub'arak~74~Undead~205640,512278
+53520~first after 6.5 sec, then every 25 sec~~
+53467~every 20 sec~~
+53472~first after 15 sec, then every 18 sec~a random player~
+53456~~~
+53614~~~
+53615~~~
+53599~~~
+53610~~~
 ]],
 ["Ahn'kahet: The Old Kingdom~Elder Nadox"]=[[
 =29309~Elder Nadox~75~Undead~180795,431392
@@ -6480,6 +6469,7 @@ shared.journal = {
 55968~first after 10 sec, then every 15 sec~the tank~
 55931~first after 10 sec, then every 15 sec~~
 55959~~a random player~
+55895~follows from another spell~~
 +30106~Flame Sphere~80~~12600
 55947~~~
 55926~~~
@@ -6489,6 +6479,7 @@ shared.journal = {
 56855~first after 3 sec, then every 10-14 sec~~
 56891~first after 7 sec, then every 11-15 sec~a random player~
 56926~first after 12 sec, then every 16-22 sec~a random player~
+56219~follows from another spell~~
 +30385~Twilight Volunteer~74~Humanoid~25705,58648
 56150~~~
 ]],
@@ -6528,6 +6519,7 @@ shared.journal = {
 49198~at the start~~
 47346~at the start~~
 49037~~~
+59933~follows from another spell~~
 ]],
 ["Drak'Tharon Keep~King Dred"]=[[
 =27483~King Dred~76~Beast~220020,431392
@@ -6546,6 +6538,8 @@ shared.journal = {
 49537~every 8 sec~the tank~
 49548~every 10 sec~a random player~
 49544~~a random player~
+52509~follows from another spell~~
+53463~follows from another spell~~
 ]],
 ["Violet Hold~Erekem"]=[[
 =29315~Erekem~77~Humanoid~136548,431392
@@ -6601,6 +6595,7 @@ shared.journal = {
 59820~~~
 54241~~~
 54237~~~
+59516~follows from another spell~~
 ]],
 ["Violet Hold~Zuramat the Obliterator"]=[[
 =29314~Zuramat the Obliterator~77~Demon~227580,431392
@@ -6613,6 +6608,7 @@ shared.journal = {
 55081~every 16-53 sec~~
 48287~first after up to 3 sec, then every 10 sec~the tank~
 54970~first after up to 15 sec, then every 10 sec~a random player~
+55126~follows from another spell~~
 ]],
 ["Gundrak~Drakkari Elemental"]=[[
 =29573~Drakkari Elemental~78~Elemental~117700,215696
@@ -6864,7 +6860,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =34702~Ambrose Boltspark~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6886,7 +6881,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =34701~Colosos~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6908,7 +6902,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =34657~Jaelyne Evensong~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6930,7 +6923,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =34703~Lana Stouthammer~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6952,7 +6944,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =35572~Mokra the Skullcrusher~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6974,7 +6965,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =35569~Eressea Dawnsinger~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -6996,7 +6986,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =35571~Runok Wildmane~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -7018,7 +7007,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =35570~Zul'tore~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -7040,7 +7028,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 =35617~Deathstalker Visceri~80~Humanoid~189000,315000
 63010~first after 2.5-4 sec, then every 4.5-6 sec~~
 68504~first after 5-8 sec, then every 6-8 sec~~
@@ -7062,7 +7049,6 @@ shared.journal = {
 65926,68782~every 8-12 sec~the tank~
 63784~every 15-20 sec~the tank~
 67540~every 7 sec~~
-67867~every 1 sec~~
 ]],
 ["Trial of the Champion~Eadric the Pure"]=[[
 =35119~Eadric the Pure~82~Humanoid~572942,744151
@@ -7203,46 +7189,11 @@ shared.journal = {
 =36954~The Lich King~??~Undead~27890000
 70070~every 1 sec~~
 70653~every 1 sec~~
-69908~~~
 70063~~~
 69780~~~
 69818~~~
 69836~~~
 69835~~~
-+36723~Frostsworn General~80~Undead~315000,441000
-69223~after 8 sec~~
-69222,73076~first after 6 sec, then every 10 sec~~
-+36940~Raging Ghoul~80~Undead~12600,18900
-70150~~~
-+36941~Risen Witch Doctor~80~Undead~75600,94500
-70144,70183~first after 10 sec, then every 12 sec~~
-70080,70182~every 4.5 sec~the tank~
-70145,70184~every 9 sec~the tank~
-+36955~Lady Jaina Proudmoore~80~Humanoid~5040000
-69410~~~
-69708~~~
-70199~~~
-70194~~~
-+37554~Lady Sylvanas Windrunner~80~Humanoid~5040000
-69410~~~
-69708~~~
-70199~~~
-70194~~~
-+37068~Spiritual Reflection~80~Humanoid~50400,100800
-69933,70400~every 4-7 sec~the tank~
-+37069~Lumbering Abomination~80~Undead~126000,189000
-70176,70181~first after 5 sec, then every 18 sec~the tank~
-40505~~the tank~
-+38172~Phantom Mage~80~Undead~81900,132300
-72163,72164~first after 3 sec, then every 6 sec~the tank~
-72169,72170~first after 6 sec, then every 15 sec~the tank~
-72166,72167~every 9 sec~~
-72120,72121~every 12 sec~~
-72343~after 40 sec~~
-+38173~Spectral Footman~80~Undead~81900,132300
-72198,72688~every 5 sec~the tank~
-72194,72196~every 6 sec~the tank~
-72203~every 15 sec~~
 ]],
 ["Pit of Saron~Forgemaster Garfrost"]=[[
 =36494~Forgemaster Garfrost~82~Undead~498797,647088
@@ -7272,7 +7223,6 @@ shared.journal = {
 69172~every 11-12 sec~a random player~
 69232~every 5 sec~a random player~
 69246~every 25 sec~a random player~
-43979~~~
 69167,69629~~~
 ]],
 ["Icecrown Citadel~Lord Marrowgar"]=[[
@@ -7280,7 +7230,7 @@ shared.journal = {
 69057,70826,72088,72089~first after 10-15 sec, then every 15-20 sec~~
 69140~every 5 sec~~
 69076~first after 45-50 sec, then every 90-95 sec~~
-69055,70814,69055,69055~~the tank~
+69055,70814,69055,70814~~the tank~
 26662~after 10 min~~
 +36619~Bone Spike~80~Undead~39060,64260,113400,113400
 69065~~~
@@ -7347,7 +7297,7 @@ shared.journal = {
 =37813~Deathbringer Saurfang~??~Undead~8785350,31376250,12299490,43926750
 72410~first after 20 sec, then every 20-25 sec~the tank~
 72737~at 31% health~~
-72378,73058,72378,72378~first after 17 sec, then every 20-25 sec~~
+72378,73058,72378,73058~first after 17 sec, then every 20-25 sec~~
 72385,72441,72442,72443~first after 15.5 sec, then every 15-20 sec~~
 72172~first after 30 sec, then every 40 sec~~
 72178~all the time~~
@@ -7362,10 +7312,13 @@ shared.journal = {
 =36626~Festergut~??~Undead~9412875,40440500,13666100,52293750
 69195,71219,73031,73032~first after 25-30 sec, then every 34 sec~~
 69165~first after 25-30 sec, then every 34 sec~~
-69278,71221,69278,69278~first after 20-25 sec, then every 40-45 sec~~
+69278,71221,69278,71221~first after 20-25 sec, then every 40-45 sec~~
 69240,71218,73019,73020~first after 30-40 sec, then every 28-35 sec~a random player~
 72219,72551,72552,72553~first after 12.5-15 sec, then every 15-17.5 sec~the tank~
 72296~every 15-20 sec~a random player~
+69291,72101,72102,72103~follows from another spell~~
+72227,72228,72229,72230~follows from another spell~~
+72144~follows from another spell~~
 47008~after 5 min~~
 +37025~Stinky~80~Undead~3150000,8820000,3150000,3150000
 71123~every 20-25 sec~the tank~
@@ -7378,6 +7331,8 @@ shared.journal = {
 69674,71224,73022,73023~after 14 sec~~
 69240,71218,73019,73020~every 15-20 sec~a random player~
 72145~~~
+69889~follows from another spell~~
+69839~follows from another spell~~
 +36897~Little Ooze~82~~2823500,4235250,2823500,2823500
 69750~~~
 69774~~the tank~
@@ -7401,16 +7356,14 @@ shared.journal = {
 71621,72850,72851,72852~~~
 71893,73120,73121,73122~~~
 71617~~~
-70352,74118,74118,74118~~~
-70353,74119,74119,74119~~~
+70352,74118,70352,74118~~~
+70353,74119,70353,74119~~~
+70953,73117,70953,73117~follows from another spell~~
+70405,72508,72509,72510~follows from another spell~~
 47008~after 10 min~~
 +37562~Gas Cloud~82~~395290,1581160,451760,1976450
 70672,72455,72832,72833~~~
 70701~~~
-+37672~Mutated Abomination~80~Undead~630000,945000,441000,441000
-70360,72527,70360,70360~~~
-70539,72457,72875,72876~~~
-70542~~~
 +37697~Volatile Ooze~82~~395290,1581160,451760,1976450
 70447,72836,72837,72838~~~
 70492,72505,72624,72625~~~
@@ -7461,6 +7414,9 @@ shared.journal = {
 73070~~~
 71772~~~
 71322~~~
+70923~follows from another spell~~
+70872~follows from another spell~~
+72154~follows from another spell~~
 26662~after 330 sec~~
 ]],
 ["Icecrown Citadel~Valithria Dreamwalker"]=[[
@@ -7469,15 +7425,16 @@ shared.journal = {
 71189~~~
 71196~~~
 71987~~~
+70675~follows from another spell~~
 +36791~Blazing Skeleton~83~Undead~83670,251010,125505,348625
 70754,71748,72023,72024~every 2-4 sec~the tank~
-69325,71730,69325,69325~every 15-20 sec~~
+69325,71730,69325,71730~every 15-20 sec~~
 +37863~Suppresser~83~Undead~41835,139450,55780,167340
 70588~~~
 +37868~Risen Archmage~83~Undead~111560,348625,139450,418350
 70759,71889,72015,72016~first after 5-15 sec, then every 8-15 sec~~
-71179,71741,71179,71179~every 20-25 sec~a random player~
-70704,71747,70704,70704~first after 10-20 sec, then every 15-25 sec~a random player~
+71179,71741,71179,71741~every 20-25 sec~a random player~
+70704,71747,70704,71747~first after 10-20 sec, then every 15-25 sec~a random player~
 70602~~~
 +37886~Gluttonous Abomination~83~Undead~278900,906425,376515,1310830
 70633,71283,72025,72026~every 10-13 sec~~
@@ -7503,49 +7460,62 @@ shared.journal = {
 70109~at the start~~
 70608~~~
 70123,71047,71048,71049~~~
+69770,71044,71045,71046~follows from another spell~~
+72290~follows from another spell~~
+72292~follows from another spell~~
 26662~after 10 min~~
 +36980~Ice Tomb~80~~113400,453600,113400,453600
 71665~~~
 +37531~Frostwarden Handler~80~Humanoid~1134000,3780000,1134000,1134000
 71357~every 3 sec~~
-71337,71338,71337,71337~first after 8-10 sec, then every 10-13 sec~~
+71337,71338,71337,71338~first after 8-10 sec, then every 10-13 sec~~
 +37532~Frostwing Whelp~80~Undead~126000,252000,126000,126000
 71357~every 3 sec~~
-71337,71338,71337,71337~first after 8-10 sec, then every 10-13 sec~~
+71337,71338,71337,71338~first after 8-10 sec, then every 10-13 sec~~
 +37533~Rimefang~82~Undead~3235440,7414550,3235440,3235440
 71386~first after 12-15 sec, then every 20-25 sec~the tank~
 71376~every 3 sec~a random player~
 71387~at the start~~
-+37534~Spinestalker~82~Undead~3235440,7414550,3235440,3235440
-36922~first after 20-25 sec, then every 25-30 sec~~
-40505~every 10-15 sec~the tank~
-71369,71370,71370,71370~first after 8-12 sec, then every 22-25 sec~the tank~
 ]],
 ["Icecrown Citadel~The Lich King"]=[[
-=37857~The Lich King~??~Undead~27890000
-70583~~~
-70653~~~
-70862~~~
-+27209~Torturer LeCraft~72~Humanoid~9610
-30478~first after 5-8 sec, then every 12-168 sec~the tank~
-30621~first after 12-15 sec, then every 20-26 sec~the tank~
-+27258~Wintergarde Gryphon~75~Beast~10635
-48363~~~
-48397~~~
-54170~~~
-+27567~Captain Iskandar~74~Humanoid~102820
-42724~first after 3-7 sec, then every 7-11 sec~the tank~
-15708~every 11-16 sec~the tank~
-38618~first after 11-14 sec, then every 19-22 sec~~
-49329~every 15-20 sec~~
-+27751~Captain Drayzen~74~Humanoid~102820
-42724~first after 3-7 sec, then every 7-11 sec~the tank~
-15708~every 11-16 sec~the tank~
-38618~first after 11-14 sec, then every 19-22 sec~~
-49329~every 15-20 sec~~
-+27589~Ruby Strafe Bunny~1~~1
-49080~~~
-49211~~~
+=36597~The Lich King~??~Undead~17431250,61009375,29458812,103151165
+72350~at 10% health~~
+70372~first after 15 sec, then every 1 min~~
+70358~first after 10 sec, then every 30 sec~~
+70541,73779,73780,73781~first after 5 sec, then every 22.5 sec~~
+70337,73912,73913,73914~every 30-31 sec~a random player~
+73539~every 15.5 sec~a random player~
+72133,73788,73789,73790~every 1-2 sec~a random player~
+69104~every 7.5 sec~~
+69200~every 15-20 sec~a random player~
+72762~every 32.5 sec~a random player~
+69409,73797,73798,73799~every 30.5 sec~the tank~
+69037,74361,69037,74361~every 45 sec~~
+70498~every 30 sec~~
+68980,74325,74326,74327~every 75 sec~a random player~
+73654,74295,74296,74297~every 100-110 sec~~
+68981,74270,74271,74272~~~
+72262~~~
+73581~~~
+74074~follows from another spell~~
+73529~follows from another spell~~
+70503,73806,73807,73808~follows from another spell~~
+69384~follows from another spell~~
+47008~after 15 min~~
++36609~Val'kyr Shadowguard~??~Undead~450000,693000,1417500,2992500
+73488,73782,73783,73784~every 2.5 sec~~
++36633~Ice Sphere~??~~6000,18000,15000,54000
+69108,73773,73774,73775~~~
++36701~Raging Spirit~??~Undead~752584,2656202,1227160,4150032
+69242,73800,73801,73802~every 12-15 sec~the tank~
++36824~Spirit Warden~80~Undead~252000
+69397~~the tank~
++37698~Shambling Horror~83~Undead~2000006,3999998,3000002,6000004
+28747~at 20% health~~
+72149,73794,73795,73796~every 20-25 sec~the tank~
+72143,72146,72147,72148~first after 11-14 sec, then every 20-25 sec~~
++39189~Spirit Bomb~??~~13481
+73576,73803,73804,73805~~~
 ]],
 ["Icecrown Citadel~Sister Svalna"]=[[
 =37126~Sister Svalna~82~Undead~1558800,4676400,1558800,1558800
@@ -7553,43 +7523,6 @@ shared.journal = {
 71443~first after 15-20 sec, then every 20-25 sec~a random player~
 70078~~~
 70053~~~
-+36725~Nerub'ar Broodkeeper~80~Undead~315000,1134000,315000,315000
-71020~first after 15-25 sec, then every 20-30 sec~~
-+37034~Kor'kron Templar~82~Humanoid~269600,808800,269600,269600
-69963,71131,69963,69963~~~
-69910~~~
-69967,71146,69967,69967~~~
-+37122~Captain Arnath~81~Humanoid~130330,195495,130330,130330
-71782,71783,71782,71782~first after 4-7 sec, then every 6-9 sec~~
-71780,71781,71780,71780~first after 8-14 sec, then every 15-20 sec~~
-71778,71779,71778,71778~first after 3-6 sec, then every 4-7 sec~the tank~
-14515~first after 22-27 sec, then every 28-37 sec~a random player~
-70089~~~
-+37123~Captain Brandon~81~Humanoid~130330,195495,130330,130330
-71549~first after 6-10 sec, then every 6-12 sec~the tank~
-71550~at 20% health~~
-71551~every 8-13 sec~the tank~
-71784~first after 25-30 sec, then every 45-60 sec~a random player~
-70089~~~
-+37124~Captain Grondel~81~Humanoid~130330,195495,130330,130330
-71553~every 1 sec~the tank~
-71552~first after 8-14 sec, then every 10-15 sec~the tank~
-71554~first after 3-12 sec, then every 5-17 sec~the tank~
-71785~first after 12-17 sec, then every 10-15 sec~a random player~
-70089~~~
-+37125~Captain Rupert~81~Humanoid~130330,195495,130330,130330
-71787~every 15-20 sec~a random player~
-71788,71789,71788,71788~every 25-30 sec~a random player~
-71786~every 10-15 sec~a random player~
-70089~~~
-+37127~Ymirjar Frostbinder~80~Humanoid~453600,1411200,453600,453600
-69929~every 33 sec~~
-+37132~Ymirjar Battle-Maiden~80~Humanoid~567000,1890000,567000,567000
-69929~every 33 sec~~
-+37129~Crok Scourgebane~83~Humanoid~278900,1045875,278900,278900
-70714~at 10% health~~
-71488~first after 7.5-12.5 sec, then every 10-14 sec~the tank~
-71489~below 20% health, every 5-10 sec~the tank~
 ]],
 ["Icecrown Citadel~Precious"]=[[
 =37217~Precious~80~Undead~3150000,8820000,3150000,3150000
@@ -7609,6 +7542,7 @@ shared.journal = {
 28783~first after up to 15 sec, then every 20 sec~a random player~
 28785~first after 70-120 sec, then every 90 sec~~
 29105~when it kills someone~~
+28864~follows from another spell~~
 26662~after 10 min~~
 ]],
 ["Naxxramas~Grand Widow Faerlina"]=[[
@@ -7683,18 +7617,31 @@ shared.journal = {
 ]],
 ["Naxxramas~The Four Horsemen"]=[[
 =16064~Thane Korth'azz~??~Undead~780920,2370650,780920,780920
+28832~first after 24 sec, then every 12-15 sec~~
+28884~first after 10-15 sec, then every 15 sec~the tank~
 26662~after 10 min~~
 =16065~Lady Blaumeux~??~Undead~780920,2370650,780920,780920
+28833~first after 24 sec, then every 12-15 sec~~
+57374~first after 10-15 sec, then every 15 sec~the tank~
+28863~every 15 sec~the tank~
+57381~~~
 26662~after 10 min~~
 =30549~Baron Rivendare~??~Undead~780920,2370650,780920,780920
+28834~first after 24 sec, then every 12-15 sec~~
+28882~first after 10-15 sec, then every 15 sec~the tank~
 26662~after 10 min~~
 =16063~Sir Zeliek~??~Undead~780920,2370650,780920,780920
+28835~first after 24 sec, then every 12-15 sec~~
+57376~first after 10-15 sec, then every 15 sec~the tank~
+28883~every 15 sec~the tank~
+57377~~~
 26662~after 10 min~~
 ]],
 ["Naxxramas~Patchwerk"]=[[
 =16028~Patchwerk~??~Undead~4322950,13038575,4322950,4322950
 32309~every 3 sec~~
 28131~at 5% health~~
+28308~follows from another spell~~
 26662~after 6 min~~
 ]],
 ["Naxxramas~Grobbulus"]=[[
@@ -7765,17 +7712,17 @@ shared.journal = {
 ]],
 ["Onyxia's Lair~Onyxia"]=[[
 =10184~Onyxia~??~Dragonkin~4880750,22312000,4880750,4880750
-18500,69293,18500,18500~every 15-30 sec~~
-18435,68970,18435,18435~every 10-20 sec~~
-68867,69286,68867,68867~every 15-20 sec~~
+18500,69293,18500,69293~every 15-30 sec~~
+18435,68970,18435,68970~every 10-20 sec~~
+68867,69286,68867,69286~every 15-20 sec~~
 68868~every 2-5 sec~the tank~
 68968~every 46 sec~~
-18392,68926,18392,18392~every 3.5 sec~a random player~
+18392,68926,18392,68926~every 3.5 sec~a random player~
 18431~every 22-26 sec~~
 22191~~~
 +36561~Onyxian Lair Guard~80~Dragonkin~189000,630000,189000,189000
 68958~every 15 sec~~
-68959,68964,68959,68959~first after 10 sec, then every 18-21 sec~~
+68959,68964,68959,68964~first after 10 sec, then every 18-21 sec~~
 ]],
 ["The Eye of Eternity~Malygos"]=[[
 =28859~Malygos~??~Dragonkin~6972500,19523000,6972500,6972500
@@ -7836,7 +7783,6 @@ shared.journal = {
 56908~first after 6 sec, then every 10 sec~the tank~
 56910~first after 11 sec, then every 18 sec~~
 60639~~~
-43978~at the start~~
 61248~at the start~~
 58105~at the start~~
 61251~at the start~~
@@ -7869,13 +7815,14 @@ shared.journal = {
 40504~first after 11 sec, then every 24 sec~the tank~
 75125~first after 15 sec, then every 24 sec~~
 74502~first after 13 sec, then every 26 sec~a random player~
-74511~at the start~~
 74509~at the start~~
+74507~follows from another spell~~
 ]],
 ["The Ruby Sanctum~Saviana Ragefire"]=[[
 =39747~Saviana Ragefire~??~Dragonkin~4183500,13945000,4183500,4183500
-74403,74404,74403,74403~first after 10 sec, then every 20-30 sec~the tank~
+74403,74404,74403,74404~first after 10 sec, then every 20-30 sec~the tank~
 74452~~~
+74453~follows from another spell~~
 78722~first after 15 sec, then every 15-20 sec~~
 ]],
 ["The Ruby Sanctum~General Zarithrian"]=[[
@@ -7884,8 +7831,8 @@ shared.journal = {
 74384~first after 14 sec, then every 30 sec~~
 74367~first after 9 sec, then every 15 sec~the tank~
 +39814~Onyx Flamecaller~82~Dragonkin~202215,741455,202215,202215
-74392,74393,74392,74392~every 20-30 sec~~
-74394,74395,74394,74394~first after 5 sec, then every 8 sec~the tank~
+74392,74393,74392,74393~every 20-30 sec~~
+74394,74395,74394,74395~first after 5 sec, then every 8 sec~the tank~
 ]],
 ["Trial of the Crusader~Icehowl"]=[[
 =34797~Icehowl~??~Beast~3486250,13247750,4183500,18128500
@@ -7909,7 +7856,6 @@ shared.journal = {
 66902,67627,67628,67629~~~
 68335~~~
 +34800~Snobold Vassal~82~Humanoid~134810,539240,188734,808860
-17683~every 1 sec~~
 66408~every 8 sec~~
 66313~first after 10-30 sec, then every 20-30 sec~~
 66407~every 30-35 sec~~
@@ -7952,7 +7898,6 @@ shared.journal = {
 65855,67941,67942,67943~every 5-15 sec~the tank~
 65857~every 10-15 sec~a random player~
 65863~every 15-20 sec~the tank~
-65859~every 25-40 sec~the player farthest away~
 65861~every 3 min~~
 65547~~~
 =34461~Tyrius Duskblade~??~Humanoid~403200,2419200,604800,3225600
@@ -8104,16 +8049,15 @@ shared.journal = {
 ]],
 ["Trial of the Crusader~Anub'arak"]=[[
 =34564~Anub'arak~??~Undead~4183500,20917500,5438550,27192750
-65981~after 80 sec~~
 66118,67630,68646,68647~at 30% health~~
 66012~every 21-28 sec~the tank~
 66013,67700,68509,68510~first after 17-30 sec, then every 18-26 sec~~
 66332,67755,67756,67757~first after 11 sec, then every 45 sec~~
 66379~first after 30 sec, then every 30.5 sec~~
-65982~~~
 53757~at the start~~
 66169~~~
 66339~~~
+65919,67858,67859,67860~follows from another spell~~
 26662~after 10 min~~
 +34605~Swarm Scarab~80~Undead~18900,113400,24570,147420
 65774~all the time~~
@@ -8123,9 +8067,6 @@ shared.journal = {
 +34607~Nerubian Burrower~82~Undead~218392,655177,242658,727974
 67720~all the time~~
 66128~all the time~~
-65982~~~
-68394~~~
-43978~~~
 ]],
 ["Trial of the Crusader~Fjola Lightbane"]=[[
 =34497~Fjola Lightbane~??~Undead~6066075,27890000,8367000,39046000
@@ -8151,25 +8092,22 @@ shared.journal = {
 62400~every 4 sec~~
 62396~every 20 sec~~
 62376~~the tank~
-+33062~Salvaged Chopper~80~Mechanical~504000
-67372~~~
-67393~~~
 +33090~Pool of Tar~80~~2
 62292~~~
 +33108~Hodir's Fury Targetting Reticle~80~~4274
 62533~~~
-+33114~Flame Leviathan Seat~80~Mechanical~12600
-63575~~~
 +33142~Leviathan Defense Turret~80~Mechanical~64000
 62402~~~
-+33218~Pyrite Safety Container~80~~6
-62494~~~
 +33364~Thorim's Hammer Targetting Reticle~80~~4274
 62911~~~
 +33367~Freya's Ward~80~~5342
 62906~~~
 +33369~Mimiron's Inferno Targetting Reticle~80~~4274
 62909~~~
++33387~Writhing Lasher~80~Elemental~64260,190260,64260,64260
+65062~~the tank~
++34275~Ward of Life~80~Elemental~302400,504000,302400,302400
+65062~~the tank~
 ]],
 ["Ulduar~Ignis the Furnace Master"]=[[
 =33118~Ignis the Furnace Master~??~Giant~5578000,19523000,5578000,5578000
@@ -8178,9 +8116,11 @@ shared.journal = {
 62680~first after 32 sec, then every 25 sec~the tank~
 62707~first after 25 sec, then every 24 sec~~
 62717~~~
+62836~follows from another spell~~
+62383~follows from another spell~~
 64238~every 30-40 sec~~
 +33121~Iron Construct~80~Mechanical~3780000
-62382,67114,62382,62382~every 1 sec~~
+62382,67114,62382,67114~every 1 sec~~
 64473~~~
 62373~~~
 ]],
@@ -8192,24 +8132,23 @@ shared.journal = {
 64821~every 12 sec~~
 64016~every 8 sec~~
 62666~~~
-62794~~~
+62926~follows from another spell~~
+63135~follows from another spell~~
+64774~follows from another spell~~
 47008~after 10 min~~
 +33245~Razorscale Spawner~80~~12600
 62899~at the start~~
 63798~after 6 sec~~
+63968~after 6 sec~~
 +33388~Dark Rune Guardian~80~Humanoid~100800,277200,100800,100800
 64757~first after 23 sec, then every 13-25 sec~the tank~
 +33453~Dark Rune Watcher~80~Humanoid~80640,221760,80640,80640
 63809~first after 5 sec, then every 3 sec~the tank~
 64758~first after 34 sec, then every 9-15 sec~the tank~
-+33816~Expedition Defender~80~Humanoid~315000,441000,315000,315000
-65146~all the time~~
 +33846~Dark Rune Sentinel~80~Humanoid~163800,390600,163800,163800
 45026~first after 9 sec, then every 5-9 sec~the tank~
 46763~first after 15 sec, then every 25 sec~~
 63808~first after 17 sec, then every 10-13 sec~~
-+34188~Razorscale Devouring Flame Stalker~83~~13945
-64709~all the time~~
 ]],
 ["Ulduar~XT-002 Deconstructor"]=[[
 =33293~XT-002 Deconstructor~??~Mechanical~5000008,22499979,5000008,5000008
@@ -8218,11 +8157,12 @@ shared.journal = {
 62776~every 1 min~~
 63849~~~
 65737~~~
+64210~follows from another spell~~
+64203~follows from another spell~~
+62790~follows from another spell~~
 26662~after 10 min~~
 +33329~Heart of the Deconstructor~??~~1800021,7199999,1800021,1800021
 62789~~~
-+33337~XT-Toy Pile~80~~12600
-62835~~~
 +33343~XS-013 Scrapbot~80~Mechanical~6426,25000,6426,6426
 62832~every 1 sec~~
 +33344~XM-024 Pummeller~80~Mechanical~189000,504000,189000,189000
@@ -8302,46 +8242,148 @@ shared.journal = {
 64455~all the time~~
 ]],
 ["Ulduar~Hodir"]=[[
-=33213~Hodir~??~Giant~14433075
-+33060~Salvaged Siege Engine~80~Mechanical~1134000
-62345~~~
-62522~~~
-62346~~~
-+34146~Snow Mound (4)~80~~12600
-64629~every 3 sec~~
-+34150~Snow Mound (6)~80~~12600
-64629~every 3 sec~~
-+34183~Arachnopod Destroyer~80~~378000,882000,378000,378000
-64717~first after 5-8 sec, then every 15-25 sec~the tank~
-64776~first after 3-6 sec, then every 10-15 sec~the tank~
+=32845~Hodir~??~Giant~8115990,32477905,8115990,8115990
+62234~every 48-49 sec~~
+61968~every 48-49 sec~~
+62469~every 17-20 sec~a random player~
+62038~at the start~~
+62501~~~
+62478~~~
+65280~follows from another spell~~
+26662~after 8 min~~
++32926~Flash Freeze~80~~40000,100000,40000,40000
+62226~every 2.5 sec~~
++33169~Icicle~80~Elemental~12600
+62236~every 1 min~~
++33173~Snowpacked Icicle~80~Elemental~12600
+62236~every 1 min~~
 ]],
 ["Ulduar~Thorim"]=[[
-=33242~Thorim~??~Giant~14433075
-+33060~Salvaged Siege Engine~80~Mechanical~1134000
-62345~~~
-62522~~~
-62346~~~
-+34146~Snow Mound (4)~80~~12600
-64629~every 3 sec~~
-+34150~Snow Mound (6)~80~~12600
-64629~every 3 sec~~
-+34183~Arachnopod Destroyer~80~~378000,882000,378000,378000
-64717~first after 5-8 sec, then every 15-25 sec~the tank~
-64776~first after 3-6 sec, then every 10-15 sec~the tank~
+=32865~Thorim~??~Giant~4183500,20917500,4183500,4183500
+62042~every 16 sec~the tank~
+62016~every 16 sec~~
+62130~every 20 sec~the tank~
+62131~every 15 sec~a random player~
+62276~at the start~~
+62466~~~
+62976~~~
+62560~~~
++32872~Runic Colossus~82~Mechanical~134810,808860,134810,134810
+62465~every 8 sec~~
+62338~first after 10-24 sec, then every 45 sec~~
+62339~first after 12-35 sec, then every 15-22 sec~the tank~
+62613~first after 10-30 sec, then every 15 sec~a random player~
++32873~Ancient Rune Giant~82~Humanoid~202215,808860,202215,202215
+62526~every 12 sec~a random player~
+62411~every 8 sec~the tank~
+62942~at the start~~
++32874~Iron Ring Guard~81~Humanoid~26066,130330,26066,26066
+62331~every 12 sec~the tank~
+64151~every 5 sec~the tank~
+62334~below 60% health, every 10 sec~~
+62335~first after 5 sec, then every 1.5 sec~a random player~
+62333~every 7 sec~a random player~
+42724~every 6 sec~the tank~
+48639~every 9 sec~the tank~
+62332~every 15 sec~the tank~
++32875~Iron Honor Guard~81~Humanoid~32582,169429,32582,32582
+62331~every 12 sec~the tank~
+64151~every 5 sec~the tank~
+62334~below 60% health, every 10 sec~~
+62335~first after 5 sec, then every 1.5 sec~a random player~
+62333~every 7 sec~a random player~
+42724~every 6 sec~the tank~
+48639~every 9 sec~the tank~
+62332~every 15 sec~the tank~
++32876~Dark Rune Champion~82~Humanoid~53924,296582,53924,53924
+62321~every 10 sec~~
+32323~every 12 sec~a random player~
+62322~every 8 sec~the tank~
+62327~every 2.5 sec~a random player~
+62328~every 4 sec~a random player~
+15578~every 6 sec~~
+35054~every 8 sec~the tank~
+62326~every 5 sec~the tank~
+38313~every 6 sec~the tank~
+62320~all the time~~
++32877~Dark Rune Warbringer~82~Humanoid~33702,188734,33702,33702
+62321~every 10 sec~~
+32323~every 12 sec~a random player~
+62322~every 8 sec~the tank~
+62327~every 2.5 sec~a random player~
+62328~every 4 sec~a random player~
+15578~every 6 sec~~
+35054~every 8 sec~the tank~
+62326~every 5 sec~the tank~
+38313~every 6 sec~the tank~
+62320~all the time~~
++32882~Jormungar Behemoth~82~Beast~269620,808860,269620,269620
+62334~below 60% health, every 10 sec~~
+61967~first after 8 sec, then every 23 sec~a random player~
+61964~first after 20 sec, then every 23 sec~~
+62335~first after 5 sec, then every 1.5 sec~a random player~
+62318~first after 9 sec, then every 12 sec~the tank~
+40652~every 5 sec~the tank~
+16496~every 3.5 sec~the tank~
+62317~every 9 sec~the tank~
+62444~first after 5 sec, then every 12 sec~the tank~
+57807~first after 8 sec, then every 12 sec~the tank~
+62315~every 12 sec~the tank~
+62316~first after 5 sec, then every 15 sec~the tank~
++32883~Captured Mercenary Soldier~80~Humanoid~138600,415800,138600,138600
+62334~below 60% health, every 10 sec~~
+61967~first after 8 sec, then every 23 sec~a random player~
+61964~first after 20 sec, then every 23 sec~~
+62335~first after 5 sec, then every 1.5 sec~a random player~
+62318~first after 9 sec, then every 12 sec~the tank~
+40652~every 5 sec~the tank~
+16496~every 3.5 sec~the tank~
+62317~every 9 sec~the tank~
+62444~first after 5 sec, then every 12 sec~the tank~
+57807~first after 8 sec, then every 12 sec~the tank~
+62315~every 12 sec~the tank~
+62316~first after 5 sec, then every 15 sec~the tank~
++33378~Thunder Orb~80~~12600
+63238~~~
 ]],
 ["Ulduar~Freya"]=[[
-=33241~Freya~??~Giant~14433075
-+33060~Salvaged Siege Engine~80~Mechanical~1134000
-62345~~~
-62522~~~
-62346~~~
-+34146~Snow Mound (4)~80~~12600
-64629~every 3 sec~~
-+34150~Snow Mound (6)~80~~12600
-64629~every 3 sec~~
-+34183~Arachnopod Destroyer~80~~378000,882000,378000,378000
-64717~first after 5-8 sec, then every 15-25 sec~the tank~
-64776~first after 3-6 sec, then every 10-15 sec~the tank~
+=32906~Freya~??~Giant~1394500,4183500,1394500,1394500
+62686~first after 10 sec, then every 1 min~~
+62685~first after 10 sec, then every 1 min~~
+62687~first after 10 sec, then every 1 min~~
+62467~after 5 sec~~
+62623~first after 17 sec, then every 15-20 sec~a random player~
+64648~every 18 sec~~
+62437~first after 35 sec, then every 25-35 sec~~
+62862~first after 20 sec, then every 45-55 sec~~
+62450~first after 1 min, then every 38-48 sec~~
+62528~at the start~~
+62519~at the start~~
+62386~at the start~~
+47008~after 10 min~~
++32916~Snaplasher~81~Elemental~312792,977475,312792,312792
+62589~every 14 sec~a random player~
+62532~after 6 sec~~
+62653~every 12 sec~the tank~
+62648~every 10 sec~a random player~
+62649~every 6 sec~the tank~
+62608~every 10 sec~the tank~
+62566~at the start~~
+62664~at the start~~
++32918~Detonating Lasher~81~Elemental~71682,234594,71682,71682
+62589~every 14 sec~a random player~
+62532~after 6 sec~~
+62653~every 12 sec~the tank~
+62648~every 10 sec~a random player~
+62649~every 6 sec~the tank~
+62608~every 10 sec~the tank~
+62566~at the start~~
+62664~at the start~~
++33228~Eonar's Gift~81~~19550,65165,19550,19550
+62584~after 12 sec~~
+62619~all the time~~
++34129~Nature Bomb~80~~25200
+64587~~~
 ]],
 ["Ulduar~Leviathan Mk II"]=[[
 =33432~Leviathan Mk II~??~Mechanical~1742400,6969600,1742400,1742400
@@ -8353,7 +8395,25 @@ shared.journal = {
 65347~~~
 64570~~~
 64238~~~
-+33350~Mimiron~??~Mechanical~1742400
++33670~Aerial Command Unit~??~Mechanical~1161600,4646400,1161600,1161600
+63811~every 15 sec~~
+64383~~~
+64582~~~
+63689~~~
+64238~~~
++34047~Rocket Strike~83~~13945
+64064~all the time~~
++34121~Flames (Spread)~80~Mechanical~12600
+64627~~~
++34147~Emergency Fire Bot~80~Mechanical~12600,50400,12600,12600
+64619~~~
++34362~Proximity Mine~80~Mechanical~12600
+66351~every 35 sec~~
++34363~Flames (Initial)~80~Mechanical~12600
+64561~every 6 sec~~
+]],
+["Ulduar~Mimiron"]=[[
+=33350~Mimiron~??~Mechanical~1742400
 64563~every 30 sec~~
 64582~~~
 65096~~~
@@ -8376,20 +8436,6 @@ shared.journal = {
 +34363~Flames (Initial)~80~Mechanical~12600
 64561~every 6 sec~~
 ]],
-["Ulduar~Mimiron"]=[[
-=33244~Mimiron~??~Giant~14433075
-+33060~Salvaged Siege Engine~80~Mechanical~1134000
-62345~~~
-62522~~~
-62346~~~
-+34146~Snow Mound (4)~80~~12600
-64629~every 3 sec~~
-+34150~Snow Mound (6)~80~~12600
-64629~every 3 sec~~
-+34183~Arachnopod Destroyer~80~~378000,882000,378000,378000
-64717~first after 5-8 sec, then every 15-25 sec~the tank~
-64776~first after 3-6 sec, then every 10-15 sec~the tank~
-]],
 ["Ulduar~General Vezax"]=[[
 =33271~General Vezax~??~~6275250,23009250,6275250,6275250
 62660~first after 13 sec, then every 10 sec~a random player~
@@ -8400,6 +8446,9 @@ shared.journal = {
 62692~at the start~~
 63364~~~
 63145~~~
+68415~follows from another spell~~
+64646~follows from another spell~~
+63338~follows from another spell~~
 26662~after 10 min~~
 +33524~Saronite Animus~??~~1575785,9412875,1575785,1575785
 63420~~~
@@ -8411,41 +8460,11 @@ shared.journal = {
 64465~every 5 sec~~
 63894~~~
 64022~~~
-+33134~Sara~??~~199999
-63830~every 20 sec~~
-63795~every 3.5 sec~~
-63891~every 22 sec~~
-63802~every 30 sec~~
-64166~every 5 sec~~
-63744~every 5 sec~~
-63745~every 5 sec~~
-63747~every 5 sec~~
-64144~~~
-64173~~~
-63120~~~
 +33136~Guardian of Yogg-Saron~82~~220000,935000,220000,220000
 63038~first after up to 8 sec, then every 8 sec~~
 62714~~~
 +33292~Ominous Cloud~80~~12600
 63031~~~
-+33410~Freya~??~Giant~14433075
-65206~every 2 sec~~
-64171~~~
-62670~~~
-64170~~~
-62650~~~
-64174~~~
-62671~~~
-62702~~~
-+33411~Hodir~??~Giant~14433075
-65206~every 2 sec~~
-64171~~~
-62670~~~
-64170~~~
-62650~~~
-64174~~~
-62671~~~
-62702~~~
 +33881~Death Ray~81~~5492
 63883~~~
 +33890~Brain of Yogg-Saron~??~~1371428,6857147,1371428,1371428
@@ -8456,6 +8475,19 @@ shared.journal = {
 64146~~~
 57688~~~
 64145~~~
++33983~Constrictor Tentacle~82~~20000,100000,20000,20000
+64123~~~
+64125~~~
+64144~~~
+1953~~~
+48020~~~
++33985~Corruptor Tentacle~82~~120000,600000,120000,120000
+64156~at the start, then every 2 sec~~
+64153~at the start, then every 2 sec~~
+64152~at the start, then every 2 sec~~
+64157~at the start, then every 2 sec~~
++33988~Immortal Guardian~82~~150000,425001,150000,150000
+64159~first after 2 sec, then every 9.5 sec~~
 ]],
 ["Ulduar~Algalon the Observer"]=[[
 =32871~Algalon the Observer~??~Elemental~8367000,34862500,8367000,8367000
@@ -8479,21 +8511,6 @@ shared.journal = {
 62310~first after 10 sec, then every 17 sec~the tank~
 62275~first after 15 sec, then every 20 sec~~
 62285~first after 3 sec, then every 14 sec~~
-+32906~Freya~??~Giant~1394500,4183500,1394500,1394500
-62686~first after 10 sec, then every 1 min~~
-62685~first after 10 sec, then every 1 min~~
-62687~first after 10 sec, then every 1 min~~
-62467~after 5 sec~~
-62623~first after 17 sec, then every 15-20 sec~a random player~
-64648~every 18 sec~~
-62437~first after 35 sec, then every 25-35 sec~~
-62862~first after 20 sec, then every 45-55 sec~~
-62450~first after 1 min, then every 38-48 sec~~
-62528~at the start~~
-62519~at the start~~
-43978~at the start~~
-62386~at the start~~
-47008~after 10 min~~
 +32916~Snaplasher~81~Elemental~312792,977475,312792,312792
 62589~every 14 sec~a random player~
 62532~after 6 sec~~
@@ -8512,8 +8529,6 @@ shared.journal = {
 62608~every 10 sec~the tank~
 62566~at the start~~
 62664~at the start~~
-+33215~Healthy Spore~80~~37800
-62541~all the time~~
 +33228~Eonar's Gift~81~~19550,65165,19550,19550
 62584~after 12 sec~~
 62619~all the time~~
@@ -8525,21 +8540,6 @@ shared.journal = {
 62344~first after 40 sec, then every 1 min~~
 62325~first after 5 sec, then every 20 sec~~
 62337~first after 20 sec, then every 30 sec~~
-+32906~Freya~??~Giant~1394500,4183500,1394500,1394500
-62686~first after 10 sec, then every 1 min~~
-62685~first after 10 sec, then every 1 min~~
-62687~first after 10 sec, then every 1 min~~
-62467~after 5 sec~~
-62623~first after 17 sec, then every 15-20 sec~a random player~
-64648~every 18 sec~~
-62437~first after 35 sec, then every 25-35 sec~~
-62862~first after 20 sec, then every 45-55 sec~~
-62450~first after 1 min, then every 38-48 sec~~
-62528~at the start~~
-62519~at the start~~
-43978~at the start~~
-62386~at the start~~
-47008~after 10 min~~
 +32916~Snaplasher~81~Elemental~312792,977475,312792,312792
 62589~every 14 sec~a random player~
 62532~after 6 sec~~
@@ -8558,8 +8558,6 @@ shared.journal = {
 62608~every 10 sec~the tank~
 62566~at the start~~
 62664~at the start~~
-+33215~Healthy Spore~80~~37800
-62541~all the time~~
 +33228~Eonar's Gift~81~~19550,65165,19550,19550
 62584~after 12 sec~~
 62619~all the time~~
@@ -8571,21 +8569,6 @@ shared.journal = {
 62239~every 10 sec~~
 62240~first after 5 sec, then every 15 sec~~
 62207~first after 6 sec, then every 22-26 sec~~
-+32906~Freya~??~Giant~1394500,4183500,1394500,1394500
-62686~first after 10 sec, then every 1 min~~
-62685~first after 10 sec, then every 1 min~~
-62687~first after 10 sec, then every 1 min~~
-62467~after 5 sec~~
-62623~first after 17 sec, then every 15-20 sec~a random player~
-64648~every 18 sec~~
-62437~first after 35 sec, then every 25-35 sec~~
-62862~first after 20 sec, then every 45-55 sec~~
-62450~first after 1 min, then every 38-48 sec~~
-62528~at the start~~
-62519~at the start~~
-43978~at the start~~
-62386~at the start~~
-47008~after 10 min~~
 +32916~Snaplasher~81~Elemental~312792,977475,312792,312792
 62589~every 14 sec~a random player~
 62532~after 6 sec~~
@@ -8604,8 +8587,6 @@ shared.journal = {
 62608~every 10 sec~the tank~
 62566~at the start~~
 62664~at the start~~
-+33215~Healthy Spore~80~~37800
-62541~all the time~~
 +33228~Eonar's Gift~81~~19550,65165,19550,19550
 62584~after 12 sec~~
 62619~all the time~~
@@ -8624,12 +8605,6 @@ shared.journal = {
 64383~~~
 64582~~~
 64238~~~
-+33350~Mimiron~??~Mechanical~1742400
-64563~every 30 sec~~
-64582~~~
-65096~~~
-64383~~~
-64238~every 30 sec~~
 +33670~Aerial Command Unit~??~Mechanical~1161600,4646400,1161600,1161600
 63811~every 15 sec~~
 64383~~~
@@ -8652,7 +8627,6 @@ shared.journal = {
 58678~every 15 sec~a random player~
 58960~every 30 sec~a random player~
 58663~every 45 sec~the tank~
-63080~all the time~~
 58666~~the tank~
 47008~after 5 min~~
 ]],
@@ -8661,27 +8635,23 @@ shared.journal = {
 64213~first after 5 sec, then every 25 sec~a random player~
 64216~every 40 sec~~
 64218~first after 47 sec, then every 40 sec~~
-63080~all the time~~
+64219~follows from another spell~~
 26662~after 6 min~~
 ]],
 ["Vault of Archavon~Koralon the Flame Watcher"]=[[
 =35013~Koralon the Flame Watcher~??~Giant~4183500,13247750,4183500,4183500
-66665,67328,66665,66665~first after 10 sec, then every 45 sec~~
-66725,68161,66725,66725~first after 30 sec, then every 45 sec~~
+66665,67328,66665,67328~first after 10 sec, then every 45 sec~~
+66725,68161,66725,68161~first after 30 sec, then every 45 sec~~
 66681~first after 20 sec, then every 30 sec~~
-63080~all the time~~
-66895,68168,68168,68168~at the start~~
+66895,68168,66895,68168~at the start~~
 ]],
 ["Vault of Archavon~Toravon the Ice Watcher"]=[[
 =38433~Toravon the Ice Watcher~??~Giant~4601850,15060600,4601850,4601850
-72090,72104,72090,72090~first after 7 sec, then every 20 sec~a random player~
-72091,72095,72091,72091~first after 12 sec, then every 30 sec~~
-72034,72096,72034,72034~first after 25 sec, then every 40 sec~~
-63080~all the time~~
+72090,72104,72090,72104~first after 7 sec, then every 20 sec~a random player~
+72091,72095,72091,72095~first after 12 sec, then every 30 sec~~
+72034,72096,72034,72096~first after 25 sec, then every 40 sec~~
 71993~at the start~~
 +38456~Frozen Orb~83~~153395
 72081~all the time~~
-+38461~Toravon Frozen Orb Stalker~1~~84
-72094~all the time~~
 ]],
 }
