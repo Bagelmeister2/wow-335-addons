@@ -52,7 +52,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-3 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+2 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -103,7 +103,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><img src="docs/screenshots/in-game/rarefinder.png" alt="RareFinder: Rare spawns"></td>
-<td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
+<td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><img src="docs/screenshots/in-game/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><img src="docs/screenshots/in-game/repplanner.png" alt="RepPlanner: Reputation"></td>
