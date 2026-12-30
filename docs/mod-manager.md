@@ -7,11 +7,11 @@ addons of this repository in the game's `Interface\AddOns` folder. There is noth
 
 1. Download `mod-manager.html` and open it in Chrome or Edge on the computer that has the game.
 2. Close the game.
-3. Press **Choose folder**, choose the game's `Interface` folder, and allow editing.
+3. Press **Copy** next to the suggested path, `C:\Games\World of Warcraft\Interface`. If your game is somewhere else, change it first; the page remembers it.
+   Then press **Choose folder**, paste the path into the address bar at the top of the window, press Enter, choose the folder and allow editing.
+   A page cannot open that window at a path by itself. If the folder is the wrong one, a message says so and stays until you choose the right one.
 4. Press **Install** or **Update** on an addon, or select several and use the button above the list.
 5. Start the game again.
-
-To try it first, press **Try it on a practice folder**. That folder is kept inside the browser, apart from the game.
 
 | Button | What it does |
 |---|---|
@@ -85,7 +85,7 @@ Stopping before step 3 has changed nothing. After it, the page finds the journal
 |---|---|---|
 | Install, update, on and off, rollback, removal, unknown addons, CRLF copies, unsafe names, damaged records | `tests/test_mod_manager.mjs`: the page's own code on a made-up folder on a Linux disk | 41 of 41 checks pass |
 | Stopping at every disk step of six kinds of change, 249 steps, each then undone, finished, or failed with an error | The same test | The old or the new version is always complete, and a half-written addon is never loadable |
-| Reading GitHub, install, update, rollback, off, and leaving the page during a bulk install | A Chromium browser, on the practice folder | Works |
+| Reading GitHub, install, update, rollback, off, and leaving the page during a bulk install | A Chromium browser, on a made-up folder | Works |
 | All 37 addons installed, and packed as a ZIP | A simulated browser page and a Linux disk | Works |
 
 Not tested: Windows, the browser's folder window and its permission question, the page opened as a local file (`file://`), and the game client.
