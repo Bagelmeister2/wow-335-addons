@@ -1,7 +1,7 @@
 assert(loadfile((...).."/tests/kit.lua"))(...); INSTANCE_RESET_SUCCESS="%s has been reset."; function date() return "20:00" end; function IsInGuild() return true end; combat=false; function UnitAffectingCombat() return combat end; local M=getmetatable(UIParent).__index
 place={"Utgarde Keep","party",1}; function IsInInstance() return place[2]~="none",place[2] end; function GetInstanceInfo() return unpack(place) end
 party=2; units.player.guid="P0"; units.party1={name="Ann",class="PRIEST",level=80,guid="P1",on=true}; units.party2={name="Bob",class="WARRIOR",level=80,guid="P2",on=true}; units.pet={name="Imp",guid="PET1"}
-FightMeterDB=nil; boot("FightMeter"); local D=FightMeterDB; local S=SlashCmdList.FIGHTMETER
+FightMeterDB=nil; boot("FightMeter"); local D=FightMeterDB; D.recount=false; local S=SlashCmdList.FIGHTMETER
 local ME,ANN,BOB,PET,FOE={"P0","Me",0x511},{"P1","Ann",0x512},{"P2","Bob",0x512},{"PET1","Imp",0x1111},{"M1","Ingvar",0x10a48}
 local function log(e,s,d,...) fire("COMBAT_LOG_EVENT_UNFILTERED",1,e,s[1],s[2],s[3],d[1],d[2],d[3],...) end
 local function spell(s,name,n,crit,d) log("SPELL_DAMAGE",s,d or FOE,1,name,4,n,0,4,0,0,0,crit) end; local function swing(s,n,d) log("SWING_DAMAGE",s,d or FOE,n,0,1,0,0,0,nil) end; local function heal(s,name,n,over,crit) log("SPELL_HEAL",s,BOB,2,name,2,n,over,0,crit) end

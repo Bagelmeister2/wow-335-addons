@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -564,15 +564,20 @@ DOCS['DungeonGuide'] = dict(
   tests=list(t_dungeonguide.values()))
 DOCS["FightMeter"] = dict(
   lead="Damage, healing and damage taken for each fight and the whole instance, with a graph over time.",
-  shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
+  shots=[("fightmeter", "The small meter, and the spells of the player under the mouse. A made-up fight."), ("fightmeter_menu", "Right-click the meter for every measurement."), ("fightmeter_fights", "Right-click the Fight button for your fights."), ("fightmeter_group", "Everyone over time. The skull marks a death."),
          ("fightmeter_player", "One player, colored by spell."), ("fightmeter_both", "Damage done above the line and damage taken below it, here for the tank."), ("fightmeter_deaths", "The last seconds before a death."), ("fightmeter_uptime", "How long each effect stayed up."), ("fightmeter_instance", "The whole instance: one bar for each fight.")],
   features=[
     ("Small meter", "Everyone in your group, the most first, with total, per second and share."),
     ("Spells", "Point at a name to see which spells did it, with critical hits. Pets and totems count for their owner."),
-    ("Fight or instance", "One click switches between the last fight and everything since you entered."),
+    ("Right-click menu", "Right-click anywhere on the meter to choose from 25 measurements, everything that Recount has and more."),
+    ("Fight or instance", "One click switches between the last fight and everything since you entered. Right-click it for a list of your fights with their times."),
     ("Healing", "Real healing, with overhealing shown apart."),
     ("Damage taken", "Which enemy and attack hit each player."),
-    ("Report", "To party or raid chat. Shift-click a name to report that player's spells."),
+    ("Report", "To party or raid chat. Right-click the button for guild, say, a whisper to your target or only you. Shift-click a name to report that player's spells."),
+    ("DPS like Recount", "Time is counted the way Recount does it, so that both show the same. You can switch back to the length of the fight."),
+    ("Absorbs", "Who saved how much with shields such as Power Word: Shield."),
+    ("Friendly fire, dispels, resurrections, broken crowd control, DoT and HoT uptime, power gained", "Each with what is behind it."),
+    ("Where to count", "Switch off counting outside, in dungeons or in battlegrounds, or keep only boss fights."),
     ("Graph", "Stacked bars over time, by player or by spell. Point at a bar for the details."),
     ("Done and taken", "Damage done goes up and damage taken goes down, on the same scale."),
     ("Deaths", "The hits and heals of the last 10 seconds, with health."),
@@ -584,15 +589,17 @@ DOCS["FightMeter"] = dict(
     ("Healing taken", "Who needed healing, and from whom."),
     ("Personal bests", "Your best damage and healing on each boss you killed, by difficulty."),
     ("History", "The last 20 fights. Bosses are kept the longest.")],
-  how="Per second = total &divide; length of the fight, from the first hit to the last, the same length for everyone. A fight ends 3 seconds after nobody in the group is fighting. For activity, each action counts as 3 seconds, or until the cast is over.",
+  how="Per second = total &divide; active time. As in Recount, every action adds the time since the one before it, at most 3.5 seconds, and the first one adds 3.5. With /meter recount off it is total &divide; length of the fight, from the first hit to the last. Damage and healing taken always use the length. A fight ends 3 seconds after nobody in the group is fighting. For activity, each action counts as 3 seconds, or until the cast is over.",
   commands=[("/meter", "Show or hide the small meter"), ("/meter graph", "Open the graph"), ("/meter report", "Report what the meter shows"),
-    ("/meter damage, healing, taken", "Choose what to show"), ("/meter both", "Graph of damage done and taken"), ("/meter fight, instance", "Last fight or the whole instance"), ("/meter healed, avoidable, deaths, activity, interrupts, uptime, misses, bests", "The other measurements"), ("/meter lock, center", "Lock it, or bring it back"), ("/meter reset", "Clear all numbers")],
+    ("/meter damage, healing, taken", "Choose what to show"), ("/meter both", "Graph of damage done and taken"), ("/meter fight, instance", "Last fight or the whole instance"), ("/meter healed, avoidable, deaths, activity, interrupts, uptime, misses, bests", "The other measurements"), ("/meter dps, friendly, absorbs, overheal, dots, hots, dispels, dispelled, ress, ccbreak, mana, energy, rage, runic", "What Recount measures as well"), ("/meter recount", "Count time like Recount, or over the length of the fight"), ("/meter outside, dungeons, pvp, bossonly, askgroup", "Where to count, which fights to keep, and whether to ask about clearing in a new group"), ("/meter lock, center", "Lock it, or bring it back"), ("/meter reset", "Clear all numbers")],
   limits=["Casts that got through are only counted while someone in the group targets that enemy, because the game does not say otherwise whether a cast can be interrupted.",
     "Health before a death is the last value your game knew, so it can be one hit behind.", "Bosses that give up instead of dying set no personal best.",
-    "Shields such as Power Word: Shield are not counted as healing: the 3.3.5a combat log does not say whose shield took the damage.",
+    "Absorbs are estimated: the 3.3.5a combat log does not say whose shield took the damage. They are not part of healing.",
+    "Power gained counts only spells and effects, not normal regeneration or rage from hits.",
+    "Personal bests still use the length of the fight.",
     "Damage includes the part beyond an enemy's last health.", "Only what happens near you is in the combat log, so far-away group members can be too low.",
-    "Recount measures time differently, so its rates can be higher. Totals should be close."],
-  tests=list(t_fightmeter.values()) + list(t_fightmeter_more.values()))
+    "Small differences to Recount remain where it counts something else, such as absorbed or resisted hits."],
+  tests=list(t_fightmeter.values()) + list(t_fightmeter_more.values()) + list(t_fightmeter_menus.values()))
 DOCS["MapLayers"] = dict(
   lead="Services, trainers, dungeon entrances and more on the world map, with one menu for every map addon.",
   shots=[("maplayers", "Tanaris with the menu open. The positions are real; the map art and icons are placeholders.")],

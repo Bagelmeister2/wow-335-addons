@@ -488,6 +488,13 @@ function S.fightmeter()
   battle(); local f = FightMeterFrame; FightMeterDB.meterX, FightMeterDB.meterY = 60, 0; SlashCmdList.FIGHTMETER("center"); FightMeterWindow:Hide()
   tooltip(388, -300, 190); f.rows[1].scripts.OnEnter(f.rows[1]); GameTooltip:ClearAllPoints(); GameTooltip:SetPoint("TOPLEFT", 300, -285); crop = {285, 270, 500, 185}
 end
+local function metermenu(button)
+  battle(); FightMeterDB.meterX, FightMeterDB.meterY = 60, 0; SlashCmdList.FIGHTMETER("center"); FightMeterWindow:Hide(); function MouseIsOver() return true end
+  function date(_, t) t = t % 86400; return string.format("%02d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) end
+  function GetCursorPosition() return 760, 520 end; local b = FightMeterFrame[button]; b.scripts.OnClick(b, "RightButton"); crop = {480, 180, 620, 480}
+end
+function S.fightmeter_menu() metermenu("kind") end
+function S.fightmeter_fights() metermenu("view") end
 function S.fightmeter_group() battle(); FightMeterDB.shown = false; SlashCmdList.FIGHTMETER("graph"); FightMeterFrame:Hide(); crop = {176, 60, 928, 606} end
 function S.fightmeter_player() S.fightmeter_group(); press(function(f) return f.entry and vis(f) and f.entry.name == "You" and f.entry.rate end) end
 function S.fightmeter_both() S.fightmeter_group(); SlashCmdList.FIGHTMETER("both"); FightMeterFrame:Hide(); press(function(f) return f.entry and vis(f) and f.entry.name == "Bob" and f.entry.rate end) end
@@ -689,7 +696,7 @@ function S.craftfinder_tooltip()
 end
 S[scene]()
 -- output ---------------------------------------------------------
-local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6 }
+local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6, FULLSCREEN_DIALOG=7 }
 local LAY = { BACKGROUND=1, BORDER=2, ARTWORK=3, OVERLAY=4 }
 local function strata(o) while o do if o.strata then return STR[o.strata] end o = o.parent end return 3 end
 local function shownAll(o) local a = 1; while o do if not o.shown then return nil end a = a * (o.alpha or 1); o = o.parent end return a end
@@ -743,6 +750,8 @@ for _, o in ipairs(list) do
   if o.template == "UIPanelButtonTemplate" then
     io.write('<div style="', st, "border-radius:4px;border:1px solid #1a0a08;background:", o.lit and "linear-gradient(#d23a22,#8e1408 45%,#6d0d05 55%,#a5230f)" or "linear-gradient(#a02414,#6b0f07 45%,#4c0904 55%,#7a190c)", ';box-shadow:inset 0 0 0 1px ', o.lit and "#ffcf6a" or "#8a6a3c", '"></div>\n')
     if o.text_ then io.write('<div class="t" style="', st, 'justify-content:center;font-size:', (o.fs or 11) * o:GetEffectiveScale(), 'px;color:#ffd100">', o.text_, "</div>\n") end
+  elseif type(o.normal) == "string" and (o.normal:find("MinimizeButton") or o.normal:find("OptionsButton")) then       -- stand-ins for the close and options icons
+    local close = o.normal:find("MinimizeButton"); io.write('<div class="t" style="', st, 'justify-content:center;font:900 ', close and 11 or 15, 'px sans-serif;color:#ffd100;', close and 'background:#8c1010;border:1px solid #b88a3a;border-radius:3px;transform:scale(.68);' or '', '">', close and '&#10005;' or '&#9881;', '</div>\n')
   elseif o.template == "UIPanelCloseButton" then
     io.write('<div class="t" style="', st, 'padding:6px"><span style="width:100%;height:100%;border-radius:4px;background:linear-gradient(#b52a17,#5c0c05);box-shadow:0 0 0 1px #000,inset 0 0 0 1px #c49a4c;display:flex;align-items:center;justify-content:center;color:#ffd100;font:bold 13px sans-serif">&#10005;</span></div>\n')
   elseif o.template == "InputBoxTemplate" then
