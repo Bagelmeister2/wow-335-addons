@@ -188,4 +188,32 @@ tip = hover(Total("Dodge"))
 local before, after = string.match(tip, "gear: ([%d.]+)%% before the game's diminishing returns, ([%d.]+)%% after")
 before, after = tonumber(before), tonumber(after)
 ok(before and math.abs(before * 88.129021 / (before + 0.956 * 88.129021) - after) < 0.1, "a tank sees what dodge comes to: " .. tip)
+
+-- 5. Defense as in the character window, with the points of a death knight's rune: 400 + 115 from 566 rating + 25 = 540.
+local link, weapon = GetInventoryItemLink, nil
+function GetInventoryItemLink(unit, number) return number == 16 and weapon and "|cffffffff|Hitem:49623:" .. weapon .. ":0:0|h[x]|h|r" or link(unit, number) end
+local function Line() return flat(string.match(text("Defense "), "Defense [^\n]*")) end
+Boot("DEATHKNIGHT", 1, 80, 2, data)
+Command("")
+Wait()
+ok(tonumber(string.match(Line(), "%d+")) >= 540 and Line():find("of 540 (566 rating), you 400", 1, true), "a death knight tank, no rune on the weapon: " .. Line())
+for enchant, points in pairs({ [3847] = 425, [3883] = 413, [3368] = 400 }) do
+    weapon = enchant
+    fire("UNIT_INVENTORY_CHANGED", "player")
+    assert(Line():find("of 540 (566 rating), you " .. points, 1, true), enchant .. ": " .. Line())
+end
+ok(true, "425 with the Rune of the Stoneskin Gargoyle, 413 with the Nerubian Carapace, 400 with the Fallen Crusader")
+weapon = nil
+click("Totals")
+row = Total("Defense")
+ok(tonumber(flat(row.right.text_)) >= 540 and flat(row.text.text_) == "Cap of 540 reached (566 rating)", "Totals: " .. flat(row.right.text_) .. ", " .. flat(row.text.text_))
+ok(hover(row):find("25 of them come from the Rune of the Stoneskin Gargoyle", 1, true), "and why: " .. hover(row))
+-- A bear's talent takes from the boss's crit chance and adds no defense, so there the cap itself is lower: 540 - 50 x rank.
+for rank, cap in ipairs({ "of 490 (443 rating)", "of 440 (197 rating)" }) do
+    Boot("DRUID", 3, 80, 2, data, { { 2, 6, 3, rank }, { 2, 1, 1, 5 } })
+    Command("")
+    Wait()
+    assert(Line():find(cap, 1, true), rank .. ": " .. Line())
+end
+ok(true, "a bear with 1 or 2 ranks of Survival of the Fittest: 490 and 440")
 print("ALL PASS")

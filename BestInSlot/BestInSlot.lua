@@ -208,6 +208,8 @@ end
 -- Defense is shown as the character window has it: 5 for each level and the points from gear. This much rating gives one.
 local function PointRating() return 1.5 * Scale(math.max(Level(), 34)) end
 local function Points(rating) return Level() * 5 + math.floor(rating / PointRating() + 0.001) end
+-- Two runes of the death knight give points and no rating: the Stoneskin Gargoyle and, on a one-hander, the Nerubian Carapace.
+local RUNE_POINTS = { [3847] = 25, [3883] = 13 }
 
 -- Your own talents count if you look at your own level and at a spec of the tree that has most of your points,
 -- or as many as another. For everything else it is the usual build of the spec, as far as the points of that level reach.
@@ -341,7 +343,8 @@ local function BuildWeights(withoutLimits)
         local points = all - rune - counted.U / 0.04
         if points > 0 then
             Cap("D", points * PointRating(), weights.D * 8, weights.D, all .. " points on top of the " .. level * 5 .. " of your level, so that " .. enemy .. " lands no critical hits" ..
-                (rune > 0 and ", less " .. rune .. " from the Rune of the Stoneskin Gargoyle" or "") .. (less and ", less " .. less or ""))
+                (rune > 0 and ". " .. rune .. " of them come from the Rune of the Stoneskin Gargoyle" or "") .. (less and ", less " .. less or ""))
+            if capCodes[#caps] == "D" then caps[#caps].rune = rune end
         end
     end
     if not withoutLimits then AddLimits(raid, scale) end
@@ -915,7 +918,7 @@ local function TotalEntries()
         if cap.limits then
             entries[#entries + 1] = { stat = code, amount = cap.other and sums[code] or cap.other and 0 or have, limit = cap, have = have }
         elseif cap.amount > 0 and cap.why then
-            entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why }
+            entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why, rune = cap.rune }
         end
     end
     for i = 1, #STAT_ORDER do
@@ -1069,6 +1072,13 @@ local function Mark(id)
     return have == "worn" and Color(GREEN, "worn") or have and Color("ffd100", "in bags") or nil
 end
 
+-- The points of the runes that are really on your weapons.
+local function OwnRunes()
+    local points = 0
+    for number = 16, 17 do points = points + (RUNE_POINTS[EnchantOf(GetInventoryItemLink("player", number)) or 0] or 0) end
+    return points
+end
+
 -- The lines under the character: score, caps and item level, the best set's first and yours after it.
 local function DrawStats()
     if not best then
@@ -1078,13 +1088,15 @@ local function DrawStats()
     local worth, totals, level = Worn()
     local lines = { string.format("Best set %d, yours %d: %s", best.worth / 100, worth / 100, Color("ffd100", string.format("%.0f%%", best.worth > 0 and worth / best.worth * 100 or 0))) }
     for k, cap in ipairs(best.caps) do
-        local points = best.codes[k] == "D"
-        local function Show(value) return Color(value >= cap.amount and GREEN or "ff6060", string.format("%d", points and Points(value) or value)) end
+        local function Show(value, goal) return Color(value >= goal and GREEN or "ff6060", string.format("%d", value)) end
         if cap.limits and math.max(best.totals[k], totals[k]) > cap.amount then
             lines[#lines + 1] = string.format("%s %s, limit %s, you %s", CAP_NAMES[best.codes[k]], LimitText(cap, best.totals[k]), LimitText(cap, cap.amount), LimitText(cap, totals[k]))
+        elseif cap.amount > 0 and cap.why and best.codes[k] == "D" then
+            -- As in the character window, so with the rune: the set always has it, you only if it is on your weapon.
+            local goal = Points(cap.amount) + cap.rune
+            lines[#lines + 1] = string.format("%s %s of %d (%d rating), you %s", CAP_NAMES.D, Show(Points(best.totals[k]) + cap.rune, goal), goal, cap.amount, Show(Points(totals[k]) + OwnRunes(), goal))
         elseif cap.amount > 0 and cap.why and not cap.limits then
-            lines[#lines + 1] = string.format("%s %s of %s, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k]),
-                points and Points(cap.amount) .. " (" .. cap.amount .. " rating)" or cap.amount, Show(totals[k]))
+            lines[#lines + 1] = string.format("%s %s of %d, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k], cap.amount), cap.amount, Show(totals[k], cap.amount))
         end
     end
     if Steps() then
@@ -1335,7 +1347,8 @@ local function DrawRow(row, entry)
     elseif entry.stat then
         local amount, cap, rating = entry.amount, entry.cap, ""
         if entry.stat == "D" then
-            amount, cap, rating = Points(amount), cap and Points(cap), " (" .. string.format("%d", cap or amount) .. " rating)"
+            local rune = entry.rune or 0
+            amount, cap, rating = Points(amount) + rune, cap and Points(cap) + rune, " (" .. string.format("%d", cap or amount) .. " rating)"
         end
         row.icon:SetTexture("Interface\\Icons\\" .. (entry.cap and "Ability_Marksmanship" or "INV_Misc_Note_01"))
         row.name:SetText(StatName(entry.stat))
