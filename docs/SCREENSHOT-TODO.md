@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-8 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
+9 of 39 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -31,7 +31,7 @@ quickest way to get it fixed.
 - [ ] **AltTracker**, save as `alttracker.jpg`
   - Do: Log in to two characters once, then type `/alts`.
   - Show: Both characters and the gold total.
-- [ ] **CraftFinder**, save as `craftfinder.jpg`
+- [x] **CraftFinder**, save as `craftfinder.jpg`
   - Do: Type `/craft arcanite reaper` and click the recipe.
   - Show: The recipe's materials on the right.
 - [ ] **DungeonGuide**, save as `dungeonguide.jpg`

@@ -52,7 +52,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-31 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+30 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -63,7 +63,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bloommap.png" alt="BloomMap: Herb locations"></td>
-<td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/craftfinder_recipe.png" alt="CraftFinder: Recipes and materials"></td>
+<td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><img src="docs/screenshots/in-game/craftfinder.png" alt="CraftFinder: Recipes and materials"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
