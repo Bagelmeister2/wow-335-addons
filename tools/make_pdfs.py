@@ -395,6 +395,7 @@ DOCS['GearGuide'] = dict(
     ('Upgrades by slot', 'The best 100 items for each slot, with how much better they are than yours.'),
     ('Where to get it', 'The boss, vendor, quest or recipe.'),
     ('Small group filter', 'Leaves out raids and token vendors. Seven other filters.'),
+    ('Only for your class', 'Leaves out gear for other classes, also if only its quest is for one class.'),
     ('Your spec', 'Found from your talents; one click changes it.'),
     ('Tooltips', 'Shows the gain on any item you point at.'),
     ('Your weights', 'Change how much each stat counts.')],
