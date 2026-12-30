@@ -218,6 +218,9 @@ function UI.BossPage(window, left, top, width, height)
         wipe(closed)
         list = UI.ReadBoss(key, difficulty, raid)
         page.spells = 0
+        local creatures = {}
+        for _, entry in ipairs(list) do creatures[#creatures + 1] = entry.creature end
+        UI.FetchCreatures(creatures)
         for _, entry in ipairs(list) do if entry.spell then page.spells = page.spells + 1 end end
         if list[1] then
             Look(list[1])

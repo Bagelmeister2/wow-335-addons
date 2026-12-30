@@ -90,38 +90,79 @@ end
 -- Creatures
 ---------------------------------------------------------------------------
 
--- A turning picture of a creature. The game can only draw creatures it has data for, so
--- the server is asked first and the picture follows a moment later.
+-- The game can only draw creatures that are in its cache, and it does not ask the server for others. It has those it
+-- met. With mod-creature-pictures the server sends the rest: the addon asks by whispering to itself.
+local PREFIX = "CPIC"
+local scan
+local asked = {}            -- creatures already asked for, since login
+
+local function Known(creature)
+    if not scan then scan = CreateFrame("GameTooltip", ADDON .. "Scan", nil, "GameTooltipTemplate") end
+    scan:SetOwner(UIParent, "ANCHOR_NONE")
+    scan:SetHyperlink(string.format("unit:0xF130%06X000001", creature))
+    return (scan:NumLines() or 0) > 0
+end
+
+-- Fetches the creatures of a list that are missing, many with one message.
+function UI.FetchCreatures(list)
+    local text = ""
+    for _, creature in ipairs(list) do
+        if not asked[creature] and not Known(creature) then
+            asked[creature] = true
+            if #text > 230 then
+                SendAddonMessage(PREFIX, text, "WHISPER", UnitName("player"))
+                text = ""
+            end
+            text = text .. (text ~= "" and "," or "") .. creature
+        end
+    end
+    if text ~= "" then SendAddonMessage(PREFIX, text, "WHISPER", UnitName("player")) end
+end
+
+-- A turning picture of a creature. If the game does not know it, the picture follows once the server has answered.
 function UI.Creature(parent, x, y, width, height)
     local model = CreateFrame("PlayerModel", ADDON .. "Model", parent)
     model:SetPoint("TOPLEFT", x, y)
     model:SetWidth(width)
     model:SetHeight(height)
-    local scan = CreateFrame("GameTooltip", ADDON .. "Scan", nil, "GameTooltipTemplate")
-    local wanted, showAt, tries, facing, from = nil, nil, 0, 0, nil
+    local note = UI.Label(model, "GameFontDisableSmall", "CENTER")
+    note:SetPoint("CENTER")
+    note:SetWidth(width - 16)
+    model.note = note
+    local wanted, nextTry, tries, drawn, facing, from = nil, nil, 0, 0, 0, nil
     function model.Look(creature)
         if creature == wanted then return end
-        wanted, tries, showAt = creature, 0, GetTime()
+        wanted, tries, drawn, nextTry = creature, 0, 0, creature and GetTime() or nil
         model:ClearModel()
-        if creature then
-            scan:SetOwner(UIParent, "ANCHOR_NONE")
-            scan:SetHyperlink(string.format("unit:0xF130%06X000001", creature))
-        end
+        note:SetText("")
+        if creature then UI.FetchCreatures({ creature }) end
     end
     model:EnableMouse(true)
     model:SetScript("OnMouseDown", function() from = GetCursorPosition() end)
     model:SetScript("OnMouseUp", function() from = nil end)
+    model:SetScript("OnShow", function()        -- the game drops a picture that is hidden
+        tries, drawn, nextTry = 0, 0, wanted and GetTime() or nil
+    end)
     model:SetScript("OnUpdate", function(self)
         if from then
             local now = GetCursorPosition()
             facing, from = facing + (now - from) / 80, now
             self:SetRotation(facing)
         end
-        if wanted and showAt and GetTime() >= showAt then
-            self:SetCreature(wanted)
-            self:SetRotation(facing)
-            tries = tries + 1
-            showAt = tries < 4 and GetTime() + 0.7 or nil
+        if not nextTry or GetTime() < nextTry then return end
+        tries = tries + 1
+        local known = Known(wanted)
+        self:SetCreature(wanted)
+        self:SetRotation(facing)
+        if known then
+            note:SetText("")
+            drawn = drawn + 1
+            nextTry = drawn < 2 and GetTime() + 0.5 or nil      -- once more, when its files are loaded
+        elseif tries < 12 then
+            nextTry = GetTime() + 0.3
+        else
+            nextTry = nil
+            note:SetText("No picture yet.\n\nYour game only knows creatures it has met.\n\nWith mod-creature-pictures on the server, it can show all of them.")
         end
     end)
     return model

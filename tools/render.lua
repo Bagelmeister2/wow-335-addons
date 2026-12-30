@@ -407,6 +407,7 @@ function S.bestinslot_menu() bestinslot(); press(function(f) return f.label and 
 function S.bestinslot_totals() bestinslot(); press(function(f) return f.view == "totals" and vis(f) end) end
 function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
 local function extras()
+  M.NumLines = function() return 1 end; function SendAddonMessage() end
   for _, m in ipairs{"SetOwner","SetHyperlink","ClearModel","SetCreature","SetRotation","HighlightText","SetTexCoord"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
   function GetSpellInfo(i) return "Spell " .. i, "", "spell" .. i end; CreateFrame("Frame", "WorldMapTooltip", UIParent):Hide()
   local names, files, n = { "Elwynn Forest", "Sholazar Basin", "Zul'Drak", "The Storm Peaks" }, { "Elwynn", "SholazarBasin", "ZulDrak", "TheStormPeaks" }, 1

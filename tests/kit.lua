@@ -30,6 +30,12 @@ function GetRealmName() return "Home" end; function GetNumSavedInstances() retur
 items={}; function GetItemInfo(x) local id=type(x)=="number" and x or tonumber(tostring(x):match("item:(%d+)")); local i=items[id]; if i then return i.name,"|cffffffff|Hitem:"..id..":0|h["..i.name.."]|h|r",i.q or 4,i.level or 1,1,"","",i.stack or 1,i.place or "","tex" end end
 worn={}; function GetInventoryItemLink(u,s) local w=u=="player" and worn or U(u).worn or {}; return w[s] and "|cffffffff|Hitem:"..w[s]..":0|h["..w[s].."]|h|r" end
 -- helpers
+-- creatures: like the real client, it only draws those in its cache and never asks for others. With creatureServer the server
+-- answers mod-creature-pictures' message a moment later.
+met={}; creatureServer=true; queries={}; local coming={}
+do local link=M.SetHyperlink; function M:SetHyperlink(l) local id=l:match("^unit:0xF130(%x%x%x%x%x%x)"); if id then id=tonumber(id,16); if coming[id] and now>=coming[id] then met[id]=true end; self.lines=met[id] and 1 or 0 else return link(self,l) end end end
+function M:NumLines() return self.lines or 0 end; function M:ClearModel() self.made=nil end; function M:SetCreature(i) if met[i] then self.made=i end end; function M:SetRotation() end
+function SendAddonMessage(prefix,text,channel,to) if prefix=="CPIC" then assert(#prefix+1+#text<=254 and channel=="WHISPER" and to==UnitName("player")); queries[#queries+1]=text; if creatureServer then for id in text:gmatch("%d+") do coming[tonumber(id)]=now+.2 end end end end
 function btn(t) for _,f in ipairs(frames) do if f.kind=="Button" and vis(f) and ((f.label and f.label.text_==t) or (not f.entry and not f.label and f.text_==t)) then return f end end end
 function click(t,m) local b=type(t)=="table" and t or assert(btn(t),"no button "..tostring(t)); assert(not b.off,"disabled"); b.scripts.OnClick(b,m or "LeftButton") end
 function row(t) for _,f in ipairs(frames) do if f.entry and vis(f) and f.name and type(f.name)=="table" and f.name.text_ and (flat(f.name.text_):find(t,1,true) or f.text and f.text.text_ and flat(f.text.text_):find(t,1,true)) then return f end end end

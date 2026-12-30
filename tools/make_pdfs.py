@@ -600,6 +600,7 @@ DOCS['DungeonGuide'] = dict(
     ('/dungeon NAME', 'Open a place, or search'),
     ('/dungeon center', 'Center the window')],
   limits=[
+    'The game only draws creatures it has met. With mod-creature-pictures on the server it can show all of them.',
     'No tactics: it says what a boss does, not what to do about it.',
     'A timer is the earliest time. A boss that is busy casts later. No fixed time means that something else sets the spell off.',
     'Your server may differ if you changed its boss scripts or use a different version.',
@@ -768,7 +769,7 @@ DOCS["PetFinder"] = dict(
     ("Picture", "See the beast before you go. Drag to turn it.")],
   how="Beasts and places come from AzerothCore's database, families from the game's own tables.",
   commands=[("/pets", "Open or close the window"), ("/pets WORDS", "Search, for example /pets spirit beast"), ("/pets pins", "Marks on the world map on or off"), ("/pets mine", "Only beasts up to your level, or all"), ("/pets center", "Move the window back to the middle")],
-  limits=["Many spawns close together share one mark, up to 10 marks for each zone.", "Beasts that only appear through a quest, a script or an event are not listed.", "The picture needs a moment, because the game asks the server for it first."],
+  limits=["Many spawns close together share one mark, up to 10 marks for each zone.", "Beasts that only appear through a quest, a script or an event are not listed.", "The game only draws creatures it has met. With mod-creature-pictures on the server it can show all of them."],
   tests=list(t_pet.values()))
 DOCS["TrainerPlan"] = dict(
   lead="What your trainers can teach you now and later, and what it costs.",
@@ -809,7 +810,7 @@ DOCS["MorphBox"] = dict(
     ("Surprise me", "Picks one from the list at random.")],
   how="The addon types AzerothCore's own commands for you: .morph target, .morph reset, .modify mount, .dismount and .modify scale.",
   commands=[("/morph", "Open or close the window"), ("/morph WORDS", "Search, for example /morph murloc"), ("/morph reset", "Back to your own look"), ("/morph center", "Move the window back to the middle")],
-  limits=["Your account needs the rights for these commands.", "Looks are listed under one creature that has them, although others may share them.", "Not every look can be ridden well. The kind Mount has those that are made for it."],
+  limits=["The game only draws creatures it has met. With mod-creature-pictures on the server it can show all of them.", "Your account needs the rights for these commands.", "Looks are listed under one creature that has them, although others may share them.", "Not every look can be ridden well. The kind Mount has those that are made for it."],
   tests=list(t_morph.values()))
 
 DOCS["MatFinder"] = dict(
