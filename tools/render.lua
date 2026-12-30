@@ -699,6 +699,20 @@ function S.craftfinder_tooltip()
   function tip:GetItem() return "Thorium Bar", "|Hitem:12359:0|h" end
   tip:AddLine("Thorium Bar", 1, 1, 1); tip:AddLine("Trade Goods", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
 end
+local function matfinder()
+  craftfinder(); CraftFinderWindow:Hide(); for _, m in ipairs{"SetTexCoord", "HasFocus", "SetHyperlink"} do M[m] = M[m] or function() end end; GameTooltip:Hide()
+  function GetItemInfo() end; function GetCursorInfo() end; function ChatEdit_InsertLink() end; function IsTradeSkillLinked() end
+  local bags = { [2589] = 34, [2840] = 20, [2842] = 6, [3371] = 5, [4338] = 11, [7078] = 6, [12359] = 60, [12644] = 3, [12655] = 9, [12800] = 2, [12803] = 4, [12809] = 1, [12810] = 14, [7910] = 5, [12799] = 3, [7077] = 8 }; function GetItemCount(id) return bags[id] or 0 end
+  MatFinderCharDB = { known = { [16643] = true, [16644] = true, [16642] = true, [9964] = true, [16639] = true, [16640] = true, [16641] = true } }; WITH_DATA = true; load_("MatFinder")
+end
+function S.matfinder()
+  matfinder(); SlashCmdList.MATFINDER("item:12359"); press(function(f) return f.entry and vis(f) and f.entry.spell == 16642 end); GameTooltip:Hide(); crop = {190, 74, 902, 562}
+end
+function S.matfinder_tooltip()
+  matfinder(); local tip = GameTooltip; crop = {430, 270, 420, 190}; tip:SetWidth(300)
+  function tip:GetItem() return "Thorium Bar", "|Hitem:12359:0|h" end
+  tip:AddLine("Thorium Bar", 1, 1, 1); tip:AddLine("Trade Goods", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
+end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6, FULLSCREEN_DIALOG=7 }

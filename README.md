@@ -1,6 +1,6 @@
 # WoW 3.3.5a addons
 
-Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30300).
+Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30300).
 
 ## Player addons
 
@@ -22,6 +22,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 | LootLedger | What every boss drops, with chances | `/bossloot` |
 | MapLayers | Services, trainers, dungeon entrances and more on the world map, and one menu for all map addons | `/layers` |
 | MapReadout | Player and cursor coordinates on the world map and minimap | `/coords` |
+| MatFinder | What every material is used for: recipes by name on tooltips, and a window with your bags | `/mats` |
 | ObjectCode | Game object IDs in tooltips | `/objectcode` |
 | PartyPins | Notes on the world map that your group or guild sees too | `/pins` |
 | PetFinder | Every beast a hunter can tame, and where it is | `/pets` |
@@ -52,7 +53,7 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-2 of 39 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+3 of 40 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -91,37 +92,38 @@ Thirty-seven independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>MapReadout</b>: Coordinates<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/mapreadout.png" alt="MapReadout: Coordinates"></td>
+<td width="50%" valign="top"><b>MatFinder</b>: What a material is used for<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/matfinder.png" alt="MatFinder: What a material is used for"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>ObjectCode</b>: Object ID<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/objectcode_exact.png" alt="ObjectCode: Object ID"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>PartyPins</b>: Notes for your group<br><img src="docs/screenshots/in-game/partypins.png" alt="PartyPins: Notes for your group"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><img src="docs/screenshots/in-game/petfinder.png" alt="PetFinder: Tameable beasts"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><img src="docs/screenshots/in-game/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><img src="docs/screenshots/in-game/questfinder.png" alt="QuestFinder: Quest places"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><img src="docs/screenshots/in-game/rarefinder.png" alt="RareFinder: Rare spawns"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><img src="docs/screenshots/in-game/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><img src="docs/screenshots/in-game/repplanner.png" alt="RepPlanner: Reputation"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><img src="docs/screenshots/in-game/settracker.png" alt="SetTracker: An armor set"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><img src="docs/screenshots/in-game/shopfinder.png" alt="ShopFinder: Vendor stock and prices"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><img src="docs/screenshots/in-game/spellcode.png" alt="SpellCode: Spell ID"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><img src="docs/screenshots/in-game/statsmith.png" alt="StatSmith: Stats and formulas"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><img src="docs/screenshots/in-game/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
 </table>

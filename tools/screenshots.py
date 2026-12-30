@@ -24,6 +24,7 @@ GROUPS = [
         ("itemcode", "ItemCode", "Item ID", "Point at an item in your bag", "The Item ID line at the bottom of the tooltip", "itemcode"),
         ("spellcode", "SpellCode", "Spell ID", "Open the spellbook with P and point at a spell", "The Spell ID line", "spellcode_spell"),
         ("craftfinder", "CraftFinder", "Recipes and materials", "Type `/craft arcanite reaper` and click the recipe", "The recipe's materials on the right", "craftfinder_recipe"),
+        ("matfinder", "MatFinder", "What a material is used for", "Type `/mats` with some materials in your bags and click one", "Your materials on the left, recipes on the right", "matfinder"),
         ("lootledger", "LootLedger", "Boss loot", "Type `/bossloot`, then click Wrath, Ulduar and Freya", "Item icons loaded. If some are blank, wait a moment", "lootledger_boss"),
         ("eventboard", "EventBoard", "World events", "Type `/events` and click an event", "The event's details on the right", "eventboard_now"),
         ("gearguide", "GearGuide", "Better gear", "Type `/gear` and click a slot", "Upgrades with percentages. Check that the spec at the top left is yours", "gearguide"),

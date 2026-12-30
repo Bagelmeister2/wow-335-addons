@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_stat, t_talent, t_pet, t_train, t_set, t_morph = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -772,6 +772,23 @@ DOCS["MorphBox"] = dict(
   commands=[("/morph", "Open or close the window"), ("/morph WORDS", "Search, for example /morph murloc"), ("/morph reset", "Back to your own look"), ("/morph center", "Move the window back to the middle")],
   limits=["Your account needs the rights for these commands.", "Looks are listed under one creature that has them, although others may share them.", "Not every look can be ridden well. The kind Mount has those that are made for it."],
   tests=list(t_morph.values()))
+
+DOCS["MatFinder"] = dict(
+  lead="What every crafting material is used for.",
+  shots=[("matfinder", "The materials in your bags, and what the selected one is for. Icons are placeholders."), ("matfinder_tooltip", "The same on an item's tooltip.")],
+  features=[
+    ("Your bags", "Opens with every material you carry, how many you have, and which professions use it."),
+    ("Recipes", "All recipes that need it, with skill, amount and how many you can make. The ones you know come first, then those of your professions."),
+    ("Tooltips", "Point at a material anywhere to see the first five recipes by name. You choose how many, and whether only your professions count."),
+    ("Filters", "By profession, or only what you know or can make right now."),
+    ("Follow a material", "Right-click a recipe to see what its result is used for, for example from ore to bar to armor. Back returns."),
+    ("Details", "Materials you have and miss, where to stand, and where to learn it."),
+    ("Find an item", "Search, drop an item from your bags on the square, or Shift-click one with the cursor in the search box.")],
+  how="It has the same 3,502 recipes and 762 materials as CraftFinder, and does not need it. Open each of your profession windows once, so that it knows your recipes.",
+  commands=[("/mats", "Open or close the window"), ("/mats NAME", "Look up a material, for example /mats thorium bar"), ("/mats [item link]", "The same with a link or an item number"),
+    ("/mats tips", "Recipes on tooltips on or off"), ("/mats mine", "Tooltips: only your professions, or all"), ("/mats forget", "Forget which recipes you know"), ("/mats center", "Move the window back to the middle")],
+  limits=["Only the bags you carry are checked, not the bank.", "Tools such as a blacksmith hammer are shown with the recipe, but are not listed as materials.", "Quests that need an item are not shown. QuestFinder has those."],
+  tests=list(t_mats.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "
