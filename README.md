@@ -349,7 +349,6 @@ list, with AzerothCore's `spell_dbc` additions. Test the tool with `python tests
 is the voting sheet of 28 December 2026, with 40 more AzerothCore spreadsheets that could be made. Some of them exist by now.
 
 `docs/pdf/` also has a guide for each addon: what it is for, every window and option,
-and its limitations. The text is in `tools/guides/`, one file per addon. FightMeter still has its older
-feature sheet. The images in it and in
+and its limitations. The text is in `tools/guides/`, one file per addon. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art. Only the ones in
 `docs/screenshots/in-game/` come from the game. Rebuild both with `tools/make_docs.sh`.
