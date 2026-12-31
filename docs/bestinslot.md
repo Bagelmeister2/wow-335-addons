@@ -14,10 +14,11 @@ addons answer `/gear` and `/stats`. BestInSlot says so at login if they are stil
 Upgrades are better than GearGuide's in three ways: the caps count, so hit past its goal adds nothing. The number is what everything you wear
 gains, not the piece alone. A one-hander is compared with your two-hander together with the best off hand.
 
-## 2.0.3: no caster gear for hunters
+## 2.0.4: no caster weapons for hunters
 
-Hunters are never offered gear, gems or enchants with spell power or damage of one school. Before, Talon of the Tempest could win on its crit,
-hit and sockets. It holds for the best set, Upgrades and the tooltip line.
+Hunters are never offered weapons with spell power or damage of one school. Before, Talon of the Tempest could win on its crit, hit and
+sockets. It holds for the best set, Upgrades and the tooltip line. Armor, jewelry, gems and enchants are chosen by their other stats as
+before. (2.0.3 left those out too.)
 
 ## 2.0.2: druid attack power, and crafted gear in a plan
 
