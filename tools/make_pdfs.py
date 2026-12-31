@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis_guide, t_bis_guide1, t_bis_guide2, t_bis_up, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_client = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis_guide, t_bis_guide1, t_bis_guide2, t_bis_up, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_ledger, t_client = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -793,6 +793,32 @@ DOCS["MatFinder"] = dict(
     ("/mats tips", "Recipes on tooltips on or off"), ("/mats mine", "Tooltips: only your professions, or all"), ("/mats forget", "Forget which recipes you know"), ("/mats center", "Move the window back to the middle")],
   limits=["Only the bags you carry are checked, not the bank.", "Tools such as a blacksmith hammer are shown with the recipe, but are not listed as materials.", "Quests that need an item are not shown. QuestFinder has those."],
   tests=list(t_mats.values()))
+
+DOCS["ProfessionLedger"] = dict(
+  lead="The recipes you have not learned yet, where to get each one, and where to find every material.",
+  shots=[("professionledger", "Tailoring at skill 150, with the materials window beside it. Icons are placeholders."), ("professionledger_raw", "Only the selected recipe, with bars and bolts broken down to raw materials.")],
+  features=[
+    ("What is left to learn", "Every recipe of your profession that you do not know, sorted by skill, with how many you know."),
+    ("What it provides", "Gear with its slot, item level and stats, and what food, potions, gems and enchants do."),
+    ("Where to get it", "Trainers and vendors with place and price, drops with chance and level, quests, reputation, discoveries and scripted teachers."),
+    ("Materials window", "Everything the listed recipes need, added up, against what is in your bags and bank."),
+    ("Where materials are", "Herb and ore zones, creatures to skin or kill, vendors, fishing, disenchanting, prospecting and milling. Places in your current zone are green, and vendors there come first."),
+    ("Selected recipe only", "Counts the materials of one recipe instead of all of them."),
+    ("Raw materials", "Replaces bars, bolts and other crafted parts with what they are made from."),
+    ("Individual Progression", "Reads your progression tier from the server and lists the recipes that you can reach. Recipes of later tiers can be shown too. A source that comes later is marked in red with its tier."),
+    ("Reagents of your client", "Notices the module's optional client patch and shows its vanilla reagents."),
+    ("Filters", "Search by name, effect or material, only your current skill, later tiers, or recipes without a source."),
+    ("Copy list", "The whole list as text, ready for Ctrl+C.")],
+  how="Click Scan now once for each profession. It opens the profession window, which is where the game tells an addon what you know. The data comes from AzerothCore's world database with the changes of the module Individual Progression, and from the game's own tables.",
+  commands=[("/pl", "Open or close the window"), ("/pl tier auto", "Read the progression tier from the server"), ("/pl tier 0-18", "Set the tier by hand, for example /pl tier 8"),
+    ("/pl reagents auto", "Notice which reagents your client has"), ("/pl reagents stock", "Always show the reagents of the unchanged client"), ("/pl reagents patched", "Always show those of the Individual Progression patch"),
+    ("/pl minimap", "Minimap button on or off"), ("/pl reset", "Move the window back to the middle")],
+  limits=["Made for servers with Individual Progression. On other AzerothCore servers some sources differ; use /pl tier 18 to see all of them.",
+    "Places and sources are in English. Names of items and recipes are in the language of your game once it knows them.",
+    "A ~ before a skill marks an estimate, where the database names no requirement.",
+    "65 recipes have no source in the database and are hidden until you tick Unobtainable.",
+    "The module's optional SQL files and custom content of your server are not included."],
+  tests=list(t_ledger.values()))
 
 for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder EventBoard StaffPanel".split():
     DOCS[name]["features"].append(("Looks like the game", "Stone border, red buttons, aged panels and the game's own fonts and sounds. "

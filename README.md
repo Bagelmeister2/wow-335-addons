@@ -26,6 +26,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | ObjectCode | Game object IDs in tooltips | `/objectcode` |
 | PartyPins | Notes on the world map that your group or guild sees too | `/pins` |
 | PetFinder | Every beast a hunter can tame, and where it is | `/pets` |
+| ProfessionLedger | Recipes you have not learned yet, where to get them, and where to find every material. For Individual Progression | `/pl` |
 | PullCheck | Missing buffs, food, durability and range before a boss | `/pullcheck` |
 | QuestFinder | Where every quest starts, what it needs and where it ends, with the areas for your quests shaded on the map | `/quests` |
 | RareFinder | Rare spawns with alerts, respawn timers and map pins | `/rares` |
@@ -54,7 +55,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-7 of 42 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+8 of 43 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -105,30 +106,33 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>PetFinder</b>: Tameable beasts<br><img src="docs/screenshots/in-game/petfinder.png" alt="PetFinder: Tameable beasts"></td>
+<td width="50%" valign="top"><b>ProfessionLedger</b>: Recipes left to learn<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/professionledger.png" alt="ProfessionLedger: Recipes left to learn"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>PullCheck</b>: Ready for the boss<br><img src="docs/screenshots/in-game/pullcheck.png" alt="PullCheck: Ready for the boss"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>QuestFinder</b>: Quest places<br><img src="docs/screenshots/in-game/questfinder.png" alt="QuestFinder: Quest places"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>RareFinder</b>: Rare spawns<br><img src="docs/screenshots/in-game/rarefinder.png" alt="RareFinder: Rare spawns"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>ReadyWatch</b>: Numbers on the action bar<br><img src="docs/screenshots/in-game/readywatch.png" alt="ReadyWatch: Numbers on the action bar"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>RepPlanner</b>: Reputation<br><img src="docs/screenshots/in-game/repplanner.png" alt="RepPlanner: Reputation"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>SetTracker</b>: An armor set<br><img src="docs/screenshots/in-game/settracker.png" alt="SetTracker: An armor set"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>ShopFinder</b>: Vendor stock and prices<br><img src="docs/screenshots/in-game/shopfinder.png" alt="ShopFinder: Vendor stock and prices"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><img src="docs/screenshots/in-game/spellcode.png" alt="SpellCode: Spell ID"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>StepOut</b>: Step out of it<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/stepout.png" alt="StepOut: Step out of it"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><img src="docs/screenshots/in-game/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
 <td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
 </table>
@@ -201,6 +205,11 @@ See [docs/mod-manager.md](docs/mod-manager.md).
   path/to/GatherMate_Data path/to/pfQuest`; the files are only needed to rebuild it.
 - **ObjectCode** ships without object names. Export them from your own server
   with [these steps](docs/object-names.md).
+- **ProfessionLedger** lists what a character can still learn, for servers with the module
+  [Individual Progression](https://github.com/ZhengPeiRu21/mod-individual-progression). Rebuild its data with
+  `tools/ledger/build_db.py`; its first lines say what it needs: a world database with the module's SQL applied, the DBC and map
+  files of your server's data directory, and the module's optional DBCs. Zones of bosses and chests that scripts spawn are set by
+  hand in `FALL`.
 - **RareFinder** and **QuestFinder** mark exact places on the world map. The edges of the
   zone maps are in `tools/maps/zone_edges.txt`; its first lines say where they come from
   and how they were checked. The quest list is rebuilt with
@@ -260,6 +269,7 @@ testing in the game.
     lua5.1 tests/idlens.lua "$PWD"
     lua5.1 tests/spellcode.lua "$PWD"
     lua5.1 tests/objectcode.lua "$PWD"
+    lua5.1 tests/professionledger.lua "$PWD"
     node tests/test_mod_manager.mjs
 
 `tests/run_all.sh` runs everything but the last one and writes `docs/test-log.txt`.

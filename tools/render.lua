@@ -49,7 +49,7 @@ function M:SetPoint(p, a, b, c, d)
   else rel = a; if type(b) == "string" then rp, x, y = b, c, d else rp, x, y = p, b, c end end
   self.pts[p] = { rel or self.parent or UIParent, rp or p, x or 0, y or 0 }
 end
-function M:SetAllPoints(o) self.pts = { TOPLEFT = {o,"TOPLEFT",0,0}, BOTTOMRIGHT = {o,"BOTTOMRIGHT",0,0} } end
+function M:SetAllPoints(o) o = o or self.parent; self.pts = { TOPLEFT = {o,"TOPLEFT",0,0}, BOTTOMRIGHT = {o,"BOTTOMRIGHT",0,0} } end
 function M:SetFrameStrata(s) self.strata = s end
 function M:SetJustifyV(j) self.top = j == "TOP" end
 function M:SetJustifyH(j) self.just = j end
@@ -85,6 +85,7 @@ function M:GetHeight() local _,b,_,t = rect(self); return (t-b)/self:GetEffectiv
 local function load_(a)
   local shared = {}
   for l in io.lines(root .. "/" .. a .. "/" .. a .. ".toc") do
+    l = l:gsub("\\", "/")
     if l == "Style.lua" or l == "NodeMap.lua" or l == "Window.lua" or l == "Ticks.lua" or l == "Areas.lua" or l == a .. ".lua" or rawget(_G, "WITH_DATA") and l:match("%.lua$") then assert(loadfile(root .. "/" .. a .. "/" .. l))(a, shared) end
   end
   fire("ADDON_LOADED", a); fire("PLAYER_LOGIN"); fire("PLAYER_ENTERING_WORLD"); tick(.2)
@@ -720,6 +721,37 @@ function S.matfinder_tooltip()
   function tip:GetItem() return "Thorium Bar", "|Hitem:12359:0|h" end
   tip:AddLine("Thorium Bar", 1, 1, 1); tip:AddLine("Trade Goods", 1, 1, 1); tip.scripts.OnTooltipSetItem(tip)
 end
+local function professionledger()
+  for _, m in ipairs{"SetFontObject","SetAutoFocus","ClearFocus","SetToplevel","SetClampRectInsets","SetHitRectInsets","SetHighlightTexture","SetCheckedTexture","SetSpacing","SetVerticalScroll","UpdateScrollChildRect","SetClampedToScreen","SetHyperlink"} do M[m] = function() end end
+  function M:GetText() return self.text_ or "" end; function M:GetCheckedTexture() return self:CreateTexture(nil, "OVERLAY") end
+  function M:SetScrollChild(c) c.pane = self; c:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0) end
+  function M:SetNormalTexture(i) local x = self:CreateTexture(nil, "ARTWORK"); x:SetAllPoints(self); x:SetTexture(i) end
+  UISpecialFrames, tinsert, GameFontHighlightSmall = {}, table.insert, {}; function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+  local make = CreateFrame
+  function CreateFrame(k, n, p, t)
+    local o = make(k, n, p, t)
+    if t == "UICheckButtonTemplate" then local f = o:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f:SetPoint("LEFT", o, "RIGHT", 0, 1); _G[n .. "Text"] = f; o.template = "InterfaceOptionsCheckButtonTemplate"
+    elseif t and t:find("ScrollFrame") then _G[n .. "ScrollBar"] = { SetValue = function() end }; o.offset = 0 end
+    return o
+  end
+  function FauxScrollFrame_Update() end; function FauxScrollFrame_GetOffset(f) return f.offset end; function FauxScrollFrame_SetOffset(f, v) f.offset = v end
+  local names = { [3908] = "Tailoring", [2550] = "Cooking", [3273] = "First Aid", [7411] = "Enchanting" }
+  function GetSpellInfo(i) return names[i], "", "spell" .. i end
+  local bags = { [2589] = 34, [2592] = 60, [2320] = 12, [2321] = 5, [2996] = 8, [4306] = 21, [2605] = 2 }
+  function GetItemCount(i) return bags[i] or 0 end; function GetItemIcon(i) return "item" .. i end; function GetItemInfo() end
+  function UnitLevel() return 34 end; function UnitFactionGroup() return "Alliance" end; function GetRealZoneText() return "Stormwind City" end
+  function IsSpellKnown() end; function QueryQuestsCompleted() fire("QUEST_QUERY_COMPLETE") end; function GetQuestsCompleted() end
+  local skill = { { "Tailoring", 150, 225 }, { "Enchanting", 140, 150 }, { "Cooking", 90, 150 }, { "First Aid", 120, 150 } }
+  function GetNumSkillLines() return #skill end; function GetSkillLineInfo(i) local s = skill[i]; return s[1], nil, nil, s[2], 0, 0, s[3] end
+  WITH_DATA = true
+  ProfessionLedgerCharDB = { scanned = { [197] = true }, known = { [197] = {} } }
+  ProfessionLedgerDB = ProfessionLedgerDB or {}; ProfessionLedgerDB.last = 197; load_("ProfessionLedger")
+  for id, r in pairs(ProfessionLedgerDB_Static.recipes[197]) do if r.s < 100 then ProfessionLedgerCharDB.known[197][id] = true end end
+  tick(6); SlashCmdList.PROFESSIONLEDGER(""); ProfessionLedgerFrame:ClearAllPoints(); ProfessionLedgerFrame:SetPoint("TOPLEFT", 150, -30); crop = {138, 20, 1000, 680}
+  ProfessionLedgerMinimap:Hide(); for _, f in ipairs(frames) do if f.template == "InterfaceOptionsCheckButtonTemplate" then f.scripts.OnShow(f) end end
+end
+function S.professionledger() professionledger(); press(function(f) return f.entry and f.entry.r and f.entry.r.n == "Gray Woolen Shirt" end) end
+function S.professionledger_raw() ProfessionLedgerDB = { selOnly = true, raw = true }; S.professionledger() end
 S[scene]()
 -- output ---------------------------------------------------------
 local STR = { BACKGROUND=1, LOW=2, MEDIUM=3, HIGH=4, DIALOG=5, FULLSCREEN=6, FULLSCREEN_DIALOG=7 }
@@ -792,7 +824,8 @@ for _, o in ipairs(list) do
   end
   if o.kind == "Font" and o.text_ and o.text_ ~= "" then
     local j = o.just or (o.pts.LEFT or o.pts.TOPLEFT) and "LEFT" or (o.pts.RIGHT or o.pts.TOPRIGHT) and "RIGHT" or "CENTER"
-    local txt = o.text_:gsub("|H.-|h(.-)|h", "%1"):gsub("&","&amp;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
+    local txt = o.text_:gsub("|H.-|h(.-)|h", "%1"):gsub("&","&amp;"):gsub("<","&lt;"):gsub("|cff(%x%x%x%x%x%x)", '<span style="color:#%1;white-space:pre">'):gsub("|r", "</span>")
+    if o.parent.pane then local _, pb, _, pt = rect(o.parent.pane); st = st .. string.format("clip-path:inset(0 0 calc(100%% - %.1fpx) 0);", pt - pb) end -- text that scrolls is cut off at the end of its pane
     io.write('<div class="t" style="', st, "font-size:", o.font[1]*o:GetEffectiveScale(), "px;", (o.pts.LEFT and o.pts.RIGHT or o.w > 0) and not o.top and "overflow:hidden;" or "", o.outlined and "font-family:'Liberation Sans Narrow','Arial Narrow','Liberation Sans',Arial,sans-serif;font-weight:bold;letter-spacing:0;-webkit-text-stroke:3px #000;paint-order:stroke fill;" or "", "color:", o.tc and css(unpack(o.tc)) or o.font[2], ";justify-content:", j == "LEFT" and "flex-start" or j == "RIGHT" and "flex-end" or "center", o.top and ";align-items:flex-start;height:auto;line-height:1.25" or "", '"><span style="white-space:', o.top and "pre-wrap" or "pre", '">', txt, "</span></div>\n")
   elseif o.kind == "EditBox" and o.text_ and o.text_ ~= "" then
     io.write('<div class="t" style="', st, 'font-size:10px;color:#fff;padding-left:6px">', o.text_, "</div>\n")

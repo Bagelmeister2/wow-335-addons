@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-35 of 42 done. This page is written by `python tools/screenshots.py`; it ticks a
+35 of 43 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -52,6 +52,9 @@ quickest way to get it fixed.
 - [ ] **MatFinder**, save as `matfinder.jpg`
   - Do: Type `/mats` with some materials in your bags and click one.
   - Show: Your materials on the left, recipes on the right.
+- [ ] **ProfessionLedger**, save as `professionledger.jpg`
+  - Do: Type `/pl`, pick a profession, click **Scan now**, then click a recipe.
+  - Show: Both windows, with sources and materials.
 - [x] **ReadyWatch**, save as `readywatch.jpg`
   - Do: Use three or four abilities with cooldowns of 10 seconds or more.
   - Show: Numbers on several buttons.

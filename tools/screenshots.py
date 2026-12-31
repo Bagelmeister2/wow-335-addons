@@ -25,6 +25,7 @@ GROUPS = [
         ("spellcode", "SpellCode", "Spell ID", "Open the spellbook with P and point at a spell", "The Spell ID line", "spellcode_spell"),
         ("craftfinder", "CraftFinder", "Recipes and materials", "Type `/craft arcanite reaper` and click the recipe", "The recipe's materials on the right", "craftfinder_recipe"),
         ("matfinder", "MatFinder", "What a material is used for", "Type `/mats` with some materials in your bags and click one", "Your materials on the left, recipes on the right", "matfinder"),
+        ("professionledger", "ProfessionLedger", "Recipes left to learn", "Type `/pl`, pick a profession, click **Scan now**, then click a recipe", "Both windows, with sources and materials", "professionledger"),
         ("lootledger", "LootLedger", "Boss loot", "Type `/bossloot`, then click Wrath, Ulduar and Freya", "Item icons loaded. If some are blank, wait a moment", "lootledger_boss"),
         ("eventboard", "EventBoard", "World events", "Type `/events` and click an event", "The event's details on the right", "eventboard_now"),
         ("dungeonguide", "DungeonGuide", "One dungeon", "Type `/dungeon utgarde keep`", "Entry rules, bosses and loot", "dungeonguide"),
