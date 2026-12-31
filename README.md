@@ -6,7 +6,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 
 | Addon | Purpose | Command |
 |---|---|---|
-| AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
+| AltTracker | Gold, items, professions and lockouts of all your characters on a realm | `/alts` |
 | BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, after a guide's stat priorities. Also upgrades for each slot, and what every stat does | `/bis`, `/gear`, `/stats` |
 | BloomMap | Every herb location on the world map | `/bloom` |
 | CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
@@ -346,8 +346,10 @@ This writes `WoW-335-Spell-List.xlsx`.
 list, with AzerothCore's `spell_dbc` additions. Test the tool with `python tests/test_spell_list.py`.
 
 [docs/pdf/Spreadsheet-Ideas-For-Review.pdf](docs/pdf/Spreadsheet-Ideas-For-Review.pdf)
-lists 40 more AzerothCore spreadsheets that could be made, for others to vote on.
+is the voting sheet of 28 December 2026, with 40 more AzerothCore spreadsheets that could be made. Some of them exist by now.
 
-`docs/pdf/` also has a feature sheet for each addon. The images in it and in
+`docs/pdf/` also has a guide for each addon: what it is for, every window and option,
+and its limitations. The text is in `tools/guides/`, one file per addon. FightMeter still has its older
+feature sheet. The images in it and in
 `docs/screenshots/` are simulated renders with placeholder art. Only the ones in
 `docs/screenshots/in-game/` come from the game. Rebuild both with `tools/make_docs.sh`.
