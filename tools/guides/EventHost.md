@@ -50,17 +50,13 @@ The box takes up to 200 letters. Press Enter or **Say** to send it. **Talk to** 
 
 Only players who are checked can win, and with nobody checked the roll-off does not start. If somebody else rolls, your chat window says who it was. That roll counts if you add or check the player before the time is up. If nobody on the list rolled, there is no winner.
 
-**Random winner** draws one of the checked players at once.
-
-The winner is announced, and marked in the list with "Winner".
+**Random winner** draws one of the checked players at once. Either way the winner is announced, and marked in the list with "Winner".
 
 ## Prizes
 
 Shift-click an item into the box, or type its ID, and say how many. You can add gold, or send gold alone. **To the winner** mails it to everybody marked as a winner, **To everyone** to all who are checked. Both ask for a second click that repeats what goes to whom.
 
-Prizes go by mail, titled "Event prize", so that full bags and players who are offline are no problem. You can send up to 100,000 gold at a time, and from 1 to 1,000 of an item, but no more than 12 stacks, because a letter holds no more. That is 12 swords, or 240 of something that stacks to 20. For more, EventHost tells you the highest number that fits and sends nothing.
-
-For an item that your game has not seen yet, up to 12 always go. For more, EventHost asks the server about the item and tells you to try again in a few seconds.
+Prizes go by mail, titled "Event prize", so that full bags and players who are offline are no problem. You can send up to 100,000 gold at a time, and from 1 to 1,000 of an item, but no more than 12 stacks, because a letter holds no more. That is 12 swords, or 240 of something that stacks to 20. For more, EventHost tells you the highest number that fits and sends nothing. If your game has not seen the item yet, up to 12 always go. For more, wait the few seconds that EventHost asks for, and try again.
 
 ## Stop everything
 
