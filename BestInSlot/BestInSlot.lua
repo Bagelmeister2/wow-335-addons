@@ -563,6 +563,9 @@ local function HasSkill(skill, own)
     return mine >= tonumber(rank) or not now and Level() > UnitLevel("player")       -- a plan for later: the skill grows too
 end
 
+-- Gear for casters: spell power, or damage of one school. Hunters never get it, even where its other stats would win.
+local function ForCasters(stats, moving) return class == "HUNTER" and string.find(stats .. (moving or ""), "[Whfnisc]%d") ~= nil end
+
 -- Reads the items of one kind that you could wear and get.
 local function Read(place, hand, own, pause, into, only)
     local bit_, level = CLASS_BIT[class], Level() + (now and now.ahead or 0)
@@ -573,7 +576,7 @@ local function Read(place, hand, own, pause, into, only)
         id = tonumber(id)
         if (need == "" or tonumber(need) <= level) and not chardb.skip[id] and (team == "" or tonumber(team) == side)
             and (classes == "" or bit.band(tonumber(classes), bit_) ~= 0) and CanUse(kind, place) and (not only or string.find(only, kind, 1, true))
-            and Obtainable(from, tonumber(era)) then
+            and Obtainable(from, tonumber(era)) and not ForCasters(stats, moving) then
             if HasSkill(skill, own) then
                 local pace = hand > 0 and UI.Guide and UI.Guide.Pace(id) or 1
                 local value, amounts = Rate(stats, moving, hand, pace)
@@ -602,7 +605,7 @@ local function ReadGems(own)
         id, era = tonumber(id), tonumber(era)
         -- Epic gems came with the third raid step of both expansions.
         local fits = era <= mine and (quality ~= "4" or skill ~= "" or only ~= "" or era < mine or Steps() and Step() >= 3)
-        if fits and HasSkill(skill, own) and not chardb.skip[id] then
+        if fits and HasSkill(skill, own) and not chardb.skip[id] and not ForCasters(stats) then
             local b, c = Rate(stats, "", 0)
             local gem = { id = id, name = name, quality = tonumber(quality), colors = colors, b = b, c = c, raw = { stats, "", 0 }, key = name, stats = stats }
             if colors == "M" then
@@ -637,7 +640,7 @@ local function ReadEnchants(slotCode, own, hand)
         local id, name, slots, stats, moving, need, base, era, team, skill, source, release, where = UI.Split(line)
         local phase, step = tonumber(string.sub(release, 1, 1)), tonumber(string.sub(release, 2, 2))
         if string.find("," .. slots .. ",", "," .. slotCode .. ",", 1, true) and (need == "" or tonumber(need) <= level) and (base == "" or tonumber(base) <= level)
-            and (tonumber(era) <= mine or not (Steps() and db.era)) and (not Steps() or tonumber(era) ~= mine or phase <= Phase() and step < Step()) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] then
+            and (tonumber(era) <= mine or not (Steps() and db.era)) and (not Steps() or tonumber(era) ~= mine or phase <= Phase() and step < Step()) and (team == "" or tonumber(team) == side) and HasSkill(skill, own) and not chardb.skip["e" .. id] and not ForCasters(stats, moving) then
             local b, c = Rate(stats, moving, hand or 0)
             found[#found + 1] = { id = "e" .. id, enchant = tonumber(id), name = name, b = b, c = c, raw = { stats, moving, hand or 0 }, pulse = Pulse("e" .. id, moving), key = name, source = tonumber(source), place = where, stats = stats .. string.match(moving, "[^:]*$"), quality = 2 }
         end

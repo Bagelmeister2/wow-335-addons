@@ -14,6 +14,11 @@ addons answer `/gear` and `/stats`. BestInSlot says so at login if they are stil
 Upgrades are better than GearGuide's in three ways: the caps count, so hit past its goal adds nothing. The number is what everything you wear
 gains, not the piece alone. A one-hander is compared with your two-hander together with the best off hand.
 
+## 2.0.3: no caster gear for hunters
+
+Hunters are never offered gear, gems or enchants with spell power or damage of one school. Before, Talon of the Tempest could win on its crit,
+hit and sockets. It holds for the best set, Upgrades and the tooltip line.
+
 ## 2.0.2: druid attack power, and crafted gear in a plan
 
 - **Attack power in druid forms** was counted for everyone on servers with the original items. A hunter at 70 got Feral Staff of Lashing for

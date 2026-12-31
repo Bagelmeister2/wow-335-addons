@@ -112,4 +112,30 @@ ok(item.name ~= "Mooncleaver", "but not at 70 with a skill of 200")
 prof = {}
 item = Set("DRUID", 3, 70)
 ok(feral[item.id], "a bear still gets a weapon with it: " .. item.name)
+-- Hunters get nothing with spell power, wherever it is.
+local checked = 0
+for _, which in ipairs({ "standard", "original" }) do
+    for _, at in ipairs({ { 60, 5 }, { 70, 2 }, { 70, 5 }, { 80, 5 } }) do
+        for spec = 1, 3 do
+            Set("HUNTER", spec, at[1])
+            BestInSlotDB.items = which; SlashCmdList.BESTINSLOT("items " .. which)
+            BestInSlotCharDB.raid[at[1]] = at[2]
+            local r = U.SolveAll()
+            local function Look(part, stats) checked = checked + 1; assert(not string.find(stats, "[Whfnisc]%d"), part.name .. " " .. stats) end
+            for _, item in pairs(r.set) do
+                local raw = (item.base or item).raw
+                Look(item, raw[1] .. raw[2])
+                for _, gem in ipairs(item.gems or {}) do Look(gem, gem.stats) end
+            end
+            for _, enchant in pairs(r.enchants) do Look(enchant, enchant.stats) end
+        end
+    end
+end
+ok(checked > 400, "hunters, 24 sets: no spell power on " .. checked .. " pieces, gems and enchants")
+Set("HUNTER", 1, 70)
+for _, number in ipairs({ 1, 11, 16, 17 }) do for _, e in ipairs(U.Upgrades.List(number)) do assert(not string.find(e.item.raw[1], "[Whfnisc]%d"), e.item.name) end end
+local talon; for _, line in ipairs(U.items["Main Hand"]) do if string.find(line, "~Talon of the Tempest~", 1, true) then talon = tonumber(string.match(line, "^%d+")) end end
+ok(talon and not U.Upgrades.ForTip(talon), "nor under Upgrades, and Talon of the Tempest has no line in its tooltip")
+item = Set("MAGE", 2, 70)
+ok(string.find((item.base or item).raw[1], "W%d"), "a mage still gets it: " .. item.name)
 print("ALL PASS")
