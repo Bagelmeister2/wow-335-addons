@@ -37,7 +37,7 @@ Two options keep the map tidy, and both are on at first.
 
 ## Chests you have opened
 
-When you open a chest, its place gets a green tick and turns pale. The label tells the day, the menu counts "12 of 40", and chat tells you how many places of the zone you have done. `/layers forget` clears the ticks after a second use within 5 seconds.
+When you open a chest, its place gets a green tick and turns pale. The label tells the day, the menu counts "12 of 40", and chat tells you how many places of the zone you have done. `/layers forget` clears the ticks. It asks first: type the command again within 5 seconds.
 
 ## One menu for all map addons
 

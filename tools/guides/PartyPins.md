@@ -42,7 +42,7 @@ Point at a mark to read the note, who wrote it, when, and its coordinates. Click
 
 ## What it saves
 
-All notes, yours and those you received, are kept for each realm and shared by your characters. The options, and the icon and readers you used last, are kept for the account.
+All notes, yours and those you received, are kept for each realm and shared by your characters. `/pins clear` removes the notes of other players from your side. It asks first: type the command again within 5 seconds. The options, and the icon and readers you used last, are kept for the account.
 
 ## Limitations
 

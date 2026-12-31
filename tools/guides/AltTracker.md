@@ -46,7 +46,7 @@ The page under Interface, AddOns has buttons to open and center the window, and 
 
 ## What it saves
 
-All characters of the account share one record, sorted by realm. It is updated half a second after your bags, gold, level, skills or zone change, and once more when you log out. `/alts forget NAME` removes a character that you deleted or renamed.
+All characters of the account share one record, sorted by realm. It is updated half a second after your bags, gold, level, skills or zone change, and once more when you log out. `/alts forget NAME` removes a character that you deleted or renamed. It asks first: type the command again within 5 seconds.
 
 ## Limitations
 
@@ -56,7 +56,3 @@ All characters of the account share one record, sorted by realm. It is updated h
 - **Both factions are listed together.** They share the gold total, although gold cannot simply be moved between them.
 - **Item names can be missing.** An item that your game has not loaded since the last start is listed as "Item" and its number, and cannot be found by name. Point at it once to load it.
 - **It shows skills, not recipes.** CraftFinder marks the recipes of a character that you have played with it.
-
-## Known problems
-
-- The question before `/alts forget` removes a character says "Click again within 5 seconds", but you have to type the command again.

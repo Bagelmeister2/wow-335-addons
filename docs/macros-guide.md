@@ -469,7 +469,7 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/layers side` | Show or leave out the other side |
 | `/layers mine` | Only useful trainers, or all |
 | `/layers NAME` | Switch one layer: flight, inn, mail, repair, bank, auction, stable, class, profession, door, fish, craft or chest |
-| `/layers forget` | Untick all chests |
+| `/layers forget` | Untick all chests. Type it twice within 5 seconds |
 
 #### MapReadout
 
@@ -514,7 +514,7 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/pins here TEXT` | Pin where you stand |
 | `/pins sync` | Ask everybody for their notes |
 | `/pins unhide` | Bring hidden notes back |
-| `/pins clear` | Remove all notes from other players on your side |
+| `/pins clear` | Remove all notes from other players on your side. Type it twice within 5 seconds |
 | `/pins shown`, `/pins alert`, `/pins guild` | Switch notes on the map, messages, or guild notes |
 | `/pins center` | Move the window back to the middle |
 

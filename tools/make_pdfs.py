@@ -174,11 +174,11 @@ DOCS["FightMeter"] = dict(
   tests=list(t_fightmeter.values()) + list(t_fightmeter_more.values()) + list(t_fightmeter_menus.values()) + list(t_fightmeter_dps.values()))
 DOCS["MapLayers"] = dict(
   commands=[("/layers", "Open the map with the menu"), ("/layers side", "Show or leave out the other side"), ("/layers mine", "Only useful trainers, or all"),
-    ("/layers NAME", "Switch one layer: flight, inn, mail, repair, bank, auction, stable, class, profession, door, fish, craft or chest"), ("/layers forget", "Untick all chests")],
+    ("/layers NAME", "Switch one layer: flight, inn, mail, repair, bank, auction, stable, class, profession, door, fish, craft or chest"), ("/layers forget", "Untick all chests. Type it twice within 5 seconds")],
   tests=list(t_maplayers.values()))
 DOCS["PartyPins"] = dict(
   commands=[("/pins", "Open or close the list"), ("/pins here TEXT", "Pin where you stand"), ("/pins sync", "Ask everybody for their notes"), ("/pins unhide", "Bring hidden notes back"),
-    ("/pins clear", "Remove all notes from other players on your side"), ("/pins shown, alert, guild", "Switch notes on the map, messages, or guild notes"), ("/pins center", "Move the window back to the middle")],
+    ("/pins clear", "Remove all notes from other players on your side. Type it twice within 5 seconds"), ("/pins shown, alert, guild", "Switch notes on the map, messages, or guild notes"), ("/pins center", "Move the window back to the middle")],
   tests=list(t_pins.values()))
 DOCS["BestInSlot"] = dict(
   commands=[("/bis", "Open or close the window"), ("/gear, /bis upgrades", "Better gear for each slot. All other /bis commands work with /gear too"), ("/stats, /bis stats", "Stats and formulas"), ("/stats front", "Attacks from the front or from behind"), ("/bis guide", "Follow the stat priorities of the guide, or the built-in weights"), ("/bis tips", "The line in item tooltips, on or off"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis caps", "Defense, hit and expertise caps first, or by value"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
@@ -285,6 +285,7 @@ def guide(text):
 
 
 for name, d in DOCS.items():
+    if not (root / "tools/guides" / f"{name}.md").exists(): continue       # no guide yet, so its PDF stays as it is
     text = (root / "tools/guides" / f"{name}.md").read_text(encoding="utf-8")
     parts = guide(text)
     parts[0] = parts[0].replace("<p>", '<p class="lead">', 1)

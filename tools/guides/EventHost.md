@@ -48,6 +48,8 @@ The box takes up to 200 letters. Press Enter or **Say** to send it. **Talk to** 
 
 **Roll-off** asks everybody to type `/roll` and listens for 20 seconds. Only rolls from 1 to 100 count, and only the first one of each player. The highest wins. With a tie, all of them are announced and marked.
 
+Only players who are checked can win, and with nobody checked the roll-off does not start. If somebody else rolls, your chat window says who it was. That roll counts if you add or check the player before the time is up. If nobody on the list rolled, there is no winner.
+
 **Random winner** draws one of the checked players at once.
 
 The winner is announced, and marked in the list with "Winner".
@@ -56,7 +58,9 @@ The winner is announced, and marked in the list with "Winner".
 
 Shift-click an item into the box, or type its ID, and say how many. You can add gold, or send gold alone. **To the winner** mails it to everybody marked as a winner, **To everyone** to all who are checked. Both ask for a second click that repeats what goes to whom.
 
-Prizes go by mail, titled "Event prize", so that full bags and players who are offline are no problem. From 1 to 1,000 of an item and up to 100,000 gold can be sent at a time.
+Prizes go by mail, titled "Event prize", so that full bags and players who are offline are no problem. You can send up to 100,000 gold at a time, and from 1 to 1,000 of an item, but no more than 12 stacks, because a letter holds no more. That is 12 swords, or 240 of something that stacks to 20. For more, EventHost tells you the highest number that fits and sends nothing.
+
+For an item that your game has not seen yet, up to 12 always go. For more, EventHost asks the server about the item and tells you to try again in a few seconds.
 
 ## Stop everything
 
@@ -73,8 +77,4 @@ The list of players, the channel and the place of the window, for all characters
 - **Names only, no checks.** It does not know whether a player exists or is online. The server's answer appears in your chat window.
 - **Freeze looks at your target first.** If you have a creature targeted, the server may freeze that instead. Clear your target.
 - **Rolls are read from your own chat.** You see the rolls of your group and of players near you, not those of the whole server.
-
-## Known problems
-
-- **Anyone who rolls can win.** A player near you who is not in the list can win the roll-off and is announced as the winner, but is not marked and gets no prize. Add everybody to the list before you start.
-- **Large prizes can be refused.** A letter holds 12 stacks. EventHost accepts up to 1,000 of an item without checking that, so 50 swords go nowhere. ItemGiver checks it for you.
+- **Unique items can be refused.** The server sends nobody more of a unique item than a player may own, and EventHost does not check this. The server's answer appears in your chat window.
