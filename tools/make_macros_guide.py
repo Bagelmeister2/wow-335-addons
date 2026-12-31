@@ -15,7 +15,7 @@ import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 GM = ["EventHost", "ItemGiver", "MorphBox", "PlayerCard", "PortFinder", "StaffPanel"]
-OTHER_NAMES = {"/alts": "/alttracker", "/bis": "/bestinslot", "/kw": "/kickwatch", "/meter": "/fightmeter", "/pullcheck": "/pch"}
+OTHER_NAMES = {"/alts": "/alttracker", "/bis": "/bestinslot", "/kw": "/kickwatch", "/meter": "/fightmeter", "/pullcheck": "/pch", "/pl": "/proledger"}
 # Commands that the feature PDFs leave out.
 MORE = {"ReadyWatch": [("/rwatch auto", "Icons for every longer cooldown, or only for pinned ones"), ("/rwatch test", "Show a sample pop-up and play the sound")],
         "AltTracker": [("/alts center", "Move the window back to the middle")],
@@ -49,7 +49,7 @@ SWITCHES = [
     ("Gear planning", [
         ("BestInSlot", "Crafted gear, gear for emblems, world drops", "/bis crafted|/bis tokens|/bis world"), ("BestInSlot", "Reach caps first, or by value", "/bis caps"), ("BestInSlot", "Follow the stat priorities of the guide", "/bis guide"), ("BestInSlot", "Gear that needs a PvP rank", "/bis ranks")]),
 ]
-WINDOWS = ["/alts", "/bis", "/craft", "/dungeon", "/events", "/gear", "/bossloot", "/mats", "/pets", "/pins", "/planner", "/pullcheck", "/quests", "/rares", "/rep", "/sets", "/shop", "/stats", "/train"]
+WINDOWS = ["/alts", "/bis", "/craft", "/dungeon", "/events", "/gear", "/bossloot", "/mats", "/pets", "/pins", "/pl", "/planner", "/pullcheck", "/quests", "/rares", "/rep", "/sets", "/shop", "/stats", "/train"]
 
 
 def commands():

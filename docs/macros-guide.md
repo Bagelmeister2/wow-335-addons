@@ -212,7 +212,7 @@ StaffPanel has buttons for all of them: `/staff`.
 
 Each of these turns over with every use, so a macro with only this line is an on and off button.
 
-**Windows:** `/alts`, `/bis`, `/craft`, `/dungeon`, `/events`, `/gear`, `/bossloot`, `/mats`, `/pets`, `/pins`, `/planner`, `/pullcheck`, `/quests`, `/rares`, `/rep`, `/sets`, `/shop`, `/stats`, `/train` open their window and close it again.
+**Windows:** `/alts`, `/bis`, `/craft`, `/dungeon`, `/events`, `/gear`, `/bossloot`, `/mats`, `/pets`, `/pins`, `/pl`, `/planner`, `/pullcheck`, `/quests`, `/rares`, `/rep`, `/sets`, `/shop`, `/stats`, `/train` open their window and close it again.
 
 ### Bars and alerts
 
@@ -517,6 +517,21 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/pets pins` | Marks on the world map on or off |
 | `/pets mine` | Only beasts up to your level, or all |
 | `/pets center` | Move the window back to the middle |
+
+#### ProfessionLedger
+
+`/proledger` does the same as `/pl`.
+
+| Command | What it does |
+|---|---|
+| `/pl` | Open or close the window |
+| `/pl tier auto` | Read the progression tier from the server |
+| `/pl tier 0-18` | Set the tier by hand, for example /pl tier 8 |
+| `/pl reagents auto` | Notice which reagents your client has |
+| `/pl reagents stock` | Always show the reagents of the unchanged client |
+| `/pl reagents patched` | Always show those of the Individual Progression patch |
+| `/pl minimap` | Minimap button on or off |
+| `/pl reset` | Move the window back to the middle |
 
 #### PullCheck
 
