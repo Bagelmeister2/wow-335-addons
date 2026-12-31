@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: MapLayers
 ## Notes: Services, trainers, dungeon entrances and more on the world map, with one menu for every map addon. /layers
-## Version: 1.1.1
+## Version: 1.1.2
 ## SavedVariables: MapLayersDB
 
 Style.lua
