@@ -321,24 +321,32 @@ end
 -- Sum the reagents of a recipe list; "raw" replaces crafted intermediates by what they are made of.
 function PL.BuildMaterials(list, raw)
 	local need = {}
-	local function add(item, n, seen)
-		local c = raw and D.craft[item]
-		if c and not seen[item] then
-			seen[item] = true
-			local m = PL.Reagents(c)
-			for i = 1, #m, 2 do add(m[i], m[i + 1] * n / c.c, seen) end
-			seen[item] = nil
-		else
-			need[item] = (need[item] or 0) + n
-		end
-	end
 	for _, e in ipairs(list) do
 		local m = PL.Reagents(e.r)
-		for i = 1, #m, 2 do add(m[i], m[i + 1], {}) end
+		for i = 1, #m, 2 do need[m[i]] = (need[m[i]] or 0) + m[i + 1] end
+	end
+	if raw then
+		-- Parts before what they are made of, so that all demand for a part is known when it is rounded up to whole batches.
+		local order, seen = {}, {}
+		local function visit(item)
+			local c = D.craft[item]
+			if not c or seen[item] then return end
+			seen[item] = true
+			local m = PL.Reagents(c)
+			for i = 1, #m, 2 do visit(m[i]) end
+			order[#order + 1] = item
+		end
+		for item in pairs(need) do visit(item) end
+		for k = #order, 1, -1 do
+			local item = order[k]
+			local c, n = D.craft[item], need[item]
+			local m, batches = PL.Reagents(c), math.ceil(n / c.c)
+			need[item] = nil
+			for i = 1, #m, 2 do need[m[i]] = (need[m[i]] or 0) + m[i + 1] * batches end
+		end
 	end
 	local out = {}
 	for item, n in pairs(need) do
-		n = math.ceil(n - 0.0001)
 		local have = GetItemCount(item, true)
 		out[#out + 1] = { id = item, need = n, have = have, name = PL.ItemName(item, true), done = have >= n }
 	end
