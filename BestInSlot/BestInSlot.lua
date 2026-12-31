@@ -5,13 +5,14 @@
 -- then hit, then expertise. Past the limits of haste and crit a point counts for less. Gems and enchants are
 -- chosen together with the gear. Talents.lua fits the caps, limits and weights to your talents, Solver.lua finds
 -- the set; tools/bis/make_addon_data.py wrote Items.lua. Server.lua swaps in Original.lua on servers that have the
--- items of level 60 and 70 as they once were.
+-- items of level 60 and 70 as they once were. Guide.lua has the priorities that the weights come from, unless they are
+-- switched off. Upgrades.lua compares single pieces with yours, and Stats.lua has the page with the formulas.
 
 local ADDON, UI = ...
-local WIDTH, HEIGHT = 832, 596
+local WIDTH, HEIGHT = 832, 620
 local Color, Print, SetShown = UI.Color, UI.Print, UI.SetShown
 
-local STATS = {     -- code in Gear.lua -> name for /gear weight, the game's name in GetItemStats
+local STATS = {     -- code in Items.lua -> name for /bis weight, the game's name in GetItemStats
     S = { "strength", "ITEM_MOD_STRENGTH_SHORT" }, A = { "agility", "ITEM_MOD_AGILITY_SHORT" }, T = { "stamina", "ITEM_MOD_STAMINA_SHORT" },
     I = { "intellect", "ITEM_MOD_INTELLECT_SHORT" }, P = { "spirit", "ITEM_MOD_SPIRIT_SHORT" }, H = { "hit", "ITEM_MOD_HIT_RATING_SHORT" },
     C = { "crit", "ITEM_MOD_CRIT_RATING_SHORT" }, F = { "haste", "ITEM_MOD_HASTE_RATING_SHORT" }, X = { "expertise", "ITEM_MOD_EXPERTISE_RATING_SHORT" },
@@ -164,7 +165,7 @@ local GREEN = "40ff40"
 -- With "caps first", a stat below its cap counts this many times its weight. More than this hardly
 -- gets any set closer to its caps, and costs much more of everything else.
 local CAPS_FIRST = { H = 2, X = 1.2, D = 5 }
-local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration", F = "Haste", C = "Crit" }
+local CAP_NAMES = { H = "Hit", X = "Expertise", D = "Defense", Z = "Armor penetration", F = "Haste", C = "Crit", T = "Stamina", J = "Armor" }
 -- The usual raid effects of others for the haste limits: Wrath of Air Totem, and Swift Retribution or Improved Moonkin Form.
 local TOTEM, AURA = 5, 3
 local CRIT_RATING = 45.906      -- for 1% at level 80
@@ -181,16 +182,19 @@ local GROUP_AGILITY, ICECROWN = 207, 4
 local PULSES = { [21670] = 144, [28121] = 85, [30450] = 142, [32505] = 42, [37723] = 291, [40256] = 612, [45931] = 665, [50198] = 678, e3225 = 120 }
 
 local db, chardb, class, side
-local window, doll, model, sideList, sideTitle, statText, pieceText
+local window, body, doll, model, sideList, sideTitle, statText, pieceText
 local buttons, tabs, slotButtons = {}, {}, {}
 local options                                       -- the page in the game's options
 local weights, caps, capCodes
 local apart                                       -- the weights without what counts towards a crit limit
+local guide                                       -- the guide's list that the weights are from, or nil
+local pacing                                      -- its first place is damage of slow weapons
+local now                                         -- set while Upgrades.lua compares single pieces, see UI.Core.Now
 local counted                                     -- the talents that the caps and weights are for
-local byID, gemByID, enchantByID
+local byID, placeByID, gemByID, enchantByID
 local best                                          -- the set on screen
 local solved = {}                                   -- finished sets by settings
-local slot, view = 1, "items"          -- view: items, set, extras or places
+local slot, view = 1, "items"          -- view: items, set, totals, extras, places, upgrades or guide
 local work, status
 local core = CreateFrame("Frame")
 
@@ -199,7 +203,7 @@ local core = CreateFrame("Frame")
 ---------------------------------------------------------------------------
 
 local function Spec() return SPECS[class][chardb.spec] end
-local function Level() return chardb.level > UnitLevel("player") and chardb.level or UnitLevel("player") end
+local function Level() return not now and chardb.level > UnitLevel("player") and chardb.level or UnitLevel("player") end
 local function Steps() return STEPS[Level()] end
 -- The raid you are getting ready for. One more than there are raids means that you have done them all.
 local function Step() return Steps() and math.min(chardb.raid[Level()] or 1, #Steps() + 1) or 0 end
@@ -248,8 +252,21 @@ local function AddLimits(raid, scale, sums)
     local mine = chardb.group[spec[1]] or {}
     local function Limit(code, amounts, keeps, limit)
         local worth, first = weights[code], #caps + 1
+        -- A goal of the guide comes before every limit: those below it do not count, and what is past it is worth less already.
+        for k = 1, #caps do
+            if capCodes[k] == code then
+                local past, kept = {}, {}
+                for i, amount in ipairs(amounts) do
+                    if amount > caps[k].amount then past[#past + 1], kept[#kept + 1] = amount, keeps[i] end
+                end
+                if #past == 0 then return end
+                amounts, keeps, worth = past, kept, caps[k].after
+                caps[k].before, caps[k].after = caps[k].before - worth, 0
+            end
+        end
+        local whole = worth
         for i, amount in ipairs(amounts) do
-            local above = weights[code] * keeps[i]
+            local above = whole * keeps[i]
             -- Together these fall from one worth to the next at each limit.
             local last = i == #amounts
             caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = last and worth or worth - above, after = last and above or 0 }
@@ -345,8 +362,16 @@ local function BuildWeights(withoutLimits, result)
     CountTalents()
     for code in pairs(STATS) do weights[code] = spec[code] or 0 end
     weights = UI.Talents.Fit(weights, UI.Talents.Sum(class, chardb.spec, 80), counted)
-    for code, weight in pairs(own) do weights[code] = weight end        -- set by hand
-    if level <= 60 then weights.X = own.X or 0 end      -- hardly any gear of these levels has expertise
+    local goals = {}
+    guide = db.guide and UI.Guide and UI.Guide.List(class, chardb.spec, level)
+    if guide then
+        local usual = {}
+        for code in pairs(STATS) do usual[code] = spec[code] or 0 end
+        weights, goals = UI.Guide.Weights(guide, usual, db.caps)
+    end
+    pacing = guide and guide[1].codes == "G"
+    for code, weight in pairs(own) do weights[code], goals[code] = weight, nil end        -- set by hand
+    if level <= 60 and not goals.X and not (guide and class == "DEATHKNIGHT") then weights.X = own.X or 0 end      -- hardly any gear of these levels has expertise
     local gem = 0
     for code, amount in pairs(SOCKET_STATS) do gem = math.max(gem, weights[code] * amount) end
     -- Damage of a single school is worth as much of spell power as you use that school.
@@ -357,10 +382,24 @@ local function BuildWeights(withoutLimits, result)
     weights["="] = math.max(weights.S, weights.A)
     weights["^"] = math.max(weights.S, weights.A, weights.I, weights.P)
     local enemy = raid and "a raid boss" or "an enemy of your level"
-    local function Cap(code, amount, before, after, why)
+    -- The game's own cap. A goal of the guide comes before it, and from there on a point is worth less.
+    local function Cap(code, amount, before, after, why, goal)
+        local aim = goals[code]
         if before <= 0 then return end
+        if aim then
+            local keep = after / before
+            goal = goal or amount
+            local short = goal < amount
+            if short then
+                caps[#caps + 1] = { amount = math.ceil(math.max(goal, 0)), before = aim.before - aim.after, after = 0, why = aim.why .. ". Past it a point counts less, up to " .. math.ceil(amount) .. ": " .. why, goal = true }
+                capCodes[#capCodes + 1] = code
+            end
+            caps[#caps + 1] = { amount = math.ceil(math.max(amount, 0)), before = short and aim.after or aim.before, after = aim.after * keep, why = why, behind = short }
+            capCodes[#capCodes + 1] = code
+            return
+        end
         after = math.min(after, before)
-        if db.caps then
+        if db.caps and not guide then
             before = before * (CAPS_FIRST[code] or 1)
             if code == "H" and spec[3] == "damage" then before = math.max(before, gem * 1.25) end
         end
@@ -371,14 +410,20 @@ local function BuildWeights(withoutLimits, result)
         local set, spell = chardb.hit[spec[1]], spec.hit[1] == "spell"
         local all = spell and (raid and 17 or 4) or raid and 8 or 5
         local less = set and set .. "% set with /bis hit" or FromTalents("H", "%")
+        local aim, caster = goals.H, (spec.W or 0) > (spec.K or 0)
+        if aim then aim.why = "The guide's goal is " .. aim.amount .. "% from gear" end
         Cap("H", (all - (set or counted.H)) * (spell and 8 or 10) * scale, weights.H, weights.H * (spec.hit[2] or 0),
-            all .. "% for " .. enemy .. (less and ", less " .. less or ""))
+            all .. "% for " .. enemy .. (less and ", less " .. less or ""), aim and aim.amount * (caster and 8 or 10) * scale)
     end
     if weights.X > 0 then
         -- Tanks also gain from fewer parries above the cap. Other enemies parry no more than they dodge.
         local all, less = raid and 26 or 20, FromTalents("X", "")
+        local aim = goals.X
+        local skill = aim and aim.entry.word == "skill"
+        local points = aim and (skill and aim.amount - 300 or aim.amount)
+        if aim then aim.why = skill and "The guide's goal is " .. aim.amount .. " weapon skill, which this client has as " .. points .. " expertise" or "The guide's goal is " .. points .. " expertise from gear" end
         Cap("X", (all - counted.X) * 2.5 * scale, weights.X, raid and spec[3] == "tank" and weights.X * 0.5 or 0,
-            all .. " expertise for " .. enemy .. (less and ", less " .. less or ""))
+            all .. " expertise for " .. enemy .. (less and ", less " .. less or ""), aim and points * 2.5 * scale)
     end
     if weights.Z > 0 then
         local less = FromTalents("Z", "%")
@@ -396,6 +441,24 @@ local function BuildWeights(withoutLimits, result)
             if capCodes[#caps] == "D" then caps[#caps].rune = rune end
         end
     end
+    -- Goals that are no cap of the game: haste, and for tanks health and armor.
+    local function Goal(code, amount, more)
+        local aim = goals[code]
+        local cap = { amount = math.ceil(math.max(amount, 0)), before = aim.before, after = aim.after, goal = true }
+        for key, value in pairs(more) do cap[key] = value end
+        caps[#caps + 1], capCodes[#capCodes + 1] = cap, code
+    end
+    if goals.F and goals.F.before > 0 then
+        Goal("F", goals.F.amount * scale / Scale(UI.Guide.Bracket(class, level)), { why = "The guide's goal is " .. goals.F.amount .. " haste rating at level " .. UI.Guide.Bracket(class, level) .. ". Past it a point counts less" })
+    end
+    for _, body in ipairs(raid and { { "T", "Health" }, { "J", "Armor" } } or {}) do
+        local code, name = body[1], body[2]
+        if goals[code] then
+            local amount, turn = UI.Guide.Body(class, code, goals[code].amount, counted.factor)
+            Goal(code, amount, { name = name, turn = turn, target = goals[code].amount, why = "The guide's goal is " .. goals[code].amount .. " " .. string.lower(name) .. " without buffs"
+                .. (code == "T" and Spec().feral and ", in bear form" or "") .. (code == "J" and ". Agility from gear is not counted for it" or "") })
+        end
+    end
     if not withoutLimits then AddLimits(raid, scale, result and result.sums) end
 end
 
@@ -411,7 +474,8 @@ local function Average(moving)
 end
 
 -- Value without the capped stats, and the amounts of those. hand: 1 main, 2 off, 3 ranged.
-local function Rate(stats, moving, hand)
+-- pace: how much more the damage of a slow weapon counts, where the guide asks for one.
+local function Rate(stats, moving, hand, pace)
     local value, amounts = 0, {}
     for k = 1, #caps do amounts[k] = 0 end
     for code, number in string.gmatch(stats .. Average(moving), "([%a=^])(%-?[%d.]+)") do
@@ -428,9 +492,9 @@ local function Rate(stats, moving, hand)
         if code == "G" then
             local ranged = class == "HUNTER"
             if Spec().feral then
-                value = value + (hand == 1 and math.max(number - 54.8, 0) * 14 * weights.K or 0)     -- feral attack power
+                value = value + (hand == 1 and math.max(number - 54.8, 0) * 14 * (guide and Spec().K or weights.K) or 0)     -- feral attack power
             elseif ranged and hand == 3 or not ranged and (hand == 1 or hand == 2) then
-                value = value + number * weights.G * (hand == 2 and 0.5 or 1)
+                value = value + number * weights.G * (hand == 2 and 0.5 or 1) * (pacing and pace or 1)
             end
         elseif not capped then
             value = value + number * (apart[code] or weights[code] or 0)
@@ -461,6 +525,7 @@ end
 -- step whose loot it needs, raid size and release phase. Getting ready for a raid means that you have
 -- the loot of the raids before it, and everything else that was out when that raid opened.
 local function Obtainable(from, era)
+    if now then return now.allow(from) end
     local level, step = Level(), Step()
     local mine = level <= 60 and 1 or level <= 70 and 2 or 3
     if Steps() and db.era and era > mine then return false end
@@ -496,8 +561,9 @@ end
 
 -- Reads the items of one kind that you could wear and get.
 local function Read(place, hand, own, pause, into, only)
-    local bit_, level = CLASS_BIT[class], Level()
-    for i, line in ipairs(UI.items[place] or {}) do
+    local bit_, level = CLASS_BIT[class], Level() + (now and now.ahead or 0)
+    local lines = now and now.line and (now.place == place and { now.line } or {}) or now and now.lines(place) or UI.items[place] or {}
+    for i, line in ipairs(lines) do
         if i % 250 == 0 and pause then pause() end
         local id, name, quality, kind, itemLevel, need, classes, team, stats, moving, from, era, set, limit, single, heroic, skill, sockets, bonus, where = UI.Split(line)
         id = tonumber(id)
@@ -505,13 +571,14 @@ local function Read(place, hand, own, pause, into, only)
             and (classes == "" or bit.band(tonumber(classes), bit_) ~= 0) and CanUse(kind, place) and (not only or string.find(only, kind, 1, true))
             and Obtainable(from, tonumber(era)) then
             if HasSkill(skill, own) then
-                local value, amounts = Rate(stats, moving, hand)
+                local pace = hand > 0 and UI.Guide and UI.Guide.Pace(id) or 1
+                local value, amounts = Rate(stats, moving, hand, pace)
                 local g, part = string.gsub(sockets, "M", ""), nil
                 if bonus ~= "" then
                     local b, c = Rate(bonus, "", 0)
                     part = { b = b, c = c, raw = { bonus, "", 0 } }
                 end
-                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, raw = { stats, moving, hand }, pulse = Pulse(id, moving), key = limit ~= "" and limit or name,
+                into[#into + 1] = { id = id, name = name, quality = tonumber(quality), level = tonumber(itemLevel), b = value, c = amounts, raw = { stats, moving, hand, pace }, need = need, pulse = Pulse(id, moving), key = limit ~= "" and limit or name,
                     choice = string.match(limit, "^q%d+$"),
                     only = single ~= "" or place == "Finger" or place == "Trinket", set = classes ~= "" and quality == "4" and tonumber(set), heroic = heroic ~= "", where = tonumber(where),
                     g = g, meta = string.find(sockets, "M", 1, true) and true, bonus = part, bonusKey = bonus, extra = place == "Waist" and level >= 70 and 1 or nil, kind = kind }
@@ -525,7 +592,7 @@ end
 local function ReadGems(own)
     local mine, result, all = Level() <= 70 and 2 or 3, { list = {}, single = {}, own = {} }, {}
     local role = Spec()[3]
-    local wanted = METAS[role == "damage" and (weights.W > weights.K and "magic" or "weapon") or role][mine - 1]
+    local wanted = METAS[role == "damage" and ((Spec().W or 0) > (Spec().K or 0) and "magic" or "weapon") or role][mine - 1]
     for _, line in ipairs(UI.gems) do
         local id, name, quality, colors, stats, era, only, skill = UI.Split(line)
         id, era = tonumber(id), tonumber(era)
@@ -596,7 +663,7 @@ local function Forms(own, pause)
         return list
     end
     local runes = class == "DEATHKNIGHT"
-    local function Enchants(code, hand) return runes and {} or ReadEnchants(code, own, hand) end
+    local function Enchants(code, hand) return (runes or now) and {} or ReadEnchants(code, own, hand) end
     -- Staffs have enchants of their own, so they are a form of their own.
     local function AddTwoHanders(list)
         local staffs, others = {}, {}
@@ -815,10 +882,16 @@ UI.SolveAll = SolveAll
 
 local function Load()
     if byID then return end
-    byID = {}
-    for _, lines in pairs(UI.items) do
-        for _, line in ipairs(lines) do byID[tonumber(string.match(line, "^%d+"))] = line end
+    byID, placeByID = {}, {}
+    for _, items in ipairs({ UI.pvp and UI.pvp.items or {}, UI.items }) do
+        for place, lines in pairs(items) do
+            for _, line in ipairs(lines) do
+                local id = tonumber(string.match(line, "^%d+"))
+                byID[id], placeByID[id] = line, place
+            end
+        end
     end
+    for i, place in ipairs(UI.pvp and UI.pvp.places or {}) do UI.places[-i] = place end
     gemByID, enchantByID = {}, {}
     for _, line in ipairs(UI.gems) do gemByID[tonumber(string.match(line, "^%d+"))] = line end
     for _, line in ipairs(UI.enchants) do enchantByID[tonumber(string.match(line, "^%d+"))] = line end
@@ -829,25 +902,25 @@ local function RateLink(link, number)
     local id = LinkID(link)
     if byID[id] then
         local _, _, _, _, _, _, _, _, stats, moving = UI.Split(byID[id])
-        return Rate(stats, moving, hand)
+        return Rate(stats, moving, hand, UI.Guide and UI.Guide.Pace(id))
     end
     local parts, found = {}, GetItemStats(link)     -- PvP gear, or random stats: ask the client
     for code, names in pairs(STATS) do
         if found and found[names[2]] then parts[#parts + 1] = code .. found[names[2]] end
     end
-    return Rate(table.concat(parts), "", hand)
+    return Rate(table.concat(parts), "", hand, UI.Guide and UI.Guide.Pace(id))
 end
 
 local function EnchantOf(link) return link and tonumber(string.match(link, "item:%d+:(%d+)")) end
 
 -- The gems and enchant that are really on an item you wear.
 local function RateExtras(link, number, state)
-    local function Add(b, c, pulse) state[#state + 1] = { item = { b = b, c = c, pulse = pulse } } end
+    local function Add(b, c, pulse, enchant) state[#state + 1] = { item = { b = b, c = c, pulse = pulse }, enchant = enchant } end
     local enchant = enchantByID[EnchantOf(link) or 0]
     if enchant then
         local _, _, _, stats, moving = UI.Split(enchant)
         local b, c = Rate(stats, moving, number == 16 and 1 or number == 17 and 2 or number == 18 and 3 or 0)
-        Add(b, c, Pulse("e" .. EnchantOf(link), moving))
+        Add(b, c, Pulse("e" .. EnchantOf(link), moving), true)
     end
     local sockets, bonus = "", ""
     if byID[LinkID(link)] then sockets, bonus = select(18, UI.Split(byID[LinkID(link)])) end
@@ -887,6 +960,40 @@ local function Worn()
     return worth, totals, levels / 17
 end
 
+-- For Upgrades.lua. Now does something with the weights and caps for your own level, whatever the window plans for.
+local function RateWorn(link, number)
+    Load()
+    local value, amounts = RateLink(link, number)
+    local id = LinkID(link)
+    local state = { { item = { b = value, c = amounts, pulse = byID[id] and Pulse(id, (select(10, UI.Split(byID[id])))) } } }
+    RateExtras(link, number, state)
+    return state
+end
+
+UI.Core = { Read = Read, ReadGems = ReadGems, Forms = Forms, Professions = Professions, LinkID = LinkID, RateWorn = RateWorn,
+    Caps = function() return caps end, Ranks = function() return db.ranks end, SpecName = function() return Spec()[1] end,
+    TwoInOneHand = function() return string.find(Spec()[4], "TG", 1, true) ~= nil and Level() >= 60 end,
+    WearsTwoHander = function()
+        local link = GetInventoryItemLink("player", 16)
+        return link and select(9, GetItemInfo(link)) == "INVTYPE_2HWEAPON" or false
+    end,
+    Line = function(id)
+        Load()
+        return byID[id], placeByID[id]
+    end,
+    Now = function(how, action)
+        local before = { weights, caps, capCodes, apart, counted, guide, pacing }
+        Load()
+        now = how
+        local good, problem = pcall(function()
+            BuildWeights()
+            action()
+        end)
+        now = nil
+        if before[1] then weights, caps, capCodes, apart, counted, guide, pacing = unpack(before, 1, 7) end
+        if not good then error(problem, 0) end
+    end }
+
 local function Have(id)
     for _, entry in ipairs(SLOTS) do
         if LinkID(GetInventoryItemLink("player", entry[1])) == id then return "worn" end
@@ -900,7 +1007,7 @@ end
 
 local function Key()
     local parts = { chardb.spec, Level(), Step(), chardb.size, chardb.pieces, CountTalents().own and 1 or 0, counted.key, UI.isOriginal and 1 or 0 }
-    for _, name in ipairs({ "crafted", "tokens", "world", "ranks", "era", "caps" }) do parts[#parts + 1] = db[name] and 1 or 0 end
+    for _, name in ipairs({ "crafted", "tokens", "world", "ranks", "era", "caps", "guide" }) do parts[#parts + 1] = db[name] and 1 or 0 end
     return table.concat(parts, ":")
 end
 
@@ -984,8 +1091,10 @@ local function TotalEntries()
             -- Its first cap has a row, and this one only needs one if you are past it.
         elseif cap.limits then
             entries[#entries + 1] = { stat = code, amount = cap.other and sums[code] or cap.other and 0 or have, limit = cap, have = have }
+        elseif cap.behind then
+            -- The goal of the guide before it has the row.
         elseif cap.amount > 0 and cap.why then
-            entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why, rune = cap.rune }
+            entries[#entries + 1] = { stat = code, amount = have, cap = cap.amount, why = cap.why, rune = cap.rune, goal = cap.goal, turn = cap.turn, target = cap.target, name = cap.name }
             for _, item in pairs(code == "Z" and best.set or {}) do
                 if item.pulse then
                     entries[#entries].pulses = entries[#entries].pulses or {}
@@ -1124,7 +1233,33 @@ local function PlaceEntries()
     return entries
 end
 
+-- The places of the guide's list, each with what the set and you have of it. Without a list, the weights by size.
+local function GuideEntries()
+    local entries, sums = {}, Sums(best)
+    if not guide then
+        for code in pairs(STATS) do
+            if weights[code] > 0 and code ~= "R" and STAT_NAMES[code] then entries[#entries + 1] = { priority = true, codes = code, weight = weights[code], amount = sums[code] } end
+        end
+        table.sort(entries, function(a, b) return a.weight > b.weight or a.weight == b.weight and a.codes < b.codes end)
+    else
+        local _, worn = Worn()
+        for place, part in ipairs(guide) do
+            local entry = { priority = place, codes = part.codes, word = part.word, goal = part.goal, worth = part.worth, amount = 0, weight = weights[string.sub(part.codes, 1, 1)] }
+            for code in string.gmatch(part.codes, "%u") do entry.amount = entry.amount + (sums[code] or 0) end
+            for k, cap in ipairs(best.caps) do
+                if part.goal and best.codes[k] == string.sub(part.codes, 1, 1) and not cap.behind and not cap.limits and not entry.cap then
+                    entry.cap, entry.set, entry.you = cap, best.totals[k], worn[k]
+                end
+            end
+            entries[#entries + 1] = entry
+        end
+    end
+    for i, entry in ipairs(entries) do entry.number = i end
+    return entries
+end
+
 local function SideEntries()
+    if view == "guide" then return GuideEntries() end
     if view == "extras" then return ExtraEntries() end
     if view == "totals" then return TotalEntries() end
     if view == "places" then return PlaceEntries() end
@@ -1153,6 +1288,54 @@ local function OwnRunes()
 end
 
 -- The lines under the character: score, caps and item level, the best set's first and yours after it.
+local function PriorityName(entry)
+    if entry.codes == "OYB" then return "Total avoidance: dodge, parry and block" end
+    if entry.word == "skill" then return "Weapon skill" end
+    local names = {}
+    for code in string.gmatch(entry.codes, "%u") do
+        if code ~= "R" and code ~= "V" then names[#names + 1] = StatName(code) end
+    end
+    return (string.gsub(table.concat(names, " and "), " and (%u)", function(first) return " and " .. string.lower(first) end))
+end
+
+local GOALS = { H = "%d%%", X = "%d expertise", F = "%d rating", D = "%d", T = "%d health", J = "%d armor" }
+local function GoalText(entry)
+    if entry.word == "skill" then return entry.goal .. ", as " .. entry.goal - 300 .. " expertise" end
+    return string.format(GOALS[entry.codes], entry.codes == "D" and Level() * 5 + entry.goal or entry.goal)
+end
+
+-- An amount as the goal has it: defense with the points of the level, health and armor with those of your body.
+local function AsShown(entry, amount)
+    local cap = entry.cap
+    return cap.turn and cap.turn(amount) + 0.001 or entry.codes == "D" and Points(amount) + (cap.rune or 0) or amount
+end
+
+local function DrawPriority(row, entry)
+    row.icon:SetTexture("Interface\\Icons\\" .. (entry.goal and "Ability_Marksmanship" or "INV_Misc_Note_01"))
+    row.name:SetText((guide and entry.number .. ". " or "") .. PriorityName(entry) .. (entry.goal and Color("ffd100", "  " .. GoalText(entry)) or ""))
+    local cap = entry.cap
+    if cap then
+        local target = cap.target or entry.codes == "D" and Points(cap.amount) + (cap.rune or 0) or cap.amount
+        row.text:SetText(string.format("Needs %d%s, you have %d", target, not cap.turn and entry.codes ~= "D" and " rating" or "", AsShown(entry, entry.you)))
+        row.right:SetText(Color(entry.set >= cap.amount and GREEN or "ff6060", string.format("%d", AsShown(entry, entry.set))))
+    else
+        row.text:SetText(entry.goal and "Your talents already give all that counts" or entry.codes == "G" and "Slower weapons count more" or string.format("Each point counts %.0f", entry.weight))
+        row.right:SetText(entry.codes ~= "G" and string.format("%d", entry.amount or 0) or "")
+    end
+end
+
+local function PriorityTip(entry)
+    GameTooltip:SetText(PriorityName(entry), 1, 0.82, 0)
+    if not guide then
+        GameTooltip:AddLine("Built-in weight for the spec. " .. (db.guide and "The guide has no list for it." or "The guide is switched off."), 1, 1, 1, true)
+        return
+    end
+    GameTooltip:AddLine("Number " .. entry.number .. " of " .. #guide .. " in the guide's list for " .. Spec()[1] .. ", level " .. UI.Guide.Bracket(class, Level()) .. ".", 1, 1, 1, true)
+    if entry.cap then GameTooltip:AddLine(entry.cap.why .. ".", 1, 1, 1, true) end
+    if entry.codes == "OYB" then GameTooltip:AddLine("Up to 102.4% with the chance to be missed, then every attack is avoided or blocked. See Totals.", 1, 1, 1, true) end
+    GameTooltip:AddLine("Each place counts 80% of the one before it, for the same share of an item. The number on the right is what the set has.", 0.6, 0.6, 0.6, true)
+end
+
 local function DrawStats()
     if not best then
         statText:SetText(status or "")
@@ -1170,6 +1353,10 @@ local function DrawStats()
             -- As in the character window, so with the rune: the set always has it, you only if it is on your weapon.
             local goal = Points(cap.amount) + cap.rune
             lines[#lines + 1] = string.format("%s %s of %d (%d rating), you %s", CAP_NAMES.D, Show(Points(best.totals[k]) + cap.rune, goal), goal, cap.amount, Show(Points(totals[k]) + OwnRunes(), goal))
+        elseif cap.behind or cap.turn and best.totals[k] >= cap.amount and totals[k] >= cap.amount then
+            -- Nothing to say: its row is that of the goal before it, or both of you are there.
+        elseif cap.turn then
+            lines[#lines + 1] = string.format("%s %s of %d, you %s", cap.name, Show(cap.turn(best.totals[k]) + 0.001, cap.target), cap.target, Show(cap.turn(totals[k]) + 0.001, cap.target))
         elseif cap.amount > 0 and cap.why and not cap.limits then
             lines[#lines + 1] = string.format("%s %s of %d, you %s", CAP_NAMES[best.codes[k]], Show(best.totals[k], cap.amount), cap.amount, Show(totals[k], cap.amount))
         end
@@ -1255,7 +1442,9 @@ local function DrawDoll()
     end
 end
 
-local TABS = { { "items", "This slot", 84 }, { "set", "Whole set", 84 }, { "totals", "Totals", 68 }, { "extras", "Gems, enchants", 112 }, { "places", "Where to go", 94 } }
+local TABS = { { "items", "This slot", 84 }, { "set", "Whole set", 84 }, { "totals", "Totals", 68 }, { "extras", "Gems, enchants", 112 }, { "places", "Where to go", 94 },
+    { "upgrades", "Upgrades", 84, 2 }, { "guide", "Priorities", 84, 2 } }
+local everySlot = false         -- in Upgrades: the best of each slot, or all for one
 
 local function Draw(keep)
     local spec = Spec()
@@ -1266,6 +1455,7 @@ local function Draw(keep)
     buttons.step.label:SetText(not steps and "Leveling, without raids" or steps[Step()] and "Getting ready for: " .. steps[Step()][1] or "After every raid")
     buttons.caps.label:SetText(db.caps and "Caps first" or "Caps by value")
     buttons.world.label:SetText(db.world and "World drops: on" or "World drops: off")
+    buttons.guide.label:SetText(db.guide and "Guide: on" or "Guide: off")
     buttons.size.label:SetText(Level() == 80 and SIZES[chardb.size][1] or "Any raid size")
     buttons.pieces.label:SetText(chardb.pieces == 0 and "Tier set: any" or "Tier set: " .. chardb.pieces .. " pieces")
     for _, tab in ipairs(tabs) do UI.Mark(tab, tab.view == view) end
@@ -1273,13 +1463,26 @@ local function Draw(keep)
     DrawStats()
     DrawDoll()
     DrawPiece()
+    local upgrades = view == "upgrades"
+    for _, name in ipairs({ "from", "ahead", "every" }) do SetShown(buttons[name], upgrades) end
+    if upgrades then
+        local from, ahead = UI.Upgrades.Labels()
+        buttons.from.label:SetText(from)
+        buttons.ahead.label:SetText(ahead)
+        buttons.every.label:SetText(everySlot and "Only this slot" or "Every slot")
+        sideTitle:SetText(everySlot and "The best upgrade for every slot" or SlotName(slot) .. ", better than yours")
+        sideList.empty = everySlot and UI.Upgrades.Next() and "Working..." or "Nothing better found"
+        sideList.Set(everySlot and UI.Upgrades.Overview() or UI.Upgrades.List(slot), keep)
+        if everySlot and UI.Upgrades.Next() then core:Show() end
+        return
+    end
     if not best then
         sideTitle:SetText("")
         sideList.empty = status
         sideList.Set({})
         return
     end
-    sideTitle:SetText(view == "items" and SlotName(slot) .. ", best first" or view == "set" and "Every piece" or view == "totals" and "What the whole set gives" or view == "extras" and "Gems and enchants for this set" or "Where the pieces you miss come from")
+    sideTitle:SetText(view == "items" and SlotName(slot) .. ", best first" or view == "set" and "Every piece" or view == "totals" and "What the whole set gives" or view == "guide" and (guide and "What the guide puts first" or "Stat weights") or view == "extras" and "Gems and enchants for this set" or "Where the pieces you miss come from")
     sideList.empty = view == "items" and "Nothing for this slot" or view == "extras" and "None at this level" or "You have the whole set"
     sideList.Set(SideEntries(), keep)
 end
@@ -1288,6 +1491,7 @@ end
 local Start, shown
 local function Forget()
     wipe(solved)
+    if UI.Upgrades then UI.Upgrades.Forget() end
     if window:IsShown() then Start() end
 end
 
@@ -1312,8 +1516,14 @@ end
 
 core:Hide()
 core:SetScript("OnUpdate", function(self)
+    -- One slot of the upgrades in each frame, while they are on screen.
+    local waiting = everySlot and view == "upgrades" and window:IsShown() and UI.Upgrades.Next()
+    if waiting then
+        UI.Upgrades.List(waiting)
+        Draw(true)
+    end
     if not work then
-        self:Hide()
+        if not waiting then self:Hide() end
         return
     end
     local good, problem = coroutine.resume(work)
@@ -1425,7 +1635,16 @@ local function ExtraTip(entry)
 end
 
 local function DrawRow(row, entry)
-    if entry.limit then
+    if entry.priority then
+        DrawPriority(row, entry)
+    elseif entry.upgrade then
+        local item = entry.item
+        row.icon:SetTexture(GetItemIcon(item.id) or UI.UNKNOWN_ICON)
+        row.name:SetText(ItemText(item))
+        row.text:SetText((entry.slot and SlotName(entry.slot) .. ", " or "") .. item.level .. (tonumber(item.need) and tonumber(item.need) > UnitLevel("player") and ", needs level " .. item.need or "")
+            .. (entry.partner and ", with " .. entry.partner.name or "") .. ", " .. UI.places[item.where])
+        row.right:SetText(Color(GREEN, UI.Upgrades.GainText(entry)))
+    elseif entry.limit then
         local limit = entry.limit
         local above, keep = entry.have > limit.amount, 1
         for i, amount in ipairs(limit.limits) do
@@ -1442,9 +1661,11 @@ local function DrawRow(row, entry)
             local rune = entry.rune or 0
             amount, cap, rating = Points(amount) + rune, cap and Points(cap) + rune, " (" .. string.format("%d", cap or amount) .. " rating)"
         end
+        if entry.turn then amount, cap = entry.turn(amount) + 0.001, entry.target end
         row.icon:SetTexture("Interface\\Icons\\" .. (entry.cap and "Ability_Marksmanship" or "INV_Misc_Note_01"))
-        row.name:SetText(StatName(entry.stat))
-        row.text:SetText((not cap and "" or entry.amount >= entry.cap and "Cap of " .. cap .. " reached" or string.format("%d below the cap of %d", math.ceil(cap - amount), cap)) .. rating)
+        row.name:SetText(entry.name or StatName(entry.stat))
+        local word = entry.goal and "goal" or "cap"
+        row.text:SetText((not cap and "" or entry.amount >= entry.cap and (entry.goal and "Goal of " or "Cap of ") .. cap .. " reached" or string.format("%d below the %s of %d", math.ceil(cap - amount), word, cap)) .. rating)
         row.right:SetText(Color(not cap and "ffffff" or entry.amount >= entry.cap and GREEN or "ff6060", string.format("%d", amount)))
     elseif entry.heading then
         row.icon:SetTexture(nil)
@@ -1523,7 +1744,7 @@ local function SlotButton(number, x, y)
         if self.item and (mouse == "RightButton" or IsShiftKeyDown() or IsControlKeyDown()) then return Click(self.item, mouse) end
         PlaySound("igMainMenuOptionCheckBoxOn")
         slot = number
-        if view ~= "set" then view = "items" end
+        if view == "upgrades" then everySlot = false elseif view ~= "set" then view = "items" end
         Draw(view == "set")
     end)
     button:SetScript("OnEnter", function(self)
@@ -1543,11 +1764,11 @@ local function SlotButton(number, x, y)
 end
 
 local function CreateDoll()
-    doll = CreateFrame("Frame", nil, window)
+    doll = CreateFrame("Frame", nil, body)
     doll:SetPoint("TOPLEFT", 12, -84)
     doll:SetWidth(336)
     doll:SetHeight(400)
-    UI.Panel(window, 12, -84, 336, 400)
+    UI.Panel(body, 12, -84, 336, 400)
     for i, number in ipairs({ 1, 2, 3, 15, 5, 9 }) do SlotButton(number, 8, -8 - (i - 1) * 42) end
     for i, number in ipairs({ 10, 6, 7, 8, 11, 12, 13, 14 }) do SlotButton(number, 291, -8 - (i - 1) * 42) end
     for i, number in ipairs({ 16, 17, 18 }) do SlotButton(number, 105 + (i - 1) * 45, -354) end
@@ -1582,20 +1803,30 @@ local function CreateDoll()
     end)
     scan = CreateFrame("GameTooltip", "BestInSlotScan", nil, "GameTooltipTemplate")
     statText = UI.Lines(doll, "GameFontHighlightSmall", 56, -242, 226, 106)
-    pieceText = UI.Lines(window, "GameFontHighlightSmall", 16, -492, 330, 84)
+    pieceText = UI.Lines(body, "GameFontHighlightSmall", 16, -492, 330, 84)
+end
+
+-- "gear" or "stats".
+local function ShowPage(page)
+    SetShown(body, page ~= "stats")
+    if UI.Stats then UI.Stats.Show(page == "stats") end
 end
 
 local function CreateWindow()
     window = UI.Window(WIDTH, HEIGHT, db)
+    -- Everything about gear is on one page, and Stats.lua has the other.
+    body = CreateFrame("Frame", nil, window)
+    body:SetAllPoints(window)
+    body:SetFrameLevel(6)
     local function Button(name, x, y, width, change)
-        buttons[name] = UI.PutButton(window, "", x, y, width, function()
+        buttons[name] = UI.PutButton(body, "", x, y, width, function()
             change()
             options.Sync()
             Start()
         end)
     end
     local function Drop(name, x, y, width, read)
-        buttons[name] = UI.Drop(UI.PutButton(window, "", x, y, width), function()
+        buttons[name] = UI.Drop(UI.PutButton(body, "", x, y, width), function()
             local texts, current, pick = read()
             return texts, current, function(number)
                 pick(number)
@@ -1609,25 +1840,46 @@ local function CreateWindow()
     Drop("level", 320, -32, 140, LevelChoices)
     Drop("step", 12, -56, 304, StepChoices)
     Button("caps", 464, -32, 130, function() db.caps = not db.caps end)
+    Button("guide", 732, -32, 88, function() db.guide = not db.guide end)
+    UI.PutButton(body, "Stats and formulas", 598, -56, 222, function() ShowPage("stats") end)
     Button("world", 598, -32, 130, function() db.world = not db.world end)
     Drop("size", 320, -56, 140, function() return SIZES, chardb.size, function(number) chardb.size = number end end)
     Drop("pieces", 464, -56, 130, PieceChoices)
     CreateDoll()
-    local x = 360
+    local x, line = 360, 1
     for i, tab in ipairs(TABS) do
-        tabs[i] = UI.PutButton(window, tab[2], x, -84, tab[3], function()
+        if (tab[4] or 1) ~= line then x, line = 360, tab[4] end
+        tabs[i] = UI.PutButton(body, tab[2], x, -84 - (line - 1) * 24, tab[3], function()
             view = tab[1]
             Draw()
         end)
         tabs[i].view = tab[1]
         x = x + tab[3] + 4
     end
-    sideTitle = UI.Text(window, "GameFontNormal", 362, -112, 440)
-    sideList = UI.List(window, { left = 360, top = -130, width = 458, rows = ROWS, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
+    local function Choose(name, left, width, read)
+        buttons[name] = UI.Drop(UI.PutButton(body, "", left, -108, width), function()
+            local texts, current, pick = read()
+            return texts, current, function(number)
+                pick(number)
+                Draw()
+            end
+        end)
+    end
+    Choose("from", 540, 146, function() return UI.Upgrades.Filters() end)
+    Choose("ahead", 690, 130, function() return UI.Upgrades.Aheads() end)
+    buttons.every = UI.PutButton(body, "", 722, -132, 98, function()
+        everySlot = not everySlot
+        Draw()
+    end, 18)
+    sideTitle = UI.Text(body, "GameFontNormal", 362, -136, 350)
+    sideList = UI.List(body, { left = 360, top = -156, width = 458, rows = ROWS, height = 29, icon = true, pager = true, aged = true, rightWidth = 80, draw = DrawRow,
         click = function(entry, mouse)
             local part = entry.gem or entry.enchant
             if part and mouse == "RightButton" and not part.rune then
                 Skip(part)
+            elseif entry.upgrade and entry.slot and mouse ~= "RightButton" and not IsShiftKeyDown() and not IsControlKeyDown() then
+                slot, everySlot = entry.slot, false
+                Draw()
             elseif entry.item then
                 Click(entry.item, mouse)
                 if entry.slot and mouse ~= "RightButton" then
@@ -1638,10 +1890,11 @@ local function CreateWindow()
             end
         end,
         tip = function(entry)
+            if entry.priority then return PriorityTip(entry) end
             if entry.stat then
                 local code = entry.stat
-                GameTooltip:SetText(StatName(code), 1, 0.82, 0)
-                if entry.why then GameTooltip:AddLine("Cap: " .. entry.why .. ".", 1, 1, 1, true) end
+                GameTooltip:SetText(entry.name or StatName(code), 1, 0.82, 0)
+                if entry.why then GameTooltip:AddLine((entry.goal and "" or "Cap: ") .. entry.why .. ".", 1, 1, 1, true) end
                 if entry.limit then
                     local limit = entry.limit
                     for i, amount in ipairs(limit.limits) do
@@ -1663,9 +1916,9 @@ local function CreateWindow()
                 if code == "D" then
                     GameTooltip:AddLine("As in the character window. At this level a point takes " .. string.format("%.1f", PointRating()) .. " defense rating.", 1, 1, 1, true)
                 end
-                local usual = Spec()[code] or 0
+                local usual = guide and weights[code] or Spec()[code] or 0
                 local set = chardb.weights[Spec()[1]] and chardb.weights[Spec()[1]][code]
-                GameTooltip:AddLine("Weight " .. weights[code] .. (set and ", set with /bis weight" or weights[code] ~= usual and ", " .. usual .. " with a full level 80 build" or ""), 0.6, 0.6, 0.6, true)
+                GameTooltip:AddLine("Weight " .. string.format("%.4g", weights[code]) .. (set and ", set with /bis weight" or weights[code] ~= usual and ", " .. usual .. " with a full level 80 build" or ""), 0.6, 0.6, 0.6, true)
                 return
             end
             if entry.item then return Tip(entry.item) end
@@ -1692,9 +1945,10 @@ local function CreateWindow()
         end
         sideList.page:SetText(string.format("%d-%d of %d", before + 1, before + shown, total))
     end
-    local note = UI.Label(window, "GameFontDisableSmall", "RIGHT")
+    local note = UI.Label(body, "GameFontDisableSmall", "RIGHT")
     note:SetPoint("BOTTOMRIGHT", -14, 14)
     itemNote = note
+    if UI.Stats then UI.Stats.Create(window, function() ShowPage("gear") end) end
     window:SetScript("OnShow", Start)
 end
 
@@ -1702,7 +1956,7 @@ end
 -- Events and commands
 ---------------------------------------------------------------------------
 
-local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", ranks = "gear that needs a PvP rank ", era = "only gear of the expansion that ends at level 60 or 70 " }
+local TOGGLES = { caps = "defense, hit and expertise caps first ", crafted = "crafted gear ", tokens = "gear for emblems and tokens ", world = "rare world drops ", ranks = "gear that needs a PvP rank ", era = "only gear of the expansion that ends at level 60 or 70 ", guide = "the guide's stat priorities ", tips = "item tooltip line " }
 
 core:RegisterEvent("ADDON_LOADED")
 core:RegisterEvent("PLAYER_LOGIN")
@@ -1732,11 +1986,12 @@ core:SetScript("OnEvent", function(_, event, name)
         if type(BestInSlotDB) ~= "table" then BestInSlotDB = {} end
         if type(BestInSlotCharDB) ~= "table" then BestInSlotCharDB = {} end
         db, chardb = BestInSlotDB, BestInSlotCharDB
-        for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true }) do
+        for option, on in pairs({ crafted = true, tokens = true, world = false, ranks = false, era = true, caps = true, guide = true, tips = true }) do
             if db[option] == nil then db[option] = on end
         end
         for _, part in ipairs({ "raid", "skip", "weights", "hit", "group" }) do chardb[part] = chardb[part] or {} end
         db.realms = db.realms or {}
+        if UI.Upgrades then UI.Upgrades.Setup(chardb) end
         chardb.level, chardb.size, chardb.pieces = chardb.level or 0, chardb.size or 1, chardb.pieces or 0
     elseif event == "PLAYER_LOGIN" then
         local _
@@ -1748,7 +2003,12 @@ core:SetScript("OnEvent", function(_, event, name)
             { { "Use crafted gear", "crafted", "crafted" }, { "Use gear bought with emblems and tokens", "tokens", "tokens" }, { "Use rare world drops", "world", "world" },
                 { "Use gear that needs a PvP rank, on servers with ranks", "ranks", "ranks" },
                 { "At level 60 and 70, only gear of that expansion", "era", "era" },
-                { "Reach the defense, hit and expertise caps first", "caps", "caps" } })
+                { "Reach the defense, hit and expertise caps first", "caps", "caps" }, { "Follow the stat priorities of the guide", "guide", "guide" },
+                { "Add how much better it is to item tooltips", "tips", "tips" } })
+        if UI.Upgrades then UI.Upgrades.HookTooltips(function() return db.tips end) end
+        for _, old in ipairs({ "GearGuide", "StatSmith" }) do
+            if rawget(_G, "IsAddOnLoaded") and IsAddOnLoaded(old) then Print(old .. " is part of BestInSlot now. Delete its folder, or both answer the same commands.") end
+        end
         if UI.original then ChooseItems() end
         core:RegisterEvent("UNIT_INVENTORY_CHANGED")
         core:RegisterEvent("PLAYER_LEVEL_UP")
@@ -1756,9 +2016,11 @@ core:SetScript("OnEvent", function(_, event, name)
     elseif event == "PLAYER_LEVEL_UP" then
         Forget()
     elseif event == "PLAYER_TALENT_UPDATE" or event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "CHARACTER_POINTS_CHANGED" then
+        if UI.Upgrades then UI.Upgrades.Forget() end
         if window:IsShown() and Key() ~= shown then Start() end
-    elseif event == "UNIT_INVENTORY_CHANGED" and name == "player" and window:IsShown() and best then
-        Draw(true)
+    elseif event == "UNIT_INVENTORY_CHANGED" and name == "player" then
+        if UI.Upgrades then UI.Upgrades.Forget() end
+        if window:IsShown() and (best or view == "upgrades") then Draw(true) end
     end
 end)
 
@@ -1769,9 +2031,20 @@ local function ListWeights()
         if weights[code] > 0 then parts[#parts + 1] = { names[1], weights[code] } end
     end
     table.sort(parts, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
-    for i, part in ipairs(parts) do parts[i] = part[1] .. " " .. part[2] end
-    Print(Spec()[1] .. ", with " .. counted.whose .. ": " .. table.concat(parts, ", "))
+    for i, part in ipairs(parts) do parts[i] = part[1] .. " " .. string.format("%.4g", part[2]) end
+    Print(Spec()[1] .. ", with " .. (guide and "the guide's priorities" or counted.whose) .. ": " .. table.concat(parts, ", "))
 end
+
+-- Opens the window on a page, or closes it if that is the page on screen. to: a view of the gear page, or nil for the one it was on.
+local function Toggle(page, to)
+    local there = window:IsShown() and (page == "stats") == not body:IsShown() and (not to or view == to)
+    if there then return window:Hide() end
+    view = to or view
+    ShowPage(page)
+    if window:IsShown() then Draw() else window:Show() end
+    if page == "stats" then UI.Stats.Refresh() end
+end
+UI.Toggle = Toggle
 
 SLASH_BESTINSLOT1 = "/bis"
 SLASH_BESTINSLOT2 = "/bestinslot"
@@ -1824,9 +2097,21 @@ SlashCmdList["BESTINSLOT"] = function(msg)
         Forget()
     elseif msg == "center" then
         window.Center()
+    elseif msg == "upgrades" or msg == "gear" then
+        Toggle("gear", "upgrades")
+    elseif msg == "stats" then
+        Toggle("stats")
     elseif msg == "" then
-        UI.SetShown(window, not window:IsShown())
+        Toggle("gear")
     else
-        Print("/bis | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit, haste or crit PERCENT | weights reset | center")
+        Print("/bis | upgrades | stats | guide | tips | crafted | tokens | world | ranks | era | caps | items | unskip | weights | weight STAT NUMBER | hit, haste or crit PERCENT | weights reset | center")
     end
+end
+
+-- The command of GearGuide, which is the Upgrades view now. What it could do beside that, /bis can.
+SLASH_BESTINSLOTGEAR1 = "/gear"
+SLASH_BESTINSLOTGEAR2 = "/gearguide"
+SlashCmdList["BESTINSLOTGEAR"] = function(msg)
+    msg = UI.Trim(msg)
+    SlashCmdList["BESTINSLOT"](msg == "" and "upgrades" or msg)
 end

@@ -7,14 +7,13 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | Addon | Purpose | Command |
 |---|---|---|
 | AltTracker | Gold, items, professions and lockouts of all your characters | `/alts` |
-| BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, shown on your character | `/bis` |
+| BestInSlot | The best whole set of gear, gems and enchants for your class, role and level, after a guide's stat priorities. Also upgrades for each slot, and what every stat does | `/bis`, `/gear`, `/stats` |
 | BloomMap | Every herb location on the world map | `/bloom` |
 | CraftFinder | Every crafting recipe, its materials and where to learn it | `/craft` |
 | DungeonGuide | Bosses with their spells and timers, loot, quests, entry rules and lockouts of every dungeon and raid | `/dungeon` |
 | DungeonPin | Movable dungeon map with your position | `/dpin` |
 | EventBoard | World events: what is on, what is next and what it brings | `/events` |
 | FightMeter | Damage, healing and damage taken per fight and instance, with a graph and reports | `/meter` |
-| GearGuide | Better gear for every slot, and where to get it | `/gear` |
 | IDLens | NPC and quest IDs | `/idlens` |
 | ItemCode | Item ID in item tooltips | `/itemcode` |
 | KickWatch | When to interrupt your focus or target | `/kw` |
@@ -35,7 +34,6 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 | SetTracker | Every armor set, its bonuses, and what you have of it | `/sets` |
 | ShopFinder | What every vendor sells, where and for how much | `/shop` |
 | SpellCode | Spell IDs in spell, buff and debuff tooltips | `/spellcode` |
-| StatSmith | What every stat is worth to you, with the formulas | `/stats` |
 | TalentPlanner | Plan talents and glyphs for any class and for pets | `/planner` |
 | TempoBars | Themed cast bars with latency time, global cooldown bar, cooldown timer bars | `/tempo` |
 | TrainerPlan | What trainers can teach you now and later, and the cost | `/train` |
@@ -56,7 +54,7 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 ## Screenshots
 
 <!-- screenshots start: written by tools/screenshots.py -->
-4 of 41 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
+7 of 42 pictures are still simulated. See the [to-do list](docs/SCREENSHOT-TODO.md).
 
 ### Player addon pictures
 
@@ -66,20 +64,24 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 <td width="50%" valign="top"><b>BestInSlot</b>: Best set for your spec<br><img src="docs/screenshots/in-game/bestinslot.png" alt="BestInSlot: Best set for your spec"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>BestInSlot</b>: Upgrades for one slot<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot_upgrades.png" alt="BestInSlot: Upgrades for one slot"></td>
+<td width="50%" valign="top"><b>BestInSlot</b>: What comes first<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot_priorities.png" alt="BestInSlot: What comes first"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>BestInSlot</b>: Stats and formulas<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/bestinslot_stats.png" alt="BestInSlot: Stats and formulas"></td>
 <td width="50%" valign="top"><b>BloomMap</b>: Herb locations<br><img src="docs/screenshots/in-game/bloommap.png" alt="BloomMap: Herb locations"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>CraftFinder</b>: Recipes and materials<br><img src="docs/screenshots/in-game/craftfinder.png" alt="CraftFinder: Recipes and materials"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>DungeonGuide</b>: One dungeon<br><img src="docs/screenshots/in-game/dungeonguide.png" alt="DungeonGuide: One dungeon"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>DungeonPin</b>: Dungeon map<br><img src="docs/screenshots/in-game/dungeonpin.png" alt="DungeonPin: Dungeon map"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>EventBoard</b>: World events<br><img src="docs/screenshots/in-game/eventboard.png" alt="EventBoard: World events"></td>
-<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><img src="docs/screenshots/in-game/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>FightMeter</b>: Damage by spell<br><img src="docs/screenshots/in-game/fightmeter.png" alt="FightMeter: Damage by spell"></td>
 <td width="50%" valign="top"><b>FightMeter</b>: Damage over time<br><img src="docs/screenshots/in-game/fightmeter_graph.png" alt="FightMeter: Damage over time"></td>
-<td width="50%" valign="top"><b>GearGuide</b>: Better gear<br><img src="docs/screenshots/in-game/gearguide.png" alt="GearGuide: Better gear"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>IDLens</b>: NPC ID<br><img src="docs/screenshots/in-game/idlens.png" alt="IDLens: NPC ID"></td>
@@ -119,17 +121,14 @@ Thirty-eight independent addons for the 3.3.5a client (build 12340, interface 30
 </tr>
 <tr>
 <td width="50%" valign="top"><b>SpellCode</b>: Spell ID<br><img src="docs/screenshots/in-game/spellcode.png" alt="SpellCode: Spell ID"></td>
-<td width="50%" valign="top"><b>StatSmith</b>: Stats and formulas<br><img src="docs/screenshots/in-game/statsmith.png" alt="StatSmith: Stats and formulas"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>StepOut</b>: Step out of it<br><sub>Simulated picture, not in-game</sub><br><img src="docs/screenshots/stepout.png" alt="StepOut: Step out of it"></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><b>TalentPlanner</b>: A talent plan<br><img src="docs/screenshots/in-game/talentplanner.png" alt="TalentPlanner: A talent plan"></td>
-</tr>
-<tr>
 <td width="50%" valign="top"><b>TempoBars</b>: Cast bars and cooldown bars<br><img src="docs/screenshots/in-game/tempobars.png" alt="TempoBars: Cast bars and cooldown bars"></td>
-<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><b>TempoBars</b>: Options page<br><img src="docs/screenshots/in-game/tempobars_options.png" alt="TempoBars: Options page"></td>
 <td width="50%" valign="top"><b>TrainerPlan</b>: Trainer spells<br><img src="docs/screenshots/in-game/trainerplan.png" alt="TrainerPlan: Trainer spells"></td>
 </tr>
 </table>
@@ -167,13 +166,15 @@ See [docs/mod-manager.md](docs/mod-manager.md).
 ### Player addon notes
 
 - **BestInSlot** gets its data from `python tools/bis/make_addon_data.py path/to/db_world path/to/dbc`,
-  after GearGuide's. Release phases in `tools/bis/phases.txt` come from the WoWSims databases (MIT License).
+  after `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`, which writes the gear list and ItemGiver's data. Release phases in `tools/bis/phases.txt` come from the WoWSims databases (MIT License).
   `BestInSlot/Original.lua` has the items of servers with the module
   [Individual Progression](https://github.com/ZhengPeiRu21/mod-individual-progression). Rebuild it with
   `tools/bis/export_tables.py` and `tools/bis/original.py`. `BestInSlot/Talents.lua` has the talents it reads, and `BestInSlot/Solver.lua` explains how it finds the set.
   `tools/bis/haste_model.c` works out what haste is worth to casters past its limit, and `tools/bis/armor_most.py` how much
   armor a tank can have.
-  [Changes, tests and how it differs from GearGuide](docs/bestinslot-and-gearguide.md)
+  `BestInSlot/Guide.lua` has the stat priorities, and `tools/bis/upgrades.py` writes the PvP gear and weapon speeds.
+  From 2.0.0 it includes **GearGuide** (`/gear`) and **StatSmith** (`/stats`). Delete those two folders from your AddOns folder.
+  [Priorities, changes and tests](docs/bestinslot.md)
 - **CraftFinder** marks the recipes you know after you open each profession window
   once. Its data comes from `docs/WoW-335-Recipe-List.xlsx`; rebuild it with
   `python tools/recipes/make_addon_data.py`.
@@ -191,8 +192,6 @@ See [docs/mod-manager.md](docs/mod-manager.md).
 - **EventBoard** gets its schedule from your AzerothCore source; rebuild it with
   `python tools/events/make_addon_data.py path/to/db_world`. The holiday dates in
   `tools/events/holiday_starts.txt` run through 2030.
-- **GearGuide**'s stat weights are approximate; `/gear weight STAT NUMBER` changes them.
-  Its data and ItemGiver's come from `python tools/gear/make_addon_data.py path/to/db_world path/to/Spell.dbc`.
 - **LodeMap** and **BloomMap** hold every ore and herb spawn of AzerothCore, Northrend
   included, and need no other addon. They share `tools/ui/NodeMap.lua`. Rebuild the data
   with `python tools/nodes/make_addon_data.py path/to/db_world path/to/GatherMate_Data`.
@@ -229,10 +228,10 @@ See [docs/mod-manager.md](docs/mod-manager.md).
   QuestFinder, PortFinder and EventBoard) use the game's own borders, buttons and
   fonts, and each has a page under Interface, AddOns. Their shared look is
   `tools/ui/Style.lua`; run `tools/ui/copy_style.sh` after changing it.
-- The data of **StatSmith**, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
+- The data of **BestInSlot**'s stats page, **TalentPlanner**, **PetFinder**, **TrainerPlan**, **SetTracker** and
   **MorphBox** comes from `tools/planners/make_addon_data.py`; its first lines say what it needs.
   The `dbc` folder it reads is the one of your server's data directory. None of its files are in this repository.
-- The nineteen newest addons also share `tools/ui/Window.lua`.
+- The seventeen newest addons also share `tools/ui/Window.lua`.
 
 ## Tests
 

@@ -1,0 +1,783 @@
+# BiS Addon Stat Priority Lists, as text. tests/bis_guide.lua compares BestInSlot/Guide.lua with it.
+# Taken from the PDF by a script, with its spelling.
+
+== 60
+
+Protection Paladin:
+  Health 4500 unbuffed
+  Armor 7000
+  Defense 140
+  Dodge/Parry
+  Block
+  Stength
+  Agility
+
+Protection Warrior:
+  Health 4500 unbuffed
+  Armor 7000
+  Defense 140
+  Dodge/Parry
+  Block
+  Stength
+  Agility
+
+Feral Druid (Bear):
+  Health 5000 (Bear Form)
+  Hit Chance 8%
+  Haste
+  Crit Chance
+  Strength
+  Stamina
+  Agility
+  Attack Power
+  Defense
+  Armor
+  Dodge
+
+Holy Priest:
+  Spell Power
+  Mana per 5
+  Spirit
+  Intellect
+  Crit Chance
+  Stamina
+
+Discipline Priest:
+  Spell Power
+  Mana per 5
+  Spirit
+  Intellect
+  Crit Chance
+  Stamina
+
+Restoration Druid:
+  Spell Power
+  Mana per 5
+  Intellect
+  Spirit
+  Crit Chance
+  Stamina
+
+Restoration Shaman:
+  Mana per 5
+  Intellect
+  Spell Power
+  Crit Chance
+  Spirit
+
+Holy Paladin:
+  Spell Power
+  Intellect
+  Crit Chance
+  Mana per 5
+  Stamina
+  Spirit
+
+Assassination Rogue:
+  Hit Chance 8%
+  Weapon Skill 308
+  Agility
+  Stength
+  Attack Power
+  Crit Chance
+
+Combat Rogue:
+  Hit Chance 8%
+  Agility
+  Strength
+  Attack Power
+  Crit Chance
+
+Subtlety Rogue:
+  Hit Chance 8%
+  Weapon Skill 308
+  Agility
+  Stength
+  Attack Power
+  Crit Chance
+
+Arms Warrior:
+  Weapon DPS (Slower Weapons better)
+  Weapon Skill 308
+  Hit Chance 8%
+  Crit Chance
+  Strength
+  Attack Power
+  Agility
+
+Fury Warrior:
+  Weapon DPS (Slower Weapons better)
+  Weapon Skill 308
+  Hit Chance 8%
+  Crit Chance
+  Strength
+  Attack Power
+  Agility
+
+Retribution Paladin:
+  Hit Chance 8%
+  Strength
+  Agility
+  Crit Chance
+  Attack Power
+  Spell Power
+  Stamina
+  Intellect
+
+Feral Druid (Kitty):
+  Hit Chance 7%
+  Crit Chance
+  Haste
+  Agility
+  Strength
+  Attack Power
+
+Enhancement Shaman:
+  Weapon DPS (Slower Weapons better)
+  Weapon Skill 308
+  Hit Chance 8%
+  Crit Chance
+  Strength
+  Attack Power
+  Agility
+  Mana per 5
+  Intellect
+
+Frost Mage:
+  Spell Hit 9%
+  Crit Chance
+  Spell Power
+  Intellect
+
+Fire Mage:
+  Spell Hit 9%
+  Crit Chance
+  Spell Power
+  Intellect
+
+Arcane Mage:
+  Spell Hit 9%
+  Crit Chance
+  Spell Power
+  Intellect
+
+Affliction Warlock:
+  Spell Power or Shadow Spell Power
+  Crit Chance
+  Spell Hit 15%
+  Intellect
+  Stamina
+  Spirit
+
+Demonology Warlock:
+  Spell Power or Shadow Spell Power
+  Crit Chance
+  Spell Hit 15%
+  Intellect
+  Stamina
+  Spirit
+
+Destruction Warlock:
+  Spell Power or Shadow Spell Power
+  Crit Chance
+  Spell Hit 15%
+  Intellect
+  Stamina
+  Spirit
+
+Shadow Priest:
+  Spell Hit 5%
+  Spell Power or Shadow Spell Power
+  Mana per 5
+  Intellect
+  Crit Chance
+  Spirit
+  Stamina
+
+Survival Hunter:
+  Hit Chance 8%
+  Crit Chance
+  Agility
+  Attack Power
+  Stamina
+  Intellect
+  Spirit
+  Strength
+
+Marksmanship Hunter:
+  Hit Chance 8%
+  Crit Chance
+  Agility
+  Attack Power
+  Stamina
+  Intellect
+  Spirit
+  Strength
+
+Beast Master Hunter:
+  Hit Chance 8%
+  Crit Chance
+  Agility
+  Attack Power
+  Stamina
+  Intellect
+  Spirit
+  Strength
+
+Elemental Shaman:
+  Spell Hit 15%
+  Spell Power
+  Crit Chance
+  Mana per 5
+  Intellect
+
+Balance Druid:
+  Spell Hit 15%
+  Crit Chance
+  Spell Power or Arcane Spell Power
+  Intellect
+  Spirit
+  Stamina
+
+== 70
+
+Protection Paladin:
+  Defense 490
+  Total Avoidance 102.4% (Combined Dodge, Parry, Miss, Block Chance)
+  Stamina
+  Spell Power
+  Hit Chance 8%
+  Expertise
+
+Protection Warrior:
+  Defense 490
+  Total Avoidance 102.4% (Combined Dodge, Parry, Miss, Block Chance)
+  Stamina
+  Hit Chance 8%
+  Agility
+
+Feral Druid (Bear):
+  Expertise 6.5%
+  Agility
+  Stamina
+  Hit Chance 8%
+  Strength
+  Crit Chance
+  Haste
+  Total Avoidance 102.4% (Combined Dodge, Parry, Miss, Block Chance)
+  Defense 490
+  Attack Power
+  Armor
+
+Holy Priest:
+  Haste 242
+  Spell Power
+  Crit Chance
+  Spirit
+  Intellect
+  Mana per 5
+  Stamina
+
+Discipline Priest:
+  Haste 242
+  Spell Power
+  Crit Chance
+  Spirit
+  Intellect
+  Mana per 5
+  Stamina
+
+Restoration Druid:
+  Spell Power
+  Spell Haste 242
+  Spirit
+  Mana per 5
+  Intellect
+  Crit Chance
+  Stamina
+
+Restoration Shaman:
+  Mana per 5
+  Haste 242
+  Spell Power
+  Crit Chance
+  Intellect
+  Spirit
+
+Holy Paladin:
+  Spell Power
+  Mana per 5
+  Crit Chance
+  Intellect
+  Spell Haste
+
+Assassination Rogue:
+  Hit Chance 7%
+  Expertise 6.5%
+  Agility
+  Haste
+  Crit Chance
+  Attack Power
+  Strength
+  Armor Penetration
+  Stamina
+
+Combat Rogue:
+  Hit Chance 7%
+  Expertise 6.5%
+  Agility
+  Haste
+  Crit Chance
+  Attack Power
+  Strength
+  Armor Penetration
+  Stamina
+
+Subtlety Rogue:
+  Hit Chance 7%
+  Expertise 6.5%
+  Agility
+  Haste
+  Crit Chance
+  Attack Power
+  Strength
+  Armor Penetration
+  Stamina
+
+Arms Warrior:
+  Hit Chance 8%
+  Expertise 4.5%
+  Crit Chance
+  Armor Penetration
+  Strength
+  Attack Power
+  Haste
+  Stamina
+
+Fury Warrior:
+  Hit Chance 8%
+  Expertise 4.5%
+  Crit Chance
+  Armor Penetration
+  Strength
+  Attack Power
+  Haste
+  Stamina
+
+Retribution Paladin:
+  Hit Chance 8%
+  Expertise 6.5%
+  Strength
+  Attack Power
+  Haste
+  Armor Penetration
+  Agility
+  Crit Chance
+
+Feral Druid (Kitty):
+  Hit Chance 8%
+  Agility
+  Expertise 6.5%
+  Strength
+  Crit Chance
+  Haste
+  Attack Power
+  Armor Penetration
+  Stamina
+
+Enhancement Shaman:
+  Expertise
+  Strength
+  Attack Power
+  Hit Chance 8%
+  Haste
+  Crit Chance
+  Agility
+  Armor Penetration
+  Intellect
+  Stamina
+  Mana per 5
+  Spirit
+
+Frost Mage:
+  Hit Chance 9%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Stamina
+  Spirit
+  Mana per 5
+
+Fire Mage:
+  Hit Chance 13%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Stamina
+  Spirit
+  Mana per 5
+
+Arcane Mage:
+  Hit Chance 6%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Stamina
+  Spirit
+  Mana per 5
+
+Affliction Warlock:
+  Hit Chance 17%
+  Haste 242
+  Spell Power
+  Intellect
+  Stamina
+  Spirit
+
+Demonology Warlock:
+  Hit Chance 17%
+  Haste 242
+  Spell Power
+  Crit Chance
+  Intellect
+  Stamina
+  Spirit
+
+Destruction Warlock:
+  Hit Chance 17%
+  Haste 242
+  Spell Power
+  Crit Chance
+  Intellect
+  Stamina
+  Spirit
+
+Shadow Priest:
+  Spell Hit 15%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Spirit
+  Mana per 5
+  Stamnia
+
+Survival Hunter:
+  Agility
+  Crit Chance
+  Hit Chance 5%
+  Armor Penetration
+  Attack Power
+
+Marksmanship Hunter:
+  Hit Chance 5%
+  Armor Penetration
+  Agility
+  Attack Power
+  Crit Chance
+
+Beast Master Hunter:
+  Hit Chance 5%
+  Armor Penetration
+  Agility
+  Attack Power
+  Crit Chance
+
+Elemental Shaman:
+  Spell Hit 15%
+  Haste
+  Spell Power
+  Crit Chance
+  Intellect
+  Mana per 5
+  Stamina
+  Spell Penetration
+  Spirit
+
+Balance Druid:
+  Spell Hit 15%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Spirit
+  Mana per 5
+  Stamina
+  Spell Penetration
+
+== 80
+
+Protection Paladin:
+  Defense 140
+  Stamina
+  Block
+  Expertise
+  Hit Chance
+  Dodge
+  Parry
+
+Protection Warrior:
+  Defense 140
+  Stamina
+  Armor
+  Hit Chance
+  Expertise
+  Block
+  Dodge
+  Parry
+
+Feral Druid (Bear):
+  Stamina
+  Expertise 26
+  Agility
+  Hit Chance 7%
+  Armor
+  Strength
+  Haste
+  Armor Penetration
+  Defense
+  Crit Chance
+  Dodge
+  Attack Power
+
+Blood Death Knight:
+  Defense 140
+  Hit Chance 7%
+  Stamina
+  Expertise
+  Dodge
+
+Holy Priest:
+  Haste 325
+  Intellect
+  Spell Power
+  Spirit
+  Crit Chance
+  Mana per 5
+
+Discipline Priest:
+  Haste 325
+  Spell Power
+  Crit Chance
+  Intellect
+  Spirit
+  Mana per 5
+
+Restoration Druid:
+  Spell Power
+  Haste 165
+  Mana per 5
+  Intellect
+  Spirit
+  Crit Chance
+
+Restoration Shaman:
+  Spell Power
+  Haste
+  Mana per 5
+  Crit Chance
+  Intellect
+
+Holy Paladin:
+  Intellect
+  Haste
+  Mana per 5
+  Crit Chance
+
+Assassination Rogue:
+  Hit Chance 7%
+  Expertise 26
+  Agility
+  Strength
+  Attack Power
+  Haste
+  Crit Chance
+  Armor Penetration
+
+Combat Rogue:
+  Hit Chance 7%
+  Expertise 26
+  Agility
+  Strength
+  Attack Power
+  Haste
+  Crit Chance
+
+Subtlety Rogue:
+  Hit Chance 7%
+  Expertise 26
+  Agility
+  Strength
+  Attack Power
+  Armor Penetration
+  Haste
+  Crit Chance
+
+Arms Warrior:
+  Hit Chance 7%
+  Armor Penetration
+  Strength
+  Crit Chance
+  Expertise
+  Haste
+
+Fury Warrior:
+  Hit Chance 7%
+  Expertise 6.5%
+  Armor Penetration
+  Strength
+  Crit Chance
+  Haste
+
+Retribution Paladin:
+  Hit Chance 7%
+  Expertise 6.5%
+  Strength
+  Agility
+  Attack Power
+  Crit Chance
+  Haste
+  Armor Penetration
+
+Feral Druid (Kitty):
+  Strength
+  Hit Chance 7%
+  Agility
+  Expertise 26
+  Crit Chance
+  Armor Penetration
+  Haste
+  Attack Power
+
+Enhancement Shaman:
+  Hit Chance 7%
+  Expertise 26
+  Attack Power
+  Haste
+  Agility
+  Intellect
+  Spell Power
+  Crit Chance
+  Strength
+  Armor Penetration
+
+Frost Death Knight:
+  Hit Chance 7%
+  Expertise 26
+  Strength
+  Armor Penetration
+  Crit Chance
+  Haste
+
+Unholy Death Knight:
+  Hit Chance 7%
+  Strength
+  Haste
+  Armor Penetration
+  Crit Chance
+  Expertise
+
+Frost Mage:
+  Hit Chance 14%
+  Spell Power
+  Haste
+  Crit Chance
+  Spirit
+  Intellect
+  Stamina
+  Mana per 5
+
+Fire Mage:
+  Hit Chance 14%
+  Spell Power
+  Haste
+  Crit Chance
+  Spirit
+  Intellect
+  Stamina
+  Mana per 5
+
+Arcane Mage:
+  Hit Chance 14%
+  Spell Power
+  Haste
+  Crit Chance
+  Spirit
+  Intellect
+  Stamina
+  Mana per 5
+
+Affliction Warlock:
+  Hit Chance 10%
+  Spell Power
+  Haste 325
+  Crit Chance
+  Spirit
+  Intellect
+
+Demonology Warlock:
+  Hit Chance 10%
+  Spell Power
+  Haste 325
+  Spirit
+  Crit Chance
+  Intellect
+
+Destruction Warlock:
+  Hit Chance 10%
+  Spell Power
+  Haste 325
+  Crit Chance
+  Spirit
+  Intellect
+
+Shadow Priest:
+  Hit Chance 10%
+  Spell Power
+  Haste 325
+  Crit Chance
+  Spirit
+
+Survival Hunter:
+  Hit Chance 8%
+  Agility
+  Crit Chance
+  Attack Power
+  Armor Penetration
+  Haste
+
+Marksmanship Hunter:
+  Hit Chance 8%
+  Agility
+  Armor Penetration
+  Crit Chance
+  Attack Power
+  Haste
+
+Beast Master Hunter:
+  Hit Chance 8%
+  Attack Power
+  Agility
+  Crit Chance
+  Armor Penetration
+  Haste
+
+Elemental Shaman:
+  Hit Chance 13%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Mana per 5
+
+Balance Druid:
+  Hit Chance 13%
+  Spell Power
+  Haste
+  Crit Chance
+  Intellect
+  Spirit
+  Mana per 5

@@ -325,12 +325,6 @@ local function world(name, class, level)
 end
 local function press(test, method) for _, f in ipairs(frames) do if test(f) then f.scripts.OnClick(f, "LeftButton") return f end end end
 local function rowOf(text) press(function(f) return f.entry and vis(f) and f.name and f.name.text_ and f.name.text_:find(text, 1, true) end) end
-function S.gearguide()
-  function GetTalentTabInfo(i) return "", "", ({ 5, 55, 11 })[i] end; function GetActiveTalentGroup() return 1 end; function GetItemStats() return {} end
-  local wear = { [1]=37135, [2]=37861, [3]=36971, [5]=37165, [6]=37194, [7]=37193, [8]=37666, [9]=37668, [10]=37409, [11]=37642, [12]=37151, [13]=37723, [14]=37390, [15]=43566, [16]=37401, [17]=44187, [18]=37191 }
-  world("GearGuide"); worn = wear; for i, id in pairs(wear) do items[id] = { name = "Your " .. ({ "helm", "necklace" })[i == 2 and 2 or 1] } end
-  function GetInventoryItemLink(_, i) return worn[i] and "|cff0070dd|Hitem:" .. worn[i] .. "|h[Your old gear]|h|r" end; SlashCmdList.GEARGUIDE(""); SlashCmdList.GEARGUIDE(""); tick(1); rowOf("Chest"); tick(.1); crop = {201, 56, 878, 610}
-end
 function S.itemgiver()
   world("ItemGiver"); ItemGiverSearch:SetText("epic plate head"); SlashCmdList.ITEMGIVER("epic plate head"); press(function(f) return f.entry and type(f.entry) == "table" and vis(f) end); crop = {196, 72, 888, 578}
 end
@@ -400,23 +394,25 @@ local function bestinslot()
   function GetItemGem(_, i) if i == 1 then return "gem", "|Hitem:40111:0|h" end end
   function GetInventoryItemLink(_, s) return worn[s] and "|cffa335ee|Hitem:" .. worn[s] .. ":0|h[x]|h|r" end
   function GetItemInfo() return "x", "|Hitem:1|h", 4, 238, 80, "", "", 1, "" end
-  tick(20); crop = {184, 33, 912, 666}
+  tick(20); crop = {184, 21, 912, 690}
 end
 function S.bestinslot() bestinslot(); press(function(f) return f.slot == 5 and f.kind == "Button" and vis(f) end) end
-function S.bestinslot_menu() bestinslot(); press(function(f) return f.label and f.arrow and vis(f) and f.label.text_:find("Getting ready") end); crop = {184, 33, 912, 330} end
+function S.bestinslot_menu() bestinslot(); press(function(f) return f.label and f.arrow and vis(f) and f.label.text_:find("Getting ready") end); crop = {184, 21, 912, 342} end
 function S.bestinslot_totals() bestinslot(); press(function(f) return f.view == "totals" and vis(f) end) end
 function S.bestinslot_gems() bestinslot(); press(function(f) return f.view == "extras" and vis(f) end) end
+function S.bestinslot_priorities() bestinslot(); press(function(f) return f.view == "guide" and vis(f) end) end
+function S.bestinslot_upgrades() bestinslot(); press(function(f) return f.slot == 11 and f.kind == "Button" and vis(f) end); press(function(f) return f.view == "upgrades" and vis(f) end); tick(.2) end
 local function extras()
   for _, m in ipairs{"SetOwner","SetHyperlink","ClearModel","SetCreature","SetRotation","HighlightText","SetTexCoord"} do M[m] = function() end end; function M:SetVertexColor(...) self.vc = { ... } end
   function GetSpellInfo(i) return "Spell " .. i, "", "spell" .. i end; CreateFrame("Frame", "WorldMapTooltip", UIParent):Hide()
   local names, files, n = { "Elwynn Forest", "Sholazar Basin", "Zul'Drak", "The Storm Peaks" }, { "Elwynn", "SholazarBasin", "ZulDrak", "TheStormPeaks" }, 1
   function GetMapContinents() return "a" end; function GetMapZones() return unpack(names) end; function SetMapZoom(_, z) n = z end; function SetMapToCurrentZone() n = 1 end; function GetCurrentMapZone() return n end; function GetMapInfo() return files[n] end; function GetRealZoneText() return names[1] end; function GetPlayerMapPosition() return .42, .65 end
 end
-function S.statsmith()
-  extras(); local rate = { [6] = 198, [9] = 742, [18] = 210, [24] = 131, [25] = 456, [2] = 0, [3] = 0 }
+function S.bestinslot_stats()
+  bestinslot(); extras(); local rate = { [6] = 198, [9] = 742, [18] = 210, [24] = 131, [25] = 456, [2] = 0, [3] = 0 }
   function GetCombatRating(i) return rate[i] or 0 end; function GetCombatRatingBonus(i) return (rate[i] or 0) / 32.79 end; function UnitStat(_, i) return ({ 1650, 420, 1900, 60, 80 })[i], 0, 0, 0 end; function UnitAttackPower() return 5200, 900, 0 end; function UnitArmor() return 14000, 14000 end; function UnitDefense() return 400, 0 end
   function OffhandHasWeapon() return true end; function UnitRace() return "Orc", "Orc" end; function GetNumTalentTabs() return 1 end; function GetNumTalents() return 1 end; function GetActiveTalentGroup() return 1 end; function GetTalentInfo() return "Precision", "", 5, 1, 3 end; function GetExpertise() return 16, 16 end; function GetCritChance() return 38.4 end; function GetDodgeChance() return 9 end; function GetParryChance() return 11 end; function GetBlockChance() return 5 end; function GetShieldBlock() return 0 end
-  world("StatSmith", "WARRIOR", 80); units.player.ptype = 1; crop = {216, 68, 848, 594}
+  units.player.ptype = 1; SlashCmdList.BESTINSLOTSTATS(""); tick(.1)
 end
 function S.talentplanner()
   extras(); function GetNumTalents() return 0 end; function GetGlyphSocketInfo() end; world("TalentPlanner", "WARRIOR", 80); SlashCmdList.TALENTPLANNER("warrior/30202300233-305053000500310153120511351/43418,43423,43432"); TalentPlannerDB.builds["Fury raid"] = "warrior/30202300233-305053000500310153120511351"; TalentPlannerDB.builds["Prot, dungeons"] = "warrior/2500030023-302-053351225000210521030113321"; TalentPlannerDB.builds["Cat for Tom"] = "druid/-553202032322010053100030310511"; TalentPlannerWindow:Hide(); TalentPlannerWindow:Show(); crop = {182, 14, 916, 700}

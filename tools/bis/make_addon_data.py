@@ -449,9 +449,9 @@ def limits(r, info, letter, level, classes, team, rules, choices):
 
 
 def gear_lists():
-    """GearGuide's list by slot, its places, and what the boss loot list says about each item."""
-    # GearGuide's list already knows which gear can be had, for whom and where. PvP gear is left out.
-    text = (ROOT / "GearGuide/Gear.lua").read_text(encoding="utf-8")
+    """The gear list by slot, its places, and what the boss loot list says about each item."""
+    # The gear list already knows which gear can be had, for whom and where. PvP gear is left out.
+    text = (ROOT / "tools/gear/Gear.lua").read_text(encoding="utf-8")
     where = [w.replace('\\"', '"') for w in re.findall(r'^"(.*)",?$', text[text.index("shared.places"):], re.M)]
     base = defaultdict(list)
     slot = None
@@ -526,7 +526,7 @@ def collect(db, rows, listed, base, where, drops, bonuses, dbc, text_of, procs, 
                 continue
             entry(rows[int(id_)], slot, kind, level, classes, team, values, source, where[int(place) - 1])
     have = {int(l.split("~")[0]) for lines in out.values() for l in lines}
-    # Gear whose only worth is its effect, and relics, are not in GearGuide's list.
+    # Gear whose only worth is its effect, and relics, are not in The gear list.
     for r in rows.values():
         info, slot = listed.get(r["entry"]), gear.SLOTS.get(r["InventoryType"])
         if r["entry"] in have or not info or info["Main Source"] == "Not found" or r["class"] != 4 or slot not in ("Trinket", "Finger", "Neck", "Relic"):

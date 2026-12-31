@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_gearguide, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_client = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis_guide, t_bis_guide1, t_bis_guide2, t_bis_up, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_client = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -388,30 +388,6 @@ DOCS = {
   tests=pick(event, *range(1, 44))),
 }
 
-DOCS['GearGuide'] = dict(
-  lead='Better gear for every slot, and where to get it.',
-  shots=[('gearguide', 'Upgrades for one slot. Icons are placeholders.')],
-  features=[
-    ('Upgrades by slot', 'The best 100 items for each slot, with how much better they are than yours.'),
-    ('Where to get it', 'The boss, vendor, quest or recipe.'),
-    ('Small group filter', 'Leaves out raids and token vendors. Seven other filters.'),
-    ('Only for your class', 'Leaves out gear for other classes, also if only its quest is for one class.'),
-    ('Your spec', 'Found from your talents; one click changes it.'),
-    ('Tooltips', 'Shows the gain on any item you point at.'),
-    ('Your weights', 'Change how much each stat counts.')],
-  how='Score = sum of (stat &times; weight) &divide; 100. A socket counts as a typical gem.',
-  commands=[
-    ('/gear', 'Open the window'),
-    ('/gear weights', 'List the weights'),
-    ('/gear weight STAT NUMBER', 'Change one, for example /gear weight hit 80'),
-    ('/gear weights reset', 'Back to the originals'),
-    ('/gear tips', 'Turn the tooltip line on or off')],
-  limits=[
-    'The weights are approximate and written from memory of common guides.',
-    'Hit, expertise and defense are not capped: an item can look better than it is once you have enough.',
-    'Set bonuses, procs, gems, enchants and use effects are not counted, so trinkets are the least reliable.',
-    'Items with random stats and heirlooms are not listed.'],
-  tests=list(t_gearguide.values()))
 DOCS['ItemGiver'] = dict(
   lead='Find any of 39,289 items and give it to a player.',
   shots=[('itemgiver', 'A search, with one item picked. Icons are placeholders.')],
@@ -687,6 +663,10 @@ DOCS["BestInSlot"] = dict(
   lead="The best whole set of gear for your class, role and level, with the raids you choose.",
   shots=[("bestinslot", "A Fury warrior getting ready for the Ruby Sanctum, with 10-player loot. Icons and the figure are placeholders."), ("bestinslot_menu", "Click a button with an arrow for all choices at once."), ("bestinslot_totals", "The totals of the same set."), ("bestinslot_gems", "The gems and enchants for the same set.")],
   features=[
+    ("Stat priorities", "The best set follows the order of a stat guide for your spec at level 60, 70 and 80, with its goals: for example 9% spell hit for a mage at 60, or 325 haste for a priest at 80. Goals at the top of the list come first. Priorities shows the order, what the set has and what you have."),
+    ("Upgrades", "The best pieces for one slot against the one you wear, or the best one for every slot. The number is how much better everything you wear gets, so hit past the cap adds nothing. Choose where the gear may come from, such as Small group without raids, and how many levels ahead."),
+    ("Tooltips", "The same number on any item you point at."),
+    ("Stats and formulas", "A page with every rating, main stat and chance to hit or be hit, each with its formula and your own values. Type an amount to see what that much more would give you."),
     ("Like the character screen", "Your own character wears the set, with the slots around it. Drag to turn it. A check marks pieces you already wear."),
     ("The whole set at once", "Gear, gems and enchants for all 17 slots are chosen together, because the best helmet depends on what the other pieces already give."),
     ("Gems", "Fills every socket, with the socket bonus where it pays, and gives the meta gem the colors it needs."),
@@ -705,43 +685,28 @@ DOCS["BestInSlot"] = dict(
     ("Tier sets", "Ask for 2 or 4 pieces of a tier set, placed where they cost the least."),
     ("Trinkets", "Effects that come and go count with their average over time. Armor penetration past the cap while one lasts is not counted."),
     ("Leave out", "Right-click a piece you do not want or cannot get, and the set is built again.")],
-  how="Each stat has a weight for each spec, after the guides of the time. A set's score is the sum. The addon proves a limit that no set can pass and then improves its own set toward it. In tests the result was on average within 0.1% of that limit, and at worst 1.1%.",
-  commands=[("/bis", "Open or close the window"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis caps", "Defense, hit and expertise caps first, or by value"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
+  how="Each stat has a weight for each spec. With Guide on, the default, it comes from the place in the guide: each place counts 80% of the one before it, for the same share of an item, and goals at the top count 3 times until they are reached. With Guide off it is the weight of Wowhead's scales for 3.3.5. A set's score is the sum. The addon proves a limit that no set can pass and then improves its own set toward it. In tests the result was on average within 0.1% of that limit, and at worst 1.1%.",
+  commands=[("/bis", "Open or close the window"), ("/gear, /bis upgrades", "Better gear for each slot. All other /bis commands work with /gear too"), ("/stats, /bis stats", "Stats and formulas"), ("/stats front", "Attacks from the front or from behind"), ("/bis guide", "Follow the stat priorities of the guide, or the built-in weights"), ("/bis tips", "The line in item tooltips, on or off"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis caps", "Defense, hit and expertise caps first, or by value"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
     ("/bis unskip", "Bring back pieces you left out"), ("/bis items", "Which items it uses: add auto, original or standard to change it"), ("/bis ranks", "Gear that needs a PvP rank, on or off"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group, in place of what the addon reads"),
     ("/bis haste PERCENT, crit PERCENT", "Haste or crit that your group gives you, for their limits"),
     ("/bis weights reset", "Back to the original weights"), ("/bis center", "Move the window back to the middle")],
-  limits=["The weights are approximate and made for level 80. A simulation of your own character can give a somewhat different order.",
+  limits=["An order is not a simulation. How much a place counts is a choice of this addon, and the guide has no list for a Blood death knight that deals damage. A simulation of your own character can give a somewhat different order.",
     "Early at level 60 there is not enough gear for some caps. A tank gets 404 of the 440 defense (157 of 210 rating) before Molten Core, and some casters stay below the hit cap.",
     "Tanks put survival before hit, so they are often below the hit cap.",
     "Crafted gear that binds to its maker is offered only with that profession. The addon cannot see a specialty, such as swordsmith.",
-    "Set bonuses, damage effects and weapon speed are not counted.",
+    "Set bonuses, damage effects are not counted. Weapon speed counts only where the guide asks for slow weapons, at level 60.",
+    "On the stats page, needed ratings are before talents, and dodge and parry count only the part from rating, defense and agility.",
     "The meta gem is the usual one for damage, healing or tanking. The other gems include the colors it needs.",
     "Death knight runes are shown but have no score. Blacksmiths\' extra sockets are not used.",
     "Effects of others in the raid, such as Misery, are not counted for hit. Add them with /bis hit. The limits of haste, crit and block do count the usual ones.",
     "What haste and crit are worth past a limit is an estimate.",
     "Talents that only work at times, or for single spells, do not change the weights.",
     "Many relics change a single spell and have no score. They are listed, but not picked.",
-    "Gear with resilience, random stats or no known source is left out.",
+    "Gear with random stats or no known source is left out. PvP gear with resilience is only under Upgrades.",
     "Naxxramas and Onyxia at level 60 no longer exist in 3.3.5, so their gear is not listed.",
     "Release phases are those of the re-released Classic servers, from the WoWSims databases (MIT License). A few items that they do not list go by their item number."],
-  tests=list(t_bis.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_limits.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values())
+  tests=list(t_bis.values()) + list(t_bis_guide.values()) + list(t_bis_guide1.values()) + list(t_bis_guide2.values()) + list(t_bis_up.values()) + list(t_stat.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_limits.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values())
     + [check for part in (t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4) for check in part.values()])
-DOCS["StatSmith"] = dict(
-  lead="What every stat is worth to you, and the formulas behind it.",
-  shots=[("statsmith", "The ratings of a level 80 warrior against a raid boss, with made-up gear.")],
-  features=[
-    ("Ratings", "What you have, what 1% costs at your level, and how much you need for hit, expertise, armor penetration and defense."),
-    ("Main stats", "What strength, agility, stamina, intellect, spirit, attack power and armor do for your class."),
-    ("Your attacks", "The chances of every result of an auto attack, special attack or spell, and how much more critical chance still counts."),
-    ("Attacks on you", "Your chance to be missed, dodge, parry, block or be hit critically, and what a tank still needs."),
-    ("The math", "Every number comes with its formula and your own values in it."),
-    ("What if", "Type an amount to see what that much more would give you, with diminishing returns for dodge and parry."),
-    ("Plan ahead", "See the numbers for level 60, 70 or 80, and against enemies up to 3 levels above you.")],
-  how="Rating costs are calculated and checked against the game's own tables for all 80 levels. Hit, dodge, glancing and critical chances follow AzerothCore's combat code.",
-  commands=[("/stats", "Open or close the window"), ("/stats front", "Attacks from the front or from behind"), ("/stats center", "Move the window back to the middle")],
-  limits=["Needed ratings are before talents. The attack page includes hit from talents and from a draenei's Heroic Presence.", "Dodge and parry count the part from rating, defense and agility. Talents are not in that part.",
-    "Hit from talents for one school of spells only, such as Shadow Focus, is not included."],
-  tests=list(t_stat.values()))
 DOCS["TalentPlanner"] = dict(
   lead="Plan talents and glyphs for any class and for hunter pets.",
   shots=[("talentplanner", "A Fury warrior. Icons and backgrounds are placeholders.")],

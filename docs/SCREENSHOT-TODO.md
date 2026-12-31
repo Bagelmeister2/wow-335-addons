@@ -1,6 +1,6 @@
 # Screenshot to-do list
 
-37 of 41 done. This page is written by `python tools/screenshots.py`; it ticks a
+35 of 42 done. This page is written by `python tools/screenshots.py`; it ticks a
 line once the picture is in the folder.
 
 ## Before you start
@@ -40,9 +40,6 @@ quickest way to get it fixed.
 - [x] **EventBoard**, save as `eventboard.jpg`
   - Do: Type `/events` and click an event.
   - Show: The event's details on the right.
-- [x] **GearGuide**, save as `gearguide.jpg`
-  - Do: Type `/gear` and click a slot.
-  - Show: Upgrades with percentages. Check that the spec at the top left is yours.
 - [x] **ItemCode**, save as `itemcode.jpg`
   - Do: Point at an item in your bag.
   - Show: The Item ID line at the bottom of the tooltip.
@@ -79,6 +76,15 @@ quickest way to get it fixed.
 - [x] **BestInSlot**, save as `bestinslot.jpg`
   - Do: Type `/bis` and choose your raid step.
   - Show: The set, caps and choices for one slot.
+- [ ] **BestInSlot**, save as `bestinslot_upgrades.jpg`
+  - Do: Type `/gear` and click a slot.
+  - Show: Upgrades with percentages. Check that the spec at the top left is yours.
+- [ ] **BestInSlot**, save as `bestinslot_priorities.jpg`
+  - Do: Type `/bis` and click Priorities.
+  - Show: The guide's order, with goals in yellow.
+- [ ] **BestInSlot**, save as `bestinslot_stats.jpg`
+  - Do: Type `/stats` and click Melee hit.
+  - Show: Your rating, the formula and what is missing.
 - [x] **BloomMap**, save as `bloommap.jpg`
   - Do: Open the map of a zone with herbs. Best: stand on a herb you can see.
   - Show: Your arrow on a herb icon, and the list on the right.
@@ -118,9 +124,6 @@ quickest way to get it fixed.
 - [x] **ShopFinder**, save as `shopfinder.jpg`
   - Do: In a city, type `/shop` and click a vendor.
   - Show: Items with prices.
-- [x] **StatSmith**, save as `statsmith.jpg`
-  - Do: Type `/stats` and click Melee hit.
-  - Show: Your rating, the formula and what is missing.
 - [x] **TalentPlanner**, save as `talentplanner.jpg`
   - Do: Type `/planner` on a character with talents.
   - Show: All three trees with your points.

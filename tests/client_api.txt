@@ -228,3 +228,5 @@ WorldMapFrame
 WorldMapPOIFrame
 WorldMapTooltip
 YES
+error
+pcall
