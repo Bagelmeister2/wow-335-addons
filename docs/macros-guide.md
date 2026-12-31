@@ -305,13 +305,13 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 |---|---|
 | `/alts` | Open the window |
 | `/alts WORDS` | Find an item |
-| `/alts forget NAME` | Remove a character |
+| `/alts forget NAME` | Remove a character. Type it twice within 5 seconds |
 | `/alts tips` | Turn tooltip lines on or off |
 | `/alts center` | Move the window back to the middle |
 
 #### BestInSlot
 
-`/bestinslot` does the same as `/bis`.
+`/bestinslot` does the same as `/bis`. `/gearguide` does the same as `/gear`. `/statsmith` does the same as `/stats`.
 
 | Command | What it does |
 |---|---|
@@ -329,12 +329,14 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/bis ranks` | Gear that needs a PvP rank, on or off |
 | `/bis weights` | Show the stat weights |
 | `/bis weight STAT NUMBER` | Change one |
-| `/bis hit PERCENT` | Hit you get from talents and group, in place of what the addon reads |
+| `/bis hit PERCENT` | Hit you get from talents and group, in place of what the addon reads: a whole number, at most 17 |
 | `/bis haste PERCENT`, `/bis crit PERCENT` | Haste or crit that your group gives you, for their limits |
 | `/bis weights reset` | Back to the original weights |
 | `/bis center` | Move the window back to the middle |
 
 #### BloomMap
+
+`/bloommap` does the same as `/bloom`.
 
 | Command | What it does |
 |---|---|
@@ -358,6 +360,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### DungeonGuide
 
+`/dungeonguide` does the same as `/dungeon`.
+
 | Command | What it does |
 |---|---|
 | `/dungeon` | Open the window |
@@ -373,7 +377,7 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/dpin map next` | Show the next Atlas map that fits, such as an upper floor |
 | `/dpin map NAME` | Choose an Atlas map by part of its name |
 | `/dpin map clear`, `/dpin map on`, `/dpin map off` | Forget the pin placement, or turn Atlas maps on or off |
-| `/dpin reset` | Clear the trail and start from your current spot |
+| `/dpin reset` | Clear the trail and start from your current spot. With the module, this also clears the saved trail of that instance |
 | `/dpin width 200-1000` | Map width (default 420) |
 | `/dpin alpha 0.2-1` | Transparency (default 0.9) |
 | `/dpin range 30-400` | Yards shown to each side in estimated mode (default 80) |
@@ -457,6 +461,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### MapLayers
 
+`/maplayers` does the same as `/layers`.
+
 | Command | What it does |
 |---|---|
 | `/layers` | Open the map with the menu |
@@ -475,6 +481,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/coords share` | Put your location in the chat box |
 
 #### MatFinder
+
+`/matfinder` does the same as `/mats`.
 
 | Command | What it does |
 |---|---|
@@ -498,6 +506,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### PartyPins
 
+`/partypins` does the same as `/pins`.
+
 | Command | What it does |
 |---|---|
 | `/pins` | Open or close the list |
@@ -509,6 +519,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/pins center` | Move the window back to the middle |
 
 #### PetFinder
+
+`/petfinder` does the same as `/pets`.
 
 | Command | What it does |
 |---|---|
@@ -580,7 +592,7 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/rwatch text 50-160` | Number size, percent (default 100) |
 | `/rwatch sound` | Turn the ready sound on or off |
 | `/rwatch alert` | Turn the ready pop-up on or off (default off) |
-| `/rwatch min 2-3600` | Shortest cooldown that plays the sound, seconds (default 8) |
+| `/rwatch min 2-3600` | Shortest cooldown for the sound, the pop-up and the icon row, seconds (default 8) |
 | `/rwatch icons` | Show or hide the separate icon row |
 | `/rwatch pin`, `/rwatch unpin`, `/rwatch list` | Pins for the icon row |
 | `/rwatch unlock`, `/rwatch lock` | Move the icon row |
@@ -590,14 +602,19 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### RepPlanner
 
+`/repplanner` does the same as `/rep`.
+
 | Command | What it does |
 |---|---|
 | `/rep` | Open the window |
 | `/rep NAME` | Find a faction |
 | `/rep rate NUMBER` | Your server's reputation rate |
 | `/rep known` | List only factions you have met |
+| `/rep center` | Move the window back to the middle |
 
 #### SetTracker
+
+`/settracker` does the same as `/sets`.
 
 | Command | What it does |
 |---|---|
@@ -644,6 +661,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### TalentPlanner
 
+`/talentplanner` does the same as `/planner`.
+
 | Command | What it does |
 |---|---|
 | `/planner` | Open or close the window |
@@ -673,6 +692,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### TrainerPlan
 
+`/trainerplan` does the same as `/train`.
+
 | Command | What it does |
 |---|---|
 | `/train` | Open or close the window |
@@ -684,6 +705,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### EventHost
 
+`/eventhost` does the same as `/host`.
+
 | Command | What it does |
 |---|---|
 | `/host` | Open the window |
@@ -692,6 +715,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### ItemGiver
 
+`/itemgiver` does the same as `/give`.
+
 | Command | What it does |
 |---|---|
 | `/give` | Open the window |
@@ -699,6 +724,8 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 | `/give center` | Center the window |
 
 #### MorphBox
+
+`/morphbox` does the same as `/morph`.
 
 | Command | What it does |
 |---|---|
@@ -709,11 +736,13 @@ the chat box after the command and Shift-click the item. In a macro, type the na
 
 #### PlayerCard
 
+`/playercard` does the same as `/card`.
+
 | Command | What it does |
 |---|---|
 | `/card` | Open for your target |
 | `/card NAME` | Open by name |
-| `/card follow` | Follow whoever you target |
+| `/card follow` | Follow whoever you target, while the window is open |
 | `/card private` | Show or hide email and IP address |
 | `/card center` | Move the window back to the middle |
 

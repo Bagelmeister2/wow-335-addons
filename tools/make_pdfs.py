@@ -16,7 +16,7 @@ DOCS = {
     ("tempobars_ticks", "Channels with tick marks. Passed ticks fade."), ("tempobars_options", "The page under Interface, AddOns."), ("tempobars_themes", "Royal Gold, Frostforged, Felfire, Dragonfire and Moonlit Grove.")],
   features=[
     ("Themes", "Five metal and gem styles with rounded corners, plus a plain one. The art was drawn for this addon."),
-    ("Options page", "Theme, size, scale and every switch under Interface, AddOns. Cancel puts everything back."),
+    ("Options page", "Theme, size, scale and every switch under Interface, AddOns. Cancel undoes the changes of that visit, but bars that you dragged stay where they are. Reset positions puts them back."),
     ("Sounds off", "Switch off the click sounds of the options page, and ReadyWatch's sound for a ready cooldown, from the same page or with /tempo sound."),
     ("Tick marks", "Lines on channeled spells show when each tick lands. Covers 18 class spells and bandages, yours and other players'. Haste and damage pushback are taken into account."),
     ("Latency time", "In milliseconds, in the bottom right corner of your cast bar. If a cast could not be timed, the game's own reading is used."),
@@ -64,11 +64,12 @@ DOCS = {
     ("Ready sound", "Plays when a longer cooldown ends."),
     ("No clutter", "The global cooldown and death knight rune recharges get no number."),
     ("Options page", "Every setting under Interface, AddOns. Cancel puts everything back."),
-    ("Icon row (optional)", "The separate icons and pins from version 1 are still there, turned off.")],
+    ("Icon row (optional)", "A row of icons for the longer cooldowns, off at first. It fills by itself or shows only what you pinned. While it is unlocked, drop a spell or item on it to pin it.")],
   how="When the game starts the dark sweep on an action button, the addon adds a number to that button. Settings from version 1 switch to numbers only the first time you log in.",
   commands=[("/rwatch", "Open the options page"), ("/rwatch numbers", "Turn the numbers on or off"), ("/rwatch font", "Next font: Arial, Skurri, Morpheus, Friz"), ("/rwatch text 50-160", "Number size, percent (default 100)"),
-    ("/rwatch sound", "Turn the ready sound on or off"), ("/rwatch alert", "Turn the ready pop-up on or off (default off)"), ("/rwatch min 2-3600", "Shortest cooldown that plays the sound, seconds (default 8)"),
-    ("/rwatch icons", "Show or hide the separate icon row"), ("/rwatch pin, unpin, list", "Pins for the icon row"), ("/rwatch unlock, lock", "Move the icon row"), ("/rwatch size 16-96, row 1-24", "Icon size and icons per row")],
+    ("/rwatch sound", "Turn the ready sound on or off"), ("/rwatch alert", "Turn the ready pop-up on or off (default off)"), ("/rwatch min 2-3600", "Shortest cooldown for the sound, the pop-up and the icon row, seconds (default 8)"),
+    ("/rwatch icons", "Show or hide the separate icon row"), ("/rwatch pin, unpin, list", "Pins for the icon row"), ("/rwatch unlock, lock", "Move the icon row"), ("/rwatch size 16-96, row 1-24", "Icon size and icons per row"),
+    ("/rwatch auto", "Icons for every longer cooldown, or only for pinned ones"), ("/rwatch test", "Show a sample pop-up and play the sound")],
   limits=["If OmniCC is installed, ReadyWatch adds no numbers, so you do not see two.", "Bars from addons other than Bartender4 and Dominos may not be recognized.",
     "Clients without the Arial font file use the standard game font."],
   tests=pick(watch, *range(1, 27)) + pick(watch_dk, 1, 2) + list(watch_page.values())),
@@ -82,7 +83,9 @@ DOCS = {
     ("Your skill", "Kinds that are too hard for you are red, with the skill they need. They can be hidden."),
     ("Legend", "Counts for the zone. Click a kind to hide or show it."),
     ("Learns as you go", "Veins you mine are added, with how often you mined them."),
-    ("Find", "Lists the best zones for one kind.")],
+    ("Find", "Lists the best zones for one kind."),
+    ("Options page", "Three switches under Interface, AddOns: show ore, only for your skill, and item icons."),
+    ("With MapLayers", "Its menu on the map switches ore on and off. The legend goes away while they are off.")],
   how="AzerothCore's world coordinates are turned into map coordinates with the edges of each zone map. Places closer than 0.6% of the map's width are drawn as one.",
   commands=[("/lode find NAME", "The best zones, for example /lode find titanium"), ("/lode toggle", "Show or hide everything"), ("/lode skill", "Only what your skill is high enough for"),
     ("/lode icons", "Item icons or colored dots"), ("/lode size 3-24", "Their size"), ("/lode stats", "How many places are known")],
@@ -99,7 +102,9 @@ DOCS = {
     ("Your skill", "Kinds that are too hard for you are red, with the skill they need. They can be hidden."),
     ("Legend", "Counts for the zone. Click a kind to hide or show it."),
     ("Learns as you go", "Herbs you pick are added, with how often you picked them."),
-    ("Find", "Lists the best zones for one kind.")],
+    ("Find", "Lists the best zones for one kind."),
+    ("Options page", "Three switches under Interface, AddOns: show herbs, only for your skill, and item icons."),
+    ("With MapLayers", "Its menu on the map switches herbs on and off. The legend goes away while they are off.")],
   how="AzerothCore's world coordinates are turned into map coordinates with the edges of each zone map. Places closer than 0.6% of the map's width are drawn as one.",
   commands=[("/bloom find NAME", "The best zones, for example /bloom find frost lotus"), ("/bloom toggle", "Show or hide everything"), ("/bloom skill", "Only what your skill is high enough for"),
     ("/bloom icons", "Item icons or colored dots"), ("/bloom size 3-24", "Their size"), ("/bloom stats", "How many places are known")],
@@ -128,7 +133,7 @@ DOCS = {
   commands=[("/dpin", "Show or hide the map (inside instances)"), ("/dpin auto", "Toggle opening automatically"),
     ("/dpin map next", "Show the next Atlas map that fits, such as an upper floor"), ("/dpin map NAME", "Choose an Atlas map by part of its name"),
     ("/dpin map clear, on, off", "Forget the pin placement, or turn Atlas maps on or off"),
-    ("/dpin reset", "Clear the trail and start from your current spot"), ("/dpin width 200-1000", "Map width (default 420)"),
+    ("/dpin reset", "Clear the trail and start from your current spot. With the module, this also clears the saved trail of that instance"), ("/dpin width 200-1000", "Map width (default 420)"),
     ("/dpin alpha 0.2-1", "Transparency (default 0.9)"), ("/dpin range 30-400", "Yards shown to each side in estimated mode (default 80)")],
   limits=["Atlas is a separate addon and is not included. Its map names were not tested with this addon; use /dpin map NAME if the wrong map opens.",
     "On Atlas maps drawn in separate pieces, right-click your spot again when you enter a new piece.",
@@ -198,7 +203,7 @@ DOCS = {
   how="The client gives addons an object's name but not its ID, so this addon looks the name up. A scan's result is used for 60 seconds, then the full list applies again. IDs match gameobject_template.entry on AzerothCore.",
   commands=[("/objectcode near YARDS", "Scan for objects, 1 to 100 yards (default 10). GM only"), ("/objectcode target", "Get the nearest object's ID. GM only"),
     ("/objectcode NAME or ID", "Look up an object"), ("/objectcode stats", "Count known names"), ("/objectcode toggle", "Turn the tooltip line on or off")],
-  limits=["No object names are included. Export them from your server, use the scan, or install pfQuest.",
+  limits=["No object names are included. Export them from your server (the steps are in docs/object-names.md), use the scan, or install pfQuest.",
     "Many objects share a name. Even a scan lists several IDs if different objects with that name are nearby.",
     "Without GM rights, the near and target commands do nothing useful and may be said aloud in chat.",
     "Names must match your client's language."],
@@ -301,12 +306,12 @@ DOCS = {
   shots=[("rarefinder_list", "The rares of one zone. Two have a timer or a recent sighting."), ("rarefinder_map", "The Storm Peaks. The positions are real, the map art is a placeholder.")],
   features=[
     ("479 rares", "1,101 spawn points, sorted by zone and level. A gold name and a + mean elite."),
-    ("Nearby alert", "A message in the middle of the screen and a sound when a rare is close."),
+    ("Nearby alert", "A message in the middle of the screen and a sound when a rare is close, at most once in 5 minutes for the same rare."),
     ("What it watches", "Your target, your mouse, your group's targets and enemy nameplates."),
     ("Respawn timer", "Starts when a rare dies near you and shows when it can be back, across all your characters."),
     ("Details", "Level, respawn time, nearest landmark, and when you last saw or killed it."),
     ("On the map from the start", "A white skull at every place a rare can appear, 391 rares in all. Point at one to pick out the same rare's other places. Green skulls are your own sightings."),
-    ("Map button", "Hide rares or Show rares, at the bottom left of the world map, with the number in the zone."),
+    ("Map button", "Hide rares or Show rares, at the bottom left of the world map, with the number in the zone. With MapLayers, the switch is in its menu instead."),
     ("Meow", "The alert is a cat's meow. A switch brings back the raid warning horn."),
     ("Search and filters", "By name or zone, near your level, or not on a timer."),
     ("GM shortcut", "Clicking a spawn point types the .go command into chat. You press Enter to use it.")],
@@ -325,7 +330,7 @@ DOCS = {
     ("8,775 quests", "Sorted by zone and level, with who starts and ends each one."),
     ("Objectives", "What to kill, use or collect, and where."),
     ("Map marks", "! where you can start a quest, ? where you can turn one in, and stars for the picked quest's objectives."),
-    ("Quest areas", "Shades where to do every quest in your log, each in its own color, for 3,916 quests. A finished objective disappears. Point at an area for the quest and your progress."),
+    ("Quest areas", "Shades where to do every quest in your log, each in its own color, for 3,947 quests. A finished objective disappears. Point at an area for the quest and your progress."),
     ("Knows your progress", "Uses your level, race, class, quest log and finished quests to show what you can do now."),
     ("Quest chains", "Shows which quest comes first and what it leads to. Click one to open it."),
     ("Search", "By quest, quest giver or ID, or Shift-click a quest link."),
@@ -393,10 +398,12 @@ DOCS['ItemGiver'] = dict(
   shots=[('itemgiver', 'A search, with one item picked. Icons are placeholders.')],
   features=[
     ('Search', 'By name, type, slot, quality or ID, for example epic plate head.'),
-    ('Give', 'To yourself, your target or your whole group.'),
+    ('Quality filter', 'Any quality, only orange, or green, blue or purple and better.'),
+    ('Give', 'To yourself, your target or your whole group. The whole group needs a second click.'),
     ('Mail', 'Also works for players who are offline.'),
     ('Take back', 'Removes the last gift again, after a second click.'),
-    ('Favorites and recent', 'Keeps what you give often.')],
+    ('Favorites and recent', 'Keeps what you give often.'),
+    ('Links and previews', 'Shift-click links an item in chat. Ctrl-click tries it on.')],
   how='Sends .additem NAME ID COUNT or .send items. The name is always included, so an item never goes to the wrong target.',
   commands=[
     ('/give', 'Open the window'),
@@ -404,7 +411,8 @@ DOCS['ItemGiver'] = dict(
     ('/give center', 'Center the window')],
   limits=[
     'Needs a GM account.',
-    'Items added directly need the player online with bag space. Mail does not.'],
+    'Items added directly need the player online with bag space. Mail does not.',
+    'From 1 to 10,000 at a time. A letter holds at most 12 stacks.'],
   tests=list(t_itemgiver.values()))
 DOCS['PlayerCard'] = dict(
   lead="One player's details, with buttons to help them.",
@@ -414,13 +422,15 @@ DOCS['PlayerCard'] = dict(
     ("Server's answer", 'Shows what .pinfo says. Email and IP address are left out unless you turn them on.'),
     ('Buttons', 'Go to, bring, send back, revive, repair, freeze, end combat, reset talents and more.'),
     ('Fields', 'Set level, mail gold, teleport and message.'),
-    ('Second click', 'For level, gold, talents and disconnecting.')],
+    ('Second click', 'For level, gold, talents and disconnecting.'),
+    ('Recent players', 'The last 8 you opened, one click away.')],
   how='Reads the system messages that follow .pinfo for 3 seconds.',
   commands=[
     ('/card', 'Open for your target'),
     ('/card NAME', 'Open by name'),
-    ('/card follow', 'Follow whoever you target'),
-    ('/card private', 'Show or hide email and IP address')],
+    ('/card follow', 'Follow whoever you target, while the window is open'),
+    ('/card private', 'Show or hide email and IP address'),
+    ('/card center', 'Move the window back to the middle')],
   limits=[
     'Needs a GM account.',
     'Clear cooldowns works only on your target.',
@@ -431,35 +441,40 @@ DOCS['EventHost'] = dict(
   shots=[('eventhost', 'A made-up event.')],
   features=[
     ('Player list', 'Add your group or type names, and check who takes part.'),
-    ('Everyone at once', 'Bring, send back, revive, repair, freeze, unfreeze.'),
+    ('Everyone at once', 'Bring, send back, revive, repair, freeze, unfreeze, end combat and invite. Bring, send back and freeze need a second click.'),
     ('Talk', 'To the whole server, the middle of the screen or your group.'),
     ('Countdowns', 'From 5, 10, 30 or 60.'),
-    ('Winners', 'A /roll contest or a random pick.'),
+    ('Winners', 'A /roll contest of 20 seconds, where the first /roll of 1 to 100 counts, or a random pick.'),
     ('Prizes', 'Items and gold by mail, after a second click.')],
   how="Commands go out 0.35 seconds apart so the server's chat limit is not hit. Stop everything cancels those still waiting.",
   commands=[
     ('/host', 'Open the window'),
-    ('/host stop', 'Stop countdowns, rolls and waiting commands')],
+    ('/host stop', 'Stop countdowns, rolls and waiting commands'),
+    ('/host center', 'Move the window back to the middle')],
   limits=[
     'Needs a GM account.',
+    'A prize is 1 to 1,000 of an item and up to 100,000 gold.',
+    'Anyone nearby who rolls can win the contest. Someone who is not in the list gets no prize by mail, so add everybody first.',
     'Freeze acts on a creature instead if you have one targeted.'],
   tests=list(t_eventhost.values()))
 DOCS['AltTracker'] = dict(
-  lead='Gold, items, professions and lockouts of all your characters.',
+  lead='Gold, items, professions and lockouts of all your characters on a realm.',
   shots=[('alttracker', 'Made-up characters.')],
   features=[
     ('Characters', 'Level, place, gold and rested experience, with a total.'),
     ('Items', 'Everything you own, searchable.'),
-    ('Tooltips', 'Who has an item, in bags, bank or worn.'),
+    ('Tooltips', 'Who has an item, in bags, bank or worn. At most 6 characters are listed.'),
     ('Professions', 'Skill of every character.'),
     ('Lockouts', 'Saved dungeons and raids, with the time left.')],
   how='Each character is recorded while you play it. Rested experience since then is worked out: 5% of a level per 8 hours in an inn or city, a quarter of that elsewhere.',
   commands=[
     ('/alts', 'Open the window'),
     ('/alts WORDS', 'Find an item'),
-    ('/alts forget NAME', 'Remove a character'),
-    ('/alts tips', 'Turn tooltip lines on or off')],
+    ('/alts forget NAME', 'Remove a character. Type it twice within 5 seconds'),
+    ('/alts tips', 'Turn tooltip lines on or off'),
+    ('/alts center', 'Move the window back to the middle')],
   limits=[
+    'It shows only the characters of the realm you are playing on. Those of other realms are kept and show up there.',
     'Log in to each character once, and open its bank once.',
     'Mail, auctions and guild banks are not included.',
     'Altoholic does similar things and more, so you may not need both.'],
@@ -473,6 +488,7 @@ DOCS['StepOut'] = dict(
     ('Lava, slime and fire', 'Also those that belong to the landscape.'),
     ('Sound', 'With the first hit, and every 2 seconds while you stay. It can be turned off, and the warning still shows.'),
     ('Red edge', 'The screen glows red around the edge. It can be turned off, too.'),
+    ('Size', 'From 50 to 200 percent, with a slider on the options page.'),
     ('Your own list', 'Ignore what bothers you, or add an attack by its name.'),
     ('Guessing', 'Off at first. Also warns about unknown attacks that hit three times at the same pace without a debuff.')],
   how='The effects come from the spell table of the game and the scripts of AzerothCore: areas that a spell leaves on the ground, creatures nobody can fight that hurt all around them, and whirlwinds. Areas wider than 40 yards are left out.',
@@ -502,13 +518,15 @@ DOCS['KickWatch'] = dict(
     ('Colors', 'Green: now. Orange: your interrupt is not ready. Gray: cannot be interrupted.'),
     ('Your cooldown', 'Counts down to your interrupt.'),
     ('Sound', 'Once per cast you can stop in time.'),
-    ('Group message', 'Optional: says what you interrupted.')],
+    ('Group message', 'Optional: says what you interrupted.'),
+    ('Size', 'From 50 to 200 percent, with a slider on the options page.')],
   how="Uses the interrupts your class knows, including the felhunter's Spell Lock.",
   commands=[
     ('/kw', 'Open the options page'),
     ('/kw test', 'Show a sample'),
     ('/kw unlock, lock', 'Move the bar'),
-    ('/kw target, sound, announce', 'Turn each on or off')],
+    ('/kw target, sound, announce', 'Turn each on or off'),
+    ('/kw center', 'Move the bar back to the middle')],
   limits=[
     'An addon cannot cast for you. Use a macro such as /cast [@focus] Pummel.',
     'Stuns are offered for druids and paladins, but bosses are immune to them.'],
@@ -517,20 +535,21 @@ DOCS['PullCheck'] = dict(
   lead='Is your group ready for the boss?',
   shots=[('pullcheck', 'A made-up group.')],
   features=[
-    ('Problems first', 'Dead, offline, far away, low health or mana, missing buffs.'),
+    ('Problems first', 'Dead, offline, far away, health below 85% or mana below 75%, missing buffs, and buffs that end within 2 minutes.'),
     ('Fair', 'Only misses buffs someone in the group can cast.'),
-    ('Food and flasks', 'Food on, flasks off at first.'),
-    ('Durability', 'Yours, and that of others who have PullCheck.'),
+    ('Food and flasks', 'Food on, flasks off at first. For a flask, two elixirs count as well.'),
+    ('Durability', 'Yours, and that of others who have PullCheck. Below 35% is a problem.'),
     ('Opens by itself', 'On a ready check, or when you target a boss. Closes when the fight starts.'),
     ('Ready check', 'Starts the game\'s ready check and shows who answered what. If you cannot start one, it says why.'),
-    ('Tell the group', 'Posts the problems to the group.')],
+    ('Tell the group', 'Posts the problems to the group, at most 5 lines.')],
   how='Buffs count whichever version was cast, single or group.',
   commands=[
     ('/pullcheck', 'Open or close'),
     ('/pullcheck food, flask', 'Turn each check on or off'),
     ('/pullcheck auto, boss', 'Turn opening by itself on or off'),
     ('/pullcheck ready', 'Start a ready check'),
-    ('/pullcheck tell', 'Post the problems')],
+    ('/pullcheck tell', 'Post the problems'),
+    ('/pullcheck center', 'Move the window back to the middle')],
   limits=[
     'Warrior shouts and paladin auras are not checked.',
     'Only the group leader, and assistants in a raid, can start a ready check and see the answers. That is a rule of the game.'],
@@ -542,14 +561,15 @@ DOCS['RepPlanner'] = dict(
     ('Standing', 'Every faction, with your progress.'),
     ('Goal', 'Friendly, Honored, Revered or Exalted.'),
     ('Enemies', 'How many kills you need, and where killing stops helping.'),
-    ('Quests', 'Dailies and repeatables with a count, and one-time quests you have not done.'),
-    ("Your server's rate", 'Set it on the options page.')],
+    ('Quests', 'Dailies and repeatables with a count, and one-time quests you have not done. Click one to open it in QuestFinder, if you have it.'),
+    ("Your server's rate", 'Set it on the options page from 1 to 10, or by command up to 100.')],
   how='Kills or quests needed = reputation left &divide; reputation each, rounded up. Humans get 10% more.',
   commands=[
     ('/rep', 'Open the window'),
     ('/rep NAME', 'Find a faction'),
     ('/rep rate NUMBER', "Your server's reputation rate"),
-    ('/rep known', 'List only factions you have met')],
+    ('/rep known', 'List only factions you have met'),
+    ('/rep center', 'Move the window back to the middle')],
   limits=[
     'Low-level enemies and quests give less than shown.',
     "Reputation shared between a side's cities is not counted.",
@@ -561,7 +581,7 @@ DOCS['DungeonGuide'] = dict(
   features=[
     ('74 places', 'From Ragefire Chasm to the Ruby Sanctum.'),
     ('Boss page', 'The creature as the game draws it, which you can turn and zoom, with its level and health.'),
-    ('Spells', 'What each one does, whether it can be interrupted, and if it is magic, a curse, poison or disease.'),
+    ('Spells', 'What each one does, whether it can be interrupted, and if it is magic, a curse, poison or disease. Click one to fold it up, Shift-click to link it.'),
     ('Timers', 'When it comes first and how often after that, or at which health. Also who it is aimed at, where that is known.'),
     ('Adds', 'The creatures of the fight and their spells. Click one to see it.'),
     ('Difficulties', 'Health and spells change with the difficulty you choose.'),
@@ -599,6 +619,7 @@ DOCS["FightMeter"] = dict(
     ("Resize it", "Drag a bottom corner. The corner across from it stays in place. Locking the meter hides the corners."),
     ("Absorbs", "Who saved how much with shields such as Power Word: Shield."),
     ("Friendly fire, dispels, resurrections, broken crowd control, DoT and HoT uptime, power gained", "Each with what is behind it."),
+    ("Options page", "The gear on the meter opens it: 3 to 15 names, the width, 60 to 180 percent in size, 3 to 15 lines in a report, and where a report goes."),
     ("Where to count", "Switch off counting outside, in dungeons or in battlegrounds, or keep only boss fights."),
     ("Graph", "Stacked bars over time, by player or by spell. Point at a bar for the details."),
     ("Done and taken", "Damage done goes up and damage taken goes down, on the same scale."),
@@ -631,9 +652,10 @@ DOCS["MapLayers"] = dict(
     ("Dungeon entrances", "The doors of 73 dungeons and raids, with the level needed. Click one to open it in DungeonGuide."),
     ("Fishing pools, forges and anvils", "Where each kind of pool can appear, and where to craft."),
     ("Chests", "900 places where chests can appear. Those you open are ticked off."),
-    ("One menu", "Also switches LodeMap, BloomMap, RareFinder, QuestFinder, PortFinder and MapReadout, if you have them."),
+    ("One menu", "Also switches LodeMap, BloomMap, RareFinder, QuestFinder with its quest areas, the notes of PartyPins, PortFinder and MapReadout, if you have them."),
     ("Clear the map", "Turns everything off at once, and brings back exactly what was on."),
-    ("Your side", "The other side's services are left out, unless you turn them on.")],
+    ("Your side", "The other side's services are left out, unless you turn them on."),
+    ("Icon size", "From 8 to 24, with a slider on the options page.")],
   how="Positions come from AzerothCore's database and the edges of each zone map. An entrance at a border is shown on every zone map that covers it.",
   commands=[("/layers", "Open the map with the menu"), ("/layers side", "Show or leave out the other side"), ("/layers mine", "Only useful trainers, or all"),
     ("/layers NAME", "Switch one layer: flight, inn, mail, repair, bank, auction, stable, class, profession, door, fish, craft or chest"), ("/layers forget", "Untick all chests")],
@@ -681,14 +703,14 @@ DOCS["BestInSlot"] = dict(
     ("World drops", "Rare drops from anywhere in the world are left out at first, because you cannot plan for them. The World drops button counts them too, and shows whether they are on."),
     ("Totals", "Every stat of the whole set together, with gems, socket bonuses and enchants, and how far each cap is reached."),
     ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
-    ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set. For weapons that is every kind your class can use, one-handers with the best piece for the other hand."),
+    ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set. For weapons that is every kind your class can use, one-handers with the best piece for the other hand. Hunters are never offered weapons with spell power."),
     ("Where to go", "The dungeons, raids and vendors that have the pieces you miss, most pieces first. Where you already have one of the top 3 pieces, the best one is listed below as an optional upgrade."),
     ("Tier sets", "Ask for 2 or 4 pieces of a tier set, placed where they cost the least."),
     ("Trinkets", "Effects that come and go count with their average over time. Armor penetration past the cap while one lasts is not counted."),
     ("Leave out", "Right-click a piece you do not want or cannot get, and the set is built again.")],
   how="Each stat has a weight for each spec. With Guide on, the default, it comes from the place in the guide: each place counts 80% of the one before it, for the same share of an item, and goals at the top count 3 times until they are reached. With Guide off it is the weight of Wowhead's scales for 3.3.5. A set's score is the sum. The addon proves a limit that no set can pass and then improves its own set toward it. In tests with Guide off the result was on average within 0.1% of that limit, and at worst 1.1%. With Guide on the limit is less exact where several goals pull at once: 12% above the set at worst, for a level 70 Blood tank. A wider search for that set found only 0.16% more.",
   commands=[("/bis", "Open or close the window"), ("/gear, /bis upgrades", "Better gear for each slot. All other /bis commands work with /gear too"), ("/stats, /bis stats", "Stats and formulas"), ("/stats front", "Attacks from the front or from behind"), ("/bis guide", "Follow the stat priorities of the guide, or the built-in weights"), ("/bis tips", "The line in item tooltips, on or off"), ("/bis crafted, tokens, world", "Count crafted gear, gear for emblems, or rare world drops"), ("/bis caps", "Defense, hit and expertise caps first, or by value"), ("/bis era", "At level 60 and 70: only gear of that expansion, or newer too"),
-    ("/bis unskip", "Bring back pieces you left out"), ("/bis items", "Which items it uses: add auto, original or standard to change it"), ("/bis ranks", "Gear that needs a PvP rank, on or off"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group, in place of what the addon reads"),
+    ("/bis unskip", "Bring back pieces you left out"), ("/bis items", "Which items it uses: add auto, original or standard to change it"), ("/bis ranks", "Gear that needs a PvP rank, on or off"), ("/bis weights", "Show the stat weights"), ("/bis weight STAT NUMBER", "Change one"), ("/bis hit PERCENT", "Hit you get from talents and group, in place of what the addon reads: a whole number, at most 17"),
     ("/bis haste PERCENT, crit PERCENT", "Haste or crit that your group gives you, for their limits"),
     ("/bis weights reset", "Back to the original weights"), ("/bis center", "Move the window back to the middle")],
   limits=["It includes the former addons GearGuide and StatSmith. Delete their folders from AddOns, or two addons answer /gear and /stats. Weights set in GearGuide do not come along.",
@@ -708,7 +730,7 @@ DOCS["BestInSlot"] = dict(
     "Talents that only work at times, or for single spells, do not change the weights.",
     "Many relics change a single spell and have no score. They are listed, but not picked.",
     "Gear with random stats or no known source is left out. PvP gear with resilience is only under Upgrades.",
-    "Naxxramas and Onyxia at level 60 no longer exist in 3.3.5, so their gear is not listed.",
+    "Naxxramas and Onyxia at level 60 no longer exist in 3.3.5, so their gear is listed only with the original items of Individual Progression.",
     "Release phases are those of the re-released Classic servers, from the WoWSims databases (MIT License). A few items that they do not list go by their item number."],
   tests=list(t_bis.values()) + list(t_bis_guide.values()) + list(t_bis_guide1.values()) + list(t_bis_guide2.values()) + list(t_bis_up.values()) + list(t_bis_weapons.values()) + list(t_stat.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_limits.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values())
     + [check for part in (t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4) for check in part.values()])
@@ -830,7 +852,7 @@ for name in "CraftFinder LootLedger ShopFinder RareFinder QuestFinder PortFinder
         "A page under Interface, AddOns has its settings and an Open window button."))
     DOCS[name]["tests"] = list(DOCS[name]["tests"]) + [t for t in style.values() if t.startswith(name)]
 
-CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}
+CSS = """body{font:10.5pt/1.45 'Liberation Sans',Arial,sans-serif;color:#1c2126;margin:0}h1{font-size:24pt;margin:0;line-height:1.1}h1 small{font-size:12pt;font-weight:normal;color:#555e66}
 .lead{font-size:12.5pt;color:#454e57;margin:4pt 0 10pt}h2{font-size:13pt;margin:15pt 0 5pt;border-bottom:1.5pt solid #26547c;padding-bottom:2pt;break-after:avoid}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:4pt 7pt;border-bottom:.6pt solid #cfd6dc}th{background:#eef2f5}td:first-child{width:31%;font-weight:bold}
 .cmd td:first-child{font:9.5pt 'Liberation Mono',monospace;width:40%}tr,figure,li{break-inside:avoid}figure{margin:0 0 8pt}img{display:block;max-width:100%;max-height:3.5in;margin:auto}
@@ -838,15 +860,37 @@ figcaption{font-size:9pt;color:#555e66;margin-top:3pt}.two{display:flex;flex-wra
 ul{margin:4pt 0;padding-left:16pt}.tests{columns:2;font-size:9.5pt}p{margin:4pt 0}"""
 
 esc = html.escape
+
+
+def version(name):
+    return re.search(r"^## Version: *(\S+)", (root / name / f"{name}.toc").read_text(encoding="utf-8"), re.M)[1]
+
+
+def other_names(name, listed):
+    """{command in the list: [other commands that do the same]}, from the SLASH_ lines of the addon."""
+    found = {}
+    for file in sorted((root / name).glob("*.lua")):
+        for key, number, command in re.findall(r'^SLASH_([A-Z]+)(\d) *= *"(/\w+)"', file.read_text(encoding="utf-8"), re.M):
+            found.setdefault(key, {})[int(number)] = command
+    out = {}
+    for names in found.values():
+        names = [names[i] for i in sorted(names)]
+        first = next((n for n in names if n in listed), names[0])
+        out[first] = [n for n in names if n != first]
+    return out
+
+
 rows = lambda items: "".join(f"<tr><td>{esc(a)}</td><td>{esc(b)}</td></tr>" for a, b in items)
 for name, d in DOCS.items():
     figs = "".join(f'<figure><img src="file://{root}/docs/screenshots/{s}.png"><figcaption>{esc(c)}</figcaption></figure>' for s, c in d["shots"])
+    also = " ".join(f"{', '.join(o)} {'does' if len(o) == 1 else 'do'} the same as {c}." for c, o in other_names(name, " ".join(c for c, _ in d["commands"]).replace(",", "").split()).items() if o)
+    in_game = " Pictures from the game are in docs/screenshots/in-game." if list((root / "docs/screenshots/in-game").glob(f"{name.lower()}*.png")) else ""
     tests = "".join(f"<li>{esc(re.sub(r'^(latency) .*', r'latency measured', t))}</li>" for t in d["tests"])
     (work / f"doc-{name}.html").write_text(f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{name}</title><style>{CSS}</style>
-<h1>{name}</h1><p class="lead">{esc(d['lead'])}</p><div class="{'two' if len(d['shots']) > 1 else ''}">{figs}</div>
-<p class="note"><b>Simulated render.</b> The addon's real code ran in a simulated client. It has not been tested in the WoW client, where fonts, icons and art will differ.</p>
+<h1>{name} <small>version {version(name)}</small></h1><p class="lead">{esc(d['lead'])}</p><div class="{'two' if len(d['shots']) > 1 else ''}">{figs}</div>
+<p class="note"><b>Simulated render.</b> The addon's real code drew these pictures in a simulated client. Fonts, icons and art differ in the game.{in_game}</p>
 <h2>Features</h2><table>{rows(d['features'])}</table><h2>How it works</h2><p>{d['how']}</p>
-<h2>Commands</h2><table class="cmd">{rows(d['commands'])}</table>
+<h2>Commands</h2><table class="cmd">{rows(d['commands'])}</table>{f'<p>{esc(also)}</p>' if also else ''}
 <h2>Limits</h2><ul>{''.join(f'<li>{esc(x)}</li>' for x in d['limits'])}</ul>
 <h2>Install</h2><p>Copy the <b>{name}</b> folder into <b>World of Warcraft\\Interface\\AddOns\\</b> and restart the client.</p>
 <h2>Test results</h2><p>{len(d['tests'])} of {len(d['tests'])} simulated checks passed on {date} UTC. Full output: docs/test-log.txt.</p><ul class="tests">{tests}</ul></html>""")

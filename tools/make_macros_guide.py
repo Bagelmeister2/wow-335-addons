@@ -15,12 +15,6 @@ import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 GM = ["EventHost", "ItemGiver", "MorphBox", "PlayerCard", "PortFinder", "StaffPanel"]
-OTHER_NAMES = {"/alts": "/alttracker", "/bis": "/bestinslot", "/kw": "/kickwatch", "/meter": "/fightmeter", "/pullcheck": "/pch", "/pl": "/proledger"}
-# Commands that the feature PDFs leave out.
-MORE = {"ReadyWatch": [("/rwatch auto", "Icons for every longer cooldown, or only for pinned ones"), ("/rwatch test", "Show a sample pop-up and play the sound")],
-        "AltTracker": [("/alts center", "Move the window back to the middle")],
-        "EventHost": [("/host center", "Move the window back to the middle")], "KickWatch": [("/kw center", "Move the bar back to the middle")],
-        "PullCheck": [("/pullcheck center", "Move the window back to the middle")], "PlayerCard": [("/card center", "Move the window back to the middle")]}
 
 # addon, what the switch does, command
 SWITCHES = [
@@ -71,8 +65,21 @@ def commands():
                     break
             j += 1
         name = match[1] or match[2]
-        found[name] = [(each, what) for command, what in ast.literal_eval(text[i:j + 1]) for each in [split(command)]] + [([c], w) for c, w in MORE.get(name, [])]
+        found[name] = [(each, what) for command, what in ast.literal_eval(text[i:j + 1]) for each in [split(command)]]
     return found
+
+
+def other_names(name, listed):
+    """{command in the list: [other commands that do the same]}, from the SLASH_ lines of the addon."""
+    found, out = {}, {}
+    for file in sorted((ROOT / name).glob("*.lua")):
+        for key, number, command in re.findall(r'^SLASH_([A-Z]+)(\d) *= *"(/\w+)"', file.read_text(encoding="utf-8"), re.M):
+            found.setdefault(key, {})[int(number)] = command
+    for names in found.values():
+        names = [names[i] for i in sorted(names)]
+        first = next((n for n in names if n in listed), names[0])
+        out[first] = [n for n in names if n != first]
+    return out
 
 
 def split(command):
@@ -100,8 +107,8 @@ def reference():
     for title, names in (("Player addons", [n for n in found if n not in GM]), ("GM addons", GM)):
         out += f"\n### {title}\n"
         for name in sorted(names, key=str.lower):
-            short = found[name][0][0][0].split()[0]
-            out += f"\n#### {name}\n\n" + (f"`{OTHER_NAMES[short]}` does the same as `{short}`.\n\n" if short in OTHER_NAMES else "") + "| Command | What it does |\n|---|---|\n"
+            same = [f"{', '.join(map(code, others))} {'does' if len(others) == 1 else 'do'} the same as {code(main)}." for main, others in other_names(name, [c for each, _ in found[name] for c in each]).items() if others]
+            out += f"\n#### {name}\n\n" + (" ".join(same) + "\n\n" if same else "") + "| Command | What it does |\n|---|---|\n"
             for each, what in found[name]:
                 out += f"| {', '.join(map(code, each))} | {what} |\n"
     return out
