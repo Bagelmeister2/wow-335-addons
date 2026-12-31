@@ -1,0 +1,22 @@
+## Interface: 30300
+## Title: Profession Ledger
+## Notes: Recipes you have not learned yet, where to get them, what they make, and where to find every material. Built for AzerothCore + Individual Progression.
+## Version: 1.0.1
+## SavedVariables: ProfessionLedgerDB
+## SavedVariablesPerCharacter: ProfessionLedgerCharDB
+
+Data\Shared.lua
+Data\Materials.lua
+Data\Alchemy.lua
+Data\Blacksmithing.lua
+Data\Cooking.lua
+Data\Enchanting.lua
+Data\Engineering.lua
+Data\FirstAid.lua
+Data\Inscription.lua
+Data\Jewelcrafting.lua
+Data\Leatherworking.lua
+Data\Mining.lua
+Data\Tailoring.lua
+ProfessionLedger.lua
+UI.lua

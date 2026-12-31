@@ -15,7 +15,7 @@ unknown, used, addons = [], set(), 0
 for toc in sorted(root.glob("*/*.toc")):
     addons += 1
     reads, own = {}, set()
-    for file in toc.parent.glob("*.lua"):
+    for file in toc.parent.rglob("*.lua"):
         code = subprocess.run(["luac5.1", "-l", "-p", str(file)], capture_output=True, text=True, check=True).stdout
         own |= set(re.findall(r"SETGLOBAL.*?; (\w+)", code))
         for line, name in re.findall(r"\[(\d+)\]\s+GETGLOBAL.*?; (\w+)", code):
