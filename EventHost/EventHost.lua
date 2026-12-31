@@ -7,10 +7,11 @@ local ADDON, UI = ...
 local WIDTH, HEIGHT = 700, 470
 local Color, Print = UI.Color, UI.Print
 local ROLL_SECONDS = 20
+local MAIL_STACKS = 12          -- the most a letter can hold
 local CHANNELS = { { "Whole server", "announce " }, { "Middle of the screen", "notify " }, { "My group" } }
 
 local db
-local window, list, addBox, textBox, itemBox, countBox, goldBox, statusText, channelButton, prizeText
+local window, list, addBox, textBox, itemBox, countBox, goldBox, statusText, channelButton, prizeText, scan
 local core = CreateFrame("Frame")
 local countdown, countAt        -- seconds left, and when the next one is due
 local rollUntil                 -- /roll results are read until then
@@ -22,10 +23,23 @@ local function Status(text) statusText:SetText(text) end
 -- The list of players: { name, picked, winner }
 ---------------------------------------------------------------------------
 
+-- string.lower only knows A to Z, but names can also have letters such as É or Ж.
+local function Lower(name)
+    name = string.gsub(string.lower(name), "\195([\128-\150\152-\158])", function(letter) return "\195" .. string.char(string.byte(letter) + 32) end)
+    name = string.gsub(name, "\208([\144-\159])", function(letter) return "\208" .. string.char(string.byte(letter) + 32) end)
+    name = string.gsub(name, "\208([\160-\175])", function(letter) return "\209" .. string.char(string.byte(letter) - 32) end)
+    return (string.gsub(name, "\208\129", "\209\145"))
+end
+
 local function Find(name)
     for i, entry in ipairs(db.players) do
-        if string.lower(entry.name) == string.lower(name) then return entry, i end
+        if Lower(entry.name) == Lower(name) then return entry, i end
     end
+end
+
+local function IsChecked(name)
+    local entry = Find(name)
+    return entry and entry.picked
 end
 
 local function Draw() list.Set(db.players, true) end
@@ -113,18 +127,20 @@ local function FinishRolls()
     rollUntil = nil
     local best, winners = 0, {}
     for name, roll in pairs(rolls) do
-        if roll > best then best, winners = roll, { name } elseif roll == best then winners[#winners + 1] = name end
+        if IsChecked(name) and roll >= best then
+            if roll > best then best, winners = roll, {} end
+            winners[#winners + 1] = name
+        end
     end
+    for _, entry in ipairs(db.players) do entry.winner = false end
     if #winners == 0 then
-        Say("Nobody rolled.")
+        Say(next(rolls) and "Nobody on the list rolled." or "Nobody rolled.")
+        Status("No winner")
+        Draw()
         return
     end
     table.sort(winners)
-    for _, entry in ipairs(db.players) do entry.winner = false end
-    for _, name in ipairs(winners) do
-        local entry = Find(name)
-        if entry then entry.winner = true end
-    end
+    for _, name in ipairs(winners) do Find(name).winner = true end
     Say(table.concat(winners, " and ") .. (#winners > 1 and " tie" or " wins") .. " with " .. best .. "!")
     Status("Winner: " .. table.concat(winners, ", "))
     Draw()
@@ -158,11 +174,19 @@ local function OnSystem(text)
     local name, roll, low, high = string.match(text, "^" .. rollPattern .. "$")
     if name and low == "1" and high == "100" and not rolls[name] then      -- only the first roll counts
         rolls[name] = tonumber(roll)
-        Status(name .. " rolled " .. roll)
+        if IsChecked(name) then
+            Status(name .. " rolled " .. roll)
+        else
+            Print(name .. " rolled " .. roll .. ", but is not " .. (Find(name) and "checked" or "on your list") .. ". It counts only if you change that before the time is up.")
+        end
     end
 end
 
 local function StartRolls()
+    if #Picked() == 0 then
+        Print("nobody is checked, so nobody could win.")
+        return
+    end
     wipe(rolls)
     rollUntil = GetTime() + ROLL_SECONDS
     core:Show()
@@ -197,6 +221,21 @@ local function ShowPrize()
     prizeText:SetText(id and (name or "Item " .. id .. " (not seen by your game yet)") or "")
 end
 
+-- The server refuses a letter with too many stacks.
+local function FitsInLetter(id, count)
+    if count <= MAIL_STACKS then return true end        -- fits even if the item does not stack
+    local stack = select(8, GetItemInfo(id))
+    if not stack then
+        scan:SetOwner(UIParent, "ANCHOR_NONE")
+        scan:SetHyperlink("item:" .. id)                -- makes the game ask the server
+        Print("your game has not seen item " .. id .. " yet, so it is not known how many fit in a letter. Try again in a few seconds, or send at most " .. MAIL_STACKS .. ".")
+    elseif count > stack * MAIL_STACKS then
+        Print("a letter holds " .. MAIL_STACKS .. " stacks, so at most " .. stack * MAIL_STACKS .. " of these. Nothing was sent.")
+    else
+        return true
+    end
+end
+
 local function GivePrize(winners)
     local names, id = Picked(winners), ItemID()
     local count, gold = tonumber(countBox.Get()) or 1, tonumber(goldBox.Get()) or 0
@@ -216,6 +255,7 @@ local function GivePrize(winners)
         Print("use 1 to 1000 items and up to 100000 gold.")
         return
     end
+    if id and not FitsInLetter(id, count) then return end
     local what = (id and count .. " x " .. (GetItemInfo(id) or "item " .. id) or "") .. (id and gold > 0 and " and " or "") .. (gold > 0 and gold .. " gold" or "")
     if not UI.Confirm("mail " .. what .. " to " .. (#names > 4 and #names .. " players" or table.concat(names, ", "))) then return end
     local lines = {}
@@ -234,6 +274,7 @@ end
 ---------------------------------------------------------------------------
 
 local function CreateWindow()
+    scan = CreateFrame("GameTooltip", "EventHostScan", nil, "GameTooltipTemplate")
     window = UI.Window(WIDTH, HEIGHT, db)
     UI.Text(window, "GameFontNormalSmall", 12, -36):SetText("Players")
     list = UI.List(window, { left = 12, top = -54, width = 214, rows = 16, height = 20, pager = true, rightWidth = 60,
