@@ -1290,8 +1290,6 @@ end
 local GRAPH = { left = 252, top = -64, width = 574, height = 150 }
 local shownSet, shownName       -- what the window shows; no name means everyone
 local graphName                 -- the same name if it is a player, who can have a graph
-local MORE_ROWS = 6             -- as many of the other measurements as fit in the window at once
-local moreKind                  -- the measurement that the list was last turned to
 local moreList, fightList, playerList, spellList, graph, kindButtons, viewButton, barsButton, bothButton
 
 -- The names that get a color, the most first. Everything else is added up as "Others".
@@ -1569,12 +1567,6 @@ local function DrawWindow(keep)
     graphName = db.kind ~= "bests" and shownName and shownSet.players[shownName] and shownName or nil
     for kind, button in pairs(kindButtons) do UI.Mark(button, kind == db.kind and not db.both) end
     UI.Mark(bothButton, db.both)
-    if db.kind ~= moreKind then      -- it can be chosen elsewhere, so turn to its page
-        moreKind = db.kind
-        for i, kind in ipairs(MORE) do
-            if kind == moreKind then moreList.offset = i - 1 - (i - 1) % MORE_ROWS end
-        end
-    end
     moreList.Set(MORE, true)
     fightList.Set(sets, true)
     playerList.empty = EMPTY[db.kind] or "Nothing here yet"
@@ -1643,7 +1635,7 @@ local function CreateWindow()
         end })
 
     UI.Text(window, "GameFontNormalSmall", 12, -330):SetText("More measurements")
-    moreList = UI.List(window, { left = 12, top = -348, width = 184, rows = MORE_ROWS, height = 17, rightWidth = 5, pager = true,
+    moreList = UI.List(window, { left = 12, top = -348, width = 184, rows = #MORE, height = 17, rightWidth = 5,
         selected = function(id) return id == db.kind and not db.both end,
         draw = function(row, id) row.name:SetText(TITLES[id]) end,
         click = function(id)
@@ -1955,7 +1947,7 @@ SlashCmdList["FIGHTMETER"] = function(msg)
         LayoutMeter()
         Print(db.locked and "locked." or "unlocked. Drag it anywhere.")
     elseif msg == "reset" then
-        if UI.Confirm("clear all numbers", true) then
+        if UI.Confirm("clear all numbers") then
             Reset()
             Print("cleared.")
         end
