@@ -1,5 +1,5 @@
 TEST LOG - WoW 3.3.5a addons
-Date (UTC):   2026-12-31 01:04:16
+Date (UTC):   2026-12-31 01:43:42
 Interpreter:  Lua 5.1.5  Copyright (C) 1994-2012 Lua.org, PUC-Rio
 Environment:  simulated client (tests/mock.lua). NOT run in the WoW client.
 
@@ -41,9 +41,9 @@ PASS  SetTracker/SetTracker.lua    sha256 050af616413a10f1
 PASS  MorphBox/MorphBox.lua        sha256 33582ee691843140
 PASS  MatFinder/MatFinder.lua      sha256 2de72105b71a36b7
 PASS  StepOut/StepOut.lua          sha256 464caffe9366ae74
-PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
+PASS  ProfessionLedger/ProfessionLedger.lua sha256 76241ee3957450b0
 
-== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 277 ms
+== PASS: TempoBars, MapReadout, ReadyWatch (mage) - 30 checks, 435 ms
    $ lua5.1 tests/run.lua
    ok 1 cast bar progress
    ok 2 latency 100 ms
@@ -77,13 +77,13 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 30 instance shows dashes
    ALL PASS
 
-== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 87 ms
+== PASS: TempoBars, ReadyWatch (death knight runes) - 3 checks, 210 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/run.lua
    ok 1 rune recharge not shown
    ok 2 real DK cooldown shown
    ok 3 ReadyWatch ignores rune recharge
 
-== PASS: LodeMap and BloomMap - 26 checks, 201 ms
+== PASS: LodeMap and BloomMap - 26 checks, 314 ms
    $ lua5.1 tests/nodemap.lua
    ok 1 ore without pfQuest; your old spots are merged with the database
    ok 2 herbs, with the skill needed for those too hard for you
@@ -113,7 +113,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 26 so does ore
    ALL PASS
 
-== PASS: DungeonPin - 16 checks, 175 ms
+== PASS: DungeonPin - 16 checks, 293 ms
    $ lua5.1 tests/dungeonpin.lua
    ok 1 hidden outdoors
    ok 2 estimated mode opens
@@ -133,7 +133,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 16 closes on leaving
    ALL PASS
 
-== PASS: ItemCode - 10 checks, 47 ms
+== PASS: ItemCode - 10 checks, 64 ms
    $ lua5.1 tests/itemcode.lua
    ok 1 hover shows item ID
    ok 2 recipe tooltip labelled once
@@ -147,7 +147,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 10 toggle on
    ALL PASS
 
-== PASS: IDLens - 16 checks, 62 ms
+== PASS: IDLens - 16 checks, 64 ms
    $ lua5.1 tests/idlens.lua
    ok 1 creature ID
    ok 2 vehicle ID
@@ -167,7 +167,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 16 toggles
    ALL PASS
 
-== PASS: SpellCode - 18 checks, 60 ms
+== PASS: SpellCode - 18 checks, 87 ms
    $ lua5.1 tests/spellcode.lua
    ok 1 spell tooltip
    ok 2 labelled once
@@ -189,7 +189,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 18 toggle
    ALL PASS
 
-== PASS: ObjectCode - 19 checks, 75 ms
+== PASS: ObjectCode - 19 checks, 148 ms
    $ lua5.1 tests/objectcode.lua
    ok 1 ships without object names
    ok 2 exported name, labelled once
@@ -212,7 +212,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 19 toggle
    ALL PASS
 
-== PASS: DungeonPin with Atlas-format sample data - 27 checks, 36 ms
+== PASS: DungeonPin with Atlas-format sample data - 27 checks, 147 ms
    $ lua5.1 tests/dungeonpin_atlas.lua
    ok 1 matched by zone name, entrance map skipped
    ok 2 square window
@@ -243,13 +243,13 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 27 late client map resizes the window
    ALL PASS
 
-== PASS: DungeonPin without Atlas - 2 checks, 54 ms
+== PASS: DungeonPin without Atlas - 2 checks, 77 ms
    $ ATLAS=0 lua5.1 tests/dungeonpin_atlas.lua
    ok 1 trail is used without Atlas
    ok 2 says Atlas is missing
    ALL PASS
 
-== PASS: DungeonPin with server positions - 25 checks, 187 ms
+== PASS: DungeonPin with server positions - 25 checks, 286 ms
    $ lua5.1 tests/dungeonpin_server.lua
    ok 1 asks the server on entry
    ok 2 own echo ignored without the module
@@ -278,7 +278,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 25 unsubscribes on leaving
    ALL PASS
 
-== PASS: StaffPanel - 34 checks, 335 ms
+== PASS: StaffPanel - 34 checks, 322 ms
    $ lua5.1 tests/staffpanel.lua
    ok 1 starts closed
    ok 2 /staff opens it
@@ -316,7 +316,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: CraftFinder - 37 checks, 18116 ms
+== PASS: CraftFinder - 37 checks, 27227 ms
    $ lua5.1 tests/craftfinder.lua
    ok 1 holds all 3,502 recipes
    ok 2 starts closed, with nothing unpacked yet
@@ -357,7 +357,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 37 closes, also with Escape
    ALL PASS
 
-== PASS: ReadyWatch on action bars - 26 checks, 172 ms
+== PASS: ReadyWatch on action bars - 26 checks, 174 ms
    $ lua5.1 tests/readywatch_bars.lua
    ok 1 old settings move to numbers only, sound kept
    ok 2 number appears on the action button
@@ -387,13 +387,13 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 26 missing font falls back
    ALL PASS
 
-== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 67 ms
+== PASS: ReadyWatch on action bars (death knight runes) - 2 checks, 119 ms
    $ CLASS=DEATHKNIGHT lua5.1 tests/readywatch_bars.lua
    ok 1 rune recharge gets no number
    ok 2 real death knight cooldown does
    ALL PASS
 
-== PASS: LootLedger - 39 checks, 2606 ms
+== PASS: LootLedger - 39 checks, 2830 ms
    $ lua5.1 tests/lootledger.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 opens on Molten Core outside dungeons
@@ -436,7 +436,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 39 closes, also with Escape
    ALL PASS
 
-== PASS: ShopFinder - 46 checks, 5495 ms
+== PASS: ShopFinder - 46 checks, 7356 ms
    $ lua5.1 tests/shopfinder.lua
    ok 1 starts closed, with nothing unpacked yet
    ok 2 an item link works as the first command
@@ -486,7 +486,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 46 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder - 34 checks, 842 ms
+== PASS: RareFinder - 34 checks, 1046 ms
    $ lua5.1 tests/rarefinder.lua
    ok 1 starts closed
    ok 2 /rares opens on your zone
@@ -524,7 +524,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 34 closes, also with Escape
    ALL PASS
 
-== PASS: RareFinder map pins (made-up map file) - 14 checks, 2661 ms
+== PASS: RareFinder map pins (made-up map file) - 14 checks, 3257 ms
    $ python3 tests/test_rare_maps.py
    ok 0 reads the zone maps in WorldMapArea.dbc
    ok 1 converter keeps zone maps, not continents
@@ -542,7 +542,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 11 refuses another file
    ok 12 refuses the wrong table
 
-== PASS: RareFinder with the included maps, and the meow - 20 checks, 616 ms
+== PASS: RareFinder with the included maps, and the meow - 20 checks, 667 ms
    $ lua5.1 tests/rarefinder_map.lua
    ok 1 rares are on the map before you have seen any (13 places)
    ok 2 at the well-known coordinates
@@ -566,7 +566,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 20 sound file is plain 16-bit WAV, under 100 KB
    ALL PASS
 
-== PASS: QuestFinder - 48 checks, 5980 ms
+== PASS: QuestFinder - 48 checks, 7023 ms
    $ lua5.1 tests/questfinder.lua
    ok 1 starts closed, holds 8,775 quests, asks which are done
    ok 2 /quests opens on your zone
@@ -618,7 +618,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 48 closes, also with Escape
    ALL PASS
 
-== PASS: PortFinder - 49 checks, 869 ms
+== PASS: PortFinder - 49 checks, 924 ms
    $ lua5.1 tests/portfinder.lua
    ok 1 starts closed, with 2819 places
    ok 2 /ports opens on your zone
@@ -671,7 +671,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 49 closes, also with Escape
    ALL PASS
 
-== PASS: EventBoard - 43 checks, 3064 ms
+== PASS: EventBoard - 43 checks, 4343 ms
    $ lua5.1 tests/eventboard.lua
    ok 1 starts closed, with 182 events
    ok 2 login message names today's holidays
@@ -718,7 +718,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 43 closes, also with Escape
    ALL PASS
 
-== PASS: TempoBars 2: look and options page - 32 checks, 206 ms
+== PASS: TempoBars 2: look and options page - 32 checks, 245 ms
    $ lua5.1 tests/tempobars.lua
    ok 1 old default width becomes 275
    ok 2 your position is kept
@@ -754,7 +754,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 32 art files are in a form the game reads
    ALL PASS
 
-== PASS: WoW look and options pages of the addon windows - 18 checks, 4897 ms
+== PASS: WoW look and options pages of the addon windows - 18 checks, 5523 ms
    $ lua5.1 tests/style.lua
    ok 1 all 28 share one style file
    ok 2 eight pages under Interface, AddOns
@@ -776,7 +776,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 18 StaffPanel options page: 0 setting, open button
    ALL PASS
 
-== PASS: TempoBars channel ticks - 19 checks, 124 ms
+== PASS: TempoBars channel ticks - 19 checks, 254 ms
    $ lua5.1 tests/ticks.lua
    ok 1 3 ticks in 3 s, in any language: marks at two thirds and one third
    ok 2 a tick that has passed fades
@@ -799,7 +799,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 19 no marks on normal casts
    ALL PASS
 
-== PASS: ReadyWatch look and options page - 14 checks, 158 ms
+== PASS: ReadyWatch look and options page - 14 checks, 174 ms
    $ lua5.1 tests/readywatch_options.lua
    ok 1 listed under Interface, AddOns
    ok 2 /rwatch opens the page
@@ -817,7 +817,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 14 drag box in the game's style
    ALL PASS
 
-== PASS: ItemGiver - 27 checks, 2143 ms
+== PASS: ItemGiver - 27 checks, 2550 ms
    $ lua5.1 tests/itemgiver.lua
    ok 1 opens
    ok 2 holds 39289 items
@@ -848,7 +848,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 27 link in chat
    ALL PASS
 
-== PASS: PlayerCard - 20 checks, 218 ms
+== PASS: PlayerCard - 20 checks, 160 ms
    $ lua5.1 tests/playercard.lua
    ok 1 opens for your target, asks the server and inspects
    ok 2 level, guild, health and gear
@@ -872,7 +872,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 20 follow option
    ALL PASS
 
-== PASS: EventHost - 23 checks, 323 ms
+== PASS: EventHost - 23 checks, 515 ms
    $ lua5.1 tests/eventhost.lua
    ok 1 /host opens
    ok 2 adds the group
@@ -899,7 +899,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 23 clear asks first
    ALL PASS
 
-== PASS: AltTracker - 16 checks, 99 ms
+== PASS: AltTracker - 16 checks, 218 ms
    $ lua5.1 tests/alttracker.lua
    ok 1 records bags and worn items; bank waits until you open it
    ok 2 gold and professions
@@ -919,7 +919,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 16 then forgets only that one
    ALL PASS
 
-== PASS: KickWatch - 24 checks, 113 ms
+== PASS: KickWatch - 24 checks, 163 ms
    $ lua5.1 tests/kickwatch.lua
    ok 1 hidden at first
    ok 2 does not take over the game's /kick
@@ -947,7 +947,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 24 size slider
    ALL PASS
 
-== PASS: PullCheck - 34 checks, 195 ms
+== PASS: PullCheck - 34 checks, 184 ms
    $ lua5.1 tests/pullcheck.lua
    ok 1 alone: durability, food, own buffs, and nothing you cannot get
    ok 2 updates every second
@@ -985,7 +985,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 34 and tells when the server does not answer
    ALL PASS
 
-== PASS: RepPlanner - 18 checks, 587 ms
+== PASS: RepPlanner - 18 checks, 595 ms
    $ lua5.1 tests/repplanner.lua
    ok 1 reads folded factions and folds them again
    ok 2 others are listed as not met
@@ -1007,7 +1007,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 18 every line of data is complete
    ALL PASS
 
-== PASS: DungeonGuide - 33 checks, 2926 ms
+== PASS: DungeonGuide - 33 checks, 3886 ms
    $ lua5.1 tests/dungeonguide.lua
    ok 1 opens at a dungeon for your level
    ok 2 entrance, level and lockout
@@ -1044,7 +1044,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 33 every page of every boss fits into the window
    ALL PASS
 
-== PASS: FightMeter - 57 checks, 7641 ms
+== PASS: FightMeter - 57 checks, 8995 ms
    $ lua5.1 tests/fightmeter.lua
    ok 1 small meter shows at once
    ok 2 healing alone starts no fight
@@ -1105,7 +1105,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 57 options
    ALL PASS
 
-== PASS: FightMeter, more measurements - 35 checks, 587 ms
+== PASS: FightMeter, more measurements - 35 checks, 556 ms
    $ lua5.1 tests/fightmeter_more.lua
    ok 1 fights saved by the last version open in every view
    ok 2 names
@@ -1144,7 +1144,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 35 feign death is no death
    ALL PASS
 
-== PASS: FightMeter, menus and the measurements of Recount - 63 checks, 697 ms
+== PASS: FightMeter, menus and the measurements of Recount - 63 checks, 892 ms
    $ lua5.1 tests/fightmeter_menus.lua
    ok 1 counts time like Recount unless you switch it off
    ok 2 screenshot fight: 2407 damage gives 147 per second, Recount said 147.1
@@ -1211,7 +1211,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 63 full numbers like Recount: 14145  (3075.0, 100.0%)
    ALL PASS
 
-== PASS: FightMeter, DPS against a second calculator - 11 checks, 19378 ms
+== PASS: FightMeter, DPS against a second calculator - 11 checks, 22514 ms
    $ lua5.1 tests/fightmeter_dps.lua
    ok 1 plain hits: last fight within 0.02%, everything within 0.02%
    ok 2 misses, resists and immune: last fight within 0.03%, everything within 0.02%
@@ -1226,7 +1226,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 11 everything together: last fight within 0.05%, everything within 0.03%
    ALL PASS
 
-== PASS: Drop-down lists, and TempoBars' sounds - 26 checks, 75975 ms
+== PASS: Drop-down lists, and TempoBars' sounds - 26 checks, 93648 ms
    $ lua5.1 tests/dropdowns.lua
    ok 1 a click opens the roles of a warrior, with a check at the current one
    ok 2 one click for the choice
@@ -1256,7 +1256,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 26 and on
    ALL PASS
 
-== PASS: TempoBars, moving the bars - 13 checks, 600 ms
+== PASS: TempoBars, moving the bars - 13 checks, 698 ms
    $ lua5.1 tests/tempobars_moving.lua
    ok 1 four cooldown bars
    ok 2 dragged to 6 places in 2 sizes: every bar follows and stays on the screen
@@ -1273,7 +1273,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 13 still there after you log in again
    ALL PASS
 
-== PASS: MapLayers with the other map addons - 38 checks, 1056 ms
+== PASS: MapLayers with the other map addons - 38 checks, 1552 ms
    $ lua5.1 tests/maplayers.lua
    ok 1 flight master where he stands in the game
    ok 2 innkeeper
@@ -1315,7 +1315,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 38 options page
    ALL PASS
 
-== PASS: QuestFinder, shaded quest areas - 23 checks, 13488 ms
+== PASS: QuestFinder, shaded quest areas - 23 checks, 15567 ms
    $ lua5.1 tests/questfinder_areas.lua
    ok 1 nothing without quests
    ok 2 an area is filled: the bars cover 100.1% of its true size
@@ -1342,7 +1342,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 23 full logs of 25 quests on all 73 maps draw, with at most 1876 pieces
    ALL PASS
 
-== PASS: PartyPins between four clients - 53 checks, 320 ms
+== PASS: PartyPins between four clients - 53 checks, 2377 ms
    $ lua5.1 tests/partypins.lua
    ok 1 every account has its own tag, even with equal random numbers
    ok 2 starts empty
@@ -1399,7 +1399,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 53 options page
    ALL PASS
 
-== PASS: BestInSlot - 86 checks, 117061 ms
+== PASS: BestInSlot - 86 checks, 149046 ms
    $ lua5.1 tests/bestinslot.lua
    ok 1 starts closed, with the spec of your talents
    ok 2 opens at once and works in the background
@@ -1489,7 +1489,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 86 level 80: Expertise 96 of 164, you 0
    ALL PASS
 
-== PASS: BestInSlot, stat priorities of the guide - 23 checks, 9525 ms
+== PASS: BestInSlot, stat priorities of the guide - 23 checks, 12774 ms
    $ PART=lists lua5.1 tests/bis_guide.lua
    ok 1 87 lists with 601 places are those of the guide, in its order and with its goals
    ok 2 93 lists: each place counts less than the one before, what is left out less than the last
@@ -1516,19 +1516,19 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 23 Blood that deals damage is not in the guide: built-in weights
    ALL PASS
 
-== PASS: BestInSlot, priorities: sets for warrior, paladin, hunter, rogue and priest - 2 checks, 143885 ms
+== PASS: BestInSlot, priorities: sets for warrior, paladin, hunter, rogue and priest - 2 checks, 189231 ms
    $ PART=sets CLASSES='WARRIOR PALADIN HUNTER ROGUE PRIEST' lua5.1 tests/bis_guide.lua
    ok 1 90 sets, at worst 1.1% below a score that no set can pass
    ok 2 a goal at the top of the list is reached in 37 of 37 sets with every raid done, and to 97% in the others
    ALL PASS
 
-== PASS: BestInSlot, priorities: sets for the other classes - 2 checks, 128196 ms
+== PASS: BestInSlot, priorities: sets for the other classes - 2 checks, 159427 ms
    $ PART=sets CLASSES='DEATHKNIGHT SHAMAN MAGE WARLOCK DRUID' lua5.1 tests/bis_guide.lua
    ok 1 96 sets, at worst 12.1% below a score that no set can pass
    ok 2 a goal at the top of the list is reached in 31 of 35 sets with every raid done, and to 97% in the others
    ALL PASS
 
-== PASS: BestInSlot, upgrades - 33 checks, 28892 ms
+== PASS: BestInSlot, upgrades - 33 checks, 37618 ms
    $ lua5.1 tests/bis_upgrades.lua
    ok 1 says that the old addon can go
    ok 2 /gear opens the upgrades, with the filters
@@ -1565,7 +1565,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 33 no class is offered gear of another, not even quest rewards, and each still gets its own (521)
    ALL PASS
 
-== PASS: BestInSlot, every kind of weapon - 17 checks, 102314 ms
+== PASS: BestInSlot, every kind of weapon - 17 checks, 123070 ms
    $ lua5.1 tests/bis_weapons.lua
    ok 1 hunter, level 42, all specs: axes, daggers, polearms, staves and swords, and no maces
    ok 2 with a two-hander in the set (Polearm) too
@@ -1586,7 +1586,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 17 a mage still gets it: Eternium Runed Blade
    ALL PASS
 
-== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 193194 ms
+== PASS: BestInSlot, sets for warrior, priest and druid - 12 checks, 249059 ms
    $ BIS='WARRIOR PRIEST DRUID' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1602,7 +1602,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 12 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 180759 ms
+== PASS: BestInSlot, sets for paladin, rogue and mage - 9 checks, 232502 ms
    $ BIS='PALADIN ROGUE MAGE' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1615,7 +1615,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 9 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, sets for the other classes - 8 checks, 181764 ms
+== PASS: BestInSlot, sets for the other classes - 8 checks, 238199 ms
    $ BIS='HUNTER SHAMAN WARLOCK DEATHKNIGHT' lua5.1 tests/bis_solver.lua
    ok 1 against all combinations: 150 of 150 random problems solved exactly, the others within 0.0%
    ok 2 gems against all combinations: 53 of 60 small problems exactly, the others within 2.4%
@@ -1627,7 +1627,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 8 hit and defense caps come first: hit within 7% of its cap for every damage spec, defense within 1%
    ALL PASS
 
-== PASS: BestInSlot, your own talents - 28 checks, 6010 ms
+== PASS: BestInSlot, your own talents - 28 checks, 6873 ms
    $ lua5.1 tests/bis_talents.lua
    ok 1 each of the 94 entries stands at the row and column of its talent, with ranks that exist
    ok 2 the usual level 80 talents change no weight, and no talents at all never make one negative: 32 specs, 640 sets of weights
@@ -1659,7 +1659,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 28 a switch does not open the window
    ALL PASS
 
-== PASS: BestInSlot, limits - 40 checks, 156895 ms
+== PASS: BestInSlot, limits - 40 checks, 209718 ms
    $ lua5.1 tests/bis_limits.lua
    ok 1 discipline priest: 154, as Icy Veins has it with both raid effects. Without Borrowed Time 1012
    ok 2 /bis haste 0, 3 and 5: 434, 325 and 257, as there
@@ -1703,7 +1703,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 40 armor penetration: Cap: 100%, less 10% from the usual talents (talent 5). | Mjolnir Runestone gives 665 more while its effect lasts, 18% of the time. Then all past 595 from the rest is wasted. | Weight 100
    ALL PASS
 
-== PASS: BestInSlot, every healing set - 6 checks, 110590 ms
+== PASS: BestInSlot, every healing set - 6 checks, 135226 ms
    $ lua5.1 tests/bis_healers.lua
    ok 1 85 sets: 5 healing specs, 5 steps at level 60 and 6 at 70 and 80
    ok 2 every slot filled, except a relic in 24 sets where the addon has no score for one
@@ -1713,7 +1713,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 6 40 of 85 sets have a piece with hit, as docs/stats-guide.md says
    ALL PASS
 
-== PASS: BestInSlot, gear rules for warrior, paladin, hunter and rogue - 13 checks, 177270 ms
+== PASS: BestInSlot, gear rules for warrior, paladin, hunter and rogue - 13 checks, 229646 ms
    $ CLASSES='WARRIOR PALADIN HUNTER ROGUE' lua5.1 tests/bis_sets.lua
    ok 1 no quest reward before its quest, and the ones before that, can be done
    ok 2 none for another class
@@ -1730,7 +1730,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 13 204 sets looked at
    ALL PASS
 
-== PASS: BestInSlot, gear rules for the other classes - 13 checks, 191853 ms
+== PASS: BestInSlot, gear rules for the other classes - 13 checks, 251896 ms
    $ CLASSES='PRIEST DEATHKNIGHT SHAMAN MAGE WARLOCK DRUID' lua5.1 tests/bis_sets.lua
    ok 1 no quest reward before its quest, and the ones before that, can be done
    ok 2 none for another class
@@ -1747,7 +1747,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 13 316 sets looked at
    ALL PASS
 
-== PASS: BestInSlot, original items of level 60 and 70 - 17 checks, 5831 ms
+== PASS: BestInSlot, original items of level 60 and 70 - 17 checks, 6440 ms
    $ lua5.1 tests/bis_original.lua
    ok 1 before the server has answered: the standard list, where Dark Advisor's Pendant has 16 spell power
    ok 2 asks again while there is no answer: 16 tooltips
@@ -1768,7 +1768,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 17 without any answer it stops after ten tries
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for warrior and paladin - 6 checks, 114077 ms
+== PASS: BestInSlot, original items: sets for warrior and paladin - 6 checks, 135651 ms
    $ CLASSES='WARRIOR PALADIN' lua5.1 tests/bis_original_sets.lua
    ok 1 72 sets for WARRIOR PALADIN, at most 0.22% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1778,7 +1778,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 6 26 of 30 sets of level 60 differ from the standard list, 5 of 5 for healers
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for death knight, hunter and rogue - 5 checks, 148988 ms
+== PASS: BestInSlot, original items: sets for death knight, hunter and rogue - 5 checks, 192998 ms
    $ CLASSES='DEATHKNIGHT HUNTER ROGUE' lua5.1 tests/bis_original_sets.lua
    ok 1 120 sets for DEATHKNIGHT HUNTER ROGUE, at most 0.35% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1787,7 +1787,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 5 48 of 50 sets of level 60 differ from the standard list
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for priest, shaman and druid - 7 checks, 138825 ms
+== PASS: BestInSlot, original items: sets for priest, shaman and druid - 7 checks, 170233 ms
    $ CLASSES='PRIEST SHAMAN DRUID' lua5.1 tests/bis_original_sets.lua
    ok 1 120 sets for PRIEST SHAMAN DRUID, at most 3.88% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1798,7 +1798,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 7 48 of 50 sets of level 60 differ from the standard list, 18 of 20 for healers
    ALL PASS
 
-== PASS: BestInSlot, original items: sets for mage and warlock - 6 checks, 82320 ms
+== PASS: BestInSlot, original items: sets for mage and warlock - 6 checks, 97428 ms
    $ CLASSES='MAGE WARLOCK' lua5.1 tests/bis_original_sets.lua
    ok 1 72 sets for MAGE WARLOCK, at most 0.89% below the limit nothing can pass
    ok 2 right level and side, none needs a PvP rank, and each step is at least as good as the one before
@@ -1808,7 +1808,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 6 30 of 30 sets of level 60 differ from the standard list
    ALL PASS
 
-== PASS: MatFinder - 36 checks, 3405 ms
+== PASS: MatFinder - 36 checks, 4050 ms
    $ lua5.1 tests/matfinder.lua
    ok 1 the same 3502 recipes as CraftFinder
    ok 2 opens with the materials in your bags
@@ -1848,7 +1848,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 36 /mats closes it
    ALL PASS
 
-== PASS: Macro guide - 17 checks, 1493 ms
+== PASS: Macro guide - 17 checks, 1812 ms
    $ lua5.1 tests/macros_guide.lua
    ok 1 363 commands in the tables all belong to an addon, and 298 of their words are in its code
    ok 2 20 macros, the longest has 161 of 255 characters
@@ -1869,7 +1869,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 17 every picture is there
    ALL PASS
 
-== PASS: BestInSlot, stats and formulas - 31 checks, 7210 ms
+== PASS: BestInSlot, stats and formulas - 31 checks, 9040 ms
    $ lua5.1 tests/statsmith.lua
    ok 1 opens with your level against a raid boss
    ok 2 melee hit: 164 = 5%, 1% costs 32.79   needed: 263
@@ -1904,7 +1904,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 31 the hit talents of every class count, each only for what it helps
    ALL PASS
 
-== PASS: TalentPlanner - 27 checks, 27132 ms
+== PASS: TalentPlanner - 27 checks, 33735 ms
    $ lua5.1 tests/talentplanner.lua
    ok 1 opens with your own talents and glyphs: warrior/-3/43420
    ok 2 clear
@@ -1935,7 +1935,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 27 or it is another class
    ALL PASS
 
-== PASS: PetFinder - 12 checks, 477 ms
+== PASS: PetFinder - 12 checks, 486 ms
    $ lua5.1 tests/petfinder.lua
    ok 1 869 beasts up to level 80
    ok 2 search
@@ -1951,7 +1951,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 12 or any, with a warning
    ALL PASS
 
-== PASS: TrainerPlan - 20 checks, 1391 ms
+== PASS: TrainerPlan - 20 checks, 1631 ms
    $ lua5.1 tests/trainerplan.lua
    ok 1 what a level 10 warrior can learn now: Now: 9 spells, 19s 10c
    ok 2 with level and price
@@ -1975,7 +1975,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 20 every class has lessons and trainers
    ALL PASS
 
-== PASS: SetTracker - 13 checks, 1494 ms
+== PASS: SetTracker - 13 checks, 1736 ms
    $ lua5.1 tests/settracker.lua
    ok 1 your class's sets, highest first: Shadowblade's Battlegear
    ok 2 only sets for rogues
@@ -1992,7 +1992,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 13 all three versions of a set, counted as 5 pieces
    ALL PASS
 
-== PASS: MorphBox - 20 checks, 2587 ms
+== PASS: MorphBox - 20 checks, 2947 ms
    $ lua5.1 tests/morphbox.lua
    ok 1 opens
    ok 2 20975 looks
@@ -2016,7 +2016,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 20 /morph reset
    ALL PASS
 
-== PASS: StepOut - 42 checks, 171 ms
+== PASS: StepOut - 42 checks, 275 ms
    $ lua5.1 tests/stepout.lua
    ok 1 hidden at first, sound and red edge on, guessing off
    ok 2 the first hit warns, with a sound
@@ -2062,7 +2062,7 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 42 478 spells known, among them Defile, Coldflame, Legion Flame and Death and Decay in every size
    ALL PASS
 
-== PASS: ProfessionLedger - 31 checks, 14343 ms
+== PASS: ProfessionLedger - 35 checks, 20333 ms
    $ lua5.1 tests/professionledger.lua
    ok 1 skills read through a collapsed header
    ok 2 skill header collapsed again
@@ -2088,19 +2088,23 @@ PASS  ProfessionLedger/ProfessionLedger.lua sha256 79757e19dfb6e00a
    ok 22 patched reagents detected
    ok 23 raw: 4 bronze + 2 linen bolts = 2 copper ore, 2 tin ore, 4 linen cloth
    ok 24 raw off keeps intermediates
-   ok 25 Alliance: 1496 recipes can be learned at tier 0, 2217 at tier 8, 3325 at tier 13, 3440 at tier 18
-   ok 26 Horde: 1488 recipes can be learned at tier 0, 2208 at tier 8, 3302 at tier 13, 3417 at tier 18
-   ok 27 every profession renders and exports
-   ok 28 rows clickable
-   ok 29 mining opens the Smelting window
-   ok 30 export box
-   ok 31 Wool Cloth: drops before skinned sheep
+   ok 25 raw: one bronze bar needs a whole batch
+   ok 26 raw: two recipes share one batch
+   ok 27 raw: one Big Iron Bomb, made 2 at a time, needs all 3 iron bars
+   ok 28 raw: whole amounts for every recipe
+   ok 29 Alliance: 1496 recipes can be learned at tier 0, 2217 at tier 8, 3325 at tier 13, 3440 at tier 18
+   ok 30 Horde: 1488 recipes can be learned at tier 0, 2208 at tier 8, 3302 at tier 13, 3417 at tier 18
+   ok 31 every profession renders and exports
+   ok 32 rows clickable
+   ok 33 mining opens the Smelting window
+   ok 34 export box
+   ok 35 Wool Cloth: drops before skinned sheep
    ALL PASS
 
-== PASS: Functions that the 3.3.5a client has - 2 checks, 6627 ms
+== PASS: Functions that the 3.3.5a client has - 2 checks, 8212 ms
    $ python3 tests/client_api.py
    ok 1 the 254 functions and globals that 38 addons take from the game exist in 3.3.5a
    ok 2 GetHitModifier, which it lacks, is not among them
    ALL PASS
 
-RESULT: PASS (1765 checks passed, 0 failed, 38 of 38 files parse)
+RESULT: PASS (1769 checks passed, 0 failed, 38 of 38 files parse)

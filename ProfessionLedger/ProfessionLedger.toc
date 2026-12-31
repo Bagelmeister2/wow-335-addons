@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: Profession Ledger
 ## Notes: Recipes you have not learned yet, where to get them, what they make, and where to find every material. Built for AzerothCore + Individual Progression.
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: ProfessionLedgerDB
 ## SavedVariablesPerCharacter: ProfessionLedgerCharDB
 

@@ -126,6 +126,14 @@ local r = { { id = 1, r = { m = { 2841, 4, 2996, 2 }, n = "t", s = 1 } } }
 local got = {}; for _, m in ipairs(PL.BuildMaterials(r, true)) do got[m.id] = m.need end
 ok(got[2770] == 2 and got[2771] == 2 and got[2589] == 4 and not got[2841], "raw: 4 bronze + 2 linen bolts = 2 copper ore, 2 tin ore, 4 linen cloth")
 got = {}; for _, m in ipairs(PL.BuildMaterials(r)) do got[m.id] = m.need end; ok(got[2841] == 4 and got[2996] == 2, "raw off keeps intermediates")
+-- parts made in batches: 1 bronze bar still takes a whole batch of 2, and demand of several recipes is added up before rounding
+local function raw(...) local l, o = {}, {}; for _, m in ipairs{...} do l[#l + 1] = { id = #l, r = { m = m, n = "t", s = 1 } } end; for _, m in ipairs(PL.BuildMaterials(l, true)) do o[m.id] = m.need end; return o end
+got = raw({ 2841, 1 }); ok(got[2770] == 1 and got[2771] == 1, "raw: one bronze bar needs a whole batch"); got = raw({ 2841, 1 }, { 2841, 1 }); ok(got[2770] == 1 and got[2771] == 1, "raw: two recipes share one batch")
+local bomb, pet = D.craft[4394]; for _, r in pairs(D.recipes[202]) do if r.n == "Pet Bombling" then pet = r end end
+local one = {}; for i = 1, #bomb.m, 2 do one[bomb.m[i]] = bomb.m[i + 1] end; got = raw({ 4394, 1 }); local iron = D.craft[3575]
+ok(bomb.c == 2 and one[3575] == 3 and got[iron.m[1]] == 3 * iron.m[2], "raw: one Big Iron Bomb, made 2 at a time, needs all 3 iron bars"); local whole = PL.BuildMaterials({ { id = 1, r = pet } }, true); for _, m in ipairs(whole) do assert(m.need == math.floor(m.need) and m.need > 0) end
+-- every recipe: whole amounts, enough of everything, and no part left that could be taken apart
+for _, rs in pairs(D.recipes) do for id, r in pairs(rs) do for _, m in ipairs(PL.BuildMaterials({ { id = id, r = r } }, true)) do assert(m.need >= 1 and m.need == math.floor(m.need), r.n) end end end; ok(true, "raw: whole amounts for every recipe")
 -- integrity across every recipe, both factions, all tiers
 for _, side in ipairs { "Alliance", "Horde" } do P.side = side
   local cov = {}

@@ -809,7 +809,7 @@ DOCS["ProfessionLedger"] = dict(
     ("Materials window", "Everything the listed recipes need, added up, against what is in your bags and bank."),
     ("Where materials are", "Herb and ore zones, creatures to skin or kill, vendors, fishing, disenchanting, prospecting and milling. Places in your current zone are green, and vendors there come first."),
     ("Selected recipe only", "Counts the materials of one recipe instead of all of them."),
-    ("Raw materials", "Replaces bars, bolts and other crafted parts with what they are made from."),
+    ("Raw materials", "Replaces bars, bolts and other crafted parts with what they are made from, in whole batches."),
     ("Individual Progression", "Reads your progression tier from the server and lists the recipes that you can reach. Recipes of later tiers can be shown too. A source that comes later is marked in red with its tier."),
     ("Reagents of your client", "Notices the module's optional client patch and shows its vanilla reagents."),
     ("Filters", "Search by name, effect or material, only your current skill, later tiers, or recipes without a source."),
