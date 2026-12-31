@@ -77,4 +77,39 @@ for _, form in ipairs(set.forms) do for _, item in ipairs(form[1]) do if item.id
 Open("PRIEST", 2, 42, only)
 local best = U.SolveAll()
 ok(best.set[16].id == other.item.id and math.abs(best.worth / other.worth - 1) < 0.01, string.format("%s: listed at %d, a set built around it %d", other.item.name, other.worth / 100, best.worth / 100))
+-- A server with the original items. Feral staffs have attack power that only druids in their forms can use.
+local prof = {}
+function GetNumSkillLines() return #prof end
+function GetSkillLineInfo(i) return prof[i][1], nil, nil, prof[i][2] end
+local function Set(class, spec, level, plan)
+    units.player.class, units.player.level = class, level
+    for i = #frames, 1, -1 do if frames[i] ~= UIParent then frames[i].events, frames[i].shown, frames[i] = {}, false, nil end end
+    GameTooltip.scripts, ItemRefTooltip.scripts = {}, {}
+    BestInSlotDB, BestInSlotCharDB = { items = "original" }, { spec = spec, level = plan }
+    U = boot("BestInSlot")
+    return U.SolveAll().set[16]
+end
+local feral, wrong = {}, 0
+for spec = 1, 3 do
+    local item = Set("HUNTER", spec, 70)
+    assert(item.kind == "Polearm", item.name)
+end
+for _, lines in pairs(U.items) do for _, line in ipairs(lines) do
+    local id, name, _, _, _, _, _, _, stats = U.Split(line)
+    if string.find(stats, "E%d") then feral[tonumber(id)] = name end
+    if tonumber(string.match(stats, "K(%d+)") or 0) >= 200 and string.find(line, "~Staff~") and tonumber((select(6, U.Split(line)))) == 70 then wrong = wrong + 1 end
+end end
+local n = 0; for _ in pairs(feral) do n = n + 1 end
+ok(n == 26 and feral[28658] and wrong == 0, n .. " pieces, such as Terestian's Stranglestaff, have attack power for druid forms apart from the usual")
+ok(true, "hunter at 70 before the first raids: a polearm for every spec, no feral staff")
+local item = Set("HUNTER", 1, 42, 70)
+ok(item.id ~= 28435, "without Blacksmithing no Mooncleaver, which only its smith can wear")
+prof = { { "Blacksmithing", 200 } }
+item = Set("HUNTER", 1, 42, 70)
+ok(item.name == "Mooncleaver", "a smith who plans for 70 gets it, though the skill is only 200 yet")
+item = Set("HUNTER", 1, 70)
+ok(item.name ~= "Mooncleaver", "but not at 70 with a skill of 200")
+prof = {}
+item = Set("DRUID", 3, 70)
+ok(feral[item.id], "a bear still gets a weapon with it: " .. item.name)
 print("ALL PASS")

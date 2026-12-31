@@ -496,6 +496,8 @@ local function Rate(stats, moving, hand, pace)
             elseif ranged and hand == 3 or not ranged and (hand == 1 or hand == 2) then
                 value = value + number * weights.G * (hand == 2 and 0.5 or 1) * (pacing and pace or 1)
             end
+        elseif code == "E" then         -- attack power in cat and bear form only
+            value = value + (Spec().feral and number * (guide and Spec().K or weights.K) or 0)
         elseif not capped then
             value = value + number * (apart[code] or weights[code] or 0)
         end
@@ -556,7 +558,9 @@ local function LinkID(link) return link and tonumber(string.match(link, "item:(%
 local function HasSkill(skill, own)
     if skill == "" then return true end
     local line, rank = string.match(skill, "(%d+):(%d+)")
-    return (own[SKILLS[tonumber(line)] or ""] or -1) >= tonumber(rank)
+    local mine = own[SKILLS[tonumber(line)] or ""]
+    if not mine then return false end
+    return mine >= tonumber(rank) or not now and Level() > UnitLevel("player")       -- a plan for later: the skill grows too
 end
 
 -- Reads the items of one kind that you could wear and get.
@@ -1016,11 +1020,11 @@ local function Key()
     return table.concat(parts, ":")
 end
 
-local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power",
+local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power", E = "attack power in druid forms",
     W = "spell power", N = "spell penetration", Z = "armor penetration", M = "mana per 5 sec", D = "defense", O = "dodge", Y = "parry", B = "block", V = "block value",
     J = "armor", G = "damage per second",
     h = "holy damage", f = "fire damage", n = "nature damage", i = "frost damage", s = "shadow damage", c = "arcane damage" }
-local STAT_ORDER = "SAITPKWhfniscHCFXZDOYBVMNJG"
+local STAT_ORDER = "SAITPKEWhfniscHCFXZDOYBVMNJG"
 
 local function StatName(code) return CAP_NAMES[code] or (string.gsub(STAT_NAMES[code], "^%l", string.upper)) end
 

@@ -14,6 +14,14 @@ addons answer `/gear` and `/stats`. BestInSlot says so at login if they are stil
 Upgrades are better than GearGuide's in three ways: the caps count, so hit past its goal adds nothing. The number is what everything you wear
 gains, not the piece alone. A one-hander is compared with your two-hander together with the best off hand.
 
+## 2.0.2: druid attack power, and crafted gear in a plan
+
+- **Attack power in druid forms** was counted for everyone on servers with the original items. A hunter at 70 got Feral Staff of Lashing for
+  754 attack power that only druids in cat, bear or moonkin form have. It now counts for cats and bears only. 26 items have it, found by the
+  name of their spell, "Attack Power - Feral".
+- **Plans for a later level** count your professions as if you had the skill they need. A smith on the way to 70 sees Mooncleaver.
+  At your own level the skill you have counts. The addon can't see a specialty: Mooncleaver also needs a Master Axesmith.
+
 ## 2.0.1: every kind of weapon
 
 "This slot" listed only weapons of the group that the set uses. Staffs are a group of their own, because they have their own enchants, so

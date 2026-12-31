@@ -1,7 +1,7 @@
 ## Interface: 30300
 ## Title: BestInSlot
 ## Notes: The best whole set of gear for your class, role and level, upgrades for each slot, and what every stat does. /bis
-## Version: 2.0.1
+## Version: 2.0.2
 ## SavedVariables: BestInSlotDB
 ## SavedVariablesPerCharacter: BestInSlotCharDB
 
