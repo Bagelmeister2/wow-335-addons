@@ -69,14 +69,15 @@ function UI.StopCommands()
 end
 
 -- Asks for a second click. Returns true once the same thing was asked for twice within 5 seconds.
+-- typed is true for a command, which has to be typed again.
 local asked, askedUntil
-function UI.Confirm(what)
+function UI.Confirm(what, typed)
     if asked == what and GetTime() < askedUntil then
         asked = nil
         return true
     end
     asked, askedUntil = what, GetTime() + 5
-    UI.Print(UI.Color("ff6060", "check this first: ") .. what .. ". Click again within 5 seconds.")
+    UI.Print(UI.Color("ff6060", "check this first: ") .. what .. (typed and ". Type the command again within 5 seconds." or ". Click again within 5 seconds."))
     return false
 end
 

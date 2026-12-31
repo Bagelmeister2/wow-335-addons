@@ -613,7 +613,7 @@ SlashCmdList["PARTYPINS"] = function(msg)
         if Channel("guild") then Meet("guild", 0) end
         Print("hidden notes come back when their owners are online with you.")
     elseif command == "clear" then
-        if UI.Confirm("clear all notes from other players") then
+        if UI.Confirm("clear all notes from other players", true) then
             for key, note in pairs(notes) do
                 if not Mine(note) then notes[key] = nil end
             end

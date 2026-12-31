@@ -500,7 +500,7 @@ SlashCmdList["MAPLAYERS"] = function(msg)
         db.mine = not db.mine
         Print(db.mine and "only trainers that are of use to you." or "all trainers.")
     elseif msg == "forget" then
-        if UI.Confirm("forget the chests you have opened") then
+        if UI.Confirm("forget the chests you have opened", true) then
             wipe(db.opened)
             Print("all chests are unopened again.")
         end

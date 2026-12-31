@@ -358,7 +358,7 @@ SlashCmdList["ALTTRACKER"] = function(msg)
             if string.lower(name) == string.lower(rest) then
                 if alt == me then
                     Print("you are playing that character.")
-                elseif UI.Confirm("forget " .. name) then
+                elseif UI.Confirm("forget " .. name, true) then
                     db.realms[realm][name] = nil
                     Print(name .. " forgotten.")
                     if window:IsShown() then Refresh() end
