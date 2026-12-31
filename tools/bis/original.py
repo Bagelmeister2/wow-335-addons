@@ -40,8 +40,9 @@ def school_stats(spell):
     return total
 
 
-def add_schools():
-    """make_addon_data.py knows only spell power for everything. Here damage of one school counts too, under its own letter."""
+def add_schools(text_of):
+    """make_addon_data.py knows only spell power for everything. Here damage of one school counts too, under its own letter.
+    Attack power for druids in cat and bear form is E, not K: nobody else can use it. Its spells are named "Attack Power - Feral (+0829)"."""
     plain, given = gear.stats, bis.given
 
     def stats(row, dbc):
@@ -51,7 +52,16 @@ def add_schools():
             if spell and row[f"spelltrigger_{i}"] == 1:
                 for code, value in school_stats(spell).items():
                     total[code] += value
-        return plain(row, dbc) + "".join(f"{c}{v}" for c, v in sorted(total.items()) if v)
+        text, feral = plain(row, dbc), 0
+        for i in range(1, 6):
+            spell = dbc.get(row[f"spellid_{i}"])
+            if spell and row[f"spelltrigger_{i}"] == 1 and "Attack Power - Feral" in text_of(spell[136]):
+                feral += sum(spell[80 + e] + 1 for e in range(3) if spell[71 + e] == 6 and spell[95 + e] == 99)
+        if feral:
+            parts = dict(re.findall(r"([A-Z])(-?[\d.]+)", text))
+            parts["K"], parts["E"] = float(parts.get("K", 0)) - feral, feral
+            text = "".join(f"{c}{float(v):g}" for c, v in sorted(parts.items()) if float(v))
+        return text + "".join(f"{c}{v}" for c, v in sorted(total.items()) if v)
 
     def buff(spell):
         total = given(spell)
@@ -112,8 +122,8 @@ def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     db, folder = sys.argv[1], Path(sys.argv[2])
-    add_schools()
     dbc, text_of = spells(folder / "Spell.dbc")
+    add_schools(text_of)
     rows = {r["entry"]: r for r in table(db, "item_template")}
     procs = {r["SpellId"]: r for r in table(db, "spell_proc")}
     listed = {r["Item ID"]: dict(r) for r in sheet("WoW-335-Item-List.xlsx", "Items")}

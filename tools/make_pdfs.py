@@ -6,7 +6,7 @@ root, work = map(Path, sys.argv[1:3])
 log = (root / "docs/test-log.txt").read_text()
 date = re.search(r"Date \(UTC\):\s+(.*)", log)[1]
 suites = [re.findall(r"^   ok (\d+) (.*)$", part, re.M) for part in log.split("\n== ")[2:]]
-main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis_guide, t_bis_guide1, t_bis_guide2, t_bis_up, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_ledger, t_client = [{int(n): t for n, t in s} for s in suites]
+main, dk, node, pin, code, ids, spell, obj, atlas, no_atlas, server, staff, craft, watch, watch_dk, loot, shop, rare, rare_map, rare_pins, quest, port, event, tempo, style, ticks, watch_page, t_itemgiver, t_playercard, t_eventhost, t_alttracker, t_kickwatch, t_pullcheck, t_repplanner, t_dungeonguide, t_fightmeter, t_fightmeter_more, t_fightmeter_menus, t_fightmeter_dps, t_dropdowns, t_moving, t_maplayers, t_areas, t_pins, t_bis, t_bis_guide, t_bis_guide1, t_bis_guide2, t_bis_up, t_bis_weapons, t_bis1, t_bis2, t_bis3, t_bis_talents, t_bis_limits, t_bis_heal, t_bis_rules1, t_bis_rules2, t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4, t_mats, t_macros, t_stat, t_talent, t_pet, t_train, t_set, t_morph, t_step, t_ledger, t_client = [{int(n): t for n, t in s} for s in suites]
 pick = lambda suite, *ids: [suite[i] for i in ids]
 
 DOCS = {
@@ -681,7 +681,7 @@ DOCS["BestInSlot"] = dict(
     ("World drops", "Rare drops from anywhere in the world are left out at first, because you cannot plan for them. The World drops button counts them too, and shows whether they are on."),
     ("Totals", "Every stat of the whole set together, with gems, socket bonuses and enchants, and how far each cap is reached."),
     ("Leveling", "Below the level caps it uses what your level can wear, without raids. You can also plan ahead for 60, 70 or 80."),
-    ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set."),
+    ("Items for a slot", "Click a slot for its other choices and what each would cost the whole set. For weapons that is every kind your class can use, one-handers with the best piece for the other hand."),
     ("Where to go", "The dungeons, raids and vendors that have the pieces you miss, most pieces first. Where you already have one of the top 3 pieces, the best one is listed below as an optional upgrade."),
     ("Tier sets", "Ask for 2 or 4 pieces of a tier set, placed where they cost the least."),
     ("Trinkets", "Effects that come and go count with their average over time. Armor penetration past the cap while one lasts is not counted."),
@@ -710,7 +710,7 @@ DOCS["BestInSlot"] = dict(
     "Gear with random stats or no known source is left out. PvP gear with resilience is only under Upgrades.",
     "Naxxramas and Onyxia at level 60 no longer exist in 3.3.5, so their gear is not listed.",
     "Release phases are those of the re-released Classic servers, from the WoWSims databases (MIT License). A few items that they do not list go by their item number."],
-  tests=list(t_bis.values()) + list(t_bis_guide.values()) + list(t_bis_guide1.values()) + list(t_bis_guide2.values()) + list(t_bis_up.values()) + list(t_stat.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_limits.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values())
+  tests=list(t_bis.values()) + list(t_bis_guide.values()) + list(t_bis_guide1.values()) + list(t_bis_guide2.values()) + list(t_bis_up.values()) + list(t_bis_weapons.values()) + list(t_stat.values()) + list(t_bis1.values()) + list(t_bis2.values())[1:] + list(t_bis3.values())[1:] + list(t_bis_talents.values()) + list(t_bis_limits.values()) + list(t_bis_heal.values()) + list(t_bis_rules1.values()) + list(t_bis_rules2.values())
     + [check for part in (t_bis_original, t_bis_original1, t_bis_original2, t_bis_original3, t_bis_original4) for check in part.values()])
 DOCS["TalentPlanner"] = dict(
   lead="Plan talents and glyphs for any class and for hunter pets.",

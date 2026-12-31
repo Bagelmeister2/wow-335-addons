@@ -496,6 +496,8 @@ local function Rate(stats, moving, hand, pace)
             elseif ranged and hand == 3 or not ranged and (hand == 1 or hand == 2) then
                 value = value + number * weights.G * (hand == 2 and 0.5 or 1) * (pacing and pace or 1)
             end
+        elseif code == "E" then         -- attack power in cat and bear form only
+            value = value + (Spec().feral and number * (guide and Spec().K or weights.K) or 0)
         elseif not capped then
             value = value + number * (apart[code] or weights[code] or 0)
         end
@@ -556,8 +558,15 @@ local function LinkID(link) return link and tonumber(string.match(link, "item:(%
 local function HasSkill(skill, own)
     if skill == "" then return true end
     local line, rank = string.match(skill, "(%d+):(%d+)")
-    return (own[SKILLS[tonumber(line)] or ""] or -1) >= tonumber(rank)
+    local mine = own[SKILLS[tonumber(line)] or ""]
+    if not mine then return false end
+    return mine >= tonumber(rank) or not now and Level() > UnitLevel("player")       -- a plan for later: the skill grows too
 end
+
+-- Weapons for casters: spell power, or damage of one school. Hunters never get them, even where their other stats would win.
+-- Other gear with spell power is offered for what else it has.
+local WEAPON_PLACES = { ["One-Hand"] = true, ["Main Hand"] = true, ["Off Hand"] = true, ["Two-Hand"] = true, Ranged = true }
+local function ForCasters(place, stats, moving) return class == "HUNTER" and WEAPON_PLACES[place] and string.find(stats .. moving, "[Whfnisc]%d") ~= nil end
 
 -- Reads the items of one kind that you could wear and get.
 local function Read(place, hand, own, pause, into, only)
@@ -569,7 +578,7 @@ local function Read(place, hand, own, pause, into, only)
         id = tonumber(id)
         if (need == "" or tonumber(need) <= level) and not chardb.skip[id] and (team == "" or tonumber(team) == side)
             and (classes == "" or bit.band(tonumber(classes), bit_) ~= 0) and CanUse(kind, place) and (not only or string.find(only, kind, 1, true))
-            and Obtainable(from, tonumber(era)) then
+            and Obtainable(from, tonumber(era)) and not ForCasters(place, stats, moving) then
             if HasSkill(skill, own) then
                 local pace = hand > 0 and UI.Guide and UI.Guide.Pace(id) or 1
                 local value, amounts = Rate(stats, moving, hand, pace)
@@ -712,7 +721,7 @@ local function BuildProblem(pause)
         groups[#groups + 1] = { slots = slots, items = ReadEnchants(tostring(number), own) }
     end
     if class == "HUNTER" then groups[#groups + 1] = { slots = { "e18" }, items = ReadEnchants("RG", own, 3) } end
-    return { groups = groups, caps = caps, gems = ReadGems(own) }, lists
+    return { groups = groups, caps = caps, gems = ReadGems(own), forms = forms }, lists
 end
 
 -- Which slots should hold a tier set, so that it costs the least. Returns up to three ways.
@@ -786,7 +795,7 @@ local function SolveSet(pause)
         end
         worth = UI.Solver.Finish(state, problem, problem.gems.own, pause)
     end
-    local result = { set = {}, lists = lists, worth = worth, free = free, prices = prices, gems = problem.gems, limit = limit, tier = tier, caps = caps, codes = capCodes, state = state }
+    local result = { set = {}, lists = lists, worth = worth, free = free, prices = prices, gems = problem.gems, limit = limit, tier = tier, caps = caps, codes = capCodes, state = state, forms = problem.forms }
     result.enchants = {}
     for _, place in ipairs(state) do
         local number = type(place.slot) == "string" and tonumber(string.sub(place.slot, 2))
@@ -841,6 +850,11 @@ local function RateAgain(result)
     end
     for _, list in pairs(result.lists) do
         for _, item in ipairs(list) do Again(item) end
+    end
+    for _, form in ipairs(result.forms) do
+        for part = 1, 4 do
+            for _, item in ipairs(form[part]) do Again(item) end
+        end
     end
     for _, list in ipairs({ result.gems.list, result.gems.single, result.gems.own, { result.gems.meta } }) do
         for _, gem in ipairs(list) do Again(gem) end
@@ -1011,11 +1025,11 @@ local function Key()
     return table.concat(parts, ":")
 end
 
-local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power",
+local STAT_NAMES = { S = "Strength", A = "Agility", T = "Stamina", I = "Intellect", P = "Spirit", H = "hit", C = "crit", F = "haste", X = "expertise", K = "attack power", E = "attack power in druid forms",
     W = "spell power", N = "spell penetration", Z = "armor penetration", M = "mana per 5 sec", D = "defense", O = "dodge", Y = "parry", B = "block", V = "block value",
     J = "armor", G = "damage per second",
     h = "holy damage", f = "fire damage", n = "nature damage", i = "frost damage", s = "shadow damage", c = "arcane damage" }
-local STAT_ORDER = "SAITPKWhfniscHCFXZDOYBVMNJG"
+local STAT_ORDER = "SAITPKEWhfniscHCFXZDOYBVMNJG"
 
 local function StatName(code) return CAP_NAMES[code] or (string.gsub(STAT_NAMES[code], "^%l", string.upper)) end
 
@@ -1117,6 +1131,77 @@ local function TotalEntries()
     return entries
 end
 
+-- The best of a long list. For the hands so many of each kind, or a hundred daggers would leave no room for axes.
+local function KeepBest(entries, number)
+    local kept, count = {}, {}
+    for _, entry in ipairs(entries) do
+        local kind = entry.item.kind or ""
+        count[kind] = (count[kind] or 0) + 1
+        if (number == 16 or number == 17) and count[kind] <= 25 or number ~= 16 and number ~= 17 and #kept < 100 then kept[#kept + 1] = entry end
+    end
+    return kept
+end
+UI.Core.KeepBest = KeepBest
+
+-- Weapons of the other ways to fill both hands: two-handers where the set has two weapons, staffs where it has an axe, and
+-- so on. Each comes with the best piece for the other hand and the best enchants. seen = entries by item, for the better of two ways.
+local function OtherWeapons(number, entries, seen, chosen, fit)
+    local rest, prices, used = {}, best.prices, nil
+    for _, place in ipairs(best.state) do
+        if place.form then used = place.form.whole end
+        if place.slot ~= 16 and place.slot ~= 17 and place.slot ~= "e16" and place.slot ~= "e17" then rest[#rest + 1] = place end
+    end
+    local function Value(item)
+        local v = item.b
+        for k, price in ipairs(prices) do v = v + price * item.c[k] end
+        return v
+    end
+    local function Enchant(list)
+        local top, most = nil, 0
+        for _, enchant in ipairs(list) do
+            if Value(enchant) > most then top, most = enchant, Value(enchant) end
+        end
+        return top
+    end
+    local mine, other = number - 15, 18 - number          -- 1 main hand, 2 off hand
+    for _, form in ipairs(best.forms) do
+        if form ~= used then
+            local partners = {}
+            for _, item in ipairs(form[other]) do
+                if not chosen[item.choice or ""] then
+                    local made = fit(item)
+                    partners[#partners + 1] = { made, Value(made) }
+                end
+            end
+            table.sort(partners, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1].id < b[1].id end)
+            local enchant, theirs = Enchant(form[2 + mine]), Enchant(form[2 + other])
+            for _, item in ipairs(form[mine]) do
+                if not chosen[item.choice or ""] then
+                    local partner
+                    for _, one in ipairs(partners) do
+                        local clash = one[1].key == item.key and (one[1].only or item.only) or item.choice and one[1].choice == item.choice
+                        if not clash then partner = one[1] break end
+                    end
+                    local count = #rest
+                    rest[count + 1] = { item = fit(item) }
+                    if enchant then rest[#rest + 1] = { item = enchant } end
+                    if partner then rest[#rest + 1] = { item = partner } end
+                    if partner and theirs then rest[#rest + 1] = { item = theirs } end
+                    local worth = UI.Solver.Worth(rest, best.caps)
+                    for i = #rest, count + 1, -1 do rest[i] = nil end
+                    local entry = seen[item.id]
+                    if not entry then
+                        entry = { item = item, worth = worth, other = true, partner = partner }
+                        seen[item.id], entries[#entries + 1] = entry, entry
+                    elseif entry.other and worth > entry.worth then
+                        entry.worth, entry.partner = worth, partner
+                    end
+                end
+            end
+        end
+    end
+end
+
 -- Everything for a slot, by what the whole set would be worth with it. It does not depend on what you
 -- have, so it is worked out once for each set.
 local function Ranked(number)
@@ -1143,14 +1228,19 @@ local function Ranked(number)
         end
     end
     place.item = kept
+    if number == 16 or number == 17 then
+        local seen = {}
+        for _, entry in ipairs(entries) do seen[entry.item.id] = entry end
+        OtherWeapons(number, entries, seen, chosen, fit)
+    end
     table.sort(entries, function(a, b)
         if (a.item == kept) ~= (b.item == kept) then return a.item == kept end
         if a.worth ~= b.worth then return a.worth > b.worth end
         if a.item.level ~= b.item.level then return a.item.level > b.item.level end
         return a.item.id < b.item.id
     end)
-    for i = #entries, 101, -1 do entries[i] = nil end
-    return entries
+    best.ranked[number] = KeepBest(entries, number)
+    return best.ranked[number]
 end
 
 -- The slots where you miss the best piece but have another of the top 3. A piece fills one slot only, so
@@ -1174,7 +1264,12 @@ local function OptionalSlots()
         local owned, item = {}, best.set[number]
         if item and not Have(item.id) then
             local ranked = Ranked(number)
-            for i = 1, math.min(TOP, #ranked) do
+            local first = {}            -- only weapons of the kind that the plan uses
+            for _, entry in ipairs(ranked) do
+                if not entry.other and #first < TOP then first[#first + 1] = entry end
+            end
+            ranked = first
+            for i = 1, #ranked do
                 if not ranked[i].useless and Spare(ranked[i].item.id) > 0 then owned[#owned + 1] = ranked[i] end
             end
         end
@@ -1702,7 +1797,7 @@ local function DrawRow(row, entry)
             row.right:SetText(Mark(item.id) or Color("9d9d9d", item.level))
         else
             local change = best.worth > 0 and (entry.worth / best.worth - 1) * 100 or 0
-            row.text:SetText(item.level .. ", " .. UI.places[item.where])
+            row.text:SetText(item.level .. (entry.partner and ", with " .. entry.partner.name or "") .. ", " .. UI.places[item.where])
             row.right:SetText(best.set[slot] and best.set[slot].id == item.id and Color("ffd100", "best") or Mark(item.id) or string.format("%+.1f%%", change))
         end
     end
