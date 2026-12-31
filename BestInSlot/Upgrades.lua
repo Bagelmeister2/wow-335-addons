@@ -11,7 +11,6 @@ local FILTERS = { { "Small group", "DVCQW" }, { "Everything", "DRVTCQWP" }, { "D
     { "Vendors, for tokens", "T" }, { "Crafted", "C" }, { "Raids", "R" } }
 local AHEAD = { 0, 5, 10, 80 }
 local function AheadText(ahead) return ahead == 0 and "Usable now" or ahead == 80 and "Any level" or "Up to " .. ahead .. " levels ahead" end
-local MOST = 100
 local TWINS = { [11] = 12, [12] = 11, [13] = 14, [14] = 13 }
 local PLACES = { [1] = "Head", [2] = "Neck", [3] = "Shoulder", [15] = "Back", [5] = "Chest", [9] = "Wrist", [10] = "Hands", [6] = "Waist", [7] = "Legs", [8] = "Feet",
     [11] = "Finger", [12] = "Finger", [13] = "Trinket", [14] = "Trinket" }
@@ -187,7 +186,7 @@ function Upgrades.List(number)
         if a.gain ~= b.gain then return a.gain > b.gain end
         return a.item.id < b.item.id
     end)
-    for i = #list, MOST + 1, -1 do list[i] = nil end
+    list = Core.KeepBest(list, number)
     found[number] = list
     return list
 end

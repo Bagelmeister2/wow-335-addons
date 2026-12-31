@@ -1,0 +1,80 @@
+-- BestInSlot lists every weapon that a class can use for the hands, whatever kind the best set has.
+local root = ...
+assert(loadfile(root .. "/tests/kit.lua"))(root)
+local MM = getmetatable(UIParent).__index
+for _, m in ipairs({ "SetBlendMode", "SetVertexColor", "SetTexCoord", "SetUnit", "Undress", "TryOn", "SetRotation" }) do MM[m] = function() end end
+function GetInventorySlotInfo() return 1, "x" end
+function GetTalentTabInfo() return "", nil, 0 end
+function GetActiveTalentGroup() return 1 end
+function GetNumSkillLines() return 0 end
+function GetItemStats() return {} end
+function GetItemCount() return 0 end
+function GetItemGem() end
+function GetSpellInfo() return "s", "", "icon" end
+local U
+local function Open(class, spec, level, skip)
+    units.player.class, units.player.level = class, level
+    for i = #frames, 1, -1 do if frames[i] ~= UIParent then frames[i].events, frames[i].shown, frames[i] = {}, false, nil end end
+    for i = #texts, 1, -1 do texts[i] = nil end
+    GameTooltip.scripts, ItemRefTooltip.scripts = {}, {}
+    BestInSlotDB, BestInSlotCharDB = nil, { spec = spec, skip = skip }
+    U = boot("BestInSlot")
+    SlashCmdList.BESTINSLOT("")
+    local n = 0
+    repeat tick(0.02); n = n + 1 until n > 3000 or not text("Working...")
+end
+-- The kinds listed for a slot, and the entries of all pages.
+local function Listed(number)
+    for _, f in ipairs(frames) do if f.slot == number and f.kind == "Button" and vis(f) then click(f) break end end
+    local kinds, all = {}, {}
+    for _ = 1, 30 do
+        local first = rows()[1]
+        for _, f in ipairs(rows()) do kinds[f.entry.item.kind] = true; all[#all + 1] = f.entry end
+        local before = first and first.entry
+        click(page_next())
+        if not rows()[1] or rows()[1].entry == before then break end
+    end
+    return kinds, all
+end
+function page_next() for _, f in ipairs(frames) do if f.way == "Next" and vis(f) then return f end end end
+local function Has(kinds, wanted) for kind in string.gmatch(wanted, "%S+") do assert(kinds[kind], "no " .. kind) end return true end
+
+-- The skill window of a level 42 hunter: axes, daggers, polearms, staves, swords, with one and two hands. No maces.
+for spec = 1, 3 do
+    Open("HUNTER", spec, 42)
+    local kinds = Listed(16)
+    assert(Has(kinds, "Axe Dagger Polearm Staff Sword") and not kinds.Mace)
+end
+ok(true, "hunter, level 42, all specs: axes, daggers, polearms, staves and swords, and no maces")
+local skip = {}
+-- Without good one-handers a two-hander wins, and the others are still there.
+for _, place in ipairs({ "One-Hand", "Main Hand", "Off Hand" }) do for _, line in ipairs(U.items[place]) do local id, _, _, _, level = U.Split(line); if tonumber(level) > 12 then skip[tonumber(id)] = true end end end
+Open("HUNTER", 2, 42, skip)
+local kinds, all = Listed(16)
+ok(all[1].item.kind and U.SolveAll().set[17] == nil and Has(kinds, "Axe Polearm Staff Sword"), "with a two-hander in the set (" .. all[1].item.kind .. ") too")
+local pair
+for _, e in ipairs(all) do if e.partner and not pair then pair = e end end
+ok(pair, "one-handers come with a piece for the other hand: " .. pair.item.name .. " with " .. pair.partner.name)
+local last = math.huge
+for i, e in ipairs(all) do if i > 1 then assert(e.worth <= last); last = e.worth end end
+ok(true, "best first, over all kinds")
+kinds = Listed(17)
+ok(next(kinds), "the off hand is not empty beside a two-hander")
+kinds = Listed(18)
+ok(Has(kinds, "Bow Gun Crossbow") and not kinds.Thrown, "ranged: bows, guns and crossbows. Not thrown weapons, which their shots do not work with")
+for _, c in ipairs({ { "PRIEST", 2, "Staff Mace Dagger" }, { "DRUID", 3, "Staff Mace Polearm" }, { "WARRIOR", 1, "Staff Axe Mace Sword Polearm" }, { "SHAMAN", 3, "Staff Mace Axe Dagger" }, { "MAGE", 1, "Staff Sword Dagger" } }) do
+    Open(c[1], c[2], 42)
+    Has(Listed(16), c[3])
+end
+ok(true, "priest, druid, warrior, shaman and mage: every kind that their spec uses")
+-- The worth of another kind is what the set is worth with it: build the set with only that kind and compare.
+Open("PRIEST", 2, 42)
+kinds, all = Listed(16)
+local other
+for _, e in ipairs(all) do if e.other and not other then other = e end end
+local set, only = U.SolveAll(), {}
+for _, form in ipairs(set.forms) do for _, item in ipairs(form[1]) do if item.id ~= other.item.id then only[item.id] = true end end end
+Open("PRIEST", 2, 42, only)
+local best = U.SolveAll()
+ok(best.set[16].id == other.item.id and math.abs(best.worth / other.worth - 1) < 0.01, string.format("%s: listed at %d, a set built around it %d", other.item.name, other.worth / 100, best.worth / 100))
+print("ALL PASS")

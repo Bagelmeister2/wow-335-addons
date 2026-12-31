@@ -14,6 +14,16 @@ addons answer `/gear` and `/stats`. BestInSlot says so at login if they are stil
 Upgrades are better than GearGuide's in three ways: the caps count, so hit past its goal adds nothing. The number is what everything you wear
 gains, not the piece alone. A one-hander is compared with your two-hander together with the best off hand.
 
+## 2.0.1: every kind of weapon
+
+"This slot" listed only weapons of the group that the set uses. Staffs are a group of their own, because they have their own enchants, so
+with a staff in the set a hunter, priest or druid saw nothing but staffs. The set itself was always chosen from every kind.
+
+- The list has every kind that your class and spec can use. One-handers come with the best piece for the other hand.
+- Up to 25 of each kind are listed, so that daggers leave room for polearms. The same in Upgrades.
+- Hunters: axes, daggers, fist weapons, polearms, staves and swords. The game doesn't let them use maces. Thrown weapons are left out,
+  because their shots need a bow, gun or crossbow.
+
 ## Stat priorities
 
 The best set follows the lists of "BiS Addon Stat Priority Lists" (`tools/bis/stat-priorities.txt`), for level 60, 70 and 80. Levels between take
